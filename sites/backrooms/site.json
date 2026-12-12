@@ -1,0 +1,12 @@
+{
+  "title": "Backrooms labyrinth",
+  "description": "A first-person walk through an endless procedural labyrinth of yellowed wallpaper, damp carpet and buzzing fluorescent lights. Canvas raycaster, seeded infinite world.",
+  "status": "done",
+  "tags": [
+    "javascript",
+    "canvas",
+    "raycasting",
+    "procedural"
+  ],
+  "created": "2026-12-12"
+}

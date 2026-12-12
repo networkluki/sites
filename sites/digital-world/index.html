@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="A first-person walk through a procedural neon data world: glowing grid, data towers, particle streams and a slow day-night cycle. Built with three.js.">
+  <meta name="color-scheme" content="dark">
+  <title>Digital world 3D</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body data-state="loading">
+  <header class="topbar">
+    <a class="back" href="../../">&larr; Dashboard</a>
+  </header>
+
+  <canvas id="view" class="view" tabindex="-1" aria-label="First-person 3D view of the digital world"></canvas>
+  <div class="crosshair" aria-hidden="true"></div>
+
+  <aside class="hud" id="hud" aria-label="Position and heading" hidden>
+    <p class="hud-row"><span class="hud-label">Position</span> <output id="hud-pos">X 0.0  Z 0.0  Y 0.0</output></p>
+    <p class="hud-row"><span class="hud-label">Heading</span> <output id="hud-heading">000° N</output></p>
+    <p class="hud-row"><span class="hud-label">Cycle</span> <output id="hud-cycle">Night</output></p>
+    <p class="hud-row" id="hud-fps-row"><span class="hud-label">FPS</span> <output id="hud-fps">0</output></p>
+  </aside>
+  <p class="status" id="status" role="status"></p>
+
+  <section class="overlay" id="start" aria-labelledby="start-title">
+    <div class="panel">
+      <p class="kicker">Procedural world</p>
+      <h1 id="start-title">Digital world 3D</h1>
+      <p class="lead">Walk a glowing grid between data towers, rising streams and drifting motes. Every world is generated from a seed, so the same seed always builds the same city.</p>
+      <button type="button" class="primary" id="enter" disabled>Loading&hellip;</button>
+      <p class="hint" id="start-hint">Mouse look uses pointer lock: press <kbd>Esc</kbd> to pause and get your cursor back.</p>
+      <h2 class="visually-hidden">Controls</h2>
+      <dl class="keys">
+        <div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows</dt><dd>Move</dd></div>
+        <div><dt>Mouse</dt><dd>Look</dd></div>
+        <div><dt><kbd>Shift</kbd></dt><dd>Run</dd></div>
+        <div><dt><kbd>Space</kbd></dt><dd>Jump</dd></div>
+        <div><dt><kbd>Esc</kbd> / <kbd>P</kbd></dt><dd>Pause</dd></div>
+        <div><dt>Touch</dt><dd>Left stick moves, drag elsewhere to look</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="overlay" id="pause" aria-labelledby="pause-title" hidden>
+    <div class="panel">
+      <h2 id="pause-title">Paused</h2>
+      <button type="button" class="primary" id="resume">Resume</button>
+      <dl class="keys">
+        <div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows</dt><dd>Move</dd></div>
+        <div><dt>Mouse / drag</dt><dd>Look</dd></div>
+        <div><dt><kbd>Shift</kbd></dt><dd>Run</dd></div>
+        <div><dt><kbd>Space</kbd></dt><dd>Jump</dd></div>
+        <div><dt><kbd>Esc</kbd> / <kbd>P</kbd></dt><dd>Pause</dd></div>
+      </dl>
+      <fieldset class="settings">
+        <legend>Settings</legend>
+        <div class="setting">
+          <span><label for="sens">Look sensitivity</label> <output id="sens-value" for="sens">1.0</output></span>
+          <input type="range" id="sens" min="0.2" max="3" step="0.1" value="1">
+        </div>
+        <label class="setting check"><input type="checkbox" id="invert"> Invert vertical look</label>
+        <label class="setting check"><input type="checkbox" id="fps" checked> Show FPS counter</label>
+      </fieldset>
+      <p class="seed">World seed <output id="seed-value"></output></p>
+      <button type="button" id="new-world">Generate a new world</button>
+    </div>
+  </section>
+
+  <section class="overlay" id="fallback" aria-labelledby="fallback-title" hidden>
+    <div class="panel">
+      <h1 id="fallback-title">WebGL is not available</h1>
+      <p class="lead">This 3D world needs WebGL&nbsp;2, which your browser or device does not provide right now.</p>
+      <p>Try a current version of Firefox, Chrome, Edge or Safari, and check that hardware acceleration is turned on in the browser settings.</p>
+      <p><a href="../../">Back to the dashboard</a></p>
+    </div>
+  </section>
+
+  <div class="touch" id="touch" hidden>
+    <div class="look-zone" id="look-zone" aria-hidden="true"></div>
+    <div class="stick" id="stick" role="application" aria-label="Movement joystick"><span class="knob" id="knob"></span></div>
+    <div class="touch-buttons">
+      <button type="button" id="touch-pause" class="touch-btn">Pause</button>
+      <button type="button" id="touch-run" class="touch-btn" aria-pressed="false">Run</button>
+      <button type="button" id="touch-jump" class="touch-btn jump">Jump</button>
+    </div>
+  </div>
+
+  <noscript><p class="noscript">This 3D world needs JavaScript and WebGL.</p></noscript>
+</body>
+</html>

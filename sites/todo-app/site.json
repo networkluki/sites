@@ -1,0 +1,12 @@
+{
+  "title": "To-do app",
+  "description": "Tasks with due dates, priorities, filters, drag-and-drop and keyboard reordering, undo, and cross-tab sync, kept in this browser.",
+  "status": "done",
+  "tags": [
+    "javascript",
+    "localstorage",
+    "forms",
+    "accessibility"
+  ],
+  "created": "2026-12-12"
+}

@@ -1,0 +1,12 @@
+{
+  "title": "Digital world 3D",
+  "description": "A first-person walk through a procedural neon data world: glowing grid, data towers, particle streams and a slow day-night cycle. Built with three.js.",
+  "status": "done",
+  "tags": [
+    "javascript",
+    "webgl",
+    "threejs",
+    "3d"
+  ],
+  "created": "2026-12-12"
+}

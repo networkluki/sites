@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="A powers-of-ten zoom from Earth past the observable universe and on forever, with real, sourced milestones and imagined structure beyond what we can observe.">
+  <meta name="color-scheme" content="dark">
+  <title>Zoom out to infinity</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="back" href="../../">&larr; Dashboard</a>
+    <h1 class="title">Zoom out to infinity</h1>
+  </header>
+
+  <canvas id="sky" class="sky" tabindex="0" aria-label="Zoomable view of space, centred on Earth" aria-describedby="help"></canvas>
+  <p id="help" class="visually-hidden">Use the plus and minus keys or the buttons to zoom. Page Up and Page Down step between milestones, Home returns to Earth, End jumps to the observable universe, and P or Space plays or pauses the automatic zoom.</p>
+
+  <section class="readout" aria-labelledby="readout-title">
+    <h2 id="readout-title" class="readout-title">Width of view</h2>
+    <p class="primary" id="readout-primary">12,700 km</p>
+    <p class="metres" id="readout-metres">1.27 × 10⁷ m</p>
+    <div class="scalebar" aria-hidden="true">
+      <span class="bar" id="bar"></span>
+      <span class="bar-label" id="bar-label"></span>
+    </div>
+  </section>
+
+  <aside class="info" id="info" aria-labelledby="info-title">
+    <div class="info-head">
+      <p class="badges" id="info-badges"></p>
+      <button type="button" class="info-toggle" id="info-toggle" aria-expanded="true" aria-controls="info-body">Hide details</button>
+    </div>
+    <h2 id="info-title">Earth</h2>
+    <div id="info-body">
+      <p class="value" id="info-value"></p>
+      <p class="detail" id="info-detail"></p>
+      <ul class="sources" id="info-sources"></ul>
+    </div>
+  </aside>
+
+  <nav class="controls" aria-label="Zoom controls">
+    <div class="group">
+      <button type="button" class="round" id="zoom-in" aria-label="Zoom in" title="Zoom in (+)">+</button>
+      <button type="button" class="round" id="zoom-out" aria-label="Zoom out" title="Zoom out (−)">&minus;</button>
+      <button type="button" class="play" id="play" aria-pressed="false">Play auto-zoom</button>
+    </div>
+    <div class="group">
+      <button type="button" id="prev" title="Previous milestone (Page Up)">&lsaquo; Previous</button>
+      <label class="jump">
+        <span class="visually-hidden">Jump to a milestone</span>
+        <select id="jump"></select>
+      </label>
+      <button type="button" id="next" title="Next milestone (Page Down)">Next &rsaquo;</button>
+    </div>
+    <p class="motion-note" id="motion-note" hidden>Auto-zoom is off because your device asks for reduced motion. Jumps happen instantly.</p>
+  </nav>
+
+  <p class="visually-hidden" id="live" aria-live="polite"></p>
+  <noscript><p class="noscript">This page draws the universe with JavaScript, which is turned off.</p></noscript>
+</body>
+</html>

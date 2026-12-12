@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; connect-src 'self' https://api.pwnedpasswords.com">
+  <meta name="description" content="Local password strength estimate with pattern detection, crack-time scenarios, an optional k-anonymity breach check and a secure generator.">
+  <title>Password strength</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="back" href="../../">&larr; Dashboard</a>
+  </header>
+
+  <main>
+    <h1>Password strength</h1>
+    <p class="lead">
+      Estimates how many guesses an attacker would need, by looking for the patterns people actually use:
+      common passwords, words with predictable substitutions, keyboard walks, sequences, repeats and dates.
+      The analysis runs entirely in this page; the password is not stored, logged or sent anywhere
+      (the optional breach check sends only the first 5 characters of a hash, and only when you ask).
+    </p>
+
+    <section class="card" aria-labelledby="check-title">
+      <h2 id="check-title">Check a password</h2>
+      <div class="pw-row">
+        <label class="field">
+          <span>Password</span>
+          <input id="pw" type="password" maxlength="512" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="pw-tip">
+        </label>
+        <button type="button" class="toggle" id="pw-show" aria-pressed="false" aria-controls="pw">Show password</button>
+        <button type="button" id="pw-clear">Clear</button>
+      </div>
+      <p class="hint" id="pw-tip">Tip: you do not have to type a real password. Something built the same way gives the same kind of result.</p>
+
+      <div class="score">
+        <div class="meter" aria-hidden="true"><div class="meter-fill" id="meter-fill"></div></div>
+        <p class="score-text" id="summary" role="status" aria-live="polite">Type a password to see an estimate.</p>
+      </div>
+
+      <dl class="stats">
+        <div>
+          <dt>Length</dt>
+          <dd id="stat-length">0 characters</dd>
+        </div>
+        <div>
+          <dt>Estimated guesses</dt>
+          <dd id="stat-guesses">&ndash;</dd>
+        </div>
+        <div>
+          <dt>Character classes</dt>
+          <dd id="stat-classes">&ndash;</dd>
+        </div>
+        <div>
+          <dt>If every character were random</dt>
+          <dd id="stat-naive">&ndash;</dd>
+        </div>
+      </dl>
+      <p class="hint" id="truncated" hidden>Only the first 128 characters are analysed, so the estimate is a lower bound.</p>
+
+      <h3>Estimated time to guess it</h3>
+      <div class="table-wrap">
+        <table class="times">
+          <caption class="visually-hidden">Estimated time to guess the password in four attack scenarios</caption>
+          <thead>
+            <tr>
+              <th scope="col">Scenario</th>
+              <th scope="col">Estimate</th>
+            </tr>
+          </thead>
+          <tbody id="times"></tbody>
+        </table>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <h3>Detected patterns</h3>
+          <ol class="patterns" id="patterns"></ol>
+          <p class="hint" id="patterns-empty">Nothing yet.</p>
+          <p class="hint" id="patterns-masked" hidden>Parts of the password are shown here only while &ldquo;Show password&rdquo; is on.</p>
+        </div>
+        <div>
+          <h3>Suggestions</h3>
+          <ul class="warnings" id="warnings"></ul>
+          <ul class="suggestions" id="suggestions"></ul>
+        </div>
+      </div>
+
+      <p class="note" id="lists-status" role="status">Loading the word lists&hellip;</p>
+    </section>
+
+    <section class="card" aria-labelledby="breach-title">
+      <h2 id="breach-title">Known breaches (optional)</h2>
+      <p>
+        Asks Have I Been Pwned whether this exact password appears in its collection of passwords from data breaches.
+        A password that has leaked is tried early by attackers, however complex it looks.
+      </p>
+      <p class="privacy" id="hibp-privacy">
+        <strong>Privacy:</strong> only when you click, the first 5 characters of the password's SHA-1 hash are sent to api.pwnedpasswords.com;
+        the list it returns is compared in this page, and the password itself is never sent.
+      </p>
+      <div class="actions">
+        <button type="button" id="hibp-run">Check if this password appears in known breaches</button>
+      </div>
+      <p class="hibp-result" id="hibp-result" role="status"></p>
+    </section>
+
+    <section class="card" aria-labelledby="gen-title">
+      <h2 id="gen-title">Generate a password</h2>
+      <fieldset class="radios">
+        <legend>Kind</legend>
+        <label><input type="radio" name="gen-kind" value="password" checked> Random characters</label>
+        <label><input type="radio" name="gen-kind" value="passphrase" id="gen-kind-passphrase"> Passphrase (random words)</label>
+      </fieldset>
+
+      <div class="gen-options" id="gen-password-options">
+        <label class="field small">
+          <span>Length (8&ndash;128)</span>
+          <input id="gen-length" type="number" min="8" max="128" step="1" value="20" inputmode="numeric">
+        </label>
+        <fieldset class="checks">
+          <legend>Characters</legend>
+          <label><input type="checkbox" id="gen-lowercase" checked> a&ndash;z</label>
+          <label><input type="checkbox" id="gen-uppercase" checked> A&ndash;Z</label>
+          <label><input type="checkbox" id="gen-digits" checked> 0&ndash;9</label>
+          <label><input type="checkbox" id="gen-symbols" checked> Symbols <code>!#$%&amp;()*+,-./:;&lt;=&gt;?@[]^_{|}~</code></label>
+        </fieldset>
+      </div>
+
+      <div class="gen-options" id="gen-passphrase-options" hidden>
+        <label class="field small">
+          <span>Words (4&ndash;12)</span>
+          <input id="gen-words" type="number" min="4" max="12" step="1" value="6" inputmode="numeric">
+        </label>
+        <label class="field small">
+          <span>Separator</span>
+          <select id="gen-separator">
+            <option value="hyphen">Hyphen (-)</option>
+            <option value="space">Space</option>
+            <option value="period">Period (.)</option>
+            <option value="underscore">Underscore (_)</option>
+          </select>
+        </label>
+        <label class="check-inline"><input type="checkbox" id="gen-capitalize"> Capitalise each word</label>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="primary" id="gen-run">Generate</button>
+      </div>
+      <p class="error" id="gen-error" role="alert" hidden></p>
+      <label class="field">
+        <span>Generated password</span>
+        <input id="gen-out" class="mono" type="text" readonly spellcheck="false" autocomplete="off">
+      </label>
+      <p class="hint" id="gen-entropy"></p>
+      <div class="actions">
+        <button type="button" id="gen-copy" disabled>Copy</button>
+        <button type="button" id="gen-use" disabled>Check this password</button>
+        <span class="status" id="gen-status" role="status"></span>
+      </div>
+    </section>
+
+    <section class="info" aria-labelledby="how-title">
+      <h2 id="how-title">How the estimate works, and its limits</h2>
+      <ul>
+        <li>The password is split into the patterns that would be cheapest for an attacker to guess (a common password, a word, a date, a keyboard walk&hellip;). Anything that matches no pattern is counted as random characters. The combination needing the fewest guesses wins. This follows the approach of the open-source <a href="https://github.com/dropbox/zxcvbn" rel="noreferrer">zxcvbn</a> estimator, in a smaller form.</li>
+        <li>The score uses zxcvbn's thresholds: 0 below 10<sup>3</sup> guesses, 1 below 10<sup>6</sup>, 2 below 10<sup>8</sup>, 3 below 10<sup>10</sup>, 4 above.</li>
+        <li>Crack times divide the estimated guesses by an assumed guessing rate. The four rates are rough orders of magnitude (the same ones zxcvbn uses), not measurements: real attackers can be slower or much faster, and a site's password storage decides which scenario applies.</li>
+        <li>Only words in the lists below are recognised. Names, places, other languages, song lyrics and anything about you (birthdays, pets, your username) are not, so for such passwords the real strength is <strong>lower</strong> than shown.</li>
+        <li>All numbers are estimates. A high score is not a guarantee; a password used on several sites is only as safe as the weakest of them.</li>
+      </ul>
+      <h2>Data and credits</h2>
+      <ul>
+        <li>Common passwords: <cite>10k-most-common.txt</cite> from <a href="https://github.com/danielmiessler/SecLists" rel="noreferrer">SecLists</a> (MIT licence).</li>
+        <li>Passphrase words: the <a href="https://www.eff.org/deeplinks/2016/07/new-wordlists-random-passphrases" rel="noreferrer">EFF long word list</a> (7,776 words) by the Electronic Frontier Foundation, used unmodified under the Creative Commons Attribution licence.</li>
+        <li>A short list of very common English words written for this page.</li>
+        <li>Sources, checksums and licence texts: <a href="data/NOTICE.txt">data/NOTICE.txt</a>.</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

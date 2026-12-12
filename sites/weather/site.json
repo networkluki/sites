@@ -1,0 +1,12 @@
+{
+  "title": "Weather",
+  "description": "Search a place or use your location for current conditions, the next 24 hours and a 7-day forecast from the free Open-Meteo API, with charts drawn in SVG.",
+  "status": "done",
+  "tags": [
+    "javascript",
+    "api",
+    "fetch",
+    "svg"
+  ],
+  "created": "2026-12-12"
+}

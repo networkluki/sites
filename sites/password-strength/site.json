@@ -1,0 +1,11 @@
+{
+  "title": "Password strength",
+  "description": "Local password strength estimate with pattern detection, crack-time scenarios, an optional k-anonymity breach check and a secure generator.",
+  "status": "done",
+  "tags": [
+    "javascript",
+    "security",
+    "passwords"
+  ],
+  "created": "2026-12-12"
+}

@@ -1,0 +1,311 @@
+{
+  "version": 1,
+  "images": [
+    {
+      "id": "alpine-dawn",
+      "category": "mountains",
+      "alt": "Six layers of jagged mountain ridges, pale pink in the distance and deep violet in front, with mist pooling between them and a small white sun rising in a peach-coloured sky.",
+      "caption": "Alpine dawn: ridges fade into the morning haze.",
+      "large": {
+        "src": "img/alpine-dawn-large.webp",
+        "width": 1600,
+        "height": 1067
+      },
+      "thumb": {
+        "src": "img/alpine-dawn-thumb.webp",
+        "width": 480,
+        "height": 320
+      },
+      "color": "#87667b"
+    },
+    {
+      "id": "paper-waves",
+      "category": "abstract",
+      "alt": "Abstract stacked waves like layered paper cut-outs, shading from cream at the top through peach, coral and plum to deep navy at the bottom, each layer casting a soft shadow.",
+      "caption": "Paper waves: ten layers from cream to navy.",
+      "large": {
+        "src": "img/paper-waves-large.webp",
+        "width": 1600,
+        "height": 1067
+      },
+      "thumb": {
+        "src": "img/paper-waves-thumb.webp",
+        "width": 480,
+        "height": 320
+      },
+      "color": "#a27d88"
+    },
+    {
+      "id": "island-sunset",
+      "category": "sea",
+      "alt": "A sun setting into a calm sea, its glittering orange reflection running towards the viewer, with dark island silhouettes on both sides of the horizon under a violet and orange sky.",
+      "caption": "Island sunset: the last light on a calm sea.",
+      "large": {
+        "src": "img/island-sunset-large.webp",
+        "width": 1600,
+        "height": 1067
+      },
+      "thumb": {
+        "src": "img/island-sunset-thumb.webp",
+        "width": 480,
+        "height": 320
+      },
+      "color": "#8d666e"
+    },
+    {
+      "id": "dune-sunrise",
+      "category": "desert",
+      "alt": "Rows of sand dunes with sharp crests under a hazy morning sky with a pale sun low on the left; the slopes facing the sun glow orange and the far sides fall into reddish shadow.",
+      "caption": "Dune sunrise: low light carves the crests.",
+      "large": {
+        "src": "img/dune-sunrise-large.webp",
+        "width": 1600,
+        "height": 1067
+      },
+      "thumb": {
+        "src": "img/dune-sunrise-thumb.webp",
+        "width": 480,
+        "height": 320
+      },
+      "color": "#c2a797"
+    },
+    {
+      "id": "aurora-lake",
+      "category": "night-sky",
+      "alt": "Streaks of green and violet aurora above a dark mountain ridge in a starry sky, mirrored in a still lake, with spruce silhouettes at both ends of the shore.",
+      "caption": "Aurora over the lake: the sky lights up twice.",
+      "large": {
+        "src": "img/aurora-lake-large.webp",
+        "width": 1600,
+        "height": 1067
+      },
+      "thumb": {
+        "src": "img/aurora-lake-thumb.webp",
+        "width": 480,
+        "height": 320
+      },
+      "color": "#0b1a23"
+    },
+    {
+      "id": "violet-dusk",
+      "category": "mountains",
+      "alt": "A tall view of layered mountain ridges in shades of magenta and purple under a dusk sky that turns from orange at the horizon to deep indigo, with a thin crescent moon and the first stars.",
+      "caption": "Violet dusk: a crescent moon above the ridges.",
+      "large": {
+        "src": "img/violet-dusk-large.webp",
+        "width": 1067,
+        "height": 1600
+      },
+      "thumb": {
+        "src": "img/violet-dusk-thumb.webp",
+        "width": 320,
+        "height": 480
+      },
+      "color": "#703768"
+    },
+    {
+      "id": "bauhaus-tiles",
+      "category": "abstract",
+      "alt": "A six by six grid of square tiles in cream, mustard, terracotta, navy, teal and charcoal, each with one bold shape: quarter circles, half circles, rings, triangles or stripes.",
+      "caption": "Bauhaus tiles: thirty-six squares, one shape each.",
+      "large": {
+        "src": "img/bauhaus-tiles-large.webp",
+        "width": 1600,
+        "height": 1600
+      },
+      "thumb": {
+        "src": "img/bauhaus-tiles-thumb.webp",
+        "width": 480,
+        "height": 480
+      },
+      "color": "#857564"
+    },
+    {
+      "id": "moonlit-bay",
+      "category": "sea",
+      "alt": "A full moon above a dark bay framed by two headlands, a lit lighthouse on the right, and a silver path of moonlight shimmering across the water.",
+      "caption": "Moonlit bay: a lighthouse keeps watch.",
+      "large": {
+        "src": "img/moonlit-bay-large.webp",
+        "width": 1067,
+        "height": 1600
+      },
+      "thumb": {
+        "src": "img/moonlit-bay-thumb.webp",
+        "width": 320,
+        "height": 480
+      },
+      "color": "#1b2338"
+    },
+    {
+      "id": "dune-night",
+      "category": "desert",
+      "alt": "Three rows of blue-grey sand dunes at night under a bright full moon and a sky full of stars; the slopes facing the moon on the right are pale, the far sides lie in deep blue shadow.",
+      "caption": "Dunes by moonlight: cool light on soft sand.",
+      "large": {
+        "src": "img/dune-night-large.webp",
+        "width": 1067,
+        "height": 1600
+      },
+      "thumb": {
+        "src": "img/dune-night-thumb.webp",
+        "width": 320,
+        "height": 480
+      },
+      "color": "#2f3c61"
+    },
+    {
+      "id": "star-trails",
+      "category": "night-sky",
+      "alt": "Hundreds of curved star trails circling a point high in a deep blue sky above a dark hill with two spruce silhouettes and a small cabin with one warmly lit window.",
+      "caption": "Star trails: the sky turns around the cabin.",
+      "large": {
+        "src": "img/star-trails-large.webp",
+        "width": 1600,
+        "height": 1600
+      },
+      "thumb": {
+        "src": "img/star-trails-thumb.webp",
+        "width": 480,
+        "height": 480
+      },
+      "color": "#0e172b"
+    },
+    {
+      "id": "starry-peaks",
+      "category": "mountains",
+      "alt": "A band of the Milky Way crossing a star-filled night sky diagonally above four layers of dark blue mountain silhouettes.",
+      "caption": "Starry peaks: the Milky Way over the range.",
+      "large": {
+        "src": "img/starry-peaks-large.webp",
+        "width": 1600,
+        "height": 1067
+      },
+      "thumb": {
+        "src": "img/starry-peaks-thumb.webp",
+        "width": 480,
+        "height": 320
+      },
+      "color": "#172241"
+    },
+    {
+      "id": "low-poly",
+      "category": "abstract",
+      "alt": "An abstract mosaic of irregular triangles shading diagonally from deep indigo in the top left through blue and teal to mint green and pale yellow in the bottom right.",
+      "caption": "Low poly: a gradient cut into triangles.",
+      "large": {
+        "src": "img/low-poly-large.webp",
+        "width": 1600,
+        "height": 1067
+      },
+      "thumb": {
+        "src": "img/low-poly-thumb.webp",
+        "width": 480,
+        "height": 320
+      },
+      "color": "#498ea1"
+    },
+    {
+      "id": "archipelago",
+      "category": "sea",
+      "alt": "Green and blue-grey islands receding into haze on a calm turquoise sea, faintly reflected in the water, under a blue sky with a few puffy white clouds.",
+      "caption": "Archipelago: islands fade into the morning haze.",
+      "large": {
+        "src": "img/archipelago-large.webp",
+        "width": 1600,
+        "height": 1600
+      },
+      "thumb": {
+        "src": "img/archipelago-thumb.webp",
+        "width": 480,
+        "height": 480
+      },
+      "color": "#4f8ca4"
+    },
+    {
+      "id": "dune-noon",
+      "category": "desert",
+      "alt": "Bright orange sand dunes at midday with sharp crests and dark rust-coloured shadows under a deep blue sky, fine wind ripples across the nearest dune.",
+      "caption": "Dunes at noon: hard light and wind ripples.",
+      "large": {
+        "src": "img/dune-noon-large.webp",
+        "width": 1600,
+        "height": 1600
+      },
+      "thumb": {
+        "src": "img/dune-noon-thumb.webp",
+        "width": 480,
+        "height": 480
+      },
+      "color": "#80767f"
+    },
+    {
+      "id": "aurora-forest",
+      "category": "night-sky",
+      "alt": "Green and violet aurora rays rising high into a starry sky above a dense row of black spruce silhouettes and a snowy foreground.",
+      "caption": "Aurora forest: green light above the spruces.",
+      "large": {
+        "src": "img/aurora-forest-large.webp",
+        "width": 1067,
+        "height": 1600
+      },
+      "thumb": {
+        "src": "img/aurora-forest-thumb.webp",
+        "width": 320,
+        "height": 480
+      },
+      "color": "#0f1e28"
+    },
+    {
+      "id": "misty-valley",
+      "category": "mountains",
+      "alt": "Eight layers of blue-grey hills fading into pale mist under a soft morning sky, with a row of dark spruces along the nearest slope and a few birds in flight.",
+      "caption": "Misty valley: blue hour in eight layers.",
+      "large": {
+        "src": "img/misty-valley-large.webp",
+        "width": 1600,
+        "height": 1600
+      },
+      "thumb": {
+        "src": "img/misty-valley-thumb.webp",
+        "width": 480,
+        "height": 480
+      },
+      "color": "#8395a7"
+    },
+    {
+      "id": "retro-sun",
+      "category": "abstract",
+      "alt": "A retro-style striped sun fading from yellow to pink, setting behind a glowing magenta perspective grid on a dark purple plain under a starry violet sky.",
+      "caption": "Retro sun: an eighties-style sunset grid.",
+      "large": {
+        "src": "img/retro-sun-large.webp",
+        "width": 1067,
+        "height": 1600
+      },
+      "thumb": {
+        "src": "img/retro-sun-thumb.webp",
+        "width": 320,
+        "height": 480
+      },
+      "color": "#6f3752"
+    },
+    {
+      "id": "color-fields",
+      "category": "abstract",
+      "alt": "Soft, blurred patches of coral, gold, violet, cyan, pink and blue blending into each other on a deep indigo background.",
+      "caption": "Colour fields: blurred light without a subject.",
+      "large": {
+        "src": "img/color-fields-large.webp",
+        "width": 1600,
+        "height": 1600
+      },
+      "thumb": {
+        "src": "img/color-fields-thumb.webp",
+        "width": 480,
+        "height": 480
+      },
+      "color": "#6e587e"
+    }
+  ]
+}

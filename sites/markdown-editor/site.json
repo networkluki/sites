@@ -1,0 +1,12 @@
+{
+  "title": "Markdown editor",
+  "description": "Split-view Markdown editor with a hand-written safe renderer, toolbar and shortcuts, autosave, import, and export to .md or standalone .html.",
+  "status": "done",
+  "tags": [
+    "javascript",
+    "markdown",
+    "editor",
+    "security"
+  ],
+  "created": "2026-12-12"
+}

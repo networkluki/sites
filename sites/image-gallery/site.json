@@ -1,0 +1,12 @@
+{
+  "title": "Image gallery",
+  "description": "Responsive photo grid with category filters and an accessible dialog lightbox: keyboard, swipe, deep links and a no-JS fallback. Demo images are generated procedurally.",
+  "status": "done",
+  "tags": [
+    "javascript",
+    "images",
+    "accessibility",
+    "dialog"
+  ],
+  "created": "2026-12-12"
+}
