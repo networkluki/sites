@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "sites": [
+    {
+      "slug": "hello-world",
+      "path": "sites/hello-world/",
+      "title": "Hello World",
+      "description": "Starter site generated from the basic template.",
+      "status": "wip",
+      "tags": [
+        "starter",
+        "template"
+      ],
+      "created": "2026-12-12"
+    }
+  ]
+}
