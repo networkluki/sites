@@ -45,6 +45,21 @@ export const CREATURE_ART = {
   amphipod: () =>
     svg("0 0 30 14", `<path d="M2 8 Q6 2 16 2 Q26 2 28 8 Q22 12 14 12 Q6 12 2 8Z" fill="#e9e1c8"/><g stroke="#e9e1c8" stroke-width="1"><path d="M8 11 l-2 3"/><path d="M13 12 l-1 2"/><path d="M18 12 l1 2"/><path d="M23 11 l2 3"/></g>`),
 
+  vampire: () =>
+    svg("0 0 70 56", `<path d="M14 26 Q14 6 34 6 Q52 8 56 26 Q50 30 46 32 L58 50 L44 38 L38 52 L32 38 L22 50 L26 36 Q14 34 14 26Z" fill="#7a1f2b"/><path d="M24 30 Q36 40 50 30 Q44 36 36 37 Q28 36 24 30Z" fill="#4a0f18"/><ellipse cx="22" cy="10" rx="7" ry="4" fill="#9a3040"/><ellipse cx="48" cy="10" rx="7" ry="4" fill="#9a3040"/><circle cx="28" cy="20" r="3.2" fill="#6fd3ff" class="glow"/><circle cx="42" cy="20" r="3.2" fill="#6fd3ff" class="glow"/><path d="M30 44 Q20 54 6 52 M40 44 Q50 54 66 54" stroke="#c4626e" stroke-width="1.2" fill="none"/>`),
+
+  barreleye: () =>
+    svg("0 0 70 34", `<path d="M10 20 Q14 8 36 9 Q54 10 60 18 L68 12 L66 20 L68 28 L60 23 Q52 30 34 30 Q14 30 10 20Z" fill="#4c4f5c"/><path d="M8 18 Q10 2 30 4 Q36 6 36 14 Q30 20 16 20Z" fill="rgba(200,240,255,0.28)" stroke="rgba(220,250,255,0.7)" stroke-width="1"/><rect x="18" y="7" width="5" height="9" rx="2.5" fill="#7cf29a" class="glow"/><rect x="26" y="7" width="5" height="9" rx="2.5" fill="#7cf29a" class="glow"/><path d="M34 26 L44 33 L46 26Z M40 10 L48 3 L52 11Z" fill="#6a6e7c"/>`),
+
+  seapig: () =>
+    svg("0 0 64 40", `<path d="M6 22 Q8 8 30 8 Q54 8 58 22 Q56 30 30 30 Q8 30 6 22Z" fill="#e7b7c4"/><g stroke="#e7b7c4" stroke-width="3" stroke-linecap="round"><path d="M14 28 v8"/><path d="M24 30 v8"/><path d="M36 30 v8"/><path d="M48 28 v8"/></g><g stroke="#f1cfd8" stroke-width="2" stroke-linecap="round" fill="none"><path d="M22 9 Q20 0 14 2"/><path d="M32 8 Q32 0 38 1"/></g><g fill="#c98fa0"><circle cx="54" cy="20" r="1.6"/><circle cx="56" cy="24" r="1.4"/></g>`),
+
+  vent: () =>
+    svg("0 0 120 120", `<g class="smoke" fill="rgba(30,30,36,0.75)"><ellipse cx="62" cy="30" rx="12" ry="9"/><ellipse cx="56" cy="16" rx="15" ry="10"/><ellipse cx="66" cy="4" rx="18" ry="8"/></g><path d="M48 118 L52 70 L56 40 L68 40 L70 70 L76 118Z" fill="#3b3433"/><path d="M54 60 L70 62 M52 84 L72 86 M50 104 L74 104" stroke="#5a4c48" stroke-width="2"/><ellipse cx="62" cy="40" rx="7" ry="3" fill="#ff8a3d" class="glow"/><g class="worms"><g stroke="#efe9df" stroke-width="4" stroke-linecap="round"><path d="M18 118 Q16 96 22 80"/><path d="M28 118 Q30 94 26 74"/><path d="M38 118 Q36 100 40 86"/><path d="M86 118 Q88 98 84 82"/><path d="M96 118 Q94 92 100 78"/><path d="M106 118 Q108 100 104 88"/></g><g fill="#e2332f"><ellipse cx="22" cy="78" rx="4" ry="6"/><ellipse cx="26" cy="72" rx="4" ry="6"/><ellipse cx="40" cy="84" rx="4" ry="6"/><ellipse cx="84" cy="80" rx="4" ry="6"/><ellipse cx="100" cy="76" rx="4" ry="6"/><ellipse cx="104" cy="86" rx="4" ry="6"/></g></g>`),
+
+  whalefall: () =>
+    svg("0 0 200 70", `<path d="M0 70 Q40 52 100 56 Q160 50 200 70Z" fill="#2a2f36"/><path d="M20 50 Q22 38 40 38 L60 40" stroke="#ddd5c4" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M58 44 L176 44" stroke="#ddd5c4" stroke-width="4" stroke-linecap="round"/><g stroke="#ddd5c4" stroke-width="3" stroke-linecap="round" fill="none"><path d="M70 44 Q66 30 76 22"/><path d="M84 44 Q80 28 90 20"/><path d="M98 44 Q94 28 104 20"/><path d="M112 44 Q108 30 118 22"/><path d="M126 44 Q122 32 130 26"/><path d="M140 44 Q138 36 144 30"/></g><path d="M176 44 L194 34 M176 44 L194 54" stroke="#ddd5c4" stroke-width="3" stroke-linecap="round"/><g fill="#e2332f"><circle cx="72" cy="40" r="1.6"/><circle cx="88" cy="41" r="1.6"/><circle cx="104" cy="40" r="1.6"/><circle cx="120" cy="41" r="1.6"/></g>`),
+
   turtle: () =>
     svg("0 0 70 40", `<ellipse cx="34" cy="20" rx="22" ry="13" fill="#4f7a3a"/><path d="M20 14 L48 14 M18 20 L50 20 M22 26 L46 26" stroke="#3b5d2b" stroke-width="1.5"/><ellipse cx="62" cy="20" rx="7" ry="5" fill="#7aa35a"/><circle cx="65" cy="18" r="1.2" fill="#0b1d2a"/><path d="M44 8 L56 0 L50 12Z M44 32 L56 40 L50 28Z M18 10 L10 4 L14 14Z M18 30 L10 36 L14 26Z" fill="#7aa35a"/>`),
 };
