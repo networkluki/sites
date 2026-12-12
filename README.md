@@ -1,1 +1,143 @@
 # sites
+
+A workspace for practising web development: every site lives in its own folder
+under `sites/`, and a dashboard in the repository root lists them all.
+
+## Layout
+
+```text
+.
+├── index.html             dashboard (reads sites/manifest.json)
+├── dashboard/             dashboard CSS, JS and icon
+├── sites/
+│   ├── manifest.json      generated list of sites; commit it
+│   └── <slug>/            one folder per site
+│       ├── index.html     entry page (required)
+│       ├── site.json      metadata shown on the dashboard (required)
+│       └── ...            any other files the site needs
+├── templates/basic/       starting point for new sites
+├── scripts/sites.py       CLI: new, list, build, check, serve
+├── tests/
+│   ├── test_sites.py      unit tests for the CLI
+│   └── smoke.mjs          browser smoke test for the dashboard and every site
+└── Makefile               shortcuts for the commands below
+```
+
+Folders in `sites/` whose names start with `_` or `.` are ignored, so
+`sites/_drafts/` can hold scratch work that should not appear on the dashboard.
+
+## Requirements
+
+- Python 3.9+ (standard library only) for the CLI, checks and dev server
+- Node.js 20+ and npm, only for the browser smoke test
+- GNU make, optional
+
+## Quick start
+
+Create a site:
+
+```bash
+make new SLUG=landing-page TITLE="Landing page" TAGS=css,layout
+```
+
+Start the dev server, then open http://127.0.0.1:8000/:
+
+```bash
+make serve
+```
+
+Check one site, or all of them:
+
+```bash
+make check SLUG=landing-page
+```
+
+```bash
+make check
+```
+
+Without make, call the CLI directly; `python3 scripts/sites.py --help` lists
+every command and option.
+
+## Workflow for a site
+
+1. `make new SLUG=<slug>` copies `templates/basic/` to `sites/<slug>/`, writes
+   `site.json` and rebuilds `sites/manifest.json`.
+2. Work in `sites/<slug>/` with `make serve` running. The dev server disables
+   caching and generates the manifest on every request, so a reload shows the
+   current state.
+3. Update `status` in `site.json` as the site progresses.
+4. Before committing: `make build` if you changed any `site.json` or added a
+   folder by hand, then `make check SLUG=<slug>` and `make smoke SLUG=<slug>`.
+
+## site.json
+
+```json
+{
+  "title": "Landing page",
+  "description": "Hero, features and pricing sections.",
+  "status": "wip",
+  "tags": ["css", "layout"],
+  "created": "2026-12-12"
+}
+```
+
+| Key           | Required | Rules                                                           |
+| ------------- | -------- | --------------------------------------------------------------- |
+| `title`       | yes      | non-empty, at most 80 characters                                |
+| `description` | no       | at most 280 characters                                          |
+| `status`      | yes      | `idea`, `wip`, `done` or `archived`                             |
+| `tags`        | no       | up to 10 lowercase tags of `a-z`, `0-9` and `-`, no duplicates  |
+| `created`     | yes      | `YYYY-MM-DD`                                                    |
+
+The folder name is the slug: lowercase `a-z`, `0-9` and `-`, 1 to 48
+characters, not starting or ending with `-`.
+
+## Conventions
+
+- **Self-contained:** a site loads only files from its own folder. The checker
+  warns when a site loads something from elsewhere in the repository.
+- **Relative URLs:** use `style.css` or `img/logo.png`, never `/sites/...`.
+  Root-relative URLs break when the repository is served from a subpath, such
+  as a GitHub Pages project site.
+- **No third-party resources by default:** the template sets a
+  Content-Security-Policy of `default-src 'self'`, so CDN scripts, fonts and
+  styles are blocked until you change it. Prefer vendoring a file into the
+  site folder over loosening the policy.
+
+## Checks and tests
+
+| Command      | What it does                                                                                                   |
+| ------------ | -------------------------------------------------------------------------------------------------------------- |
+| `make check` | Validates every `site.json`; checks that each HTML file has a doctype, `lang`, charset, viewport and title; resolves every local `href`, `src`, `srcset` and CSS `url()`/`@import`; fails if `manifest.json` is out of date. |
+| `make unit`  | Unit tests for `scripts/sites.py`.                                                                             |
+| `make smoke` | Loads the dashboard and every site in headless Chromium; fails on console errors, uncaught exceptions, failed requests and HTTP errors. Needs `npm ci` and `npx playwright install chromium` once. |
+| `make test`  | All of the above.                                                                                              |
+
+`check` exits with 1 on errors only; add `--strict` to also fail on warnings:
+
+```bash
+python3 scripts/sites.py check --strict
+```
+
+CI (`.github/workflows/sites.yml`) runs the unit tests, `check` and the smoke
+test on every pull request and on pushes to `main`.
+
+## Dev server
+
+`make serve` binds to `127.0.0.1` by default. It refuses paths with a segment
+starting with `.` (such as `.git`) or named `node_modules`, but it is a
+development server, not hardened for exposure. On a remote host, keep the
+default bind address and reach it through an SSH tunnel:
+
+```bash
+ssh -L 8000:127.0.0.1:8000 user@host
+```
+
+## Hosting
+
+The repository is a plain static site: serve the root directory with any web
+server (Apache, nginx, GitHub Pages). The dashboard needs `sites/manifest.json`
+to be committed and current, which `make check` and CI enforce. Opening
+`index.html` directly from disk (`file://`) does not work, because browsers
+block reading the manifest there.

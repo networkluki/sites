@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Sites dashboard</title>
+  <link rel="icon" href="dashboard/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="dashboard/style.css">
+  <script src="dashboard/app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <div class="brand">
+        <h1>Sites</h1>
+        <p class="subtitle">Practice sites &middot; one folder per site in <code>sites/</code></p>
+      </div>
+      <dl class="stats" id="stats" aria-label="Site counts"></dl>
+    </div>
+  </header>
+
+  <main class="layout">
+    <form class="toolbar" id="toolbar" role="search" aria-label="Filter sites">
+      <label class="search">
+        <span class="visually-hidden">Search</span>
+        <input type="search" id="q" name="q" placeholder="Search title, description, tags&hellip;  ( / )" autocomplete="off" spellcheck="false">
+      </label>
+
+      <fieldset class="segmented" id="status-filter">
+        <legend class="visually-hidden">Status</legend>
+      </fieldset>
+
+      <label class="select">
+        <span class="visually-hidden">Sort</span>
+        <select id="sort" name="sort">
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="name">Name A&ndash;Z</option>
+          <option value="status">Status</option>
+        </select>
+      </label>
+
+      <label class="toggle">
+        <input type="checkbox" id="previews" name="previews">
+        <span>Live previews</span>
+      </label>
+    </form>
+
+    <p class="result-count" id="result-count" aria-live="polite"></p>
+    <section class="grid" id="grid" aria-label="Sites"></section>
+    <div class="notice" id="notice">
+      <strong>Loading sites&hellip;</strong>
+      <p>If this message stays, serve the repository over HTTP with <code>make serve</code> and open http://127.0.0.1:8000/.</p>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <p>New site: <code>make new SLUG=my-site</code> &middot; Check: <code>make check</code> &middot; Serve: <code>make serve</code></p>
+  </footer>
+</body>
+</html>
