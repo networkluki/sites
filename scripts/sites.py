@@ -560,6 +560,11 @@ class DevRequestHandler(SimpleHTTPRequestHandler):
     """
 
     layout: Layout
+    quiet = False
+
+    def log_request(self, code: int | str = "-", size: int | str = "-") -> None:
+        if not self.quiet:  # errors still go through log_error
+            super().log_request(code, size)
 
     def end_headers(self) -> None:
         self.send_header("Cache-Control", "no-store")
@@ -603,12 +608,12 @@ class DevRequestHandler(SimpleHTTPRequestHandler):
         self._handle(head_only=True)
 
 
-def make_server(layout: Layout, host: str, port: int) -> ThreadingHTTPServer:
-    handler = type("Handler", (DevRequestHandler,), {"layout": layout})
+def make_server(layout: Layout, host: str, port: int, quiet: bool = False) -> ThreadingHTTPServer:
+    handler = type("Handler", (DevRequestHandler,), {"layout": layout, "quiet": quiet})
     return ThreadingHTTPServer((host, port), partial(handler, directory=str(layout.root)))
 
 
-def serve(layout: Layout, host: str, port: int) -> int:
+def serve(layout: Layout, host: str, port: int, quiet: bool = False) -> int:
     try:
         loopback = ipaddress.ip_address(host).is_loopback
     except ValueError:
@@ -620,7 +625,7 @@ def serve(layout: Layout, host: str, port: int) -> int:
             file=sys.stderr,
         )
     try:
-        server = make_server(layout, host, port)
+        server = make_server(layout, host, port, quiet)
     except OSError as exc:
         print(f"error: cannot listen on {host}:{port}: {exc}", file=sys.stderr)
         return 1
@@ -677,6 +682,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_serve = sub.add_parser("serve", help="run the local dev server")
     p_serve.add_argument("--host", default="127.0.0.1")
     p_serve.add_argument("--port", type=int, default=8000)
+    p_serve.add_argument("--quiet", action="store_true", help="log errors only, not every request")
     return parser
 
 
@@ -702,7 +708,7 @@ def main(argv: list[str] | None = None, layout: Layout | None = None) -> int:
         if args.command == "serve":
             if not 0 <= args.port <= 65535:
                 raise UsageError("--port must be between 0 and 65535")
-            return serve(layout, args.host, args.port)
+            return serve(layout, args.host, args.port, args.quiet)
     except UsageError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2

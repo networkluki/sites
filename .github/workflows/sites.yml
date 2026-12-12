@@ -28,7 +28,7 @@ jobs:
         run: python3 scripts/sites.py check
 
   smoke:
-    name: Browser smoke test
+    name: Browser tests
     needs: check
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -43,3 +43,5 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
       - run: npm run smoke
+      - name: Per-site end-to-end tests
+        run: npm run e2e

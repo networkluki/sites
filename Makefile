@@ -8,10 +8,10 @@ PORT   ?= 8000
 SITES := $(PYTHON) scripts/sites.py
 
 .DEFAULT_GOAL := help
-.PHONY: help new list build check serve unit smoke test
+.PHONY: help new list build check serve unit smoke e2e test
 
 help: ## Show this help
-	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  %-8s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+	@awk 'BEGIN {FS = ":.*## "} /^[a-z0-9-]+:.*## / {printf "  %-8s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
 new: ## Create a site: make new SLUG=my-site [TITLE="My site"] [TAGS=css,grid]
 	@test -n "$(SLUG)" || { echo "usage: make new SLUG=my-site [TITLE=\"My site\"] [TAGS=css,grid]" >&2; exit 2; }
@@ -35,4 +35,7 @@ unit: ## Unit tests for scripts/sites.py
 smoke: ## Browser smoke test: all pages, or one with SLUG=my-site (needs npm ci)
 	$(NODE) tests/smoke.mjs $(SLUG)
 
-test: unit check smoke ## Run everything
+e2e: ## Per-site end-to-end tests (sites/*/tests/*.spec.mjs), or one with SLUG=my-site
+	npx playwright test $(if $(SLUG),sites/$(SLUG)/)
+
+test: unit check smoke e2e ## Run everything
