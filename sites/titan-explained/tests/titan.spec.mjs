@@ -846,8 +846,20 @@ test.describe("phone", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Titan förklarad");
     for (const id of ["model", "implosion", "crack", "materials", "timeline", "investigations", "memory", "sources"]) {
       await page.locator(`#${id}`).scrollIntoViewIfNeeded();
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-      expect(overflow, id).toBeLessThanOrEqual(0);
+      // On failure, name the elements that stick out so the cause is visible in CI logs.
+      const { overflow, offenders } = await page.evaluate(() => {
+        const vw = document.documentElement.clientWidth;
+        const found = [];
+        for (const el of document.querySelectorAll("body *")) {
+          const r = el.getBoundingClientRect();
+          if (r.width > 0 && r.right > vw + 0.5) {
+            const name = `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ""}${el.classList.length ? `.${[...el.classList].join(".")}` : ""}`;
+            found.push(`${name} (right ${Math.round(r.right)}px, width ${Math.round(r.width)}px)`);
+          }
+        }
+        return { overflow: document.documentElement.scrollWidth - window.innerWidth, offenders: found.slice(0, 8) };
+      });
+      expect(overflow, `${id}: ${offenders.join("; ") || "no element found"}`).toBeLessThanOrEqual(0);
     }
     const canvas = await page.locator("#explore-canvas").boundingBox();
     expect(canvas.width).toBeLessThanOrEqual(360);
