@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="A first-person walk through an endless procedural labyrinth of yellowed wallpaper, damp carpet and buzzing fluorescent lights. Canvas raycaster, seeded infinite world.">
+  <title>Backrooms labyrinth</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body data-state="intro">
+  <header class="topbar">
+    <a class="back" href="../../">&larr; Dashboard</a>
+    <h1 class="title">Backrooms labyrinth</h1>
+    <div class="tools" role="group" aria-label="Game controls">
+      <button type="button" id="btn-pause" class="tool">Pause</button>
+      <button type="button" id="btn-map" class="tool" aria-pressed="false" aria-keyshortcuts="M">Minimap</button>
+      <button type="button" id="btn-hum" class="tool" aria-pressed="false">Hum off</button>
+      <button type="button" id="btn-seed" class="tool">New seed</button>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <canvas id="view" class="view" tabindex="-1" role="img" aria-label="First-person view of an endless maze of yellow wallpapered rooms lit by fluorescent ceiling panels"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <div class="hud" id="hud">
+      <dl class="readout">
+        <div><dt>Seed</dt><dd id="hud-seed">&ndash;</dd></div>
+        <div><dt>Position</dt><dd id="hud-pos">&ndash;</dd></div>
+        <div><dt>Walked</dt><dd id="hud-dist">0 m</dd></div>
+      </dl>
+    </div>
+
+    <canvas id="minimap" class="minimap" width="164" height="164" role="img" aria-label="Minimap of the surrounding rooms, north up; the arrow is you" hidden></canvas>
+
+    <div class="touch" id="touch" hidden>
+      <div class="stick" id="stick" aria-hidden="true"><span class="knob" id="knob"></span></div>
+      <p class="touch-hint">Drag on the right to look</p>
+    </div>
+
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+
+    <section class="overlay" id="overlay" aria-labelledby="overlay-title">
+      <div class="panel">
+        <h2 id="overlay-title">Step through the wall</h2>
+        <p class="intro" id="overlay-intro">Endless, empty rooms: yellowed wallpaper, damp carpet and the hum of fluorescent lights. The maze goes on forever and is built from the seed, so the same seed always gives the same place.</p>
+        <div class="actions">
+          <button type="button" id="btn-start" class="primary">Click to start</button>
+          <button type="button" id="btn-seed-2">New seed</button>
+        </div>
+        <p class="seed-line">Seed <code id="overlay-seed">&ndash;</code> &middot; <span class="muted">share a place with <code>#seed=&hellip;</code> in the URL</span></p>
+
+        <h3>Controls</h3>
+        <dl class="keys">
+          <div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows</dt><dd>Walk and strafe (arrows &larr; &rarr; turn)</dd></div>
+          <div><dt>Mouse</dt><dd>Look around (the pointer is captured; drag if it cannot be)</dd></div>
+          <div><dt><kbd>Shift</kbd></dt><dd>Run</dd></div>
+          <div><dt><kbd>M</kbd></dt><dd>Minimap</dd></div>
+          <div><dt><kbd>Esc</kbd></dt><dd>Pause</dd></div>
+          <div><dt>Touch</dt><dd>Stick on the left to move, drag on the right to look</dd></div>
+        </dl>
+
+        <h3>Settings</h3>
+        <div class="settings">
+          <label class="check"><input type="checkbox" id="opt-flicker"> Flickering lights</label>
+          <label class="range">Look sensitivity <input type="range" id="opt-sens" min="0.3" max="3" step="0.1" value="1"></label>
+        </div>
+        <p class="note">An original, fan-made take on internet folklore. Every texture is drawn in code and every room is generated from the seed. The hum is off until you switch it on.</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
