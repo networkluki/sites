@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="Scratch notes and a searchable snippet sheet, kept in this browser. Copy, edit, export and import.">
+  <title>Notes &amp; snippets</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="back" href="../../">&larr; Dashboard</a>
+  </header>
+
+  <main class="app">
+    <header class="app-head">
+      <h1>Notes &amp; snippets</h1>
+      <p class="lead">A scratch pad for temporary notes and a sheet of reusable snippets. Everything stays in this browser.</p>
+    </header>
+
+    <div class="notice" id="notice" role="alert" hidden>
+      <p id="notice-text"></p>
+      <button type="button" class="link" id="notice-close">Dismiss</button>
+    </div>
+
+    <div class="columns">
+      <section class="panel" aria-labelledby="notes-title">
+        <div class="panel-head">
+          <h2 id="notes-title">Scratch notes</h2>
+          <div class="actions">
+            <label class="inline">
+              <span>Keep</span>
+              <select id="notes-mode">
+                <option value="session">until this tab closes</option>
+                <option value="local">in this browser</option>
+              </select>
+            </label>
+            <button type="button" id="notes-copy">Copy</button>
+            <button type="button" class="danger" id="notes-clear">Clear</button>
+          </div>
+        </div>
+        <textarea id="notes" class="notes" maxlength="100000" aria-label="Scratch notes" placeholder="Type anything. It saves as you type."></textarea>
+        <p class="status" id="notes-status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="snippets-title">
+        <div class="panel-head">
+          <h2 id="snippets-title">Snippets</h2>
+          <div class="actions">
+            <button type="button" id="export">Export</button>
+            <label class="button">
+              Import
+              <input type="file" id="import" accept="application/json,.json" class="visually-hidden">
+            </label>
+          </div>
+        </div>
+
+        <form id="snippet-form" class="snippet-form" novalidate>
+          <div class="row">
+            <label class="field grow">
+              <span>Title</span>
+              <input id="snippet-title" maxlength="120" autocomplete="off" required>
+            </label>
+            <label class="field">
+              <span>Language</span>
+              <input id="snippet-lang" maxlength="24" list="langs" autocomplete="off" placeholder="bash">
+            </label>
+          </div>
+          <datalist id="langs">
+            <option value="bash"></option>
+            <option value="python"></option>
+            <option value="go"></option>
+            <option value="php"></option>
+            <option value="js"></option>
+            <option value="sql"></option>
+            <option value="apache"></option>
+            <option value="nftables"></option>
+            <option value="systemd"></option>
+            <option value="text"></option>
+          </datalist>
+          <label class="field">
+            <span>Content</span>
+            <textarea id="snippet-body" rows="6" maxlength="20000" spellcheck="false" required></textarea>
+          </label>
+          <p class="form-error" id="form-error" role="alert" hidden></p>
+          <div class="form-actions">
+            <button type="submit" class="primary" id="snippet-save">Save snippet</button>
+            <button type="button" id="snippet-cancel" hidden>Cancel edit</button>
+            <span class="hint">Ctrl+Enter saves</span>
+          </div>
+        </form>
+
+        <label class="search">
+          <span class="visually-hidden">Search snippets</span>
+          <input type="search" id="snippet-search" placeholder="Search title, language or content&hellip;" autocomplete="off">
+        </label>
+        <p class="status" id="snippet-count" aria-live="polite"></p>
+        <ul class="snippet-list" id="snippet-list"></ul>
+      </section>
+    </div>
+
+    <div class="toast" id="toast" role="status" hidden>
+      <span id="toast-text"></span>
+      <button type="button" class="link" id="toast-undo">Undo</button>
+    </div>
+
+    <p class="privacy">
+      Stored with the browser's localStorage and sessionStorage on this device only; nothing is sent anywhere.
+      Do not keep passwords or secrets here: any page served from the same origin can read this storage.
+    </p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "title": "Notes & snippets",
+  "description": "Scratch notes and a searchable snippet sheet, kept in this browser. Copy, edit, export and import.",
+  "status": "done",
+  "tags": [
+    "javascript",
+    "localstorage",
+    "productivity"
+  ],
+  "created": "2026-12-12"
+}
