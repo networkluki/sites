@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="Responsive photo grid with category filters and an accessible dialog lightbox: keyboard, swipe, deep links and a no-JS fallback. Demo images are generated procedurally.">
+  <meta name="color-scheme" content="light dark">
+  <title>Image gallery</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="back" href="../../">&larr; Dashboard</a>
+  </header>
+
+  <main class="gallery">
+    <header class="intro">
+      <h1>Image gallery</h1>
+      <p class="lead">Landscapes, night skies and abstract patterns, all drawn by a small Python script. Filter by theme, then open a picture for the large view.</p>
+    </header>
+
+    <div class="toolbar">
+      <div class="filters" id="filters" role="group" aria-label="Filter by category"></div>
+      <noscript><p class="nojs-note">Filters and the viewer need JavaScript. Each picture below still opens the large image.</p></noscript>
+    </div>
+
+    <p class="status" id="status" role="status"></p>
+
+    <div class="notice" id="notice" role="alert" hidden>
+      <p id="notice-text"></p>
+      <button type="button" id="retry">Try again</button>
+    </div>
+
+    <ul class="grid" id="grid" aria-label="Pictures"></ul>
+
+    <noscript>
+      <ul class="grid grid-static" aria-label="Pictures">
+        <!-- gallery:static:start -->
+        <li class="tile"><a class="thumb" href="img/alpine-dawn-large.webp"><img src="img/alpine-dawn-thumb.webp" width="480" height="320" alt="Six layers of jagged mountain ridges, pale pink in the distance and deep violet in front, with mist pooling between them and a small white sun rising in a peach-coloured sky." loading="lazy" decoding="async"></a></li>
+        <li class="tile"><a class="thumb" href="img/paper-waves-large.webp"><img src="img/paper-waves-thumb.webp" width="480" height="320" alt="Abstract stacked waves like layered paper cut-outs, shading from cream at the top through peach, coral and plum to deep navy at the bottom, each layer casting a soft shadow." loading="lazy" decoding="async"></a></li>
+        <li class="tile"><a class="thumb" href="img/island-sunset-large.webp"><img src="img/island-sunset-thumb.webp" width="480" height="320" alt="A sun setting into a calm sea, its glittering orange reflection running towards the viewer, with dark island silhouettes on both sides of the horizon under a violet and orange sky." loading="lazy" decoding="async"></a></li>
+        <li class="tile"><a class="thumb" href="img/dune-sunrise-large.webp"><img src="img/dune-sunrise-thumb.webp" width="480" height="320" alt="Rows of sand dunes with sharp crests under a hazy morning sky with a pale sun low on the left; the slopes facing the sun glow orange and the far sides fall into reddish shadow." loading="lazy" decoding="async"></a></li>
+        <li class="tile"><a class="thumb" href="img/aurora-lake-large.webp"><img src="img/aurora-lake-thumb.webp" width="480" height="320" alt="Streaks of green and violet aurora above a dark mountain ridge in a starry sky, mirrored in a still lake, with spruce silhouettes at both ends of the shore." loading="lazy" decoding="async"></a></li>
+        <li class="tile"><a class="thumb" href="img/violet-dusk-large.webp"><img src="img/violet-dusk-thumb.webp" width="320" height="480" alt="A tall view of layered mountain ridges in shades of magenta and purple under a dusk sky that turns from orange at the horizon to deep indigo, with a thin crescent moon and the first stars." loading="lazy" decoding="async"></a></li>
+        <li class="tile"><a class="thumb" href="img/bauhaus-tiles-large.webp"><img src="img/bauhaus-tiles-thumb.webp" width="480" height="480" alt="A six by six grid of square tiles in cream, mustard, terracotta, navy, teal and charcoal, each with one bold shape: quarter circles, half circles, rings, triangles or stripes." loading="lazy" decoding="async"></a></li>
+        <li class="tile"><a class="thumb" href="img/moonlit-bay-large.webp"><img src="img/moonlit-bay-thumb.webp" width="320" height="480" alt="A full moon above a dark bay framed by two headlands, a lit lighthouse on the right, and a silver path of moonlight shimmering across the water." loading="lazy" decoding="async"></a></li>
+        <li class="tile"><a class="thumb" href="img/dune-night-large.webp"><img src="img/dune-night-thumb.webp" width="320" height="480" alt="Three rows of blue-grey sand dunes at night under a bright full moon and a sky full of stars; the slopes facing the moon on the right are pale, the far sides lie in deep blue shadow." loading="lazy" decoding="async"></a></li>
+        <li class="tile"><a class="thumb" href="img/star-trails-large.webp"><img src="img/star-trails-thumb.webp" width="480" height="480" alt="Hundreds of curved star trails circling a point high in a deep blue sky above a dark hill with two spruce silhouettes and a small cabin with one warmly lit window." loading="lazy" decoding="async"></a></li>
+        <li class="tile"><a class="thumb" href="img/starry-peaks-large.webp"><img src="img/starry-peaks-thumb.webp" width="480" height="320" alt="A band of the Milky Way crossing a star-filled night sky diagonally above four layers of dark blue mountain silhouettes." loading="lazy" decoding="async"></a></li>
+        <li class="tile"><a class="thumb" href="img/low-poly-large.webp"><img src="img/low-poly-thumb.webp" width="480" height="320" alt="An abstract mosaic of irregular triangles shading diagonally from deep indigo in the top left through blue and teal to mint green and pale yellow in the bottom right." loading="lazy" decoding="async"></a></li>
+        <li class="tile"><a class="thumb" href="img/archipelago-large.webp"><img src="img/archipelago-thumb.webp" width="480" height="480" alt="Green and blue-grey islands receding into haze on a calm turquoise sea, faintly reflected in the water, under a blue sky with a few puffy white clouds." loading="lazy" decoding="async"></a></li>
+        <li class="tile"><a class="thumb" href="img/dune-noon-large.webp"><img src="img/dune-noon-thumb.webp" width="480" height="480" alt="Bright orange sand dunes at midday with sharp crests and dark rust-coloured shadows under a deep blue sky, fine wind ripples across the nearest dune." loading="lazy" decoding="async"></a></li>
+        <li class="tile"><a class="thumb" href="img/aurora-forest-large.webp"><img src="img/aurora-forest-thumb.webp" width="320" height="480" alt="Green and violet aurora rays rising high into a starry sky above a dense row of black spruce silhouettes and a snowy foreground." loading="lazy" decoding="async"></a></li>
+        <li class="tile"><a class="thumb" href="img/misty-valley-large.webp"><img src="img/misty-valley-thumb.webp" width="480" height="480" alt="Eight layers of blue-grey hills fading into pale mist under a soft morning sky, with a row of dark spruces along the nearest slope and a few birds in flight." loading="lazy" decoding="async"></a></li>
+        <li class="tile"><a class="thumb" href="img/retro-sun-large.webp"><img src="img/retro-sun-thumb.webp" width="320" height="480" alt="A retro-style striped sun fading from yellow to pink, setting behind a glowing magenta perspective grid on a dark purple plain under a starry violet sky." loading="lazy" decoding="async"></a></li>
+        <li class="tile"><a class="thumb" href="img/color-fields-large.webp"><img src="img/color-fields-thumb.webp" width="480" height="480" alt="Soft, blurred patches of coral, gold, violet, cyan, pink and blue blending into each other on a deep indigo background." loading="lazy" decoding="async"></a></li>
+        <!-- gallery:static:end -->
+      </ul>
+    </noscript>
+
+    <p class="credits">
+      All images are original and generated procedurally with Pillow by
+      <code>tools/generate_demo_images.py</code>; no photos were downloaded.
+      Use <code>tools/build_images.py</code> to add your own.
+    </p>
+  </main>
+
+  <dialog class="lightbox" id="lightbox" aria-label="Picture viewer">
+    <div class="lb-bar">
+      <p class="lb-counter"><span id="lb-counter" aria-hidden="true"></span></p>
+      <button type="button" class="lb-button lb-close" id="lb-close" aria-label="Close viewer" autofocus>
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="lb-stage" id="lb-stage">
+      <img class="lb-img" id="lb-img" alt="" decoding="async" draggable="false">
+      <button type="button" class="lb-button lb-nav lb-prev" id="lb-prev" aria-label="Previous picture">
+        <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button type="button" class="lb-button lb-nav lb-next" id="lb-next" aria-label="Next picture">
+        <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <p class="lb-caption" id="lb-caption"></p>
+    <p class="visually-hidden" id="lb-live" aria-live="polite" aria-atomic="true"></p>
+    <p class="lb-hint" aria-hidden="true">&larr; &rarr; to browse, Esc to close</p>
+  </dialog>
+</body>
+</html>
