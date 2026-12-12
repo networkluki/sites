@@ -836,6 +836,21 @@ test.describe("page", () => {
   });
 });
 
+test.describe("narrow phone", () => {
+  test.use({ locale: "sv-SE", viewport: { width: 320, height: 640 } });
+
+  test("controls shrink instead of overflowing at 320 px", async ({ page }) => {
+    await ready(page);
+    for (const id of ["model", "implosion", "crack", "materials"]) {
+      await page.locator(`#${id}`).scrollIntoViewIfNeeded();
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow, id).toBeLessThanOrEqual(0);
+    }
+    const speed = await page.locator("#speed").boundingBox();
+    expect(speed.x + speed.width).toBeLessThanOrEqual(320);
+  });
+});
+
 test.describe("phone", () => {
   test.use({ locale: "sv-SE", viewport: { width: 360, height: 740 } });
 

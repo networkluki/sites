@@ -341,8 +341,18 @@ input[type="range"] {
 
 .inline {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* A select is as wide as its longest option; let it shrink on narrow screens. */
+.inline select {
+  flex: 1 1 8rem;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .error {
