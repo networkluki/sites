@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="200" viewBox="0 0 480 200" role="img">
+  <title>A page of Markdown text next to its rendered preview</title>
+  <rect width="480" height="200" rx="14" fill="#eef2fb"/>
+  <rect x="24" y="24" width="200" height="152" rx="8" fill="#ffffff" stroke="#c7d0e2"/>
+  <text x="40" y="56" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" fill="#5b616e"># Title</text>
+  <text x="40" y="86" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13" fill="#5b616e">Some **bold** text</text>
+  <text x="40" y="112" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13" fill="#5b616e">- a list item</text>
+  <text x="40" y="138" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13" fill="#5b616e">- another one</text>
+  <path d="M236 100h24m-8-8 8 8-8 8" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="272" y="24" width="184" height="152" rx="8" fill="#ffffff" stroke="#c7d0e2"/>
+  <text x="288" y="58" font-family="system-ui, sans-serif" font-size="20" font-weight="700" fill="#17191e">Title</text>
+  <text x="288" y="86" font-family="system-ui, sans-serif" font-size="13" fill="#17191e">Some <tspan font-weight="700">bold</tspan> text</text>
+  <circle cx="292" cy="108" r="2.5" fill="#17191e"/>
+  <text x="300" y="112" font-family="system-ui, sans-serif" font-size="13" fill="#17191e">a list item</text>
+  <circle cx="292" cy="134" r="2.5" fill="#17191e"/>
+  <text x="300" y="138" font-family="system-ui, sans-serif" font-size="13" fill="#17191e">another one</text>
+</svg>

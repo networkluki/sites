@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="Split-view Markdown editor with a hand-written safe renderer, toolbar and shortcuts, autosave, import, and export to .md or standalone .html.">
+  <title>Markdown editor</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="back" href="../../">&larr; Dashboard</a>
+  </header>
+
+  <main class="app">
+    <header class="app-head">
+      <h1>Markdown editor</h1>
+      <p class="lead">Write Markdown on one side, see it rendered on the other. Saved in this browser as you type.</p>
+    </header>
+
+    <div class="notice" id="notice" role="alert" hidden>
+      <p id="notice-text"></p>
+      <button type="button" class="link" id="notice-close">Dismiss</button>
+    </div>
+
+    <div class="bar">
+      <div class="toolbar" id="toolbar" role="toolbar" aria-label="Formatting" aria-controls="source">
+        <button type="button" data-action="bold" aria-label="Bold" title="Bold (Ctrl+B)" aria-keyshortcuts="Control+B Meta+B"><strong>B</strong></button>
+        <button type="button" data-action="italic" aria-label="Italic" title="Italic (Ctrl+I)" aria-keyshortcuts="Control+I Meta+I"><em>I</em></button>
+        <button type="button" data-action="heading" aria-label="Heading" title="Heading (cycles # / ## / ###)">H</button>
+        <button type="button" data-action="link" title="Link (Ctrl+K)" aria-keyshortcuts="Control+K Meta+K">Link</button>
+        <button type="button" data-action="code" aria-label="Inline code" title="Inline code"><code>`code`</code></button>
+        <button type="button" data-action="codeblock" title="Code block">Code block</button>
+        <button type="button" data-action="list" title="Bulleted list">List</button>
+        <button type="button" data-action="quote" title="Quote">Quote</button>
+      </div>
+
+      <div class="file-actions">
+        <label class="button" title="Open a .md or .txt file (up to 1 MB)">
+          Import
+          <input type="file" id="import" accept=".md,.markdown,.txt,text/markdown,text/plain" class="visually-hidden">
+        </label>
+        <button type="button" id="export-md">Export .md</button>
+        <button type="button" id="export-html">Export .html</button>
+        <button type="button" id="load-sample">Sample</button>
+        <button type="button" class="danger" id="clear">Clear</button>
+      </div>
+    </div>
+
+    <div class="tabs" id="tabs" role="tablist" aria-label="View">
+      <button type="button" role="tab" id="tab-edit" aria-controls="pane-edit" aria-selected="true">Edit</button>
+      <button type="button" role="tab" id="tab-preview" aria-controls="pane-preview" aria-selected="false" tabindex="-1">Preview</button>
+    </div>
+
+    <div class="panes" id="panes" data-view="edit">
+      <section class="pane pane-edit" id="pane-edit" aria-labelledby="source-label">
+        <h2 class="pane-title" id="source-label">Markdown</h2>
+        <textarea id="source" class="source" spellcheck="true" maxlength="500000" aria-labelledby="source-label" aria-describedby="shortcut-hint"></textarea>
+      </section>
+      <section class="pane pane-preview" id="pane-preview" aria-labelledby="preview-label">
+        <h2 class="pane-title" id="preview-label">Preview</h2>
+        <article class="preview" id="preview" tabindex="0" aria-labelledby="preview-label"></article>
+      </section>
+    </div>
+
+    <footer class="status">
+      <p class="stats" id="stats">
+        <span id="stat-words"></span>
+        <span id="stat-chars"></span>
+        <span id="stat-reading" title="At an average silent reading rate of 238 words per minute (Brysbaert, 2019)"></span>
+      </p>
+      <p class="save-status" id="save-status"></p>
+    </footer>
+    <p class="hint" id="shortcut-hint">Shortcuts: Ctrl+B bold, Ctrl+I italic, Ctrl+K link (Cmd on a Mac).</p>
+
+    <div class="toast" id="toast" role="status" hidden>
+      <span id="toast-text"></span>
+      <button type="button" class="link" id="toast-undo">Undo</button>
+      <button type="button" class="link toast-close" id="toast-close" aria-label="Dismiss message">&times;</button>
+    </div>
+
+    <p class="privacy">
+      Your document is saved with the browser's localStorage on this device only; nothing is uploaded.
+      Reading time assumes 238 words per minute, the average silent reading rate for English non-fiction
+      found in a 2019 meta-analysis by Marc Brysbaert.
+    </p>
+  </main>
+</body>
+</html>

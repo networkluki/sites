@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="Tasks with due dates, priorities, filters, drag-and-drop and keyboard reordering, undo, and cross-tab sync, kept in this browser.">
+  <title>To-do app</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="back" href="../../">&larr; Dashboard</a>
+  </header>
+
+  <main class="app">
+    <header class="app-head">
+      <h1>To-do app</h1>
+      <p class="lead">Plan, prioritise and tick things off. Tasks stay in this browser and sync between open tabs.</p>
+    </header>
+
+    <div class="notice" id="notice" role="alert" hidden>
+      <p id="notice-text"></p>
+      <button type="button" class="link" id="notice-close">Dismiss</button>
+    </div>
+
+    <form id="add-form" class="add-form" novalidate>
+      <label class="field grow">
+        <span>New task</span>
+        <input id="new-title" maxlength="200" autocomplete="off" required placeholder="What needs doing?" aria-describedby="add-error">
+      </label>
+      <label class="field">
+        <span>Due date <span class="optional">(optional)</span></span>
+        <input type="date" id="new-due" min="1000-01-01" max="9999-12-31">
+      </label>
+      <label class="field">
+        <span>Priority</span>
+        <select id="new-priority">
+          <option value="low">Low</option>
+          <option value="normal" selected>Normal</option>
+          <option value="high">High</option>
+        </select>
+      </label>
+      <button type="submit" class="primary" id="add-button">Add task</button>
+      <p class="form-error" id="add-error" role="alert" hidden></p>
+    </form>
+
+    <section class="panel" aria-labelledby="list-title">
+      <div class="toolbar">
+        <h2 id="list-title" class="visually-hidden">Tasks</h2>
+        <nav class="filters" aria-label="Filter tasks">
+          <a href="#/" data-filter="all">All</a>
+          <a href="#/active" data-filter="active">Active</a>
+          <a href="#/done" data-filter="done">Done</a>
+        </nav>
+        <label class="inline">
+          <span>Sort</span>
+          <select id="sort">
+            <option value="manual">Manual order</option>
+            <option value="due">Due date</option>
+            <option value="priority">Priority</option>
+          </select>
+        </label>
+      </div>
+
+      <ul class="todo-list" id="todo-list" aria-labelledby="list-title" aria-describedby="reorder-hint"></ul>
+      <p class="empty" id="empty" hidden></p>
+
+      <div class="footer">
+        <p class="count" id="count" aria-live="polite"></p>
+        <div class="actions">
+          <button type="button" id="toggle-all">Mark all done</button>
+          <button type="button" class="danger" id="clear-done">Clear completed</button>
+        </div>
+      </div>
+      <p class="hint" id="reorder-hint">Double-click a title or press Edit to rename a task. Drag the handle, or press Alt+&uarr; / Alt+&darr; on a focused task, to reorder (manual order only).</p>
+    </section>
+
+    <p class="visually-hidden" id="announcer" aria-live="polite"></p>
+
+    <div class="toast" id="toast" role="status" hidden>
+      <span id="toast-text"></span>
+      <button type="button" class="link" id="toast-undo">Undo</button>
+      <button type="button" class="link toast-close" id="toast-close" aria-label="Dismiss message">&times;</button>
+    </div>
+
+    <p class="privacy">
+      Saved with the browser's localStorage on this device only; nothing is sent anywhere.
+    </p>
+  </main>
+</body>
+</html>
