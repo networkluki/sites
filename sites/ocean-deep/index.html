@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Scroll from the surface to the Challenger Deep: pressure, light, sea life, submarines and the risks at each depth, including the Titan implosion. Swedish and English.">
+  <title>Ocean Deep</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="back" href="../../">&larr; <span data-i18n="back">Dashboard</span></a>
+    <div class="controls">
+      <label class="control">
+        <span data-i18n="vesselLabel">Farkost</span>
+        <select id="vessel"></select>
+      </label>
+      <label class="control">
+        <span data-i18n="jumpLabel">Hoppa till</span>
+        <select id="jump"></select>
+      </label>
+      <div class="lang" role="group" aria-label="Språk / Language">
+        <button type="button" data-lang="sv" aria-pressed="true">SV</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="sky" id="top">
+    <div class="sky-inner">
+      <h1 data-i18n="title">Ocean Deep</h1>
+      <p class="intro" data-i18n="intro"></p>
+      <p class="hint" data-i18n="scrollHint"></p>
+      <noscript><p class="intro">This page needs JavaScript. / Sidan kräver JavaScript.</p></noscript>
+    </div>
+    <div class="waves" aria-hidden="true"></div>
+  </section>
+
+  <main class="ocean" id="ocean">
+    <div class="rays" aria-hidden="true"></div>
+    <div class="scale" id="scale" aria-hidden="true"></div>
+    <div class="life" id="life"></div>
+    <div class="markers" id="markers"></div>
+    <div class="seabed" aria-hidden="true"></div>
+  </main>
+
+  <section class="after" id="after">
+    <h2 data-i18n="sourcesTitle"></h2>
+    <p data-i18n="modelNote"></p>
+    <ul id="sources" class="sources"></ul>
+    <p class="back-top"><a href="#top" data-i18n="backToTop"></a></p>
+  </section>
+
+  <aside class="hud" id="hud" aria-labelledby="hud-title">
+    <h2 id="hud-title" class="visually-hidden" data-i18n="hudTitle"></h2>
+    <dl class="readings">
+      <div class="reading reading-depth"><dt data-i18n="depth"></dt><dd id="hud-depth"></dd></div>
+      <div class="reading"><dt data-i18n="pressure"></dt><dd id="hud-pressure"></dd></div>
+      <div class="reading"><dt data-i18n="load"></dt><dd id="hud-load"></dd></div>
+      <div class="reading"><dt data-i18n="temperature"></dt><dd id="hud-temp"></dd></div>
+      <div class="reading"><dt data-i18n="light"></dt><dd id="hud-light"></dd></div>
+      <div class="reading"><dt data-i18n="zone"></dt><dd id="hud-zone"></dd></div>
+    </dl>
+    <div class="hull" id="hull">
+      <div class="hull-head">
+        <span id="hull-name"></span>
+        <span class="hull-state" id="hull-state"></span>
+      </div>
+      <div class="hull-bar" role="meter" id="hull-meter" aria-valuemin="0" aria-valuemax="150" aria-valuenow="0">
+        <span id="hull-fill"></span>
+        <span class="hull-limit" aria-hidden="true"></span>
+      </div>
+      <p class="hull-caption" id="hull-caption"></p>
+    </div>
+  </aside>
+
+  <div class="vessel" id="vessel-sprite" aria-hidden="true">
+    <div class="vessel-art" id="vessel-art"></div>
+    <div class="debris" id="debris"></div>
+  </div>
+  <p class="vessel-msg" id="vessel-msg" role="status"></p>
+
+  <div class="snow" id="snow" aria-hidden="true"></div>
+  <div class="flash" id="flash" aria-hidden="true"></div>
+
+  <aside class="info" id="info" aria-labelledby="info-name" hidden>
+    <button type="button" class="info-close" id="info-close" data-i18n-label="close">&times;</button>
+    <h3 id="info-name"></h3>
+    <p class="info-depth" id="info-depth"></p>
+    <p id="info-fact"></p>
+  </aside>
+</body>
+</html>
