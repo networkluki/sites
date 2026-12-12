@@ -2,6 +2,34 @@
   "version": 1,
   "sites": [
     {
+      "slug": "backrooms",
+      "path": "sites/backrooms/",
+      "title": "Backrooms labyrinth",
+      "description": "A first-person walk through an endless procedural labyrinth of yellowed wallpaper, damp carpet and buzzing fluorescent lights. Canvas raycaster, seeded infinite world.",
+      "status": "done",
+      "tags": [
+        "javascript",
+        "canvas",
+        "raycasting",
+        "procedural"
+      ],
+      "created": "2026-12-12"
+    },
+    {
+      "slug": "digital-world",
+      "path": "sites/digital-world/",
+      "title": "Digital world 3D",
+      "description": "A first-person walk through a procedural neon data world: glowing grid, data towers, particle streams and a slow day-night cycle. Built with three.js.",
+      "status": "done",
+      "tags": [
+        "javascript",
+        "webgl",
+        "threejs",
+        "3d"
+      ],
+      "created": "2026-12-12"
+    },
+    {
       "slug": "hello-world",
       "path": "sites/hello-world/",
       "title": "Hello World",
@@ -10,6 +38,34 @@
       "tags": [
         "starter",
         "template"
+      ],
+      "created": "2026-12-12"
+    },
+    {
+      "slug": "image-gallery",
+      "path": "sites/image-gallery/",
+      "title": "Image gallery",
+      "description": "Responsive photo grid with category filters and an accessible dialog lightbox: keyboard, swipe, deep links and a no-JS fallback. Demo images are generated procedurally.",
+      "status": "done",
+      "tags": [
+        "javascript",
+        "images",
+        "accessibility",
+        "dialog"
+      ],
+      "created": "2026-12-12"
+    },
+    {
+      "slug": "markdown-editor",
+      "path": "sites/markdown-editor/",
+      "title": "Markdown editor",
+      "description": "Split-view Markdown editor with a hand-written safe renderer, toolbar and shortcuts, autosave, import, and export to .md or standalone .html.",
+      "status": "done",
+      "tags": [
+        "javascript",
+        "markdown",
+        "editor",
+        "security"
       ],
       "created": "2026-12-12"
     },
@@ -38,6 +94,75 @@
         "animation",
         "science",
         "i18n"
+      ],
+      "created": "2026-12-12"
+    },
+    {
+      "slug": "password-strength",
+      "path": "sites/password-strength/",
+      "title": "Password strength",
+      "description": "Local password strength estimate with pattern detection, crack-time scenarios, an optional k-anonymity breach check and a secure generator.",
+      "status": "done",
+      "tags": [
+        "javascript",
+        "security",
+        "passwords"
+      ],
+      "created": "2026-12-12"
+    },
+    {
+      "slug": "space-zoom",
+      "path": "sites/space-zoom/",
+      "title": "Zoom out to infinity",
+      "description": "A powers-of-ten zoom from Earth past the observable universe and on forever, with real, sourced milestones and imagined structure beyond what we can observe.",
+      "status": "done",
+      "tags": [
+        "javascript",
+        "canvas",
+        "space",
+        "science"
+      ],
+      "created": "2026-12-12"
+    },
+    {
+      "slug": "text-crypto",
+      "path": "sites/text-crypto/",
+      "title": "Encrypt & decrypt text",
+      "description": "Encrypt text with a passphrase in your browser (PBKDF2 + AES-256-GCM via Web Crypto), plus classic ciphers for learning.",
+      "status": "done",
+      "tags": [
+        "javascript",
+        "webcrypto",
+        "security",
+        "cryptography"
+      ],
+      "created": "2026-12-12"
+    },
+    {
+      "slug": "todo-app",
+      "path": "sites/todo-app/",
+      "title": "To-do app",
+      "description": "Tasks with due dates, priorities, filters, drag-and-drop and keyboard reordering, undo, and cross-tab sync, kept in this browser.",
+      "status": "done",
+      "tags": [
+        "javascript",
+        "localstorage",
+        "forms",
+        "accessibility"
+      ],
+      "created": "2026-12-12"
+    },
+    {
+      "slug": "weather",
+      "path": "sites/weather/",
+      "title": "Weather",
+      "description": "Search a place or use your location for current conditions, the next 24 hours and a 7-day forecast from the free Open-Meteo API, with charts drawn in SVG.",
+      "status": "done",
+      "tags": [
+        "javascript",
+        "api",
+        "fetch",
+        "svg"
       ],
       "created": "2026-12-12"
     }
