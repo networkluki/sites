@@ -438,6 +438,39 @@ test.describe("page", () => {
     expect(consoleErrors).toEqual([]);
   });
 
+  test("typing a new query discards a pending search and its results", async ({ page }) => {
+    let releaseLisbon;
+    const lisbonHeld = new Promise((resolve) => {
+      releaseLisbon = resolve;
+    });
+    let markStarted;
+    const lisbonStarted = new Promise((resolve) => {
+      markStarted = resolve;
+    });
+    await mockApis(page, {
+      search: async (url, route) => {
+        if (url.searchParams.get("name") !== "Lisbon") return geocodingResponse([PLACES.porto]);
+        markStarted();
+        await lisbonHeld;
+        // The page may already have aborted this request; that is the point.
+        await route
+          .fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(geocodingResponse([PLACES.lisbon])) })
+          .catch(() => {});
+        return "handled";
+      },
+    });
+    await page.goto(URL_PATH);
+    const box = page.getByRole("combobox", { name: "Search a place" });
+    await box.fill("Lisbon");
+    await lisbonStarted;
+    await box.fill("Porto");
+    releaseLisbon();
+    await page.waitForTimeout(150); // a stale response would be on screen now, before Porto's debounce ends
+    expect(await page.getByRole("option", { name: /Lisbon/ }).count()).toBe(0);
+    await expect(page.getByRole("option", { name: /Porto/ })).toHaveCount(1);
+    expect(await page.getByRole("option", { name: /Lisbon/ }).count()).toBe(0);
+  });
+
   test("the results list works with the keyboard", async ({ page }) => {
     await mockApis(page, { search: () => geocodingResponse([PLACES.springfieldIl, PLACES.springfieldMo, PLACES.springfieldMa]) });
     await page.goto(URL_PATH);

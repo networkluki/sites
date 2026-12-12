@@ -232,11 +232,13 @@ async function runSearch(rawQuery) {
 
 els.input.addEventListener("input", () => {
   clearTimeout(debounceTimer);
+  // Any edit makes a pending search and the listed results stale: drop them now,
+  // not when the next debounced search starts.
+  searchController?.abort();
+  searchController = null;
+  closeResults();
   const value = els.input.value;
   if (!normalizeQuery(value)) {
-    searchController?.abort();
-    searchController = null;
-    closeResults();
     setStatus("");
     return;
   }

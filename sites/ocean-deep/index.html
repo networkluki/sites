@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <meta name="description" content="Scroll from the surface to the Challenger Deep: pressure, light, sea life, submarines and the risks at each depth, including the Titan implosion. Swedish and English.">
+  <meta name="description" content="Scroll from the surface to the Challenger Deep: pressure, light, sea life, submarines and the risks at each depth, including the Titan implosion, with a depth rail, Boyle&#39;s law demos, a dive clock, optional sound and a quiz. Swedish and English.">
   <title>Ocean Deep</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
@@ -22,6 +22,14 @@
         <span data-i18n="jumpLabel">Hoppa till</span>
         <select id="jump"></select>
       </label>
+      <button type="button" class="sound-toggle" id="sound-toggle" aria-pressed="false">
+        <svg class="sound-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>
+          <path class="waves-on" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path class="waves-off" d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span class="sound-text" data-i18n="soundLabel">Ljud</span>
+      </button>
       <div class="lang" role="group" aria-label="Språk / Language">
         <button type="button" data-lang="sv" aria-pressed="true">SV</button>
         <button type="button" data-lang="en" aria-pressed="false">EN</button>
@@ -34,6 +42,7 @@
       <h1 data-i18n="title">Ocean Deep</h1>
       <p class="intro" data-i18n="intro"></p>
       <p class="hint" data-i18n="scrollHint"></p>
+      <p class="sky-links"><a href="#quiz" data-i18n="quizLink"></a></p>
       <noscript><p class="intro">This page needs JavaScript. / Sidan kräver JavaScript.</p></noscript>
     </div>
     <div class="waves" aria-hidden="true"></div>
@@ -48,6 +57,11 @@
   </main>
 
   <section class="after" id="after">
+    <section class="quiz" id="quiz" aria-labelledby="quiz-title">
+      <h2 id="quiz-title" data-i18n="quizTitle"></h2>
+      <p data-i18n="quizIntro"></p>
+      <div id="quiz-body"></div>
+    </section>
     <h2 data-i18n="sourcesTitle"></h2>
     <p data-i18n="modelNote"></p>
     <ul id="sources" class="sources"></ul>
@@ -64,6 +78,13 @@
       <div class="reading"><dt data-i18n="light"></dt><dd id="hud-light"></dd></div>
       <div class="reading"><dt data-i18n="zone"></dt><dd id="hud-zone"></dd></div>
     </dl>
+    <div class="colours">
+      <div class="colours-head">
+        <h3 class="colours-title" id="colours-title" data-i18n="coloursTitle"></h3>
+        <button type="button" class="info-btn" id="colours-info" data-i18n-label="coloursInfo">i</button>
+      </div>
+      <ul class="swatches" id="swatches" aria-labelledby="colours-title"></ul>
+    </div>
     <div class="hull" id="hull">
       <div class="hull-head">
         <span id="hull-name"></span>
@@ -75,7 +96,85 @@
       </div>
       <p class="hull-caption" id="hull-caption"></p>
     </div>
+    <div class="lab">
+      <button type="button" class="lab-toggle" id="lab-toggle" aria-expanded="true" aria-controls="lab-body">
+        <span data-i18n="labTitle"></span>
+      </button>
+      <div class="lab-body" id="lab-body">
+        <div class="tabs" role="tablist" aria-labelledby="lab-toggle">
+          <button type="button" role="tab" class="tab" id="tab-pressure" aria-controls="panel-pressure" aria-selected="true" data-i18n="tabPressure"></button>
+          <button type="button" role="tab" class="tab" id="tab-clock" aria-controls="panel-clock" aria-selected="false" tabindex="-1" data-i18n="tabClock"></button>
+          <button type="button" role="tab" class="tab" id="tab-sound" aria-controls="panel-sound" aria-selected="false" tabindex="-1" data-i18n="tabSound"></button>
+        </div>
+        <div class="tab-panel" role="tabpanel" id="panel-pressure" aria-labelledby="tab-pressure">
+          <div class="demos">
+            <figure class="demo" id="demo-balloon">
+              <div class="demo-art" id="balloon-art"></div>
+              <figcaption>
+                <span data-i18n="balloonLabel"></span>
+                <output id="balloon-volume"></output>
+                <span class="demo-note" data-i18n="balloonNote"></span>
+              </figcaption>
+            </figure>
+            <figure class="demo" id="demo-cup">
+              <div class="demo-art" id="cup-art"></div>
+              <figcaption>
+                <span data-i18n="cupLabel"></span>
+                <span class="demo-note" data-i18n="cupNote"></span>
+              </figcaption>
+            </figure>
+          </div>
+          <button type="button" class="text-btn" id="pressure-info" data-i18n="pressureInfo"></button>
+        </div>
+        <div class="tab-panel" role="tabpanel" id="panel-clock" aria-labelledby="tab-clock" hidden>
+          <label class="field">
+            <span data-i18n="rateLabel"></span>
+            <select id="dive-rate"></select>
+          </label>
+          <label class="field" id="custom-rate-field" hidden>
+            <span data-i18n="customRateLabel"></span>
+            <input type="range" id="custom-rate" min="5" max="100" step="1" value="40">
+            <output id="custom-rate-value" for="custom-rate"></output>
+          </label>
+          <dl class="clock">
+            <div><dt data-i18n="clockHere"></dt><dd id="clock-here"></dd></div>
+            <div><dt data-i18n="clockLeft"></dt><dd id="clock-left"></dd></div>
+            <div><dt data-i18n="clockTotal"></dt><dd id="clock-total"></dd></div>
+          </dl>
+          <p class="note" id="rate-note"></p>
+        </div>
+        <div class="tab-panel" role="tabpanel" id="panel-sound" aria-labelledby="tab-sound" hidden>
+          <p class="note" data-i18n="soundIntro"></p>
+          <label class="field">
+            <span data-i18n="volumeLabel"></span>
+            <input type="range" id="volume" min="0" max="100" step="5" value="50">
+          </label>
+          <ul class="sound-list" id="sound-list"></ul>
+          <p class="note" id="sound-status" role="status"></p>
+        </div>
+      </div>
+    </div>
   </aside>
+
+  <nav class="rail" id="rail" aria-labelledby="rail-title" data-expanded="false">
+    <button type="button" class="rail-toggle" id="rail-toggle" aria-expanded="false" aria-controls="rail-panel">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="rail-title" id="rail-title" data-i18n="railTitle">Djupprofil</span>
+    </button>
+    <div class="rail-panel" id="rail-panel">
+      <div class="rail-track" id="rail-track">
+        <div class="rail-zones" id="rail-zones" aria-hidden="true"></div>
+        <div class="rail-you" id="rail-you" aria-hidden="true"></div>
+        <ol class="rail-marks" id="rail-marks"></ol>
+      </div>
+      <div class="rail-foot">
+        <p class="rail-you-label" id="rail-you-label"></p>
+        <p class="rail-scale" data-i18n="railScale"></p>
+        <p class="rail-link"><a class="titan-link" href="../titan-explained/" data-i18n="titanLink">Titan förklarad: 3D, tryck och implosion</a></p>
+        <p class="rail-link"><a href="#quiz" data-i18n="quizLink"></a></p>
+      </div>
+    </div>
+  </nav>
 
   <div class="vessel" id="vessel-sprite" aria-hidden="true">
     <div class="vessel-art" id="vessel-art"></div>

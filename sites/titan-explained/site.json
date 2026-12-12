@@ -1,0 +1,13 @@
+{
+  "title": "Titan explained",
+  "description": "A factual, respectful explainer of the OceanGate Titan submersible and its 2023 implosion: 3D model, idealised pressure and implosion physics, a viewport-crack simulator, timeline, findings of the three investigations and sources. Swedish and English.",
+  "status": "done",
+  "tags": [
+    "javascript",
+    "webgl",
+    "threejs",
+    "science",
+    "i18n"
+  ],
+  "created": "2026-12-12"
+}

@@ -38,9 +38,76 @@ export const UI = {
     backToTop: "Tillbaka till ytan ↑",
     close: "Stäng",
     infoDepth: (from, to) => `Lever på ungefär ${from}–${to}`,
-    kinds: { zone: "Zon", fact: "Fakta", risk: "Risk", life: "Liv", vessel: "Farkost", event: "Händelse" },
+    kinds: { zone: "Zon", fact: "Fakta", risk: "Risk", life: "Liv", vessel: "Farkost", event: "Händelse", place: "Plats" },
     visualisation: "Visualisering",
     surface: "Ytan",
+    // Depth rail
+    railTitle: "Djupprofil",
+    railScale: "Verklig skala: 0–10 935 m",
+    railYou: (depth) => `Du är på ${depth}`,
+    titanLink: "Titan förklarad: 3D, tryck och implosion",
+    quizLink: "Testa dig själv i quizet",
+    // Colour strip
+    coloursTitle: "Färger i solljuset",
+    coloursInfo: "Om färgerna",
+    colourNames: { red: "Röd", orange: "Orange", yellow: "Gul", green: "Grön", blue: "Blå", violet: "Violett" },
+    colourStates: { visible: "syns", fading: "bleknar", gone: "borta" },
+    colourUncertain: "osäkert",
+    // Lab panel
+    labTitle: "Experiment",
+    tabPressure: "Tryck",
+    tabClock: "Dykklocka",
+    tabSound: "Ljud",
+    balloonLabel: "Ballong (1 L vid ytan)",
+    balloonNote: "Boyles lag",
+    cupLabel: "Frigolitmugg",
+    cupNote: "Illustrativ",
+    pressureInfo: "Om ballongen och muggen",
+    litres: (v) => `${v} L`,
+    millilitres: (v) => `${v} ml`,
+    rateLabel: "Fart nedåt",
+    rates: {
+      alvin: "Forskningsubåt, typiskt (Alvin)",
+      titan: "Titan (uppskattning)",
+      trieste: "Trieste 1960 (uppskattning)",
+      custom: "Egen fart",
+    },
+    customRateLabel: "Egen fart",
+    perMinute: (rate) => `${rate} m/min`,
+    clockHere: "Tid hit",
+    clockLeft: "Kvar till botten",
+    clockTotal: "Hela vägen ner",
+    duration: (h, m) => (h > 0 ? `${h} tim ${m} min` : `${m} min`),
+    rateNotes: {
+      alvin: "WHOI: Alvin tar sig i snitt ner med cirka 40 m/min – ungefär 25 minuter per 1 000 meter.",
+      titan: "Uppskattning: Titan var på cirka 3 340 meter ungefär 1 timme och 45 minuter efter att nedstigningen började. Det blir i snitt cirka 32 m/min.",
+      trieste: "Uppskattning: Trieste behövde nästan fem timmar ner till cirka 10 916 meter, alltså i snitt cirka 37 m/min.",
+      custom: "Välj en egen fart mellan 5 och 100 m/min.",
+    },
+    soundLabel: "Ljud",
+    volumeLabel: "Volym",
+    soundIntro: "Ljudet skapas i webbläsaren medan du dyker. Det är avstängt från början och tystnar när du byter flik.",
+    soundItems: [
+      "Ett mjukt brus som blir mörkare ju djupare du kommer.",
+      "Ekolodspip i midnattszonen (1 000–4 000 m).",
+      "Knakningar när skrovet belastas.",
+      "En dov duns när skrovet ger vika – ingen hög smäll.",
+    ],
+    soundOffHint: "Slå på ljudet med knappen Ljud i menyraden.",
+    soundUnsupported: "Din webbläsare kan inte spela upp ljudet.",
+    // Quiz
+    quizTitle: "Quiz: hur väl känner du djuphavet?",
+    quizIntro: "Tio frågor om sådant som står på sidan. Välj ett svar och tryck på Rätta.",
+    quizProgress: (n, total) => `Fråga ${n} av ${total}`,
+    quizAnswer: "Rätta",
+    quizNext: "Nästa fråga",
+    quizFinish: "Visa resultatet",
+    quizCorrect: "Rätt!",
+    quizWrong: (answer) => `Fel. Rätt svar: ${answer}.`,
+    quizPick: "Välj ett svar först.",
+    quizScore: (score, total) => `Du fick ${score} av ${total} rätt.`,
+    quizRestart: "Gör om quizet",
+    quizShow: (depth) => `Visa på sidan (${depth})`,
   },
   en: {
     back: "Dashboard",
@@ -76,9 +143,76 @@ export const UI = {
     backToTop: "Back to the surface ↑",
     close: "Close",
     infoDepth: (from, to) => `Lives at about ${from}–${to}`,
-    kinds: { zone: "Zone", fact: "Fact", risk: "Risk", life: "Life", vessel: "Vessel", event: "Event" },
+    kinds: { zone: "Zone", fact: "Fact", risk: "Risk", life: "Life", vessel: "Vessel", event: "Event", place: "Place" },
     visualisation: "Visualisation",
     surface: "Surface",
+    // Depth rail
+    railTitle: "Depth profile",
+    railScale: "True scale: 0–10,935 m",
+    railYou: (depth) => `You are at ${depth}`,
+    titanLink: "Titan explained: 3D, pressure and the implosion",
+    quizLink: "Test yourself in the quiz",
+    // Colour strip
+    coloursTitle: "Colours in the sunlight",
+    coloursInfo: "About the colours",
+    colourNames: { red: "Red", orange: "Orange", yellow: "Yellow", green: "Green", blue: "Blue", violet: "Violet" },
+    colourStates: { visible: "visible", fading: "fading", gone: "gone" },
+    colourUncertain: "uncertain",
+    // Lab panel
+    labTitle: "Experiments",
+    tabPressure: "Pressure",
+    tabClock: "Dive clock",
+    tabSound: "Sound",
+    balloonLabel: "Balloon (1 L at the surface)",
+    balloonNote: "Boyle's law",
+    cupLabel: "Foam cup",
+    cupNote: "Illustrative",
+    pressureInfo: "About the balloon and the cup",
+    litres: (v) => `${v} L`,
+    millilitres: (v) => `${v} ml`,
+    rateLabel: "Descent rate",
+    rates: {
+      alvin: "Research submersible, typical (Alvin)",
+      titan: "Titan (estimate)",
+      trieste: "Trieste 1960 (estimate)",
+      custom: "Custom rate",
+    },
+    customRateLabel: "Custom rate",
+    perMinute: (rate) => `${rate} m/min`,
+    clockHere: "Time to here",
+    clockLeft: "Left to the bottom",
+    clockTotal: "All the way down",
+    duration: (h, m) => (h > 0 ? `${h} h ${m} min` : `${m} min`),
+    rateNotes: {
+      alvin: "WHOI: Alvin descends at an average of about 40 m/min – roughly 25 minutes per 1,000 m.",
+      titan: "Estimate: Titan was at about 3,340 m roughly 1 hour 45 minutes after its descent began, an average of about 32 m/min.",
+      trieste: "Estimate: Trieste took nearly five hours to descend to about 10,916 m, an average of about 37 m/min.",
+      custom: "Choose your own rate between 5 and 100 m/min.",
+    },
+    soundLabel: "Sound",
+    volumeLabel: "Volume",
+    soundIntro: "The sound is generated in your browser as you dive. It starts switched off and goes quiet when you switch tabs.",
+    soundItems: [
+      "A soft drone that grows darker the deeper you go.",
+      "Sonar pings in the midnight zone (1,000–4,000 m).",
+      "Creaks while the hull is under strain.",
+      "A muted, low thump when the hull fails – no loud bang.",
+    ],
+    soundOffHint: "Turn sound on with the Sound button in the top bar.",
+    soundUnsupported: "Your browser cannot play the sound.",
+    // Quiz
+    quizTitle: "Quiz: how well do you know the deep?",
+    quizIntro: "Ten questions about things on this page. Pick an answer and press Answer.",
+    quizProgress: (n, total) => `Question ${n} of ${total}`,
+    quizAnswer: "Answer",
+    quizNext: "Next question",
+    quizFinish: "See your score",
+    quizCorrect: "Correct!",
+    quizWrong: (answer) => `Not quite. The answer is: ${answer}.`,
+    quizPick: "Pick an answer first.",
+    quizScore: (score, total) => `You got ${score} out of ${total} right.`,
+    quizRestart: "Try again",
+    quizShow: (depth) => `Show on the page (${depth})`,
   },
 };
 
@@ -131,6 +265,30 @@ export const ZONES_TEXT = {
     en: {
       name: "Hadal zone",
       text: "The deep-sea trenches, named after Hades, the Greek god of the underworld. Only a handful of vessels have ever carried people here.",
+    },
+  },
+};
+
+// Longer explanations for the lab panel, shown in the info box.
+export const LAB_INFO = {
+  colours: {
+    sv: {
+      title: "Därför försvinner färgerna",
+      text: "Vatten sväljer solljusets färger olika snabbt. Rött försvinner först, sedan orange, gult och grönt, medan blått når djupast (NOAA, NASA). Rött ljus når inte ner till 100 meter, under 200 meter finns sällan något betydande solljus och under 1 000 meter inget alls. Källorna är oense om violett, så den rutan är markerad som osäker. Hur fort rutorna bleknar mellan de djupen är en illustration, inte en mätning.",
+    },
+    en: {
+      title: "Why the colours disappear",
+      text: "Water swallows the colours of sunlight at different rates. Red goes first, then orange, yellow and green, while blue reaches deepest (NOAA, NASA). Red light does not reach 100 m, below 200 m there is rarely any significant sunlight, and below 1,000 m there is none. Sources disagree about violet, so that swatch is marked as uncertain. How quickly the swatches fade between those depths is an illustration, not a measurement.",
+    },
+  },
+  pressure: {
+    sv: {
+      title: "Ballongen och muggen",
+      text: "Ballongen följer Boyles lag: vid samma temperatur trycks en gas ihop i samma takt som trycket ökar, så dubbelt tryck ger halva volymen. På 10 meter är trycket ungefär 2 bar och ballongen rymmer en halv liter, vid Titanic (cirka 383 bar) bara ett par milliliter. Muggen är en illustration: frigolit är fullt av små luftbubblor, och trycket pressar ut luften så att muggen krymper jämnt utan att gå sönder (NOAA). Den förblir liten när den kommer upp igen, och hur mycket den krymper beror på materialet.",
+    },
+    en: {
+      title: "The balloon and the cup",
+      text: "The balloon follows Boyle's law: at constant temperature a gas is squeezed in step with the pressure, so double the pressure means half the volume. At 10 m the pressure is about 2 bar and the balloon holds half a litre; at the Titanic (about 383 bar) only a couple of millilitres. The cup is an illustration: foam is full of tiny air pockets, and the pressure pushes the air out, so the cup shrinks evenly without crumbling (NOAA). It stays small when it comes back up, and how much it shrinks depends on the material.",
     },
   },
 };
@@ -300,10 +458,26 @@ export const MARKERS = [
     depth: 108,
     kind: "event",
     jump: true,
+    rail: { sv: "Kursk", en: "Kursk" },
     title: { sv: "108 m: Kursk (2000)", en: "108 m: Kursk (2000)" },
     body: {
       sv: ["Den ryska atomubåten Kursk sjönk i Barents hav den 12 augusti 2000 efter explosioner ombord. Den låg på bara 108 meters djup, ändå omkom alla 118 ombord. Djupet i sig var inte det avgörande – explosionerna förstörde stora delar av ubåten."],
       en: ["The Russian nuclear submarine Kursk sank in the Barents Sea on 12 August 2000 after explosions on board. It lay at only 108 m, yet all 118 aboard died. Depth was not the decisive factor – the explosions destroyed much of the submarine."],
+    },
+  },
+  {
+    depth: 150,
+    kind: "fact",
+    title: { sv: "Termoklinen: här blir vattnet kallt", en: "The thermocline: where the water turns cold" },
+    body: {
+      sv: [
+        "Under det omblandade ytvattnet sjunker temperaturen snabbt med djupet. Det här övergångsskiktet kallas termoklin och skiljer det varma ytvattnet från det kalla djupvattnet nedanför.",
+        "Hur djupt termoklinen ligger och hur skarp den är skiftar mellan årstider och år. I tropikerna finns den nästan alltid, på tempererade breddgrader varierar den och ligger ofta djupast på sommaren, och i polarhaven är den grund eller saknas helt.",
+      ],
+      en: [
+        "Below the mixed surface layer, the temperature drops quickly with depth. This transition layer is called the thermocline, and it separates the warm surface water from the cold deep water beneath.",
+        "How deep the thermocline lies and how sharp it is changes from season to season and year to year. It is semi-permanent in the tropics, variable in temperate regions (often deepest in summer), and shallow or absent in the polar seas.",
+      ],
     },
   },
   {
@@ -352,9 +526,25 @@ export const MARKERS = [
     },
   },
   {
+    depth: 600,
+    kind: "fact",
+    title: { sv: "≈100–1 500 m: syreminimumzonen", en: "≈100–1,500 m: the oxygen minimum zone" },
+    body: {
+      sv: [
+        "I stora delar av världshaven finns ett skikt med mycket lite syre, någonstans mellan 100 och 1 500 meters djup. Där används syret upp snabbare än det hinner ersättas, och skiktet kan finnas kvar länge eftersom vattnet blandas så lite.",
+        "Få djur klarar sig här. Vampyrbläckfisken är ett undantag: den lever på 600–900 meter, mitt i syreminimumzonen där rovdjuren är få, och fångar havssnö i stället för att jaga.",
+      ],
+      en: [
+        "Large parts of the world ocean have a layer with very little oxygen, somewhere between 100 and 1,500 m deep. Oxygen is used up faster than it is replaced, and the layer can persist for a long time because the water mixes so little.",
+        "Few animals can cope here. The vampire squid is an exception: it lives at 600–900 m, right in the oxygen minimum zone where predators are few, and catches marine snow instead of hunting.",
+      ],
+    },
+  },
+  {
     depth: 730,
     kind: "event",
     jump: true,
+    rail: { sv: "Thresher", en: "Thresher" },
     title: { sv: "≈730 m: Thresher går förlorad (1963)", en: "≈730 m: Thresher is lost (1963)" },
     body: {
       sv: [
@@ -414,6 +604,25 @@ export const MARKERS = [
     },
   },
   {
+    depth: 2100,
+    kind: "place",
+    jump: true,
+    rail: { sv: "Heta källor", en: "Hot vents" },
+    title: { sv: "≈2 100 m: heta källor på havsbotten", en: "≈2,100 m: hot springs on the seafloor" },
+    body: {
+      sv: [
+        "Längs de mittoceaniska ryggarna strömmar vatten som värmts upp av magma ut ur havsbotten. De flesta hydrotermiska källor ligger på i snitt cirka 2 100 meters djup, och vattnet kan bli uppemot 400 °C. Det kokar ändå inte, eftersom trycket är så högt.",
+        "Källorna upptäcktes 1977, när forskningsubåten Alvin dök vid Galápagosriften på ungefär 2 500 meters djup. Runt dem fanns ett myller av liv som ingen hade väntat sig – bland annat jätterörmaskar som kan bli nästan 1,5 meter långa på mindre än två år.",
+        "Vuxna rörmaskar saknar både mun och tarm. De lever i stället på bakterier i kroppen som gör mat av kemiska ämnen i källvattnet. Det kallas kemosyntes: liv som inte bygger på solljus.",
+      ],
+      en: [
+        "Along the mid-ocean ridges, water heated by magma flows out of the seafloor. Most hydrothermal vents lie at an average depth of about 2,100 m, and the water can reach about 400 °C. Even so, it does not boil, because the pressure is so high.",
+        "Vents were discovered in 1977, when the submersible Alvin dived on the Galápagos Rift at about 2,500 m. Around them was a profusion of life nobody had expected – including giant tube worms that can grow almost 1.5 m long in less than two years.",
+        "Adult tube worms have no mouth and no gut. Instead they live on bacteria inside their bodies that make food from chemicals in the vent water. This is called chemosynthesis: life that does not depend on sunlight.",
+      ],
+    },
+  },
+  {
     depth: 2560,
     kind: "event",
     title: { sv: "2 560 m: Threshers vrak", en: "2,560 m: Thresher's wreck" },
@@ -432,21 +641,42 @@ export const MARKERS = [
     },
   },
   {
+    depth: 3238,
+    kind: "place",
+    jump: true,
+    title: { sv: "3 238 m: en död val blir ett skafferi", en: "3,238 m: a whale fall" },
+    body: {
+      sv: [
+        "När en val dör sjunker kroppen ofta till botten. Där blir den mat åt djuphavets djur, och skelettet kan hålla liv i ett helt samhälle i år till årtionden – både som fast yta att sitta på och som källa till ämnen som bakterier lever på.",
+        "Benätande maskar av släktet Osedax – latin för ”benslukare” – borrar in sig i benen med rotliknande utskott, och i honornas rör bor små dvärghannar. Stora flockar av sjögrisar samlas också vid valkadaver. År 2019 hittade forskare ett valkadaver på 3 238 meters djup (10 623 fot) vid Davidson Seamount utanför Kalifornien.",
+      ],
+      en: [
+        "When a whale dies, its body often sinks to the bottom. There it feeds deep-sea animals, and the skeleton can support a whole community for years to decades – both as a hard surface to live on and as a source of compounds that bacteria live on.",
+        "Bone-eating worms of the genus Osedax – Latin for “bone devourer” – bore into the bones with root-like structures, and tiny dwarf males live inside the females' tubes. Large groups of sea pigs also gather at whale carcasses. In 2019 researchers found a whale fall 3,238 m (10,623 ft) down near Davidson Seamount off California.",
+      ],
+    },
+  },
+  {
     depth: 3350,
     kind: "event",
     jump: true,
     id: "titan",
+    rail: { sv: "Titan", en: "Titan" },
+    link: {
+      href: "../titan-explained/",
+      text: { sv: "Titan förklarad: 3D, tryck och implosion", en: "Titan explained: 3D, pressure and the implosion" },
+    },
     title: { sv: "≈3 350 m: Titan imploderar (2023)", en: "≈3,350 m: Titan implodes (2023)" },
     body: {
       sv: [
-        "Den 18 juni 2023 dök OceanGates farkost Titan mot Titanics vrak med fem personer ombord. Ungefär en och en halv timme in i dyket, runt klockan 10.47 lokal tid, bröts kontakten. Det sista meddelandet från farkosten var ”Dropped two wts” – två barlastvikter hade släppts.",
+        "Den 18 juni 2023 dök OceanGates farkost Titan mot Titanics vrak med fem personer ombord. Ungefär en timme och 45 minuter in i nedstigningen, runt klockan 10.47 lokal tid, bröts kontakten. Det sista meddelandet från farkosten var ”Dropped two wts” – två barlastvikter hade släppts.",
         "På cirka 3 350 meters djup, ungefär 500 meter över botten, gav skrovet vika. Trycket var runt 340 bar, alltså mer än 3 400 ton mot varje kvadratmeter. Farkosten imploderade på en bråkdel av en sekund. Alla fem omkom.",
         "Skrovet var en cirka 13 centimeter tjock cylinder av kolfiberkomposit med limmade titanringar och fastbultade titankupoler i ändarna. Kolfiberkomposit kan få dolda skador när lagren släpper från varandra (delaminering), och sådana skador är svåra att upptäcka.",
         "Tre utredningar – amerikanska kustbevakningens haverikommission (augusti 2025), NTSB (oktober 2025) och kanadensiska TSB (juni 2026) – kom fram till att kolfiberskrovet gav vika och att OceanGates konstruktion, tester och tillsyn var otillräckliga. Kustbevakningen kallade olyckan förebyggbar. Enligt NTSB skadades skrovet troligen redan under tidigare dyk, med delaminering efter dyk 80, vilket ledde till att det bucklade under dyk 88. Titan var aldrig certifierad av något oberoende klassningssällskap.",
         "Fyra dagar senare hittades vrakdelar på havsbotten, några hundra meter från Titanics för.",
       ],
       en: [
-        "On 18 June 2023 OceanGate's submersible Titan dived towards the Titanic wreck with five people aboard. About an hour and a half into the dive, at around 10:47 local time, contact was lost. Its last message was “Dropped two wts” – two ballast weights had been released.",
+        "On 18 June 2023 OceanGate's submersible Titan dived towards the Titanic wreck with five people aboard. About 1 hour 45 minutes into the descent, at around 10:47 local time, contact was lost. Its last message was “Dropped two wts” – two ballast weights had been released.",
         "At about 3,350 m, roughly 500 m above the seafloor, the hull failed. The pressure was around 340 bar, more than 3,400 tonnes on every square metre. The vessel imploded in a fraction of a second. All five people died.",
         "The hull was a carbon-fibre composite cylinder about 13 cm thick, with titanium rings glued on and titanium domes bolted to the ends. Carbon-fibre composite can suffer hidden damage when its layers separate (delamination), and such damage is hard to detect.",
         "Three investigations – the US Coast Guard's Marine Board (August 2025), the NTSB (October 2025) and Canada's TSB (June 2026) – concluded that the carbon-fibre hull failed and that OceanGate's design, testing and oversight were inadequate. The Coast Guard called the disaster preventable. According to the NTSB, the hull was probably damaged on earlier dives, delaminating after dive 80, which led to it buckling on dive 88. Titan was never certified by an independent classification society.",
@@ -458,6 +688,7 @@ export const MARKERS = [
     depth: 3800,
     kind: "event",
     jump: true,
+    rail: { sv: "Titanic", en: "Titanic" },
     title: { sv: "3 800 m: Titanic", en: "3,800 m: Titanic" },
     body: {
       sv: ["RMS Titanic sjönk 1912 och vilar på cirka 3 800 meters djup (12 500 fot) i Nordatlanten. Trycket här är runt 380 bar. Vraket hittades 1985."],
@@ -474,9 +705,25 @@ export const MARKERS = [
     },
   },
   {
+    depth: 4500,
+    kind: "life",
+    title: { sv: "Havssnö: maten som faller uppifrån", en: "Marine snow: food falling from above" },
+    body: {
+      sv: [
+        "Det vita som virvlar förbi – ända från skymningszonen och hela vägen hit – är havssnö: flingor av döda djur och växter, avföring, sand, sot och annat stoft som sjunker från ytvattnet. Flingorna växer och sjunker fortare på vägen ner, men en del faller i veckor innan de når botten.",
+        "Här på de abyssala slätterna, och i det mörka djupet över dem, är havssnön den viktigaste maten för många djur. De silar den ur vattnet eller letar upp den på botten.",
+      ],
+      en: [
+        "The white specks drifting past – all the way from the twilight zone down to here – are marine snow: flakes of dead animals and plants, faecal matter, sand, soot and other dust sinking from the surface waters. The flakes grow and sink faster on the way down, yet some fall for weeks before they reach the bottom.",
+        "Here on the abyssal plains, and in the dark water above them, marine snow is the main food for many animals. They filter it from the water or scavenge it from the seabed.",
+      ],
+    },
+  },
+  {
     depth: 6500,
     kind: "vessel",
     jump: true,
+    rail: { sv: "Alvin, maxdjup", en: "Alvin limit" },
     title: { sv: "6 500 m: Alvin och Shinkai 6500", en: "6,500 m: Alvin and Shinkai 6500" },
     body: {
       sv: ["Den amerikanska forskningsubåten Alvin är certifierad för 6 500 meter sedan 2022, och japanska Shinkai 6500 har samma maxdjup. Besättningen sitter i en sfär av titan – en sfär fördelar trycket jämnt över hela ytan."],
@@ -496,6 +743,7 @@ export const MARKERS = [
     depth: 8336,
     kind: "life",
     jump: true,
+    rail: { sv: "Djupaste fisken", en: "Deepest fish" },
     title: { sv: "8 336 m: djupaste fisken som filmats", en: "8,336 m: the deepest fish ever filmed" },
     body: {
       sv: ["En ung snigelfisk filmades på 8 336 meter i Izu–Ogasawaragraven 2022. Forskare tror att gränsen för fiskar ligger runt 8 200–8 400 meter, eftersom deras celler inte klarar högre tryck."],
@@ -506,6 +754,7 @@ export const MARKERS = [
     depth: 10935,
     kind: "vessel",
     jump: true,
+    rail: { sv: "Challengerdjupet", en: "Challenger Deep" },
     title: { sv: "10 935 m: Challengerdjupet", en: "10,935 m: the Challenger Deep" },
     body: {
       sv: [
@@ -720,6 +969,210 @@ export const CREATURES = [
     },
     range: [6000, 10935],
   },
+  // New definitions go last so the seeded positions of the ones above stay the same.
+  {
+    id: "vampire",
+    art: "vampire",
+    from: 610,
+    to: 890,
+    count: 3,
+    width: 64,
+    drift: true,
+    name: { sv: "Vampyrbläckfisk", en: "Vampire squid" },
+    fact: {
+      sv: "Lever på 600–900 meter, mitt i syreminimumzonen där det finns få rovdjur. Den jagar inte, utan fångar havssnö med två långa trådar.",
+      en: "Lives at 600–900 m, right in the oxygen minimum zone where there are few predators. Instead of hunting, it catches marine snow with two long filaments.",
+    },
+    range: [600, 900],
+  },
+  {
+    id: "barreleye",
+    art: "barreleye",
+    from: 620,
+    to: 765,
+    count: 2,
+    width: 64,
+    name: { sv: "Barreleye (fisken med genomskinligt huvud)", en: "Barreleye" },
+    fact: {
+      sv: "Har ett genomskinligt, vätskefyllt huvud. De rörformade ögonen kan vridas, så att fisken kan spana rakt uppåt efter byten eller titta framåt när den äter. Påträffad på ungefär 600–800 meter.",
+      en: "Has a transparent, fluid-filled head. Its tubular eyes can rotate, so it can look straight up for prey or forward while it eats. Found at about 600–800 m.",
+    },
+    range: [600, 800],
+  },
+  {
+    id: "seapig",
+    art: "seapig",
+    from: 1100,
+    to: 5900,
+    count: 4,
+    width: 56,
+    drift: true,
+    name: { sv: "Sjögris (sjögurka)", en: "Sea pig" },
+    fact: {
+      sv: "En sjögurka som går på havsbotten på långa rörfötter och letar mat i slammet. Stora flockar samlas vid valkadaver. Lever på 1 000–6 000 meter.",
+      en: "A sea cucumber that walks across the seafloor on long tube feet, picking food out of the mud. Large groups gather at whale falls. Lives at 1,000–6,000 m.",
+    },
+    range: [1000, 6000],
+  },
+  {
+    id: "vent",
+    art: "vent",
+    from: 2140,
+    to: 2160,
+    count: 1,
+    width: 120,
+    still: true,
+    name: { sv: "Het källa med jätterörmaskar", en: "Hot vent with giant tube worms" },
+    fact: {
+      sv: "Jätterörmaskar kan bli nästan 1,5 meter långa på mindre än två år. Som vuxna saknar de mun och tarm och får sin mat av bakterier i kroppen. Källvattnet kan bli uppemot 400 °C, men där maskarna sitter har det blandats med iskallt djuphavsvatten.",
+      en: "Giant tube worms can grow almost 1.5 m long in less than two years. As adults they have no mouth or gut and get their food from bacteria inside their bodies. Vent water can reach about 400 °C, but where the worms live it has mixed with near-freezing deep water.",
+    },
+    depthNote: { sv: "Hydrotermiska källor: i snitt cirka 2 100 m", en: "Hydrothermal vents: about 2,100 m on average" },
+    range: [2100, 2100],
+  },
+  {
+    id: "whalefall",
+    art: "whalefall",
+    from: 3230,
+    to: 3246,
+    count: 1,
+    width: 170,
+    still: true,
+    name: { sv: "Valkadaver", en: "Whale fall" },
+    fact: {
+      sv: "Ett valskelett kan ge mat och skydd åt ett helt samhälle av djur i år till årtionden. Benätande Osedax-maskar och flockar av sjögrisar samlas här.",
+      en: "A whale skeleton can feed and shelter a whole community of animals for years to decades. Bone-eating Osedax worms and herds of sea pigs gather here.",
+    },
+    depthNote: { sv: "Detta fynd: 3 238 m (2019)", en: "This find: 3,238 m (2019)" },
+    range: [3238, 3238],
+  },
+];
+
+// Quiz: every question points (ref) at the marker whose text backs the answer, and
+// fact is a phrase that must appear in that marker's text (checked by the tests).
+export const QUIZ = [
+  {
+    ref: 10,
+    fact: { sv: "fördubblats", en: "doubled" },
+    q: { sv: "På vilket djup har trycket fördubblats jämfört med ytan?", en: "At what depth has the pressure doubled compared with the surface?" },
+    options: { sv: ["1 m", "10 m", "100 m", "1 000 m"], en: ["1 m", "10 m", "100 m", "1,000 m"] },
+    answer: 1,
+    explain: {
+      sv: "Varje tiotal meter havsvatten lägger till ungefär en atmosfär. På 10 meter trycker luften och vattnet tillsammans med ungefär 2 bar.",
+      en: "Every ten metres of seawater adds about one atmosphere, so at 10 m the air and the water together press with about 2 bar.",
+    },
+  },
+  {
+    ref: 200,
+    fact: { sv: "Rött ljus försvinner först", en: "Red light disappears first" },
+    q: { sv: "Vilken färg i solljuset försvinner först när du dyker?", en: "Which colour of sunlight disappears first as you dive?" },
+    options: { sv: ["Blå", "Grön", "Röd", "Gul"], en: ["Blue", "Green", "Red", "Yellow"] },
+    answer: 2,
+    explain: {
+      sv: "Vattnet sväljer rött ljus först, sedan gult. Blått når djupast – se färgrutorna i instrumentpanelen.",
+      en: "Water absorbs red light first, then yellow. Blue reaches deepest – see the colour swatches in the instrument panel.",
+    },
+  },
+  {
+    ref: 10,
+    fact: { sv: "halva volymen", en: "half its volume" },
+    q: { sv: "En ballong rymmer 1 liter vid ytan. Hur mycket rymmer den på 10 meters djup?", en: "A balloon holds 1 litre at the surface. How much does it hold at 10 m?" },
+    options: {
+      sv: ["2 liter", "1 liter", "Ungefär en halv liter", "Ungefär en tiondels liter"],
+      en: ["2 litres", "1 litre", "About half a litre", "About a tenth of a litre"],
+    },
+    answer: 2,
+    explain: {
+      sv: "Boyles lag: dubbelt tryck ger halva volymen. Ballongen under fliken Tryck visar det på varje djup.",
+      en: "Boyle's law: double the pressure, half the volume. The balloon on the Pressure tab shows it at every depth.",
+    },
+  },
+  {
+    ref: 108,
+    fact: { sv: "108 m", en: "108 m" },
+    q: { sv: "Hur djupt låg ubåten Kursk när alla 118 ombord omkom?", en: "How deep was the submarine Kursk lying when all 118 aboard died?" },
+    options: { sv: ["108 m", "730 m", "2 560 m", "3 800 m"], en: ["108 m", "730 m", "2,560 m", "3,800 m"] },
+    answer: 0,
+    explain: {
+      sv: "Kursk låg på bara 108 meter. Det var explosionerna ombord, inte djupet, som var avgörande.",
+      en: "Kursk lay at only 108 m. The explosions on board, not the depth, were decisive.",
+    },
+  },
+  {
+    ref: 3350,
+    fact: { sv: "3 350", en: "3,350" },
+    q: { sv: "Ungefär på vilket djup imploderade Titan?", en: "At about what depth did Titan implode?" },
+    options: { sv: ["1 200 m", "3 350 m", "3 800 m", "10 935 m"], en: ["1,200 m", "3,350 m", "3,800 m", "10,935 m"] },
+    answer: 1,
+    explain: {
+      sv: "Kontakten bröts på cirka 3 350 meter, ungefär 500 meter ovanför Titanic. Trycket var runt 340 bar.",
+      en: "Contact was lost at about 3,350 m, roughly 500 m above the Titanic. The pressure was around 340 bar.",
+    },
+  },
+  {
+    ref: 3800,
+    fact: { sv: "3 800", en: "3,800" },
+    q: { sv: "Hur djupt ligger Titanics vrak?", en: "How deep is the Titanic wreck?" },
+    options: { sv: ["380 m", "1 000 m", "3 800 m", "6 500 m"], en: ["380 m", "1,000 m", "3,800 m", "6,500 m"] },
+    answer: 2,
+    explain: {
+      sv: "Titanic vilar på cirka 3 800 meter i Nordatlanten, där trycket är runt 380 bar.",
+      en: "The Titanic rests at about 3,800 m in the North Atlantic, where the pressure is around 380 bar.",
+    },
+  },
+  {
+    ref: 600,
+    fact: { sv: "havssnö", en: "marine snow" },
+    q: { sv: "Vad äter vampyrbläckfisken?", en: "What does the vampire squid eat?" },
+    options: {
+      sv: ["Blod", "Fiskar som den jagar", "Havssnö", "Bakterier från heta källor"],
+      en: ["Blood", "Fish that it hunts", "Marine snow", "Bacteria from hot vents"],
+    },
+    answer: 2,
+    explain: {
+      sv: "Trots namnet fångar den havssnö – flingor av dött material – med två långa trådar, i syreminimumzonen där rovdjuren är få.",
+      en: "Despite its name, it catches marine snow – flakes of dead material – with two long filaments, in the oxygen minimum zone where predators are few.",
+    },
+  },
+  {
+    ref: 2100,
+    fact: { sv: "bakterier", en: "bacteria" },
+    q: { sv: "Hur får vuxna jätterörmaskar sin mat?", en: "How do adult giant tube worms get their food?" },
+    options: {
+      sv: ["De silar vattnet genom munnen", "Från bakterier som lever i kroppen", "De äter andra maskar", "Genom fotosyntes"],
+      en: ["They filter water through their mouth", "From bacteria living inside them", "They eat other worms", "By photosynthesis"],
+    },
+    answer: 1,
+    explain: {
+      sv: "De vuxna maskarna saknar mun och tarm. Bakterier i kroppen gör mat av kemiska ämnen i källvattnet (kemosyntes).",
+      en: "Adult worms have no mouth or gut. Bacteria inside them make food from chemicals in the vent water (chemosynthesis).",
+    },
+  },
+  {
+    ref: 8336,
+    fact: { sv: "8 336", en: "8,336" },
+    q: { sv: "På vilket djup har den djupaste fisken filmats?", en: "At what depth was the deepest fish ever filmed?" },
+    options: { sv: ["2 992 m", "6 957 m", "8 336 m", "10 935 m"], en: ["2,992 m", "6,957 m", "8,336 m", "10,935 m"] },
+    answer: 2,
+    explain: {
+      sv: "En ung snigelfisk filmades på 8 336 meter 2022. Fiskar klarar troligen inte mycket djupare än så.",
+      en: "A young snailfish was filmed at 8,336 m in 2022. Fish probably cannot live much deeper than that.",
+    },
+  },
+  {
+    ref: 3238,
+    fact: { sv: "årtionden", en: "decades" },
+    q: { sv: "Hur länge kan ett valskelett ge mat och skydd åt djur på botten?", en: "How long can a whale skeleton support animals on the seafloor?" },
+    options: {
+      sv: ["Några dagar", "Några veckor", "År till årtionden", "Bara tills köttet är uppätet"],
+      en: ["A few days", "A few weeks", "Years to decades", "Only until the flesh is gone"],
+    },
+    answer: 2,
+    explain: {
+      sv: "Skelettet blir både en fast yta att leva på och en källa till ämnen som bakterier lever på – i år till årtionden.",
+      en: "The skeleton becomes both a hard surface to live on and a source of compounds that bacteria live on – for years to decades.",
+    },
+  },
 ];
 
 export const SOURCES = [
@@ -743,4 +1196,25 @@ export const SOURCES = [
   { label: "Smithsonian Ocean – Giant squid", url: "https://ocean.si.edu/ocean-life/invertebrates/giant-squid" },
   { label: "MBARI – Deep-sea anglerfish", url: "https://www.mbari.org/animal/deep-sea-anglerfish/" },
   { label: "NIWA – Great white sharks dive deep", url: "https://niwa.co.nz/water-atmosphere/water-atmosphere-1-july-2010/sharks-dive-deep" },
+  { label: "TSB Canada – M23A0169: contact lost about 1 h 45 min into the descent", url: "https://www.tsb.gc.ca/eng/enquetes-investigations/marine/2023/m23a0169/m23a0169.html" },
+  { label: "WHOI – Alvin capabilities (average descent ~40 m/min)", url: "https://ndsf.whoi.edu/alvin/capabilities/" },
+  { label: "US Office of Naval Research – Trieste's nearly five-hour descent", url: "https://www.onr.navy.mil/media-center/news-releases/lucky-day-navy-celebrates-60th-anniversary-deepest-ocean-dive" },
+  { label: "NOAA Ocean Exploration – Why are so many deep-sea animals red?", url: "https://oceanexplorer.noaa.gov/facts/red-color.html" },
+  { label: "NASA Ocean Color – Blue, bluer, bluest ocean", url: "https://oceancolor.gsfc.nasa.gov/outreach/ocsciencefocus/BlueBluerBluestOcean.pdf" },
+  { label: "WHOI – Why is the ocean blue?", url: "https://www.whoi.edu/ocean-learning-hub/ocean-facts/why-is-the-ocean-blue/" },
+  { label: "NOAA Ocean Exploration – Shrinking foam cups under pressure", url: "https://oceanexplorer.noaa.gov/okeanos/explorations/ex1705/logs/may1/welcome.html" },
+  { label: "NOAA Ocean Service – What is a thermocline?", url: "https://oceanservice.noaa.gov/facts/thermocline.html" },
+  { label: "NOAA Ocean Service – What is marine snow?", url: "https://oceanservice.noaa.gov/facts/marinesnow.html" },
+  { label: "NOAA Ocean Exploration – Oxygen minimum zones", url: "https://oceanexplorer.noaa.gov/facts/omz.html" },
+  { label: "NOAA Ocean Service – Hydrothermal vents", url: "https://oceanservice.noaa.gov/facts/vents.html" },
+  { label: "NOAA – Hydrothermal vents education guide (average depth, temperature)", url: "https://repository.library.noaa.gov/view/noaa/36061" },
+  { label: "NOAA Ocean Today – Life on a vent (giant tube worms)", url: "https://oceantoday.noaa.gov/lifeonavent/" },
+  { label: "WHOI – 1977: the discovery of hydrothermal vents", url: "https://www.whoi.edu/feature/history-hydrothermal-vents/discovery/1977.html" },
+  { label: "NOAA Ocean Service – What is a whale fall?", url: "https://oceanservice.noaa.gov/facts/whale-fall.html" },
+  { label: "Rouse et al. 2004 – Osedax, bone-eating worms", url: "https://doi.org/10.1126/science.1098650" },
+  { label: "MBARI – Vampire squid", url: "https://www.mbari.org/animal/vampire-squid/" },
+  { label: "Hoving & Robison 2012 – Vampire squid: detritivores in the oxygen minimum zone", url: "https://doi.org/10.1098/rspb.2012.1357" },
+  { label: "MBARI Deep-Sea Guide – Barreleye (Macropinna microstoma)", url: "https://dsg.mbari.org/dsg/view/concept/Macropinna%20microstoma" },
+  { label: "Johnsen & Haddock 2022 – Macropinna", url: "https://doi.org/10.1016/j.cub.2022.02.020" },
+  { label: "MBARI – Sea pig", url: "https://www.mbari.org/animal/sea-pig/" },
 ];

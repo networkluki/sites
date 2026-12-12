@@ -14,13 +14,19 @@ import {
   waterColour,
   yToDepth,
 } from "./depth.js";
-import { CREATURES, LANGS, MARKERS, SOURCES, UI, VESSELS, ZONES_TEXT } from "./content.js";
+import { CREATURES, LAB_INFO, LANGS, MARKERS, SOURCES, UI, VESSELS, ZONES_TEXT } from "./content.js";
 import { CREATURE_ART, VESSEL_ART, debrisArt } from "./art.js";
+import { el } from "./dom.js";
+import { createRail } from "./rail.js";
+import { createLab } from "./lab-ui.js";
+import { createQuizUI } from "./quiz-ui.js";
+import { OceanSound } from "./sound.js";
 
 // Shared origin with the other sites: prefix storage keys with the slug.
 const NS = "sites.ocean-deep";
 const KEY_LANG = `${NS}.lang`;
 const KEY_VESSEL = `${NS}.vessel`;
+const KEY_VOLUME = `${NS}.volume`;
 const BOTTOM_PAD = 520; // px of seabed below MAX_DEPTH
 const RESET_MARGIN = 60; // m above the loss depth before the simulation resets
 const MARKER_GAP = 18; // px between stacked info cards
@@ -33,6 +39,7 @@ const els = {
   life: $("life"),
   markers: $("markers"),
   sources: $("sources"),
+  after: $("after"),
   vesselSelect: $("vessel"),
   jump: $("jump"),
   langButtons: [...document.querySelectorAll("[data-lang]")],
@@ -59,6 +66,11 @@ const els = {
   infoDepth: $("info-depth"),
   infoFact: $("info-fact"),
   infoClose: $("info-close"),
+  soundToggle: $("sound-toggle"),
+  volume: $("volume"),
+  soundStatus: $("sound-status"),
+  coloursInfo: $("colours-info"),
+  pressureInfo: $("pressure-info"),
 };
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -70,9 +82,11 @@ const state = {
   status: null,
   lost: false,
   oceanTop: 0,
+  afterTop: Infinity,
   frame: 0,
   messageKey: "",
   resetAt: -Infinity,
+  info: null, // what the info box shows: { creature } or { lab }
 };
 
 // --- helpers ----------------------------------------------------------------
@@ -109,21 +123,6 @@ function fmt(value, digits = 0) {
 
 function metres(value) {
   return `${fmt(value)} m`;
-}
-
-function el(tag, props = {}, children = []) {
-  const node = document.createElement(tag);
-  for (const [key, value] of Object.entries(props)) {
-    if (value === undefined || value === null || value === false) continue;
-    if (key === "text") node.textContent = value;
-    else if (key === "className") node.className = value;
-    else if (key === "dataset") Object.assign(node.dataset, value);
-    // setProperty also handles custom properties (--x), which assignment silently drops.
-    else if (key === "style") for (const [prop, v] of Object.entries(value)) node.style.setProperty(prop, v);
-    else node.setAttribute(key, value === true ? "" : String(value));
-  }
-  node.append(...children);
-  return node;
 }
 
 // Deterministic pseudo-random numbers so creatures keep their places across re-renders.
@@ -206,6 +205,7 @@ function renderMarkers() {
       el("p", { className: "marker-kind", text: `${ui().kinds[marker.kind]} · ${metres(marker.depth)}` }),
       el("h3", { text: tr(marker.title) }),
       ...tr(marker.body).map((p) => el("p", { text: p })),
+      ...(marker.link ? [el("p", { className: "marker-link" }, [el("a", { href: marker.link.href, text: tr(marker.link.text) })])] : []),
     ]),
   }));
   // Zone headings first at equal depth, then by depth: this is also the reading order.
@@ -229,18 +229,20 @@ function layoutMarkers() {
 
 // Each creature is a stationary full-width row (observed for visibility) holding
 // an animated button. Observing the row, not the swimmer, keeps a creature that
-// swims out sideways from being paused off-screen for good.
+// swims out sideways from being paused off-screen for good. Places such as the
+// hydrothermal vent are "still": they keep their spot and do not swim.
 function renderCreatures() {
   const items = [];
   CREATURES.forEach((def, defIndex) => {
     const rand = mulberry32(1000 + defIndex * 97);
     for (let i = 0; i < def.count; i += 1) {
       const depth = def.from + rand() * (def.to - def.from);
-      const leftward = rand() < 0.5;
+      const leftward = rand() < 0.5 && !def.still;
       const duration = (def.drift ? 14 : 18) + rand() * (def.drift ? 10 : 22);
-      const size = def.width * (0.75 + rand() * 0.5);
+      const size = def.still ? def.width : def.width * (0.75 + rand() * 0.5);
+      const kind = def.still ? " still" : def.drift ? " drift" : "";
       const row = el("div", {
-        className: `creature c-${def.id}${leftward ? " leftward" : ""}${def.drift ? " drift" : ""}`,
+        className: `creature c-${def.id}${leftward ? " leftward" : ""}${kind}`,
         dataset: { creature: def.id },
         style: { top: `${depthToY(depth)}px` },
       });
@@ -252,7 +254,7 @@ function renderCreatures() {
           "--dur": `${duration.toFixed(1)}s`,
           "--delay": `${(-rand() * duration).toFixed(1)}s`,
           "--size": `${size.toFixed(0)}px`,
-          "--x": `${(4 + rand() * 82).toFixed(1)}%`,
+          "--x": `${(def.still ? 40 + rand() * 3 : 4 + rand() * 82).toFixed(1)}%`,
         },
       });
       const art = CREATURE_ART[def.art];
@@ -319,6 +321,11 @@ function renderVesselArt() {
   els.sprite.dataset.vessel = state.vessel.id;
 }
 
+function renderSoundState() {
+  els.soundToggle.setAttribute("aria-pressed", String(sound.enabled));
+  els.soundStatus.textContent = !sound.supported ? ui().soundUnsupported : sound.enabled ? "" : ui().soundOffHint;
+}
+
 function renderAll() {
   renderTexts();
   renderVesselOptions();
@@ -326,6 +333,10 @@ function renderAll() {
   renderScale();
   renderMarkers();
   renderSources();
+  rail.render();
+  lab.render();
+  quizUI.render();
+  renderSoundState();
   state.messageKey = "";
   update(true);
 }
@@ -334,6 +345,15 @@ function renderAll() {
 
 function measure() {
   state.oceanTop = els.ocean.getBoundingClientRect().top + window.scrollY;
+  state.afterTop = els.after.getBoundingClientRect().top + window.scrollY;
+}
+
+// Which layer the middle of the screen is in. Uses cached positions only, so it is cheap
+// enough for every scroll frame and never forces a layout.
+function updateLayers() {
+  const centre = window.scrollY + window.innerHeight / 2;
+  document.body.classList.toggle("underwater", centre > state.oceanTop);
+  document.body.classList.toggle("after-dive", centre > state.afterTop);
 }
 
 function currentDepth() {
@@ -436,17 +456,21 @@ function updateScene(depth) {
   document.body.style.setProperty("--water", `rgb(${r} ${g} ${b})`);
   document.body.style.setProperty("--sun", lightFraction(depth).toFixed(3));
   document.body.style.setProperty("--snow", Math.min(0.8, Math.max(0, (depth - 150) / 600)).toFixed(2));
-  document.body.classList.toggle("underwater", window.scrollY + window.innerHeight / 2 > state.oceanTop);
 }
 
 function update(force = false) {
   state.frame = 0;
+  updateLayers();
   const depth = currentDepth();
   if (!force && Math.abs(depth - state.depth) < 0.05) return;
   state.depth = depth;
   updateHud(depth);
   updateVessel(depth);
   updateScene(depth);
+  rail.update(depth);
+  lab.update(depth);
+  sound.setDepth(depth);
+  sound.setStatus(state.status);
 }
 
 function scheduleUpdate() {
@@ -458,39 +482,88 @@ function scrollToDepth(depth, smooth = true) {
   window.scrollTo({ top: Math.max(0, top), behavior: smooth && !reducedMotion.matches ? "smooth" : "auto" });
 }
 
+function jumpTo(depth) {
+  const d = Math.round(clampDepth(depth));
+  history.replaceState(null, "", `#depth=${d}`);
+  scrollToDepth(d);
+}
+
 function depthFromHash() {
   const match = /^#depth=(\d{1,5})$/.exec(window.location.hash);
   return match ? clampDepth(Number(match[1])) : null;
 }
 
-// --- creature info ------------------------------------------------------------
+// --- info box -------------------------------------------------------------------
 
 function showInfo(id) {
   const def = CREATURES.find((c) => c.id === id);
   if (!def) return;
   els.infoName.textContent = tr(def.name);
-  els.infoDepth.textContent = ui().infoDepth(fmt(def.range[0]), metres(def.range[1]));
+  els.infoDepth.textContent = def.depthNote ? tr(def.depthNote) : ui().infoDepth(fmt(def.range[0]), metres(def.range[1]));
+  els.infoDepth.hidden = false;
   els.infoFact.textContent = tr(def.fact);
   els.info.hidden = false;
   els.info.dataset.creature = id;
+  state.info = { creature: id };
+}
+
+function showLabInfo(key) {
+  const text = tr(LAB_INFO[key]);
+  if (!text) return;
+  els.infoName.textContent = text.title;
+  els.infoDepth.textContent = "";
+  els.infoDepth.hidden = true;
+  els.infoFact.textContent = text.text;
+  els.info.hidden = false;
+  delete els.info.dataset.creature;
+  state.info = { lab: key };
 }
 
 function hideInfo() {
   els.info.hidden = true;
+  state.info = null;
 }
+
+// --- modules that need the helpers above ----------------------------------------
+
+const context = { ui, tr, fmt, metres, jump: jumpTo };
+const rail = createRail(context);
+const lab = createLab(context, {
+  get: (key) => storageGet(`${NS}.${key}`),
+  set: (key, value) => storageSet(`${NS}.${key}`, value),
+});
+const quizUI = createQuizUI(context);
+// Created now, but the AudioContext itself only exists once the reader turns sound on.
+const sound = new OceanSound({ AudioContext: window.AudioContext ?? window.webkitAudioContext });
 
 // --- wiring -------------------------------------------------------------------
 
+// Where the reader is, so a re-render (which changes card heights) can keep them there:
+// in the sky, at a depth, or somewhere in the section after the dive (quiz, sources).
+function readingPosition() {
+  const centre = window.scrollY + window.innerHeight / 2;
+  if (centre <= state.oceanTop) return { sky: window.scrollY };
+  if (centre >= els.after.offsetTop) return { after: window.scrollY - els.after.offsetTop };
+  return { depth: state.depth };
+}
+
+function restorePosition(position) {
+  if ("depth" in position) scrollToDepth(position.depth, false);
+  else if ("after" in position) window.scrollTo({ top: els.after.offsetTop + position.after, behavior: "auto" });
+  else window.scrollTo({ top: position.sky, behavior: "auto" });
+}
+
 function setLang(lang) {
   if (!LANGS.includes(lang) || lang === state.lang) return;
+  const position = readingPosition();
   state.lang = lang;
   storageSet(KEY_LANG, lang);
-  const depth = state.depth;
   renderAll();
   relabelCreatures();
   measure();
-  if (!els.info.hidden) showInfo(els.info.dataset.creature);
-  scrollToDepth(depth, false);
+  if (state.info?.creature) showInfo(state.info.creature);
+  else if (state.info?.lab) showLabInfo(state.info.lab);
+  restorePosition(position);
 }
 
 function setVessel(id) {
@@ -504,10 +577,22 @@ function setVessel(id) {
   update(true);
 }
 
+function toggleSound() {
+  if (sound.enabled) sound.disable();
+  else if (sound.enable()) {
+    sound.setDepth(state.depth);
+    sound.setStatus(state.status);
+  }
+  renderSoundState();
+}
+
 function init() {
   const savedLang = storageGet(KEY_LANG);
   state.lang = LANGS.includes(savedLang) ? savedLang : navigator.language?.toLowerCase().startsWith("sv") ? "sv" : "en";
   state.vessel = VESSELS.find((v) => v.id === storageGet(KEY_VESSEL)) ?? VESSELS[0];
+  const savedVolume = Number.parseInt(storageGet(KEY_VOLUME) ?? "", 10);
+  if (Number.isInteger(savedVolume) && savedVolume >= 0 && savedVolume <= 100) els.volume.value = String(savedVolume);
+  sound.setVolume(Number(els.volume.value) / 100);
 
   renderVesselArt();
   renderCreatures();
@@ -517,9 +602,7 @@ function init() {
   els.vesselSelect.addEventListener("change", () => setVessel(els.vesselSelect.value));
   els.jump.addEventListener("change", () => {
     if (els.jump.value === "") return;
-    const depth = Number(els.jump.value);
-    history.replaceState(null, "", `#depth=${depth}`);
-    scrollToDepth(depth);
+    jumpTo(Number(els.jump.value));
     els.jump.value = "";
   });
   for (const button of els.langButtons) button.addEventListener("click", () => setLang(button.dataset.lang));
@@ -528,6 +611,14 @@ function init() {
     if (creature) showInfo(creature.dataset.creature);
   });
   els.infoClose.addEventListener("click", hideInfo);
+  els.coloursInfo.addEventListener("click", () => showLabInfo("colours"));
+  els.pressureInfo.addEventListener("click", () => showLabInfo("pressure"));
+  els.soundToggle.addEventListener("click", toggleSound);
+  els.volume.addEventListener("input", () => {
+    sound.setVolume(Number(els.volume.value) / 100);
+    storageSet(KEY_VOLUME, els.volume.value);
+  });
+  document.addEventListener("visibilitychange", () => sound.setHidden(document.hidden));
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !els.info.hidden) hideInfo();
   });

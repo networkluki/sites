@@ -123,6 +123,25 @@ test("toolbar buttons and keyboard shortcuts format the selection", async ({ pag
   await expect(source(page)).toHaveValue("run `*ls*`");
 });
 
+test("a toolbar edit that would pass the length limit is refused and nothing oversized is saved", async ({ page }) => {
+  await page.goto(URL);
+  const limit = await source(page).evaluate((el) => el.maxLength);
+  expect(limit).toBe(500000);
+  const doc = "a" + "x".repeat(limit - 1);
+  await source(page).evaluate((el, text) => {
+    el.value = text;
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  }, doc);
+  await select(page, 0, 1);
+  await page.getByRole("button", { name: "Bold" }).click();
+  await expect(page.locator("#notice")).toBeVisible();
+  await expect(page.locator("#notice")).toContainText("limit");
+  expect(await source(page).evaluate((el) => el.value.length)).toBe(limit);
+  await expect.poll(() => page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "{}").text?.length ?? 0, KEY)).toBe(limit);
+  await page.reload();
+  expect(await source(page).evaluate((el) => el.value.length)).toBe(limit);
+});
+
 test("the toolbar is one tab stop with arrow-key navigation", async ({ page }) => {
   await page.goto(URL);
   await page.getByRole("button", { name: "Bold" }).focus();
