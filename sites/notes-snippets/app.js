@@ -177,10 +177,21 @@ function scheduleNotesSave() {
 function setMode(mode) {
   const previous = state.mode;
   if (mode === previous) return;
+  // Copy first and only delete the old copy once the new one is written.
+  const text = els.notes.value;
+  const target = storageFor(mode);
+  const copied = text ? write(target, KEY_NOTES, text) : (remove(target, KEY_NOTES), true);
+  if (!copied) {
+    els.notesMode.value = previous;
+    showNotice("Could not switch where notes are kept: that storage is full or blocked. Your notes are still saved where they were.");
+    return;
+  }
+  clearTimeout(state.notesTimer);
+  state.notesTimer = 0;
   state.mode = mode;
   write(storageFor("local"), KEY_MODE, mode);
-  saveNotes();
   remove(storageFor(previous), KEY_NOTES);
+  notesStatus("saved");
 }
 
 function initNotes() {

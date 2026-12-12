@@ -29,6 +29,14 @@ test.describe("snippet logic", () => {
     expect(parseStore(serialize([good])).snippets).toEqual([good]);
   });
 
+  test("rejects timestamps outside the Date range", () => {
+    const good = createSnippet({ title: "a", body: "b" }, { id: "id-00000001", now: 1 });
+    const bad = { ...good, id: "id-00000002", updatedAt: Number.MAX_SAFE_INTEGER };
+    const result = parseStore(JSON.stringify({ version: 1, snippets: [good, bad] }));
+    expect(result.snippets).toEqual([good]);
+    expect(result.dropped).toBe(1);
+  });
+
   test("merges imports without losing data", () => {
     const a = createSnippet({ title: "a", body: "1" }, { id: "id-0000000a", now: 1 });
     const b = createSnippet({ title: "b", body: "2" }, { id: "id-0000000b", now: 2 });
@@ -83,6 +91,24 @@ test.describe("page", () => {
     await expect(page.getByRole("textbox", { name: "Scratch notes" })).toHaveValue("");
     await page.getByRole("button", { name: "Undo" }).click();
     await expect(page.getByRole("textbox", { name: "Scratch notes" })).toHaveValue("keep me");
+  });
+
+  test("a failed switch of storage mode keeps the notes where they were", async ({ page }) => {
+    await page.goto(URL);
+    await page.getByRole("textbox", { name: "Scratch notes" }).fill("do not lose me");
+    await expect(page.locator("#notes-status")).toContainText("saved, cleared when this tab closes");
+    await page.evaluate(() => {
+      const original = Storage.prototype.setItem;
+      Storage.prototype.setItem = function setItem(key, value) {
+        if (this === window.localStorage && key.endsWith(".notes")) throw new DOMException("full", "QuotaExceededError");
+        return original.call(this, key, value);
+      };
+    });
+    await page.getByLabel("Keep").selectOption("local");
+    await expect(page.getByLabel("Keep")).toHaveValue("session");
+    await expect(page.locator("#notice-text")).toContainText("Could not switch");
+    await page.reload();
+    await expect(page.getByRole("textbox", { name: "Scratch notes" })).toHaveValue("do not lose me");
   });
 
   test("add, search, edit, delete and undo snippets", async ({ page }) => {
@@ -157,6 +183,23 @@ test.describe("page", () => {
 
     await page.locator("#import").setInputFiles({ name: "bad.json", mimeType: "application/json", buffer: Buffer.from("nope") });
     await expect(page.locator("#notice-text")).toHaveText("Import failed: bad.json is not valid JSON.");
+  });
+
+  test("large exports can be imported again, oversized files are refused", async ({ page }) => {
+    await page.goto(URL);
+    const snippets = Array.from({ length: 60 }, (_, i) =>
+      createSnippet({ title: `big ${i}`, body: "x".repeat(20_000) }, { id: `id-big-${String(i).padStart(4, "0")}`, now: i + 1 }),
+    );
+    const big = Buffer.from(JSON.stringify({ version: 1, snippets }, null, 2));
+    expect(big.length).toBeGreaterThan(1_000_000);
+    await page.locator("#import").setInputFiles({ name: "big.json", mimeType: "application/json", buffer: big });
+    await expect(page.locator("#toast-text")).toHaveText("Imported 60 snippets.");
+    await page.reload();
+    await expect(page.locator(".snippet")).toHaveCount(60);
+
+    const huge = Buffer.alloc(17 * 1024 * 1024, 0x20);
+    await page.locator("#import").setInputFiles({ name: "huge.json", mimeType: "application/json", buffer: huge });
+    await expect(page.locator("#notice-text")).toContainText("Import refused: huge.json is larger than");
   });
 
   test("corrupt stored data is backed up, not overwritten", async ({ page }) => {

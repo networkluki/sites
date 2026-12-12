@@ -7,8 +7,14 @@ export const LIMITS = Object.freeze({
   lang: 24,
   body: 20_000,
   snippets: 1_000,
-  importBytes: 1_000_000,
+  // localStorage holds about 5 million UTF-16 code units per origin. Exported as
+  // indented UTF-8 that is at most ~15 MB, so anything the app can store can be
+  // imported again.
+  importBytes: 16 * 1024 * 1024,
 });
+
+// Largest timestamp a JavaScript Date can represent (ms since the epoch).
+const MAX_DATE_MS = 8.64e15;
 
 const LANG_RE = /^[\w+#.-]*$/;
 const ID_RE = /^[A-Za-z0-9-]{8,64}$/;
@@ -42,7 +48,7 @@ export function validateDraft({ title, lang = "", body }) {
 }
 
 function isTimestamp(value) {
-  return Number.isSafeInteger(value) && value > 0;
+  return Number.isSafeInteger(value) && value > 0 && value <= MAX_DATE_MS;
 }
 
 // Validate one stored or imported snippet. Returns a clean copy or null.
