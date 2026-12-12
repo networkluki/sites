@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="Encrypt text with a passphrase in your browser (PBKDF2 + AES-256-GCM via Web Crypto), plus classic ciphers for learning.">
+  <title>Encrypt &amp; decrypt text</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="back" href="../../">&larr; Dashboard</a>
+  </header>
+
+  <main>
+    <h1>Encrypt &amp; decrypt text</h1>
+    <p class="lead">
+      Encrypt a message with a passphrase, right here in your browser, then send or store the encrypted text.
+      The passphrase becomes a key with PBKDF2-HMAC-SHA-256 (600,000 iterations), and the text is encrypted with AES-256-GCM.
+      Nothing is sent anywhere or stored.
+    </p>
+
+    <div class="notice danger" id="insecure" role="alert" hidden>
+      <h2>Encryption is turned off on this page</h2>
+      <p id="insecure-reason"></p>
+      <p>
+        Browsers only provide the Web Crypto API on secure pages: <code>https://</code> addresses, or
+        <code>http://localhost</code> and <code>http://127.0.0.1</code> on your own computer.
+        Rather than fall back to home-made cryptography, this page disables encryption.
+        Open it over HTTPS (or on localhost) to use it. The classic ciphers below still work, because they protect nothing anyway.
+      </p>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Tools">
+      <button type="button" role="tab" id="tab-encrypt" aria-controls="panel-encrypt" aria-selected="true">Encrypt</button>
+      <button type="button" role="tab" id="tab-decrypt" aria-controls="panel-decrypt" aria-selected="false" tabindex="-1">Decrypt</button>
+      <button type="button" role="tab" id="tab-classic" aria-controls="panel-classic" aria-selected="false" tabindex="-1">Classic ciphers (not secure)</button>
+    </div>
+
+    <section class="panel" role="tabpanel" id="panel-encrypt" aria-labelledby="tab-encrypt">
+      <fieldset class="tool" id="enc-fields">
+        <legend class="visually-hidden">Encrypt text</legend>
+        <label class="field">
+          <span>Text to encrypt</span>
+          <textarea id="enc-text" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+        </label>
+        <div class="pass-row">
+          <label class="field">
+            <span>Passphrase</span>
+            <input id="enc-pass" type="password" maxlength="1024" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="enc-pass-hint">
+          </label>
+          <label class="field">
+            <span>Confirm passphrase</span>
+            <input id="enc-pass2" type="password" maxlength="1024" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="enc-match">
+          </label>
+          <button type="button" class="toggle" id="enc-show" aria-pressed="false" aria-controls="enc-pass enc-pass2">Show passphrase</button>
+        </div>
+        <p class="hint" id="enc-pass-hint" aria-live="polite"></p>
+        <p class="hint" id="enc-match" aria-live="polite"></p>
+        <div class="actions">
+          <button type="button" class="primary" id="enc-run">Encrypt</button>
+          <button type="button" id="enc-clear">Clear</button>
+          <span class="status" id="enc-status" role="status"></span>
+        </div>
+        <p class="error" id="enc-error" role="alert" hidden></p>
+        <label class="field">
+          <span>Encrypted text</span>
+          <textarea id="enc-out" class="mono" rows="5" readonly spellcheck="false"></textarea>
+        </label>
+        <div class="actions">
+          <button type="button" id="enc-copy" disabled>Copy encrypted text</button>
+          <span class="status" id="enc-copy-status" role="status"></span>
+        </div>
+      </fieldset>
+    </section>
+
+    <section class="panel" role="tabpanel" id="panel-decrypt" aria-labelledby="tab-decrypt" hidden>
+      <fieldset class="tool" id="dec-fields">
+        <legend class="visually-hidden">Decrypt text</legend>
+        <label class="field">
+          <span>Encrypted text</span>
+          <textarea id="dec-text" class="mono" rows="5" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="v1.600000.…"></textarea>
+        </label>
+        <div class="pass-row">
+          <label class="field">
+            <span>Passphrase</span>
+            <input id="dec-pass" type="password" maxlength="1024" autocomplete="off" spellcheck="false" autocapitalize="off">
+          </label>
+          <button type="button" class="toggle" id="dec-show" aria-pressed="false" aria-controls="dec-pass">Show passphrase</button>
+        </div>
+        <div class="actions">
+          <button type="button" class="primary" id="dec-run">Decrypt</button>
+          <button type="button" id="dec-clear">Clear</button>
+          <span class="status" id="dec-status" role="status"></span>
+        </div>
+        <p class="error" id="dec-error" role="alert" hidden></p>
+        <label class="field">
+          <span>Decrypted text</span>
+          <textarea id="dec-out" rows="6" readonly spellcheck="false"></textarea>
+        </label>
+        <div class="actions">
+          <button type="button" id="dec-copy" disabled>Copy decrypted text</button>
+          <span class="status" id="dec-copy-status" role="status"></span>
+        </div>
+      </fieldset>
+    </section>
+
+    <section class="panel" role="tabpanel" id="panel-classic" aria-labelledby="tab-classic" hidden>
+      <div class="notice warn">
+        <p>
+          <strong>Not secure: for learning only.</strong>
+          Caesar, ROT13 and Vigenère are historical ciphers that can be broken in seconds, often by hand.
+          Never use them to protect anything; use the Encrypt tab instead.
+        </p>
+      </div>
+      <div class="classic-row">
+        <label class="field">
+          <span>Cipher</span>
+          <select id="cl-cipher">
+            <option value="caesar">Caesar (shift)</option>
+            <option value="rot13">ROT13</option>
+            <option value="vigenere">Vigenère</option>
+          </select>
+        </label>
+        <label class="field" id="cl-shift-field">
+          <span>Shift (1&ndash;25)</span>
+          <input id="cl-shift" type="number" min="1" max="25" step="1" value="3" inputmode="numeric">
+        </label>
+        <label class="field" id="cl-key-field" hidden>
+          <span>Key (letters A&ndash;Z)</span>
+          <input id="cl-key" type="text" maxlength="200" value="LEMON" autocomplete="off" spellcheck="false" autocapitalize="characters">
+        </label>
+        <fieldset class="field radios" id="cl-direction">
+          <legend>Direction</legend>
+          <label><input type="radio" name="cl-mode" value="encrypt" checked> Encrypt</label>
+          <label><input type="radio" name="cl-mode" value="decrypt"> Decrypt</label>
+        </fieldset>
+      </div>
+      <label class="field">
+        <span>Input</span>
+        <textarea id="cl-in" rows="4" spellcheck="false">Attack at dawn</textarea>
+      </label>
+      <p class="error" id="cl-error" role="alert" hidden></p>
+      <label class="field">
+        <span>Output</span>
+        <textarea id="cl-out" class="mono" rows="4" readonly spellcheck="false"></textarea>
+      </label>
+      <div class="actions">
+        <button type="button" id="cl-copy">Copy output</button>
+        <span class="status" id="cl-copy-status" role="status"></span>
+      </div>
+      <h2>Why these are broken</h2>
+      <ul>
+        <li><strong>Caesar</strong> shifts every letter by the same amount. There are only 25 useful shifts, so anyone can simply try them all.</li>
+        <li><strong>ROT13</strong> is Caesar with a shift of 13 and no key at all; applying it twice gives back the original. It only hides spoilers from a casual glance.</li>
+        <li><strong>Vigenère</strong> uses a repeating key word. Once the key length is known (repeated fragments give it away, as Friedrich Kasiski published in 1863), each key position is just a Caesar cipher that letter-frequency analysis breaks.</li>
+      </ul>
+      <p class="muted">Only the letters A&ndash;Z and a&ndash;z are changed; digits, punctuation and other characters pass through as they are.</p>
+    </section>
+
+    <section class="info" aria-labelledby="protects-title">
+      <h2 id="protects-title">What this protects, and what it does not</h2>
+      <div class="two-col">
+        <div>
+          <h3>It protects</h3>
+          <ul>
+            <li>The content of your text while it is stored or sent somewhere (email, chat, a cloud note), <strong>if the passphrase is strong</strong> and you share it through a different channel than the encrypted text.</li>
+            <li>Against undetected changes: if anyone alters the encrypted text, decryption fails with an error instead of showing altered text (AES-GCM authentication).</li>
+          </ul>
+        </div>
+        <div>
+          <h3>It does not protect against</h3>
+          <ul>
+            <li>A compromised device or browser: malware, keyloggers or a malicious extension can read the text and the passphrase as you type them.</li>
+            <li>Weak or reused passphrases. Anyone who has the encrypted text can try passphrases offline, as fast as their hardware allows. PBKDF2 makes each guess slower, but cannot save a guessable passphrase.</li>
+            <li>Someone seeing your screen, screenshots, clipboard history, or an unencrypted copy you keep elsewhere.</li>
+            <li>What the encrypted text reveals by itself: roughly how long the message is, and that you sent an encrypted message.</li>
+            <li>A changed copy of this page. You are trusting the code your browser received; if the server hosting it were compromised, the code could be too. This page has not been independently audited.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="callout"><strong>There is no recovery.</strong> If the passphrase is lost, the text cannot be decrypted, by you or by anyone else.</p>
+      <p>
+        <strong>Nothing is stored:</strong> this page uses no cookies, localStorage, sessionStorage or other storage, and makes no network requests.
+        Text and passphrases live only in this tab's memory until you press Clear or close the tab (JavaScript cannot guarantee that memory is wiped).
+        Copy buttons put text on the system clipboard, where other apps may be able to read it.
+      </p>
+    </section>
+
+    <section class="info" aria-labelledby="format-title">
+      <h2 id="format-title">Message format</h2>
+      <p>The encrypted text is plain ASCII, five fields separated by dots:</p>
+      <pre class="format"><code>v1.&lt;iterations&gt;.&lt;salt&gt;.&lt;iv&gt;.&lt;ciphertext&gt;</code></pre>
+      <dl class="format-list">
+        <dt><code>v1</code></dt>
+        <dd>Format version. Other versions are rejected.</dd>
+        <dt><code>iterations</code></dt>
+        <dd>PBKDF2-HMAC-SHA-256 iteration count in decimal. This page always encrypts with 600,000, the value the OWASP Password Storage Cheat Sheet recommends for PBKDF2-HMAC-SHA256. Decryption accepts 100,000 to 5,000,000, so a crafted message cannot keep the browser busy for long.</dd>
+        <dt><code>salt</code></dt>
+        <dd>16 random bytes, new for every encryption, in base64url without padding (22 characters).</dd>
+        <dt><code>iv</code></dt>
+        <dd>12 random bytes (the 96-bit AES-GCM nonce), new for every encryption, base64url (16 characters).</dd>
+        <dt><code>ciphertext</code></dt>
+        <dd>AES-256-GCM output, base64url: the encrypted UTF-8 text followed by the 16-byte authentication tag.</dd>
+      </dl>
+      <p>
+        The key is derived from the passphrase (normalised to Unicode NFC, then UTF-8) and the salt.
+        The header <code>v1.&lt;iterations&gt;.&lt;salt&gt;.&lt;iv&gt;</code> is authenticated as AES-GCM additional data.
+        Spaces and line breaks in pasted text are ignored; anything else outside the base64url alphabet, wrong field lengths
+        or non-canonical encodings are rejected. Empty text is not encrypted, and messages are limited to 1,000,000 bytes of text.
+      </p>
+    </section>
+  </main>
+</body>
+</html>

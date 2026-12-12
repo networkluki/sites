@@ -1,0 +1,92 @@
+Third-party data in this folder
+===============================
+
+Retrieved on 2026-12-12. The files are unmodified copies.
+
+1. 10k-most-common.txt
+   The 10,000 most common passwords, one per line, most common first.
+   Source:  SecLists, Passwords/Common-Credentials/10k-most-common.txt
+            https://github.com/danielmiessler/SecLists
+            https://raw.githubusercontent.com/danielmiessler/SecLists/master/Passwords/Common-Credentials/10k-most-common.txt
+   SHA-256: 68782d6a4a19a4768d5f15dd66bd534e7a33055cc755411e33f16d18c50fdcce
+   Licence: MIT (full text below).
+
+2. eff_large_wordlist.txt
+   EFF's long word list for dice-generated passphrases: 7,776 words, each
+   preceded by five dice digits (11111-66666).
+   Author:  Joseph Bonneau / Electronic Frontier Foundation (2016)
+            https://www.eff.org/deeplinks/2016/07/new-wordlists-random-passphrases
+            Original file: https://www.eff.org/files/2016/07/18/eff_large_wordlist.txt
+   Copied from the diceware project's copy (identical words), because eff.org
+   could not be reached from the build environment:
+            https://raw.githubusercontent.com/ulif/diceware/master/diceware/wordlists/wordlist_en_eff.txt
+   Cross-checked word for word against a second copy:
+            https://raw.githubusercontent.com/micahflee/passphraseme/master/passphraseme/wordlists/eff_large_wordlist.txt
+   SHA-256: addd35536511597a02fa0a9ff1e5284677b8883b83e986e43f15a3db996b903e
+   Licence: Creative Commons Attribution (CC BY). EFF's copyright page
+            (https://www.eff.org/copyright) places its original material under
+            the Creative Commons Attribution License; the diceware project
+            records this list as CC-BY-3.0. The version could not be confirmed
+            on eff.org itself from the build environment.
+            https://creativecommons.org/licenses/by/3.0/us/
+   Attribution: "EFF Long Wordlist" by the Electronic Frontier Foundation,
+            used unmodified.
+
+3. Estimator approach (no code copied verbatim)
+   The scoring model in ../estimator.js follows the published approach of
+   zxcvbn (pattern matching plus a minimum-guesses search, its scoring
+   constants, score thresholds and keyboard-adjacency construction).
+   zxcvbn: https://github.com/dropbox/zxcvbn
+   Copyright (c) 2012-2016 Dan Wheeler and Dropbox, Inc. MIT licence (same
+   terms as below).
+
+
+MIT licence text for SecLists
+-----------------------------
+
+MIT License
+
+Copyright (c) 2018 Daniel Miessler
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+MIT licence text for zxcvbn
+---------------------------
+
+Copyright (c) 2012-2016 Dan Wheeler and Dropbox, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

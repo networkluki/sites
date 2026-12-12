@@ -1,0 +1,12 @@
+{
+  "title": "Encrypt & decrypt text",
+  "description": "Encrypt text with a passphrase in your browser (PBKDF2 + AES-256-GCM via Web Crypto), plus classic ciphers for learning.",
+  "status": "done",
+  "tags": [
+    "javascript",
+    "webcrypto",
+    "security",
+    "cryptography"
+  ],
+  "created": "2026-12-12"
+}
