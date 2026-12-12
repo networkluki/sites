@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="A factual, respectful explainer of the OceanGate Titan submersible and its 2023 implosion: 3D model, idealised pressure and implosion physics, a viewport-crack simulator, timeline, findings of the three investigations and sources. Swedish and English.">
+  <title>Titan explained</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+  <header class="topbar">
+    <a class="back" href="../../">&larr; <span data-i18n="back">Dashboard</span></a>
+    <div class="lang" role="group" data-i18n-label="langGroup" aria-label="Language">
+      <button type="button" data-lang="sv" lang="sv" aria-pressed="false">SV</button>
+      <button type="button" data-lang="en" lang="en" aria-pressed="true">EN</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="page-title">
+      <p class="kicker" data-i18n="kicker">The Titan submersible · 18 June 2023</p>
+      <h1 id="page-title" data-i18n="title">Titan explained</h1>
+      <div class="lead" data-text="lead"></div>
+      <div class="notice" data-text="notice"></div>
+      <noscript><p class="notice">This page needs JavaScript. / Sidan kräver JavaScript.</p></noscript>
+    </section>
+
+    <nav class="toc" aria-labelledby="toc-title">
+      <h2 id="toc-title" data-i18n="tocTitle">Contents</h2>
+      <ol>
+        <li><a href="#model" data-i18n="navModel">The vessel in 3D</a></li>
+        <li><a href="#implosion" data-i18n="navImplosion">Pressure and the implosion</a></li>
+        <li><a href="#crack" data-i18n="navCrack">What if the window cracks?</a></li>
+        <li><a href="#materials" data-i18n="navMaterials">Materials and design</a></li>
+        <li><a href="#timeline" data-i18n="navTimeline">Timeline</a></li>
+        <li><a href="#investigations" data-i18n="navInvestigations">The investigations</a></li>
+        <li><a href="#memory" data-i18n="navMemory">In memory</a></li>
+        <li><a href="#sources" data-i18n="navSources">Sources</a></li>
+      </ol>
+    </nav>
+
+    <!-- 1. The vessel ------------------------------------------------------------ -->
+    <section class="section" id="model" aria-labelledby="model-title">
+      <h2 id="model-title"><span data-i18n="modelTitle">The vessel in 3D</span> <a class="anchor" href="#model" data-i18n-label="linkToSection" aria-label="Link to this section">#</a></h2>
+      <div class="prose" data-text="modelIntro"></div>
+      <div class="viewer-layout">
+        <div class="viewer" id="explore-viewer" data-state="loading">
+          <canvas id="explore-canvas" class="viewer-canvas" tabindex="0" role="img" data-i18n-label="exploreCanvasLabel" aria-label="3D model of Titan"></canvas>
+          <div class="hotspots" id="hotspots"></div>
+          <p class="viewer-status" id="explore-status" role="status" data-i18n="loading"></p>
+          <div class="fallback" id="explore-fallback" hidden>
+            <h3 data-i18n="fallbackTitle">The 3D view needs WebGL 2</h3>
+            <p data-i18n="fallbackText"></p>
+          </div>
+        </div>
+        <div class="viewer-side">
+          <div class="controls">
+            <div class="field">
+              <label for="explode"><span data-i18n="explodeLabel">Exploded view</span> <output id="explode-value" for="explode">0 %</output></label>
+              <input type="range" id="explode" min="0" max="100" step="1" value="0">
+            </div>
+            <label class="check"><input type="checkbox" id="cutaway"> <span data-i18n="cutawayLabel">Cut-away</span></label>
+            <label class="check"><input type="checkbox" id="labels" checked> <span data-i18n="labelsLabel">Show part numbers</span></label>
+            <button type="button" id="reset-view" data-i18n="resetView">Reset view</button>
+            <p class="hint" data-i18n="viewerHelp"></p>
+          </div>
+          <h3 data-i18n="partsTitle">Parts</h3>
+          <ol class="parts" id="parts"></ol>
+          <div class="part-info" id="part-info" aria-live="polite">
+            <p class="muted" id="part-empty" data-i18n="partInfoEmpty"></p>
+            <h4 id="part-name" hidden></h4>
+            <p id="part-fact" hidden></p>
+          </div>
+        </div>
+      </div>
+      <p class="note" data-i18n="modelNote"></p>
+      <div class="section-sources" data-sources="model"></div>
+    </section>
+
+    <!-- 2. Pressure and implosion ---------------------------------------------------- -->
+    <section class="section" id="implosion" aria-labelledby="implosion-title">
+      <h2 id="implosion-title"><span data-i18n="implosionTitle">Pressure and the implosion</span> <a class="anchor" href="#implosion" data-i18n-label="linkToSection" aria-label="Link to this section">#</a></h2>
+      <div class="prose" data-text="implosionIntro"></div>
+
+      <div class="panel depth-panel">
+        <div class="field">
+          <label for="depth"><span data-i18n="depthLabel">Depth</span> <output id="depth-value" for="depth">0 m</output></label>
+          <input type="range" id="depth" min="0" max="4000" step="10" value="0">
+        </div>
+        <button type="button" id="descend" data-i18n="descend">Descend to 3,350 m</button>
+        <p class="status-line" id="descent-status" role="status"></p>
+
+        <div class="gauge">
+          <p class="gauge-label" id="gauge-label" data-i18n="gaugeLabel"></p>
+          <div class="gauge-bar" id="gauge" role="meter" aria-labelledby="gauge-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <span class="gauge-fill" id="gauge-fill"></span>
+            <span class="gauge-mark" id="gauge-mark" data-i18n-title="gaugeFailed"></span>
+          </div>
+          <p class="gauge-value"><output id="gauge-value">0 %</output></p>
+          <p class="gauge-legend"><span class="mark-swatch" aria-hidden="true"></span> <span data-i18n="gaugeFailed">Approximate depth where Titan was lost</span></p>
+          <p class="note" data-i18n="gaugeNote"></p>
+        </div>
+
+        <h3><span data-i18n="physicsTitle">Physics at this depth</span> <span class="badge" data-i18n="idealised">Idealised illustration</span></h3>
+        <dl class="readings" id="physics">
+          <div><dt data-i18n="gaugePressureLabel"></dt><dd id="phys-gauge"></dd></div>
+          <div><dt data-i18n="absolutePressureLabel"></dt><dd id="phys-abs"></dd></div>
+          <div><dt data-i18n="hullForceLabel"></dt><dd id="phys-hull"></dd></div>
+          <div><dt data-i18n="viewportForceLabel"></dt><dd id="phys-viewport"></dd></div>
+          <div><dt data-i18n="domeForceLabel"></dt><dd id="phys-dome"></dd></div>
+        </dl>
+        <p class="note" data-i18n="physicsNote"></p>
+      </div>
+
+      <div class="panel">
+        <h3><span data-i18n="adiabaticTitle">Textbook model: compressing the cabin air</span> <span class="badge" data-i18n="idealised">Idealised illustration</span></h3>
+        <div class="prose" data-text="adiabaticText"></div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="t1" data-i18n="t1Label">Starting temperature (°C)</label>
+            <input type="number" id="t1" min="-20" max="40" step="1" value="15" inputmode="decimal" aria-describedby="t1-error">
+            <p class="error" id="t1-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="ratio"><span data-i18n="ratioLabel">Compression ratio</span> <output id="ratio-value" for="ratio">10</output></label>
+            <input type="range" id="ratio" min="1" max="100" step="1" value="10">
+          </div>
+        </div>
+        <dl class="readings">
+          <div><dt data-i18n="t2Label"></dt><dd id="t2"></dd></div>
+          <div><dt data-i18n="pressureRiseLabel"></dt><dd id="p-rise"></dd></div>
+        </dl>
+        <p class="note" id="balance"></p>
+      </div>
+
+      <div class="panel replay">
+        <h3><span data-i18n="replayTitle">Replay: idealised collapse</span> <span class="badge" data-i18n="idealised">Idealised illustration</span></h3>
+        <p class="note strong" data-i18n="replayNote"></p>
+        <div class="viewer" id="implosion-viewer" data-state="loading">
+          <canvas id="implosion-canvas" class="viewer-canvas" tabindex="0" role="img" data-i18n-label="implosionCanvasLabel" aria-label="3D illustration of an idealised collapse"></canvas>
+          <div class="flash" id="flash" aria-hidden="true"></div>
+          <p class="viewer-status" id="implosion-status" role="status" data-i18n="loading"></p>
+          <div class="fallback" id="implosion-fallback" hidden>
+            <h3 data-i18n="fallbackTitle">The 3D view needs WebGL 2</h3>
+            <p data-i18n="fallbackText"></p>
+          </div>
+        </div>
+        <p class="phase" id="phase" aria-live="polite"></p>
+        <div class="replay-controls">
+          <button type="button" id="play" class="primary" data-i18n="play">Play</button>
+          <button type="button" id="restart" data-i18n="restart">Restart</button>
+          <label class="inline" for="speed"><span data-i18n="speedLabel">Speed</span>
+            <select id="speed"></select>
+          </label>
+        </div>
+        <div class="field">
+          <label for="scrub" data-i18n="scrubLabel">Collapse timeline</label>
+          <input type="range" id="scrub" min="0" max="1000" step="1" value="0">
+          <output id="time-readout" for="scrub"></output>
+        </div>
+        <label class="check"><input type="checkbox" id="reduced"> <span data-i18n="reducedLabel">Reduce motion</span></label>
+      </div>
+      <div class="section-sources" data-sources="implosion"></div>
+    </section>
+
+    <!-- 3. Crack simulator --------------------------------------------------------------- -->
+    <section class="section" id="crack" aria-labelledby="crack-title">
+      <h2 id="crack-title"><span data-i18n="crackTitle">What if the window cracks?</span> <a class="anchor" href="#crack" data-i18n-label="linkToSection" aria-label="Link to this section">#</a></h2>
+      <div class="prose" data-text="crackIntro"></div>
+      <div class="panel">
+        <span class="badge" data-i18n="idealised">Idealised illustration</span>
+        <form class="crack-form" id="crack-form" novalidate>
+          <div class="field">
+            <label for="crack-depth" data-i18n="crackDepth">Depth (m)</label>
+            <input type="number" id="crack-depth" min="0" max="4000" step="any" value="3350" inputmode="decimal" aria-describedby="crack-depth-error">
+            <p class="error" id="crack-depth-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="crack-hole" data-i18n="crackHole">Hole diameter (mm)</label>
+            <input type="number" id="crack-hole" min="0.1" max="100" step="any" value="10" inputmode="decimal" aria-describedby="crack-hole-error">
+            <p class="error" id="crack-hole-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="crack-volume" data-i18n="crackVolume">Air volume in the cabin (m³)</label>
+            <input type="number" id="crack-volume" min="0.5" max="10" step="any" value="4" inputmode="decimal" aria-describedby="crack-volume-error crack-volume-hint">
+            <p class="hint" id="crack-volume-hint"></p>
+            <p class="error" id="crack-volume-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="crack-viewport" data-i18n="crackViewport">Viewport diameter (mm)</label>
+            <input type="number" id="crack-viewport" min="100" max="800" step="any" value="380" inputmode="decimal" aria-describedby="crack-viewport-error crack-viewport-hint">
+            <p class="hint" id="crack-viewport-hint" data-i18n="crackViewportHint"></p>
+            <p class="error" id="crack-viewport-error" hidden></p>
+          </div>
+        </form>
+        <p class="error" id="crack-summary" role="alert" hidden></p>
+        <dl class="readings" id="crack-results" aria-live="polite">
+          <div><dt data-i18n="outDeltaP"></dt><dd id="out-dp"></dd></div>
+          <div><dt data-i18n="outSpeed"></dt><dd id="out-speed"></dd></div>
+          <div><dt data-i18n="outFlow"></dt><dd id="out-flow"></dd></div>
+          <div><dt data-i18n="outFill"></dt><dd id="out-fill"></dd></div>
+          <div><dt data-i18n="outForce"></dt><dd id="out-force"></dd></div>
+        </dl>
+        <div class="note" data-text="crackAssumptions"></div>
+      </div>
+      <div class="columns">
+        <article>
+          <h3 data-i18n="viewportTitle">How pressure viewports work</h3>
+          <div class="prose" data-text="viewportText"></div>
+        </article>
+        <article>
+          <h3 data-i18n="dangerTitle">Why a crack is so dangerous at depth</h3>
+          <div class="prose" data-text="dangerText"></div>
+        </article>
+        <article>
+          <h3 data-i18n="titanViewportTitle">Titan's viewport</h3>
+          <div class="prose" data-text="titanViewportText"></div>
+        </article>
+      </div>
+      <div class="section-sources" data-sources="crack"></div>
+    </section>
+
+    <!-- 4. Materials ------------------------------------------------------------------- -->
+    <section class="section" id="materials" aria-labelledby="materials-title">
+      <h2 id="materials-title"><span data-i18n="materialsTitle">Materials and design</span> <a class="anchor" href="#materials" data-i18n-label="linkToSection" aria-label="Link to this section">#</a></h2>
+      <div class="prose" data-text="materialsIntro"></div>
+      <div class="panel">
+        <h3><span data-i18n="playgroundTitle">Pressure playground</span> <span class="badge" data-i18n="idealised">Idealised illustration</span></h3>
+        <div class="grid-3">
+          <div class="field">
+            <label for="preset" data-i18n="presetLabel">Starting point</label>
+            <select id="preset"></select>
+          </div>
+          <div class="field">
+            <label for="shape" data-i18n="shapeLabel">Shape</label>
+            <select id="shape"></select>
+          </div>
+          <div class="field">
+            <label for="material" data-i18n="materialLabel">Material</label>
+            <select id="material"></select>
+          </div>
+          <div class="field">
+            <label for="radius"><span data-i18n="radiusLabel">Inner radius (m)</span> <output id="radius-value" for="radius"></output></label>
+            <input type="range" id="radius" min="0.5" max="1.2" step="0.01" value="0.71">
+          </div>
+          <div class="field">
+            <label for="thickness"><span data-i18n="thicknessLabel">Wall thickness (mm)</span> <output id="thickness-value" for="thickness"></output></label>
+            <input type="range" id="thickness" min="20" max="250" step="1" value="127">
+          </div>
+          <div class="field">
+            <label for="play-depth"><span data-i18n="playDepthLabel">Depth (m)</span> <output id="play-depth-value" for="play-depth"></output></label>
+            <input type="range" id="play-depth" min="0" max="11000" step="50" value="3350">
+          </div>
+        </div>
+        <dl class="readings" id="play-results">
+          <div><dt data-i18n="outStress"></dt><dd id="out-stress"></dd></div>
+          <div><dt data-i18n="outThin"></dt><dd id="out-thin"></dd></div>
+          <div><dt data-i18n="outYield"></dt><dd id="out-yield"></dd></div>
+          <div><dt data-i18n="outBuoyancy"></dt><dd id="out-buoyancy"></dd></div>
+        </dl>
+        <h4 data-i18n="compareTitle">Compare</h4>
+        <ul class="bars" id="compare"></ul>
+        <p class="note" data-i18n="playgroundNote"></p>
+      </div>
+      <div class="columns" id="material-text"></div>
+
+      <div class="panel">
+        <h3 data-i18n="diveTitle">Titan's dive history according to the NTSB</h3>
+        <div class="prose" data-text="diveIntro"></div>
+        <ol class="dives" id="dives" role="img" data-i18n-label="diveGridLabel" aria-label="Dive history"></ol>
+        <ul class="legend" id="dive-legend"></ul>
+        <div class="note" data-text="diveNote"></div>
+      </div>
+      <div class="section-sources" data-sources="materials"></div>
+    </section>
+
+    <!-- 5. Timeline ------------------------------------------------------------------------ -->
+    <section class="section" id="timeline" aria-labelledby="timeline-title">
+      <h2 id="timeline-title"><span data-i18n="timelineTitle">Timeline</span> <a class="anchor" href="#timeline" data-i18n-label="linkToSection" aria-label="Link to this section">#</a></h2>
+      <div class="note" data-text="timelineIntro"></div>
+      <ol class="timeline" id="timeline-list"></ol>
+      <div class="section-sources" data-sources="timeline"></div>
+    </section>
+
+    <!-- 6. Investigations ------------------------------------------------------------------ -->
+    <section class="section" id="investigations" aria-labelledby="investigations-title">
+      <h2 id="investigations-title"><span data-i18n="investigationsTitle">The investigations</span> <a class="anchor" href="#investigations" data-i18n-label="linkToSection" aria-label="Link to this section">#</a></h2>
+      <div class="prose" data-text="investigationsIntro"></div>
+      <div class="reports" id="reports"></div>
+      <div class="section-sources" data-sources="investigations"></div>
+    </section>
+
+    <!-- 7. In memory ------------------------------------------------------------------------ -->
+    <section class="section memory" id="memory" aria-labelledby="memory-title">
+      <h2 id="memory-title"><span data-i18n="memoryTitle">In memory</span> <a class="anchor" href="#memory" data-i18n-label="linkToSection" aria-label="Link to this section">#</a></h2>
+      <div class="prose" data-text="memoryIntro"></div>
+      <ul class="people" id="people"></ul>
+      <div class="section-sources" data-sources="memory"></div>
+    </section>
+
+    <!-- 8. Sources ----------------------------------------------------------------------------- -->
+    <section class="section" id="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title"><span data-i18n="sourcesTitle">Sources</span> <a class="anchor" href="#sources" data-i18n-label="linkToSection" aria-label="Link to this section">#</a></h2>
+      <div class="prose" data-text="sourcesIntro"></div>
+      <div id="source-groups"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p data-i18n="footerNote"></p>
+    <p><a href="#top" data-i18n="backToTop">Back to the top ↑</a></p>
+  </footer>
+</body>
+</html>
