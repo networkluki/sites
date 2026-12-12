@@ -230,6 +230,13 @@ function applyToTextarea(action) {
   if (state.view === "preview") setView("edit");
   const before = area.value;
   const result = applyAction(action, { text: before, start: area.selectionStart, end: area.selectionEnd });
+  // The fallback below assigns the value directly, which bypasses maxLength:
+  // refuse an edit that would make the document longer than the editor accepts.
+  if (result.text.length > LIMITS.chars) {
+    showNotice(`Not applied: the document would pass the limit of ${LIMITS.chars.toLocaleString("en-US")} characters.`);
+    area.focus();
+    return;
+  }
   const change = diffRange(before, result.text);
   area.focus();
   area.setSelectionRange(change.start, change.end);
