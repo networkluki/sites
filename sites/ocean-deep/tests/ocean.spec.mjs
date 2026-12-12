@@ -178,6 +178,36 @@ test.describe("page", () => {
     await expect(page.locator("#info")).toBeHidden();
   });
 
+  test("creatures in view keep swimming, including those that start off-screen", async ({ page }) => {
+    await page.goto(`${URL}#depth=100`);
+    await page.waitForTimeout(500);
+    const result = await page.evaluate(() => {
+      const rows = [...document.querySelectorAll(".creature")].filter((row) => {
+        const r = row.getBoundingClientRect();
+        return r.bottom > 0 && r.top < window.innerHeight;
+      });
+      const paused = rows.filter((row) => {
+        const swimmer = row.querySelector(".swimmer");
+        return !swimmer || getComputedStyle(swimmer).animationPlayState !== "running";
+      });
+      return { rows: rows.length, paused: paused.length };
+    });
+    expect(result.rows).toBeGreaterThan(5);
+    expect(result.paused).toBe(0);
+  });
+
+  test("creature facts open from the keyboard, one tab stop per species", async ({ page }) => {
+    await page.goto(URL);
+    await expect(page.locator(".creature .swimmer:not([tabindex='-1'])")).toHaveCount(CREATURES.length);
+    const shark = page.locator('[data-creature="shark"] .swimmer:not([tabindex="-1"])');
+    await expect(shark).toHaveAttribute("aria-label", "Great white shark");
+    await shark.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#info-name")).toHaveText("Great white shark");
+    await page.getByRole("button", { name: "SV" }).click();
+    await expect(shark).toHaveAttribute("aria-label", "Vithaj");
+  });
+
   test("the source list links to the investigations", async ({ page }) => {
     await page.goto(URL);
     const hrefs = await page.locator("#sources a").evaluateAll((links) => links.map((a) => a.href));
@@ -197,7 +227,7 @@ test.describe("reduced motion", () => {
     await expect(page.locator("#hull-state")).toHaveText("Contact lost");
     await expect(page.locator("#flash")).not.toHaveClass(/on/);
     await expect(page.locator("body")).not.toHaveClass(/shake/);
-    const animation = await page.locator(".creature").first().evaluate((node) => getComputedStyle(node).animationName);
+    const animation = await page.locator(".creature .swimmer").first().evaluate((node) => getComputedStyle(node).animationName);
     expect(animation).toBe("none");
   });
 });

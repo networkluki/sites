@@ -220,6 +220,7 @@ select {
   inset: 0;
   z-index: 1;
   overflow: hidden;
+  overflow: clip; /* unlike hidden, focus cannot scroll it sideways */
 }
 
 .markers {
@@ -302,22 +303,37 @@ select {
 
 .creature {
   position: absolute;
+  left: 0;
+  right: 0;
+  height: 40px;
+  pointer-events: none;
+}
+
+.swimmer {
+  position: absolute;
+  top: 0;
+  left: 0;
   width: var(--size);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
   cursor: pointer;
+  pointer-events: auto;
   animation: swim var(--dur) linear var(--delay) infinite;
   animation-play-state: paused;
   will-change: transform;
 }
 
-.creature.in-view {
+.creature.in-view .swimmer {
   animation-play-state: running;
 }
 
-.creature.leftward {
+.creature.leftward .swimmer {
   animation-direction: reverse;
 }
 
-.creature svg {
+.swimmer svg {
   display: block;
   width: 100%;
   height: auto;
@@ -327,10 +343,20 @@ select {
   transform: scaleX(-1);
 }
 
-.creature.drift {
+.creature.drift .swimmer {
+  left: var(--x);
   animation-name: drift;
   animation-timing-function: ease-in-out;
   animation-direction: alternate;
+}
+
+/* A focused creature holds still where it can be seen. */
+.swimmer:focus-visible {
+  left: var(--x);
+  animation: none;
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 6px;
 }
 
 .school-member {
@@ -850,8 +876,8 @@ body.shake .vessel {
 /* Reduced motion: no swimming, flashing, shaking or bobbing ------------------ */
 
 @media (prefers-reduced-motion: reduce) {
-  .creature,
-  .creature.drift {
+  .swimmer,
+  .creature.drift .swimmer {
     left: var(--x) !important;
     animation: none !important;
   }

@@ -227,8 +227,11 @@ function layoutMarkers() {
   els.ocean.style.height = `${needed}px`;
 }
 
+// Each creature is a stationary full-width row (observed for visibility) holding
+// an animated button. Observing the row, not the swimmer, keeps a creature that
+// swims out sideways from being paused off-screen for good.
 function renderCreatures() {
-  const nodes = [];
+  const items = [];
   CREATURES.forEach((def, defIndex) => {
     const rand = mulberry32(1000 + defIndex * 97);
     for (let i = 0; i < def.count; i += 1) {
@@ -236,12 +239,16 @@ function renderCreatures() {
       const leftward = rand() < 0.5;
       const duration = (def.drift ? 14 : 18) + rand() * (def.drift ? 10 : 22);
       const size = def.width * (0.75 + rand() * 0.5);
-      const group = el("div", {
+      const row = el("div", {
         className: `creature c-${def.id}${leftward ? " leftward" : ""}${def.drift ? " drift" : ""}`,
         dataset: { creature: def.id },
+        style: { top: `${depthToY(depth)}px` },
+      });
+      const swimmer = el("button", {
+        type: "button",
+        className: "swimmer",
+        "aria-label": tr(def.name),
         style: {
-          top: `${depthToY(depth)}px`,
-          left: def.drift ? `${8 + rand() * 80}%` : "0",
           "--dur": `${duration.toFixed(1)}s`,
           "--delay": `${(-rand() * duration).toFixed(1)}s`,
           "--size": `${size.toFixed(0)}px`,
@@ -259,18 +266,33 @@ function renderCreatures() {
             style: { "--dx": `${(rand() * 220 - 30).toFixed(0)}px`, "--dy": `${(rand() * 100 - 50).toFixed(0)}px` },
           });
           fish.innerHTML = art(colour);
-          group.append(fish);
+          swimmer.append(fish);
         }
       } else {
         const body = el("span", { className: "single" });
         body.innerHTML = art();
-        group.append(body);
+        swimmer.append(body);
       }
-      nodes.push(group);
+      row.append(swimmer);
+      items.push({ depth, def, row, swimmer });
     }
   });
-  els.life.replaceChildren(...nodes);
+  // Depth order is also the tab order; only the shallowest of each species is a tab stop.
+  items.sort((x, y) => x.depth - y.depth);
+  const seen = new Set();
+  for (const item of items) {
+    if (seen.has(item.def.id)) item.swimmer.tabIndex = -1;
+    else seen.add(item.def.id);
+  }
+  els.life.replaceChildren(...items.map((item) => item.row));
   observeCreatures();
+}
+
+function relabelCreatures() {
+  for (const swimmer of els.life.querySelectorAll(".swimmer")) {
+    const def = CREATURES.find((c) => c.id === swimmer.parentElement.dataset.creature);
+    if (def) swimmer.setAttribute("aria-label", tr(def.name));
+  }
 }
 
 let creatureObserver;
@@ -465,6 +487,7 @@ function setLang(lang) {
   storageSet(KEY_LANG, lang);
   const depth = state.depth;
   renderAll();
+  relabelCreatures();
   measure();
   if (!els.info.hidden) showInfo(els.info.dataset.creature);
   scrollToDepth(depth, false);
