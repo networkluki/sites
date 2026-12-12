@@ -17,9 +17,11 @@ under `sites/`, and a dashboard in the repository root lists them all.
 │       └── ...            any other files the site needs
 ├── templates/basic/       starting point for new sites
 ├── scripts/sites.py       CLI: new, list, build, check, serve
+│       └── tests/         optional end-to-end tests: *.spec.mjs
 ├── tests/
 │   ├── test_sites.py      unit tests for the CLI
 │   └── smoke.mjs          browser smoke test for the dashboard and every site
+├── playwright.config.mjs  runs sites/*/tests/*.spec.mjs against the dev server
 └── Makefile               shortcuts for the commands below
 ```
 
@@ -29,7 +31,8 @@ Folders in `sites/` whose names start with `_` or `.` are ignored, so
 ## Requirements
 
 - Python 3.9+ (standard library only) for the CLI, checks and dev server
-- Node.js 20+ and npm, only for the browser smoke test
+- Node.js 20+ and npm, only for the browser tests (`npm ci`, then
+  `npx playwright install chromium` once)
 - GNU make, optional
 
 ## Quick start
@@ -67,8 +70,11 @@ every command and option.
    caching and generates the manifest on every request, so a reload shows the
    current state.
 3. Update `status` in `site.json` as the site progresses.
-4. Before committing: `make build` if you changed any `site.json` or added a
-   folder by hand, then `make check SLUG=<slug>` and `make smoke SLUG=<slug>`.
+4. Add tests for the site's behaviour in `sites/<slug>/tests/*.spec.mjs`
+   (Playwright Test; see `sites/notes-snippets/tests/` for an example).
+5. Before committing: `make build` if you changed any `site.json` or added a
+   folder by hand, then `make check SLUG=<slug>`, `make smoke SLUG=<slug>` and
+   `make e2e SLUG=<slug>`.
 
 ## site.json
 
@@ -100,6 +106,9 @@ characters, not starting or ending with `-`.
 - **Relative URLs:** use `style.css` or `img/logo.png`, never `/sites/...`.
   Root-relative URLs break when the repository is served from a subpath, such
   as a GitHub Pages project site.
+- **Namespaced storage:** every site shares one origin, so `localStorage`
+  and `sessionStorage` are shared too. Prefix keys with the slug, for example
+  `sites.notes-snippets.notes`.
 - **No third-party resources by default:** the template sets a
   Content-Security-Policy of `default-src 'self'`, so CDN scripts, fonts and
   styles are blocked until you change it. Prefer vendoring a file into the
@@ -111,7 +120,8 @@ characters, not starting or ending with `-`.
 | ------------ | -------------------------------------------------------------------------------------------------------------- |
 | `make check` | Validates every `site.json`; checks that each HTML file has a doctype, `lang`, charset, viewport and title; resolves every local `href`, `src`, `srcset` and CSS `url()`/`@import`; fails if `manifest.json` is out of date. |
 | `make unit`  | Unit tests for `scripts/sites.py`.                                                                             |
-| `make smoke` | Loads the dashboard and every site in headless Chromium; fails on console errors, uncaught exceptions, failed requests and HTTP errors. Needs `npm ci` and `npx playwright install chromium` once. |
+| `make smoke` | Loads the dashboard and every site in headless Chromium; fails on console errors, uncaught exceptions, failed requests and HTTP errors. |
+| `make e2e`   | Runs each site's own tests in `sites/<slug>/tests/*.spec.mjs` with Playwright Test, against the dev server on port 8123 (`E2E_PORT` to change). |
 | `make test`  | All of the above.                                                                                              |
 
 `check` exits with 1 on errors only; add `--strict` to also fail on warnings:
@@ -120,8 +130,8 @@ characters, not starting or ending with `-`.
 python3 scripts/sites.py check --strict
 ```
 
-CI (`.github/workflows/sites.yml`) runs the unit tests, `check` and the smoke
-test on every pull request and on pushes to `main`.
+CI (`.github/workflows/sites.yml`) runs the unit tests, `check`, the smoke
+test and the per-site tests on every pull request and on pushes to `main`.
 
 ## Dev server
 
