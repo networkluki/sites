@@ -236,6 +236,26 @@ test.describe("command palette", () => {
     await expect(page.locator("#recent-list button").first()).toHaveAccessibleName(`Insert “${chosen}” again`);
   });
 
+  test("arrow keys pressed before the results refresh still count", async ({ page }) => {
+    // Results are rebuilt on the next animation frame; a slow frame must not swallow keys.
+    await page.addInitScript(() => {
+      const raf = window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame = (cb) => setTimeout(() => raf(cb), 150);
+      window.cancelAnimationFrame = (id) => clearTimeout(id);
+    });
+    await page.goto(URL);
+    await page.keyboard.press("Control+k");
+    const input = page.getByRole("combobox", { name: "Search all snippets" });
+    await expect(input).toBeFocused();
+    await input.pressSequentially("simulat");
+    await input.press("ArrowDown");
+    await input.press("ArrowDown");
+    await expect(input).toHaveAttribute("aria-activedescendant", "pal-opt-2");
+    await page.waitForTimeout(300); // let any queued refresh run
+    await expect(input).toHaveAttribute("aria-activedescendant", "pal-opt-2");
+    await expect(page.locator("#palette-status")).toHaveText(/\d+ matches\.|Showing the best 50/);
+  });
+
   test("Escape closes it and returns focus; the header button opens it; accents are ignored", async ({ page }) => {
     await page.goto(URL);
     const opener = page.getByRole("button", { name: /Search all snippets/ });

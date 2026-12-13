@@ -70,10 +70,20 @@ export function createPalette(ctx) {
     ctx.ops.insertItem(result.item);
   }
 
+  // Typing schedules one refresh per frame. Navigation keys and Enter run a pending
+  // refresh first, or the refresh would reset the choice they just made. Clicks need no
+  // flush: they pick from the list on screen, which matches `results` until it refreshes.
+  function flush() {
+    if (!frame) return;
+    cancelAnimationFrame(frame);
+    render();
+  }
+
   input.addEventListener("input", () => {
     if (!frame) frame = requestAnimationFrame(render);
   });
   input.addEventListener("keydown", (event) => {
+    if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Enter"].includes(event.key)) flush();
     if (event.key === "ArrowDown") {
       event.preventDefault();
       setActive(active + 1);
@@ -88,10 +98,6 @@ export function createPalette(ctx) {
       setActive(Math.max(active - 8, 0));
     } else if (event.key === "Enter") {
       event.preventDefault();
-      if (frame) {
-        cancelAnimationFrame(frame);
-        render();
-      }
       choose(active);
     }
   });
