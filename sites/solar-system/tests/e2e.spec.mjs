@@ -126,6 +126,27 @@ test.describe("page", () => {
     expect(problems).toEqual([]);
   });
 
+  test("an invalid date stays flagged while the scene keeps rendering", async ({ page }) => {
+    // No fixed clock here: the periodic clock refresh only runs with real time.
+    const problems = watchConsole(page);
+    await ready(page, { fixed: false });
+    await pause(page);
+    await page.locator("#date-input").fill("1700-01-01");
+    await page.locator("#date-input").dispatchEvent("change");
+    await expect(page.locator("#date-error")).toBeVisible();
+    const box = await page.locator("#canvas").boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    for (let i = 0; i < 4; i += 1) {
+      await page.mouse.wheel(0, 120);
+      await page.waitForTimeout(150);
+    }
+    await page.waitForTimeout(600);
+    await expect(page.locator("#date-error")).toBeVisible();
+    await expect(page.locator("#date-input")).toHaveAttribute("aria-invalid", "true");
+    await expect(page.locator("#date-input")).toHaveValue("1700-01-01");
+    expect(problems).toEqual([]);
+  });
+
   test("time and rendering stop while the tab is hidden", async ({ page }) => {
     const problems = watchConsole(page);
     await ready(page);

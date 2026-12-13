@@ -327,10 +327,14 @@ function setDate(ms, { refreshEvents = false } = {}) {
 function syncDateInputs(force = false) {
   const date = $("date-input");
   const time = $("time-input");
-  if (force || document.activeElement !== date) date.value = isoDate(state.ms);
+  // A field the user is editing is left alone, including its error message:
+  // the periodic clock refresh used to hide the error for an invalid date.
+  if (force || document.activeElement !== date) {
+    date.value = isoDate(state.ms);
+    date.removeAttribute("aria-invalid");
+    $("date-error").hidden = true;
+  }
   if (force || document.activeElement !== time) time.value = isoTime(state.ms);
-  date.removeAttribute("aria-invalid");
-  $("date-error").hidden = true;
 }
 
 function setPlaying(playing) {
