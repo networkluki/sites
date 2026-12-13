@@ -1,0 +1,12 @@
+{
+  "title": "Résumé example – IT & data",
+  "description": "Fictional example CV for an IT and data professional: two layouts, accent colour, in-place editing, JSON Resume export/import and a one-or-two-page A4 print stylesheet.",
+  "status": "done",
+  "tags": [
+    "html",
+    "css",
+    "print",
+    "resume"
+  ],
+  "created": "2026-12-13"
+}

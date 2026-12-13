@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="Fictional example CV for an IT and data professional: two layouts, accent colour, in-place editing, JSON Resume export/import and a one-or-two-page A4 print stylesheet.">
+  <title>Résumé example – IT &amp; data</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="site-header no-print">
+    <a class="back" href="../../">&larr; Dashboard</a>
+  </header>
+
+  <main class="app">
+    <header class="app-head no-print">
+      <h1>Résumé example – IT &amp; data</h1>
+      <p class="lead">A CV template for an IT and data professional. Switch the layout, pick an accent colour, edit the text in place, then print or save as PDF (A4).</p>
+      <p class="fiction-note" id="fiction-note">
+        <strong>Fictional example.</strong> Alex Example is not a real person: the employers, school, projects, numbers and contact
+        details are invented placeholders. Replace them with your own.
+      </p>
+    </header>
+
+    <form class="toolbar no-print" id="toolbar" aria-label="Résumé options">
+      <fieldset class="group">
+        <legend>Layout</legend>
+        <label class="choice"><input type="radio" name="layout" value="classic" checked> Classic (one column)</label>
+        <label class="choice"><input type="radio" name="layout" value="modern"> Modern (two columns)</label>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend>Accent colour</legend>
+        <div class="accent-row">
+          <input type="color" id="accent" value="#1f6f8b" aria-describedby="accent-note">
+          <label for="accent" class="visually-hidden">Custom accent colour</label>
+          <div class="swatches" id="swatches">
+            <button type="button" class="swatch" data-color="#1f6f8b" aria-label="Teal"></button>
+            <button type="button" class="swatch" data-color="#2457c5" aria-label="Blue"></button>
+            <button type="button" class="swatch" data-color="#7a3fb0" aria-label="Purple"></button>
+            <button type="button" class="swatch" data-color="#b3261e" aria-label="Red"></button>
+            <button type="button" class="swatch" data-color="#3d6b21" aria-label="Green"></button>
+            <button type="button" class="swatch" data-color="#333333" aria-label="Graphite"></button>
+          </div>
+        </div>
+        <p class="note" id="accent-note" aria-live="polite"></p>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend>Text</legend>
+        <div class="buttons">
+          <button type="button" id="edit-toggle" aria-pressed="false">Edit text</button>
+          <button type="button" id="reset">Reset to example</button>
+        </div>
+        <p class="note" id="save-status" aria-live="polite"></p>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend>File</legend>
+        <div class="buttons">
+          <button type="button" id="export">Export JSON</button>
+          <label class="button" for="import">Import JSON</label>
+          <input type="file" id="import" accept="application/json,.json" class="visually-hidden">
+          <button type="button" id="print">Print / PDF</button>
+        </div>
+        <p class="note">Uses the <a href="https://github.com/jsonresume/resume-schema">JSON Resume</a> format.</p>
+      </fieldset>
+    </form>
+
+    <div class="notice no-print" id="notice" role="alert" hidden>
+      <p id="notice-text"></p>
+      <button type="button" class="link" id="notice-close">Dismiss</button>
+    </div>
+
+    <p class="edit-help no-print" id="edit-help" hidden>
+      Editing: click any text on the page and type. Formatting and pasted HTML are removed (plain text only); Enter or Esc finishes a field.
+      Skills are comma-separated. Dates and links change through JSON import. Changes are saved in this browser.
+    </p>
+
+    <article class="sheet" id="resume" data-layout="classic" aria-label="Résumé"></article>
+
+    <div class="toast no-print" id="toast" role="status" hidden>
+      <span id="toast-text"></span>
+      <button type="button" class="link" id="toast-undo">Undo</button>
+    </div>
+
+    <p class="privacy no-print">
+      Edits and settings are stored with localStorage in this browser only; nothing is uploaded. Exported files stay on your device.
+    </p>
+  </main>
+</body>
+</html>

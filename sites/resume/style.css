@@ -1,0 +1,712 @@
+:root {
+  color-scheme: light dark;
+  --bg: #eef0f3;
+  --fg: #1b1f24;
+  --muted: #5a6470;
+  --panel: #ffffff;
+  --line: #d3d9e0;
+  --ui-accent: #1f5f8b;
+  --ui-accent-fg: #ffffff;
+  --focus: #b54708;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.55;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121519;
+    --fg: #e7ebef;
+    --muted: #a5afba;
+    --panel: #1a1f25;
+    --line: #2f3842;
+    --ui-accent: #8cc8ef;
+    --ui-accent-fg: #10161c;
+    --focus: #fdb022;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+a {
+  color: var(--ui-accent);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.site-header {
+  padding: 1rem 1.5rem;
+}
+
+.back {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.back:hover {
+  color: var(--ui-accent);
+}
+
+.app {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 0 1.5rem 4rem;
+}
+
+.app-head h1 {
+  margin: 0 0 0.25rem;
+  line-height: 1.2;
+}
+
+.lead {
+  color: var(--muted);
+  margin: 0 0 0.75rem;
+}
+
+.fiction-note {
+  border-left: 4px solid var(--focus);
+  background: var(--panel);
+  padding: 0.6rem 0.9rem;
+  border-radius: 0 0.5rem 0.5rem 0;
+  margin: 0 0 1rem;
+}
+
+/* --- toolbar ------------------------------------------------------------------- */
+
+.toolbar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.group {
+  margin: 0;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--panel);
+  padding: 0.5rem 0.85rem 0.7rem;
+}
+
+.group legend {
+  font-weight: 600;
+  padding: 0 0.3rem;
+}
+
+.choice {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+  padding: 0.15rem 0;
+  cursor: pointer;
+}
+
+.choice input {
+  accent-color: var(--ui-accent);
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.accent-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+input[type="color"] {
+  width: 2.75rem;
+  height: 2.25rem;
+  padding: 0.15rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--panel);
+  cursor: pointer;
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.swatch {
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--panel);
+  box-shadow: 0 0 0 1px var(--line);
+  background: var(--swatch, #888888);
+  cursor: pointer;
+}
+
+.swatch[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--fg);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+button,
+.button {
+  font: inherit;
+  font-size: 0.95rem;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--ui-accent);
+  border-radius: 0.45rem;
+  background: transparent;
+  color: var(--ui-accent);
+  cursor: pointer;
+  display: inline-block;
+}
+
+button:hover,
+.button:hover,
+#edit-toggle[aria-pressed="true"] {
+  background: var(--ui-accent);
+  color: var(--ui-accent-fg);
+}
+
+.swatch:hover {
+  background: var(--swatch, #888888);
+}
+
+input[type="file"]:focus-visible + .button,
+.button:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+button.link {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+}
+
+.note {
+  margin: 0.4rem 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+  min-height: 1.3em;
+}
+
+.notice {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  align-items: flex-start;
+  border: 1px solid #b42318;
+  background: color-mix(in srgb, #b42318 8%, var(--panel));
+  border-radius: 0.5rem;
+  padding: 0.6rem 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.notice p {
+  margin: 0;
+}
+
+.edit-help {
+  background: var(--panel);
+  border: 1px dashed var(--ui-accent);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.9rem;
+  margin: 0 0 1rem;
+  font-size: 0.92rem;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1rem;
+  transform: translateX(-50%);
+  max-width: calc(100% - 2rem);
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  background: var(--fg);
+  color: var(--bg);
+  padding: 0.6rem 1rem;
+  border-radius: 0.5rem;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  z-index: 10;
+}
+
+.toast .link {
+  color: var(--bg);
+  font-weight: 600;
+}
+
+.privacy {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-top: 1.5rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* --- the résumé sheet (always light, like paper) -------------------------------- */
+
+.sheet {
+  --accent: #1f6f8b;
+  --accent-ink: #1f6f8b;
+  --ink: #1d232a;
+  --ink-muted: #4e5966;
+  --rule: #d8dde3;
+  color-scheme: light;
+  background: #ffffff;
+  color: var(--ink);
+  max-width: 210mm;
+  margin: 0 auto;
+  padding: 2.5rem 2.75rem;
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.14);
+  border-radius: 2px;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.sheet a {
+  color: inherit;
+  text-decoration-color: var(--accent);
+}
+
+.sheet h2,
+.sheet h3,
+.sheet h4,
+.sheet p,
+.sheet ul,
+.sheet dl {
+  margin: 0;
+}
+
+.sheet-head .name {
+  font-size: 2.11em;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.sheet-head .label {
+  font-size: 1.16em;
+  color: var(--accent-ink);
+  font-weight: 600;
+  margin-top: 0.2rem;
+}
+
+.contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 1.1rem;
+  margin-top: 0.5rem;
+  color: var(--ink-muted);
+  font-size: 0.95em;
+}
+
+.sec {
+  margin-top: 1.1rem;
+}
+
+.sec-title {
+  font-size: 0.86em;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent-ink);
+  border-bottom: 2px solid var(--accent);
+  padding-bottom: 0.15rem;
+  margin-bottom: 0.5rem;
+}
+
+.entry + .entry {
+  margin-top: 0.7rem;
+}
+
+.entry-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  align-items: baseline;
+}
+
+.entry-title {
+  font-size: 1.05em;
+}
+
+.dates {
+  color: var(--ink-muted);
+  font-size: 0.89em;
+  white-space: nowrap;
+}
+
+.entry-sub {
+  color: var(--ink-muted);
+  font-style: italic;
+}
+
+.entry-summary {
+  margin-top: 0.15rem;
+}
+
+.entry-meta {
+  color: var(--ink-muted);
+  font-size: 0.93em;
+  margin-top: 0.15rem;
+}
+
+.sheet ul {
+  padding-left: 1.1rem;
+  margin-top: 0.2rem;
+}
+
+.sheet li + li {
+  margin-top: 0.1rem;
+}
+
+.sheet li::marker {
+  color: var(--accent);
+}
+
+.strong {
+  font-weight: 600;
+}
+
+.skill-grid {
+  display: grid;
+  grid-template-columns: minmax(8rem, max-content) 1fr;
+  gap: 0.2rem 1rem;
+}
+
+.skill-grid dt {
+  font-weight: 600;
+}
+
+.skill-grid dd {
+  margin: 0;
+}
+
+.sheet-note {
+  margin-top: 1.25rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid var(--rule);
+  color: var(--ink-muted);
+  font-size: 0.79em;
+}
+
+/* Classic: centred header, one column. */
+.sheet[data-layout="classic"] .sheet-head {
+  text-align: center;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 0.8rem;
+}
+
+.sheet[data-layout="classic"] .contact {
+  justify-content: center;
+}
+
+/* Modern: accent header band and a tinted sidebar. */
+.sheet[data-layout="modern"] {
+  padding: 0;
+  overflow: hidden;
+}
+
+.sheet[data-layout="modern"] .sheet-head {
+  background: var(--accent);
+  color: #ffffff;
+  padding: 1.75rem 2.25rem 1.4rem;
+}
+
+.sheet[data-layout="modern"] .sheet-head .name {
+  color: #ffffff;
+}
+
+.sheet[data-layout="modern"] .sheet-head .label {
+  color: #ffffff;
+  opacity: 0.92;
+}
+
+.sheet[data-layout="modern"] .columns {
+  display: grid;
+  grid-template-columns: minmax(0, 32%) minmax(0, 1fr);
+}
+
+.sheet[data-layout="modern"] .side {
+  background: color-mix(in srgb, var(--accent) 8%, #ffffff);
+  padding: 0.4rem 1.25rem 1.5rem 2.25rem;
+  font-size: 0.95em;
+}
+
+.sheet[data-layout="modern"] .side ul {
+  list-style: none;
+  padding-left: 0;
+}
+
+.sheet[data-layout="modern"] .side li + li {
+  margin-top: 0.3rem;
+}
+
+.sheet[data-layout="modern"] .main {
+  padding: 0.4rem 2.25rem 1.5rem 1.5rem;
+}
+
+.sheet[data-layout="modern"] .skill-group + .skill-group {
+  margin-top: 0.45rem;
+}
+
+.sheet[data-layout="modern"] .skill-group h4 {
+  font-size: 0.95em;
+}
+
+.sheet[data-layout="modern"] .sheet-note {
+  margin: 0;
+  padding: 0.5rem 2.25rem 1rem;
+}
+
+/* Modern header contrast: white text needs a dark enough accent. */
+.sheet[data-layout="modern"] .sheet-head {
+  background: var(--accent-ink);
+}
+
+/* Edit mode */
+.sheet.is-editing [data-path] {
+  outline: 1px dashed color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 1px;
+  border-radius: 2px;
+  cursor: text;
+  min-width: 1.5rem;
+  display: inline-block;
+}
+
+.sheet.is-editing p[data-path],
+.sheet.is-editing li[data-path],
+.sheet.is-editing h2[data-path],
+.sheet.is-editing h4[data-path],
+.sheet.is-editing dt[data-path] {
+  display: block;
+}
+
+.sheet.is-editing li[data-path] {
+  display: list-item;
+}
+
+.sheet.is-editing [data-path]:focus {
+  outline: 2px solid var(--focus);
+  background: #fff8e6;
+}
+
+.sheet.is-editing [data-path]:empty::before {
+  content: attr(data-label);
+  color: #8a94a0;
+  font-style: italic;
+}
+
+@media screen and (max-width: 720px) {
+  .app {
+    padding: 0 0.75rem 3rem;
+  }
+
+  .site-header {
+    padding: 1rem 0.75rem;
+  }
+
+  .sheet {
+    padding: 1.4rem 1.1rem;
+    font-size: 0.92rem;
+  }
+
+  .sheet-head .name {
+    font-size: 1.6rem;
+  }
+
+  .sheet[data-layout="modern"] .sheet-head {
+    padding: 1.25rem 1.1rem 1rem;
+  }
+
+  .sheet[data-layout="modern"] .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sheet[data-layout="modern"] .side,
+  .sheet[data-layout="modern"] .main {
+    padding: 0.4rem 1.1rem 1rem;
+  }
+
+  .sheet[data-layout="modern"] .sheet-note {
+    padding: 0.5rem 1.1rem 1rem;
+  }
+
+  .skill-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .skill-grid dd {
+    margin-bottom: 0.3rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .swatch {
+    transition: box-shadow 0.15s;
+  }
+}
+
+/* --- print / PDF: A4, the sheet only ------------------------------------------------ */
+
+@page {
+  size: A4;
+  margin: 13mm 14mm;
+}
+
+@media print {
+  :root {
+    color-scheme: light;
+  }
+
+  body {
+    background: #ffffff;
+    color: #000000;
+  }
+
+  .no-print,
+  .site-header,
+  .app-head,
+  .toolbar,
+  .notice,
+  .edit-help,
+  .toast,
+  .privacy {
+    display: none !important;
+  }
+
+  .app {
+    max-width: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .sheet {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+    border-radius: 0;
+    font-size: 9.6pt;
+    line-height: 1.38;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .sheet a {
+    text-decoration: none;
+  }
+
+  .sheet-head .name {
+    font-size: 20pt;
+  }
+
+  .sheet-head .label {
+    font-size: 11pt;
+  }
+
+  .contact {
+    font-size: 9pt;
+  }
+
+  .sec {
+    margin-top: 9pt;
+  }
+
+  .sec-title {
+    font-size: 8.5pt;
+    break-after: avoid;
+  }
+
+  .entry-title {
+    font-size: 10pt;
+  }
+
+  .entry,
+  .skill-grid,
+  .sheet li,
+  .skill-group {
+    break-inside: avoid;
+  }
+
+  .entry + .entry {
+    margin-top: 6pt;
+  }
+
+  .sheet.is-editing [data-path] {
+    outline: none;
+    background: none;
+  }
+
+  .sheet.is-editing [data-path]:empty::before {
+    content: none;
+  }
+
+  .sheet[data-layout="modern"] {
+    font-size: 9pt;
+    line-height: 1.32;
+  }
+
+  .sheet[data-layout="modern"] .sheet-head {
+    padding: 10pt 16pt 8pt;
+  }
+
+  .sheet[data-layout="modern"] .sec {
+    margin-top: 7pt;
+  }
+
+  .sheet[data-layout="modern"] .columns {
+    grid-template-columns: 31% 1fr;
+  }
+
+  .sheet[data-layout="modern"] .side {
+    padding: 2pt 10pt 8pt 16pt;
+    font-size: 8.5pt;
+  }
+
+  .sheet[data-layout="modern"] .main {
+    padding: 2pt 16pt 8pt 12pt;
+  }
+
+  .sheet[data-layout="modern"] .sheet-note {
+    padding: 4pt 16pt 0;
+  }
+
+  .sheet-note {
+    font-size: 7.5pt;
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "title": "HTML email design",
+  "description": "Responsive, table-based HTML email template for the networkluki developer newsletter: inlined styles, bulletproof buttons, dark mode, plain-text version and a client-compatibility checklist.",
+  "status": "done",
+  "tags": [
+    "email",
+    "html",
+    "design",
+    "accessibility"
+  ],
+  "created": "2026-12-13"
+}

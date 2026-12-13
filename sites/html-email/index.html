@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="Responsive, table-based HTML email template for the networkluki developer newsletter: inlined styles, bulletproof buttons, dark mode, plain-text version and a client-compatibility checklist.">
+  <title>HTML email design</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="back" href="../../">&larr; Dashboard</a>
+  </header>
+
+  <main>
+    <h1>HTML email design</h1>
+    <p class="lead">
+      A responsive newsletter template for <strong>networkluki</strong> developers, built the way mail clients need it:
+      nested tables, inlined styles, a 600&nbsp;px column that stacks on phones, a bulletproof button, dark-mode colours,
+      hidden preheader text and a plain-text alternative. All addresses and links are placeholders on <code>example.com</code>.
+    </p>
+
+    <section class="panel" aria-labelledby="preview-title">
+      <div class="panel-head">
+        <h2 id="preview-title">Preview</h2>
+        <div class="toolbar">
+          <div class="segmented" role="group" aria-label="Preview width">
+            <button type="button" id="width-desktop" data-width="desktop" aria-pressed="true">Desktop</button>
+            <button type="button" id="width-mobile" data-width="mobile" aria-pressed="false">Mobile</button>
+          </div>
+          <div class="segmented" role="group" aria-label="Preview colour scheme">
+            <button type="button" id="scheme-light" data-scheme="light" aria-pressed="true">Light</button>
+            <button type="button" id="scheme-dark" data-scheme="dark" aria-pressed="false">Dark</button>
+          </div>
+        </div>
+      </div>
+      <p class="status" id="preview-status" aria-live="polite">Desktop width (600 px column), light colours.</p>
+      <div class="frame-wrap" id="frame-wrap">
+        <iframe id="preview" class="preview-frame" src="email.html" title="Email preview: networkluki developer newsletter"
+                sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe>
+      </div>
+      <p class="hint">
+        The preview frame is sandboxed: scripts cannot run in it. The dark preview switches the email's own
+        <code>prefers-color-scheme: dark</code> rules on, as Apple Mail does; Gmail ignores those rules and may apply its own colour inversion.
+      </p>
+    </section>
+
+    <section class="panel" aria-labelledby="source-title">
+      <div class="panel-head">
+        <h2 id="source-title">Source</h2>
+        <a class="button-link" href="email.html" download="networkluki-newsletter.html">Download .html</a>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Email versions">
+        <button type="button" role="tab" id="tab-html" aria-controls="panel-html" aria-selected="true">HTML</button>
+        <button type="button" role="tab" id="tab-text" aria-controls="panel-text" aria-selected="false" tabindex="-1">Plain text</button>
+      </div>
+      <div class="tab-panel" role="tabpanel" id="panel-html" aria-labelledby="tab-html">
+        <div class="code-head">
+          <p class="status" id="html-meta">Loading email.html&hellip;</p>
+          <button type="button" id="copy-html" disabled>Copy HTML</button>
+        </div>
+        <pre class="code" id="html-code" tabindex="0" aria-label="Email HTML source"><code></code></pre>
+      </div>
+      <div class="tab-panel" role="tabpanel" id="panel-text" aria-labelledby="tab-text" hidden>
+        <div class="code-head">
+          <p class="status" id="text-meta">Loading email.txt&hellip;</p>
+          <button type="button" id="copy-text" disabled>Copy text</button>
+        </div>
+        <pre class="code wrap" id="text-code" tabindex="0" aria-label="Plain-text version"><code></code></pre>
+      </div>
+      <p class="status" id="copy-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="checklist-title">
+      <h2 id="checklist-title">Email-client compatibility checklist</h2>
+      <p>What this template does, and why. Support data changes as clients update, so check the linked tables before relying on a feature.</p>
+      <ul class="checklist">
+        <li>
+          <h3>Tables for layout, no flexbox or grid</h3>
+          <p>Every layout block is a <code>&lt;table role="presentation"&gt;</code>, so screen readers do not announce it as a data table. Gmail removes <code>flex</code>, <code>grid</code>, <code>position</code> and similar properties.</p>
+          <p class="sources">Sources: <a href="https://developers.google.com/workspace/gmail/design/css">Gmail: CSS support in HTML emails</a>, <a href="https://www.w3.org/TR/wai-aria-1.2/#presentation">WAI-ARIA 1.2: presentation role</a></p>
+        </li>
+        <li>
+          <h3>Inline styles, generated from a source stylesheet</h3>
+          <p>The template is written with classes and a normal stylesheet; a small inliner (<code>inliner.js</code>) copies each rule into <code>style</code> attributes, so clients that strip <code>&lt;style&gt;</code> still get the design. Only the responsive and dark-mode rules stay in <code>&lt;head&gt;</code>, well under Gmail's limit of 16,384 characters for style blocks.</p>
+          <p class="sources">Source: <a href="https://developers.google.com/workspace/gmail/design/css">Gmail: CSS support in HTML emails</a></p>
+        </li>
+        <li>
+          <h3>600 px column with a single-column fallback</h3>
+          <p>The content sits in a table of <code>width="600"</code> with <code>max-width:600px</code>, wrapped in an Outlook-only conditional table. On screens up to 620 px a media query stacks the two cards. The query uses <code>only screen and (max-width: 620px)</code>: Gmail accepts lowercase <code>screen</code> width queries but drops the whole block if it meets range syntax such as <code>(width &gt;= 500px)</code>.</p>
+          <p class="sources">Sources: <a href="https://developers.google.com/workspace/gmail/design/css">Gmail: CSS support in HTML emails</a>, <a href="https://www.caniemail.com/features/css-at-media/">caniemail: @media</a></p>
+        </li>
+        <li>
+          <h3>Bulletproof button</h3>
+          <p>The button is a link inside a coloured table cell (the padding-based technique), so it stays a solid, clickable button when images are off, and Outlook for Windows, which ignores padding on links, still shows the cell colour. No image or VML is needed.</p>
+          <p class="sources">Source: <a href="https://www.litmus.com/blog/a-guide-to-bulletproof-buttons-in-email-design">Litmus: a guide to bulletproof buttons</a></p>
+        </li>
+        <li>
+          <h3>Dark-mode friendly colours</h3>
+          <p><code>color-scheme</code> meta tags and a <code>prefers-color-scheme: dark</code> block give supporting clients (such as Apple Mail) a designed dark palette. Gmail does not support that media query and Outlook only partly, so the light palette avoids pure white on black and uses a mid-tone brand colour that keeps its contrast when a client inverts colours.</p>
+          <p class="sources">Sources: <a href="https://www.caniemail.com/features/css-at-media-prefers-color-scheme/">caniemail: prefers-color-scheme</a>, <a href="https://www.caniemail.com/features/html-meta-color-scheme/">caniemail: color-scheme meta</a></p>
+        </li>
+        <li>
+          <h3>Images are optional and have alt text</h3>
+          <p>The only image is the logo, an SVG data URI so this demo stays self-contained. caniemail lists base64 images as unsupported in Gmail and embedded SVG as unsupported in Gmail and Outlook, so the brand name is live text and the layout does not depend on the image. In production, host a PNG over HTTPS.</p>
+          <p class="sources">Sources: <a href="https://www.caniemail.com/features/image-base64/">caniemail: base64 images</a>, <a href="https://www.caniemail.com/features/image-svg/">caniemail: SVG images</a></p>
+        </li>
+        <li>
+          <h3>Preheader text</h3>
+          <p>A hidden <code>div</code> is the first element in the body, so inboxes show it as preview text instead of the logo's alt text, followed by zero-width non-joiners and non-breaking spaces so body text does not fill the rest of the preview.</p>
+          <p class="sources">Sources: <a href="https://www.litmus.com/blog/the-ultimate-guide-to-preview-text-support">Litmus: guide to preview text</a>, <a href="https://www.litmus.com/blog/the-little-known-preview-text-hack-you-may-want-to-use-in-every-email">Litmus: the preview text hack</a></p>
+        </li>
+        <li>
+          <h3>Unsubscribe link and headers</h3>
+          <p>The footer has a visible unsubscribe link (a placeholder here). Gmail's sender guidelines also require bulk senders of promotional mail to support one-click unsubscribe with <code>List-Unsubscribe</code> and <code>List-Unsubscribe-Post</code> headers (RFC&nbsp;8058); a link in the body alone does not meet that requirement. Headers are set by the sending service, not in the HTML.</p>
+          <p class="sources">Sources: <a href="https://support.google.com/mail/answer/81126">Gmail: email sender guidelines</a>, <a href="https://support.google.com/mail/answer/14229414">Gmail: sender guidelines FAQ</a></p>
+        </li>
+        <li>
+          <h3>Plain-text alternative and small size</h3>
+          <p>A plain-text version (shown above) goes in the same message as a <code>multipart/alternative</code> part. The HTML stays small: Gmail clips messages whose HTML is larger than about 102 KB behind a "[Message clipped]" link.</p>
+          <p class="sources">Source: <a href="https://www.emailonacid.com/blog/article/email-development/gmail-email-clipping/">Email on Acid: Gmail clipping</a></p>
+        </li>
+        <li>
+          <h3>Placeholder addresses only</h3>
+          <p>Contact and links use <code>dev@example.com</code> and <code>example.com</code>, domains reserved for documentation. Replace them, and the postal-address placeholder, before sending.</p>
+          <p class="sources">Source: <a href="https://www.rfc-editor.org/rfc/rfc2606">RFC 2606: reserved top-level DNS names</a></p>
+        </li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

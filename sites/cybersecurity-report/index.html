@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="Educational example report on the cybersecurity threat landscape, built only from cited public data (Verizon DBIR, FBI IC3, CISA KEV, ENISA), with accessible SVG charts, scroll-spy contents, print and dark mode.">
+  <title>Cybersecurity research report (example)</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to the report</a>
+  <header class="site-header">
+    <a class="back" href="../../">&larr; Dashboard</a>
+    <label class="theme-select">
+      <span>Colour scheme</span>
+      <select id="theme">
+        <option value="auto">Match system</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select>
+    </label>
+  </header>
+
+  <div class="layout">
+    <nav class="toc" id="toc" aria-label="Table of contents">
+      <details class="toc-box" id="toc-box" open>
+        <summary>Contents</summary>
+        <ol>
+          <li><a href="#summary">Executive summary</a></li>
+          <li><a href="#methodology">Methodology and sources</a></li>
+          <li><a href="#findings">Key findings</a></li>
+          <li><a href="#ransomware">Ransomware</a></li>
+          <li><a href="#phishing">Phishing and BEC</a></li>
+          <li><a href="#vulnerabilities">Vulnerability exploitation</a></li>
+          <li><a href="#supply-chain">Supply chain and third parties</a></li>
+          <li><a href="#cloud">Cloud misconfiguration</a></li>
+          <li><a href="#recommendations">Defensive recommendations</a></li>
+          <li><a href="#glossary">Glossary</a></li>
+          <li><a href="#references">References</a></li>
+        </ol>
+      </details>
+    </nav>
+
+    <main id="content" class="report" tabindex="-1">
+      <header class="report-head">
+        <p class="kicker">Research report · educational example</p>
+        <h1>The cybersecurity threat landscape at the end of 2026</h1>
+        <p class="dek">Ransomware, phishing and business email compromise, vulnerability exploitation, supply-chain and cloud risks, with defensive priorities mapped to NIST CSF&nbsp;2.0 and the CIS Controls.</p>
+        <dl class="meta">
+          <div><dt>Report date</dt><dd><time datetime="2026-12-13">13 December 2026</time></dd></div>
+          <div><dt>Data as of</dt><dd>latest editions published by the report date</dd></div>
+          <div><dt>Status</dt><dd>Educational example, not professional advice</dd></div>
+        </dl>
+        <p class="disclaimer" role="note">
+          <strong>About this document.</strong> This is an example report written to demonstrate a research-report layout.
+          Every figure comes from a public source and links to it; figures that could not be verified were left out.
+          It is not affiliated with or endorsed by any of the organisations cited.
+        </p>
+      </header>
+
+      <section id="summary" aria-labelledby="summary-h">
+        <h2 id="summary-h">Executive summary</h2>
+        <p>
+          Attackers increasingly walk in through software flaws rather than stolen passwords. In Verizon's 2026 Data Breach
+          Investigations Report (DBIR), exploitation of vulnerabilities was the most common initial access vector at 31% of
+          breaches, up from 20% a year earlier, while credential abuse fell to 13% <a class="cite" href="#ref-dbir-2026">[4]</a>.
+          Ransomware was present in 48% of breaches <a class="cite" href="#ref-dbir-2026">[4]</a>, and ENISA rates it the incident
+          type with the greatest short-term impact in the EU <a class="cite" href="#ref-enisa-2026">[9]</a>.
+        </p>
+        <p>
+          Fraud remains the largest direct cost. Complaints to the FBI's Internet Crime Complaint Center (IC3) passed one million
+          for the first time in 2025 (1,008,597), with $20.877 billion in reported losses, 26% more than in 2024
+          <a class="cite" href="#ref-ic3-2025">[1]</a>. Business email compromise alone accounted for about $3.05 billion
+          <a class="cite" href="#ref-ic3-2025">[1]</a>.
+        </p>
+        <ul class="takeaways">
+          <li><strong>Patch by exploitation, not by score.</strong> CISA's Known Exploited Vulnerabilities (KEV) catalog grew by 342 entries in 2026 up to 11 December <a class="cite" href="#ref-cisa-kev">[7]</a>, yet only 26% of KEV-listed vulnerabilities were fully remediated by organisations in Verizon's 2025 data <a class="cite" href="#ref-dbir-2026">[4]</a>.</li>
+          <li><strong>Treat suppliers as part of the attack surface.</strong> A third party was involved in 48% of breaches in the 2026 DBIR <a class="cite" href="#ref-dbir-2026">[4]</a>.</li>
+          <li><strong>Assume people will be targeted.</strong> A human element was involved in 62% of breaches <a class="cite" href="#ref-dbir-2026">[4]</a>, and phishing/spoofing was the most reported crime type to IC3 <a class="cite" href="#ref-ic3-2025">[1]</a>.</li>
+          <li><strong>Recovery is a control.</strong> 69% of ransomware victims in the DBIR dataset did not pay <a class="cite" href="#ref-dbir-2026">[4]</a>; tested backups make that a choice rather than a gamble.</li>
+        </ul>
+      </section>
+
+      <section id="methodology" aria-labelledby="methodology-h">
+        <h2 id="methodology-h">Methodology and sources</h2>
+        <p>
+          This report is a desk review of the latest editions of authoritative public sources available on the report date.
+          It combines breach-investigation data, complaint data, a government vulnerability catalog and an EU threat assessment:
+        </p>
+        <ul>
+          <li><strong>Verizon DBIR 2026</strong> <a class="cite" href="#ref-dbir-2026">[4]</a><a class="cite" href="#ref-dbir-2026-summary">[5]</a>: confirmed breaches analysed by Verizon and its contributors; percentages are shares of that dataset. Prior-year comparisons use the figures Verizon published for the 2025 edition <a class="cite" href="#ref-dbir-2025-release">[6]</a>.</li>
+          <li><strong>FBI IC3 annual reports</strong> <a class="cite" href="#ref-ic3-2025">[1]</a><a class="cite" href="#ref-ic3-2024">[2]</a><a class="cite" href="#ref-fbi-2025-release">[3]</a>: complaints filed by victims, mostly in the United States. Losses are what victims reported, so they are a lower bound rather than the full cost of an incident.</li>
+          <li><strong>CISA KEV catalog</strong> <a class="cite" href="#ref-cisa-kev">[7]</a><a class="cite" href="#ref-cisa-kev-data">[8]</a>: vulnerabilities with evidence of exploitation in the wild. Counts in this report were computed by the author from the catalog's JSON file (version 2026.12.11, 1,826 entries): entries per calendar year of the <code>dateAdded</code> field, per <code>vendorProject</code>, and with <code>knownRansomwareCampaignUse</code> set to "Known".</li>
+          <li><strong>ENISA Threat Landscape 2026</strong> <a class="cite" href="#ref-enisa-2026">[9]</a>: incidents and events observed from 1 January to 31 December 2025 that affected the EU.</li>
+          <li><strong>Frameworks</strong>: NIST CSF 2.0 <a class="cite" href="#ref-nist-csf-2">[10]</a>, CIS Critical Security Controls v8.1 <a class="cite" href="#ref-cis-controls">[11]</a>, NSA cloud guidance <a class="cite" href="#ref-nsa-cloud-2024">[12]</a><a class="cite" href="#ref-nsa-cloud-2020">[13]</a> and MITRE ATT&amp;CK <a class="cite" href="#ref-attack-enterprise">[14]</a>.</li>
+        </ul>
+        <p class="callout">
+          <strong>Limitations.</strong> The sources use different datasets, periods and definitions, so their numbers should not be added
+          or compared directly. The DBIR describes its own dataset, not all breaches; IC3 reflects who chooses to report; the KEV
+          catalog lists only vulnerabilities CISA has evidence for. Where no authoritative figure was found (for example, the share of
+          breaches caused by cloud misconfiguration), this report gives none.
+        </p>
+      </section>
+
+      <section id="findings" aria-labelledby="findings-h">
+        <h2 id="findings-h">Key findings</h2>
+        <ul class="stats" aria-label="Headline figures">
+          <li class="stat"><span class="stat-value">$20.9&nbsp;bn</span><span class="stat-label">losses reported to the FBI's IC3 in 2025 (rounded from $20.877 bn) <a class="cite" href="#ref-ic3-2025">[1]</a></span></li>
+          <li class="stat"><span class="stat-value">31%</span><span class="stat-label">of breaches began with an exploited vulnerability (DBIR 2026) <a class="cite" href="#ref-dbir-2026">[4]</a></span></li>
+          <li class="stat"><span class="stat-value">48%</span><span class="stat-label">of breaches involved ransomware (DBIR 2026) <a class="cite" href="#ref-dbir-2026">[4]</a></span></li>
+          <li class="stat"><span class="stat-value">342</span><span class="stat-label">vulnerabilities added to CISA's KEV catalog in 2026, to 11 December <a class="cite" href="#ref-cisa-kev">[7]</a></span></li>
+        </ul>
+        <ol class="findings">
+          <li><strong>Exploitation overtook stolen credentials</strong> as the leading way into networks in the 2026 DBIR (31% vs 13%) <a class="cite" href="#ref-dbir-2026">[4]</a>.</li>
+          <li><strong>Ransomware keeps growing in breach data but earns less per victim:</strong> present in 48% of breaches, with a median payment of $139,875 and 69% of victims not paying <a class="cite" href="#ref-dbir-2026">[4]</a>.</li>
+          <li><strong>Fraud dominates reported losses:</strong> cyber-enabled fraud made up 452,868 complaints and $17.697 billion in losses reported to IC3 in 2025 <a class="cite" href="#ref-ic3-2025">[1]</a>.</li>
+          <li><strong>Third-party involvement in breaches rose by 60%</strong>, to 48% of breaches <a class="cite" href="#ref-dbir-2026">[4]</a>.</li>
+          <li><strong>In the EU, volume and impact differ:</strong> DDoS made up 51% of recorded cases, most of them low-impact, while ransomware had the greatest short-term impact <a class="cite" href="#ref-enisa-2026">[9]</a>.</li>
+        </ol>
+        <figure class="chart" id="fig-dbir-shift" data-chart="dbir-shift"><p class="chart-fallback">Chart: share of breaches in the 2025 and 2026 DBIR. Loading&hellip;</p></figure>
+      </section>
+
+      <section id="ransomware" aria-labelledby="ransomware-h">
+        <h2 id="ransomware-h">Ransomware</h2>
+        <p>
+          Ransomware (<a href="https://attack.mitre.org/techniques/T1486/">ATT&amp;CK T1486, Data Encrypted for Impact</a>) appeared
+          in 48% of the breaches in the 2026 DBIR, up from 44% <a class="cite" href="#ref-dbir-2026">[4]</a>. Payments continue to fall:
+          69% of victims in Verizon's dataset did not pay, and the median ransom paid was $139,875
+          <a class="cite" href="#ref-dbir-2026">[4]</a>. Verizon also describes ransomware groups buying ready-made access from
+          initial access brokers so they can move straight to lateral movement and deployment <a class="cite" href="#ref-dbir-2026">[4]</a>.
+        </p>
+        <p>
+          ENISA identifies ransomware as the incident type with the greatest short-term impact in the EU, disrupting organisations
+          through encryption, data theft and extortion
+          <a class="cite" href="#ref-enisa-2026">[9]</a>. In complaint data the picture is different: IC3 received more than 3,600
+          ransomware complaints in 2025, with reported losses of more than $32 million <a class="cite" href="#ref-ic3-2025">[1]</a>.
+          Such complaint figures leave out most of the cost of an incident (downtime, recovery, lost business), which is why they
+          are far smaller than the disruption ransomware causes.
+        </p>
+        <p>
+          Vulnerabilities are a common way in. Of the 1,826 entries in CISA's KEV catalog, 364 are marked as known to be used in
+          ransomware campaigns <a class="cite" href="#ref-cisa-kev">[7]</a>, including recent flaws in Microsoft SharePoint
+          (CVE-2025-53770, added 20 July 2025) and Oracle E-Business Suite (CVE-2025-61882, added 6 October 2025)
+          <a class="cite" href="#ref-cisa-kev">[7]</a>.
+        </p>
+      </section>
+
+      <section id="phishing" aria-labelledby="phishing-h">
+        <h2 id="phishing-h">Phishing and business email compromise</h2>
+        <p>
+          Phishing (<a href="https://attack.mitre.org/techniques/T1566/">ATT&amp;CK T1566</a>) remains the most reported problem:
+          phishing and spoofing were the most common complaint type to IC3 in 2025, with 191,561 complaints
+          <a class="cite" href="#ref-ic3-2025">[1]</a>. Among the social-engineering intrusion vectors ENISA could identify, phishing
+          accounted for 77.8%; ENISA also notes the spread of phishing kits, Phishing-as-a-Service platforms and the "ClickFix"
+          technique <a class="cite" href="#ref-enisa-2026">[9]</a>.
+        </p>
+        <p>
+          Business email compromise (BEC) turns that access into money, usually by impersonating an executive or supplier
+          (<a href="https://attack.mitre.org/techniques/T1656/">ATT&amp;CK T1656, Impersonation</a>) and redirecting a payment.
+          It was the second-costliest category in the 2025 IC3 report at $3,046,598,558, behind investment fraud at
+          $8,648,617,756 <a class="cite" href="#ref-ic3-2025">[1]</a>. The FBI's 2025 report includes a section on artificial
+          intelligence for the first time, covering 22,364 complaints and about $893 million in losses
+          <a class="cite" href="#ref-fbi-2025-release">[3]</a>.
+        </p>
+        <p>
+          Stolen credentials connect phishing to breaches (<a href="https://attack.mitre.org/techniques/T1078/">ATT&amp;CK T1078, Valid Accounts</a>):
+          credential abuse was the initial access vector in 13% of DBIR 2026 breaches, and a human element was involved in 62%
+          <a class="cite" href="#ref-dbir-2026">[4]</a>.
+        </p>
+        <figure class="chart" id="fig-ic3-losses" data-chart="ic3-losses"><p class="chart-fallback">Chart: losses reported to IC3, 2021–2025. Loading&hellip;</p></figure>
+      </section>
+
+      <section id="vulnerabilities" aria-labelledby="vulnerabilities-h">
+        <h2 id="vulnerabilities-h">Vulnerability exploitation</h2>
+        <p>
+          Exploiting public-facing applications and remote-access services
+          (<a href="https://attack.mitre.org/techniques/T1190/">ATT&amp;CK T1190</a>,
+          <a href="https://attack.mitre.org/techniques/T1133/">T1133</a>) is now the leading initial access vector in the DBIR:
+          31% of breaches, up from 20% <a class="cite" href="#ref-dbir-2026">[4]</a>. ENISA reports the same direction for the EU:
+          where an intrusion vector for unauthorised access could be identified, 60% of incidents leveraged a vulnerability
+          <a class="cite" href="#ref-enisa-2026">[9]</a>.
+        </p>
+        <p>
+          Patching is not keeping up. Only 26% of vulnerabilities listed in the KEV catalog were fully remediated by organisations in
+          Verizon's 2025 data, down from 38% the year before <a class="cite" href="#ref-dbir-2026">[4]</a>. The catalog itself grew by
+          342 entries in 2026 up to 11 December <a class="cite" href="#ref-cisa-kev">[7]</a>; 249 of them carry 2026 CVE identifiers,
+          and the oldest carry 2008 identifiers, so attackers use both new and long-known flaws
+          <a class="cite" href="#ref-cisa-kev-data">[8]</a>.
+        </p>
+        <figure class="chart" id="fig-kev-per-year" data-chart="kev-per-year"><p class="chart-fallback">Chart: vulnerabilities added to the KEV catalog per year. Loading&hellip;</p></figure>
+        <figure class="chart" id="fig-kev-vendors" data-chart="kev-vendors"><p class="chart-fallback">Chart: vendors with the most KEV entries. Loading&hellip;</p></figure>
+      </section>
+
+      <section id="supply-chain" aria-labelledby="supply-chain-h">
+        <h2 id="supply-chain-h">Supply chain and third parties</h2>
+        <p>
+          Breaches with third-party involvement rose by 60% compared with the previous DBIR and reached 48% of all breaches
+          <a class="cite" href="#ref-dbir-2026">[4]</a>, up from 30% in the 2025 edition <a class="cite" href="#ref-dbir-2025-release">[6]</a>.
+          Attackers reach their targets through a supplier's product or access
+          (<a href="https://attack.mitre.org/techniques/T1195/">ATT&amp;CK T1195, Supply Chain Compromise</a>;
+          <a href="https://attack.mitre.org/techniques/T1199/">T1199, Trusted Relationship</a>).
+        </p>
+        <p>
+          Managed file-transfer software shows how one product can expose many organisations at once. The KEV catalog lists
+          exploited flaws in Progress MOVEit Transfer (CVE-2023-34362, added 2 June 2023), Cleo products (CVE-2024-55956, added
+          17 December 2024) and Fortra GoAnywhere MFT (CVE-2025-10035, added 29 September 2025), all marked as known to be used in
+          ransomware campaigns <a class="cite" href="#ref-cisa-kev">[7]</a>.
+        </p>
+        <p>
+          NIST CSF 2.0 places cybersecurity supply chain risk management under its new Govern function
+          <a class="cite" href="#ref-nist-csf-2">[10]</a>, and the CIS Controls dedicate Control 15, Service Provider Management, to it
+          <a class="cite" href="#ref-cis-controls">[11]</a>.
+        </p>
+      </section>
+
+      <section id="cloud" aria-labelledby="cloud-h">
+        <h2 id="cloud-h">Cloud misconfiguration</h2>
+        <p>
+          The NSA has described misconfiguration of cloud resources as the most prevalent cloud vulnerability, one that can be
+          exploited to access cloud data and services <a class="cite" href="#ref-nsa-cloud-2020">[13]</a>. Typical causes are
+          mistakes in cloud service policies and misunderstanding of the shared responsibility model between provider and customer
+          <a class="cite" href="#ref-nsa-cloud-2020">[13]</a>. Exposed storage is the classic result
+          (<a href="https://attack.mitre.org/techniques/T1530/">ATT&amp;CK T1530, Data from Cloud Storage</a>).
+        </p>
+        <p>
+          The NSA's 2024 series of ten cloud mitigation strategies includes secure identity and access management, warning that
+          access controls set too loosely expose resources, and automated deployment through infrastructure as code to reduce
+          misconfigurations caused by human error <a class="cite" href="#ref-nsa-cloud-2024">[12]</a>.
+        </p>
+        <p class="callout">
+          <strong>Data gap.</strong> We did not find a recent, authoritative cross-industry figure for breaches caused by cloud
+          misconfiguration in the sources reviewed, so this section deliberately gives no percentage.
+        </p>
+      </section>
+
+      <section id="recommendations" aria-labelledby="recommendations-h">
+        <h2 id="recommendations-h">Defensive recommendations</h2>
+        <p>
+          Recommendations are mapped to the six functions of NIST CSF 2.0 (Govern, Identify, Protect, Detect, Respond, Recover)
+          <a class="cite" href="#ref-nist-csf-2">[10]</a>, to the 18 CIS Critical Security Controls v8.1
+          <a class="cite" href="#ref-cis-controls">[11]</a> and to the ATT&amp;CK techniques they counter
+          <a class="cite" href="#ref-attack-enterprise">[14]</a>.
+        </p>
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="rec-caption">
+          <table class="rec-table">
+            <caption id="rec-caption">Recommendations mapped to frameworks</caption>
+            <thead>
+              <tr><th scope="col">Recommendation</th><th scope="col">Threats</th><th scope="col">NIST CSF 2.0</th><th scope="col">CIS Controls v8.1</th><th scope="col">ATT&amp;CK</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Keep an asset inventory and patch internet-facing systems first, prioritising vulnerabilities in the KEV catalog.</th>
+                <td data-label="Threats">Vulnerability exploitation, ransomware</td>
+                <td data-label="NIST CSF 2.0">Identify, Protect</td>
+                <td data-label="CIS Controls v8.1">1 Inventory and Control of Enterprise Assets; 2 Inventory and Control of Software Assets; 7 Continuous Vulnerability Management</td>
+                <td data-label="ATT&amp;CK"><a href="https://attack.mitre.org/techniques/T1190/">T1190</a>, <a href="https://attack.mitre.org/techniques/T1133/">T1133</a></td>
+              </tr>
+              <tr>
+                <th scope="row">Require phishing-resistant multi-factor authentication and least privilege for remote, cloud and administrative access.</th>
+                <td data-label="Threats">Phishing, credential abuse</td>
+                <td data-label="NIST CSF 2.0">Protect</td>
+                <td data-label="CIS Controls v8.1">5 Account Management; 6 Access Control Management</td>
+                <td data-label="ATT&amp;CK"><a href="https://attack.mitre.org/techniques/T1078/">T1078</a>, <a href="https://attack.mitre.org/techniques/T1566/">T1566</a></td>
+              </tr>
+              <tr>
+                <th scope="row">Filter email and web traffic, make reporting suspicious messages easy, and verify payment or bank-detail changes out of band.</th>
+                <td data-label="Threats">Phishing, BEC</td>
+                <td data-label="NIST CSF 2.0">Protect, Detect</td>
+                <td data-label="CIS Controls v8.1">9 Email and Web Browser Protections; 14 Security Awareness and Skills Training</td>
+                <td data-label="ATT&amp;CK"><a href="https://attack.mitre.org/techniques/T1566/">T1566</a>, <a href="https://attack.mitre.org/techniques/T1656/">T1656</a></td>
+              </tr>
+              <tr>
+                <th scope="row">Keep isolated, regularly tested backups and a practised recovery plan for critical systems.</th>
+                <td data-label="Threats">Ransomware</td>
+                <td data-label="NIST CSF 2.0">Recover</td>
+                <td data-label="CIS Controls v8.1">11 Data Recovery</td>
+                <td data-label="ATT&amp;CK"><a href="https://attack.mitre.org/techniques/T1486/">T1486</a></td>
+              </tr>
+              <tr>
+                <th scope="row">Centralise logs, alert on suspicious activity and exercise an incident response plan.</th>
+                <td data-label="Threats">All</td>
+                <td data-label="NIST CSF 2.0">Detect, Respond</td>
+                <td data-label="CIS Controls v8.1">8 Audit Log Management; 13 Network Monitoring and Defense; 17 Incident Response Management</td>
+                <td data-label="ATT&amp;CK">Detection across techniques</td>
+              </tr>
+              <tr>
+                <th scope="row">Inventory suppliers and their access, set security requirements in contracts and review supplier access regularly.</th>
+                <td data-label="Threats">Supply chain</td>
+                <td data-label="NIST CSF 2.0">Govern</td>
+                <td data-label="CIS Controls v8.1">15 Service Provider Management</td>
+                <td data-label="ATT&amp;CK"><a href="https://attack.mitre.org/techniques/T1195/">T1195</a>, <a href="https://attack.mitre.org/techniques/T1199/">T1199</a></td>
+              </tr>
+              <tr>
+                <th scope="row">Define cloud configurations as code, monitor them continuously and block public access to storage by default.</th>
+                <td data-label="Threats">Cloud misconfiguration</td>
+                <td data-label="NIST CSF 2.0">Protect, Detect</td>
+                <td data-label="CIS Controls v8.1">3 Data Protection; 4 Secure Configuration of Enterprise Assets and Software</td>
+                <td data-label="ATT&amp;CK"><a href="https://attack.mitre.org/techniques/T1530/">T1530</a></td>
+              </tr>
+              <tr>
+                <th scope="row">Give cyber risk a named owner at leadership level, with a risk appetite and metrics reviewed regularly.</th>
+                <td data-label="Threats">All</td>
+                <td data-label="NIST CSF 2.0">Govern</td>
+                <td data-label="CIS Controls v8.1">Supports all 18 Controls</td>
+                <td data-label="ATT&amp;CK">&mdash;</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="glossary" aria-labelledby="glossary-h">
+        <h2 id="glossary-h">Glossary</h2>
+        <dl class="glossary">
+          <dt>BEC (business email compromise)</dt>
+          <dd>Fraud in which an attacker uses a compromised or look-alike email account to trick staff into paying money or sending data.</dd>
+          <dt>CVE</dt>
+          <dd>Common Vulnerabilities and Exposures: the public identifier scheme for vulnerabilities, such as CVE-2023-34362.</dd>
+          <dt>DDoS</dt>
+          <dd>Distributed denial of service: flooding a service with traffic from many machines so legitimate users cannot reach it.</dd>
+          <dt>Human element</dt>
+          <dd>In the DBIR, breaches involving a person's action or mistake, such as falling for phishing, misusing access or misdelivering data.</dd>
+          <dt>Initial access broker</dt>
+          <dd>A criminal who breaks into networks and sells that access to others, such as ransomware groups.</dd>
+          <dt>KEV catalog</dt>
+          <dd>CISA's list of Known Exploited Vulnerabilities, for which there is reliable evidence of exploitation in the wild.</dd>
+          <dt>Misconfiguration</dt>
+          <dd>An insecure setting, such as storage open to the internet or overly broad permissions, rather than a flaw in the software.</dd>
+          <dt>Phishing-resistant MFA</dt>
+          <dd>Multi-factor authentication that cannot be relayed by a fake login page, for example FIDO2 security keys or passkeys.</dd>
+          <dt>Ransomware</dt>
+          <dd>Malware or an extortion operation that encrypts or steals data and demands payment to restore it or keep it private.</dd>
+          <dt>Shared responsibility model</dt>
+          <dd>The split of security duties between a cloud provider (the platform) and its customer (configuration, identities and data).</dd>
+          <dt>Supply chain compromise</dt>
+          <dd>An attack on a supplier's product, update or access in order to reach that supplier's customers.</dd>
+        </dl>
+      </section>
+
+      <section id="references" aria-labelledby="references-h">
+        <h2 id="references-h">References</h2>
+        <p>All sources were accessed on or before 13 December 2026.</p>
+        <ol class="references" id="reference-list">
+          <li id="ref-ic3-2025">Federal Bureau of Investigation, Internet Crime Complaint Center. <cite>2025 IC3 Annual Report</cite>. April 2026. <a href="https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf">https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf</a></li>
+          <li id="ref-ic3-2024">Federal Bureau of Investigation, Internet Crime Complaint Center. <cite>2024 IC3 Annual Report</cite>. April 2025. <a href="https://www.ic3.gov/AnnualReport/Reports/2024_IC3Report.pdf">https://www.ic3.gov/AnnualReport/Reports/2024_IC3Report.pdf</a></li>
+          <li id="ref-fbi-2025-release">Federal Bureau of Investigation. <cite>Cryptocurrency and AI Scams Bilk Americans of Billions</cite> (press release on the 2025 IC3 report). April 2026. <a href="https://www.fbi.gov/news/press-releases/cryptocurrency-and-ai-scams-bilk-americans-of-billions">https://www.fbi.gov/news/press-releases/cryptocurrency-and-ai-scams-bilk-americans-of-billions</a></li>
+          <li id="ref-dbir-2026">Verizon Business. <cite>2026 Data Breach Investigations Report</cite>. 2026. <a href="https://www.verizon.com/business/resources/reports/dbir/">https://www.verizon.com/business/resources/reports/dbir/</a></li>
+          <li id="ref-dbir-2026-summary">Verizon Business. <cite>2026 DBIR executive summary</cite>. 2026. <a href="https://www.verizon.com/business/resources/executivebriefs/2026-dbir-executive-summary.pdf">https://www.verizon.com/business/resources/executivebriefs/2026-dbir-executive-summary.pdf</a></li>
+          <li id="ref-dbir-2025-release">Verizon. <cite>Verizon's 2025 Data Breach Investigations Report: Alarming surge in cyberattacks through third-parties</cite>. 2025. <a href="https://www.verizon.com/about/news/2025-data-breach-investigations-report">https://www.verizon.com/about/news/2025-data-breach-investigations-report</a></li>
+          <li id="ref-cisa-kev">Cybersecurity and Infrastructure Security Agency. <cite>Known Exploited Vulnerabilities Catalog</cite>. Catalog version 2026.12.11, retrieved 13 December 2026. <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">https://www.cisa.gov/known-exploited-vulnerabilities-catalog</a></li>
+          <li id="ref-cisa-kev-data">Cybersecurity and Infrastructure Security Agency. <cite>cisagov/kev-data: KEV catalog data files (JSON and CSV)</cite>. Commit of 12 December 2026. <a href="https://github.com/cisagov/kev-data">https://github.com/cisagov/kev-data</a></li>
+          <li id="ref-enisa-2026">European Union Agency for Cybersecurity. <cite>ENISA Threat Landscape 2026</cite>. September 2026. <a href="https://www.enisa.europa.eu/publications/enisa-threat-landscape-2026">https://www.enisa.europa.eu/publications/enisa-threat-landscape-2026</a></li>
+          <li id="ref-nist-csf-2">National Institute of Standards and Technology. <cite>The NIST Cybersecurity Framework (CSF) 2.0</cite>, NIST CSWP 29. 26 February 2024. <a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf">https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf</a></li>
+          <li id="ref-cis-controls">Center for Internet Security. <cite>The 18 CIS Critical Security Controls</cite> (v8.1). <a href="https://www.cisecurity.org/controls/cis-controls-list">https://www.cisecurity.org/controls/cis-controls-list</a></li>
+          <li id="ref-nsa-cloud-2024">National Security Agency. <cite>NSA's Top Ten Cloud Security Mitigation Strategies</cite>. March 2024. <a href="https://media.defense.gov/2024/Mar/07/2003407860/-1/-1/0/CSI-CLOUDTOP10-MITIGATION-STRATEGIES.PDF">https://media.defense.gov/2024/Mar/07/2003407860/-1/-1/0/CSI-CLOUDTOP10-MITIGATION-STRATEGIES.PDF</a></li>
+          <li id="ref-nsa-cloud-2020">National Security Agency. <cite>Mitigating Cloud Vulnerabilities</cite>. 22 January 2020. <a href="https://media.defense.gov/2020/Jan/22/2002237484/-1/-1/0/CSI-MITIGATING-CLOUD-VULNERABILITIES_20200121.PDF">https://media.defense.gov/2020/Jan/22/2002237484/-1/-1/0/CSI-MITIGATING-CLOUD-VULNERABILITIES_20200121.PDF</a></li>
+          <li id="ref-attack-enterprise">The MITRE Corporation. <cite>MITRE ATT&amp;CK: Enterprise techniques</cite>. <a href="https://attack.mitre.org/techniques/enterprise/">https://attack.mitre.org/techniques/enterprise/</a></li>
+        </ol>
+      </section>
+
+      <footer class="report-foot">
+        <p>Educational example report, 13 December 2026. Charts are drawn in this page from <code>data.json</code>; every data point links to its source.</p>
+        <p><a href="#content">Back to top</a></p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>
