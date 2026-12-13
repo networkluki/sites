@@ -110,7 +110,21 @@ function measureLayout({ checkTargets, minTarget, maxReported }) {
   const problems = [];
   const root = document.documentElement;
   const overflow = root.scrollWidth - root.clientWidth;
-  if (overflow > 0) problems.push(`scrolls sideways by ${overflow} px`);
+  if (overflow > 0) {
+    // Name the innermost elements that reach past the right edge, so a failure on another
+    // machine (other fonts, slower timing) says what to fix.
+    const edge = root.clientWidth + 0.5;
+    const past = [...document.body.querySelectorAll("*")].filter((el) => el.getBoundingClientRect().right > edge);
+    const innermost = past.filter((el) => !past.some((other) => other !== el && el.contains(other)));
+    const named = innermost.slice(0, 3).map((el) => {
+      const box = el.getBoundingClientRect();
+      const cls = typeof el.className === "string" && el.className.trim() ? `.${el.className.trim().split(/\s+/).join(".")}` : "";
+      const text = (el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 30);
+      const font = getComputedStyle(el).fontFamily.split(",")[0];
+      return `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ""}${cls} right=${Math.round(box.right)}${text ? ` "${text}"` : ""} (font ${font})`;
+    });
+    problems.push(`scrolls sideways by ${overflow} px${named.length ? `: ${named.join("; ")}` : ""}`);
+  }
   if (!checkTargets) return problems;
 
   const hidden = (el) => {

@@ -684,9 +684,11 @@ button.link {
     content: none;
   }
 
+  /* Sized to fit one A4 page with room to spare, also with wider system fonts such as
+     DejaVu Sans (the default on many Linux systems). */
   .sheet[data-layout="modern"] {
     font-size: 9pt;
-    line-height: 1.32;
+    line-height: 1.28;
   }
 
   .sheet[data-layout="modern"] .sheet-head {
@@ -694,7 +696,11 @@ button.link {
   }
 
   .sheet[data-layout="modern"] .sec {
-    margin-top: 7pt;
+    margin-top: 5pt;
+  }
+
+  .sheet[data-layout="modern"] .entry + .entry {
+    margin-top: 4.5pt;
   }
 
   .sheet[data-layout="modern"] .columns {

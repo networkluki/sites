@@ -383,6 +383,20 @@ test.describe("page", () => {
     expect(await pdfPages(page)).toBe(1);
   });
 
+  test("the modern layout fits its A4 page with room to spare, so wider fonts still fit", async ({ page }) => {
+    // A4 with the @page margins (13 mm top and bottom, 14 mm left and right) at 96 dpi.
+    const mm = 96 / 25.4;
+    const printable = { width: Math.round((210 - 28) * mm), height: Math.round((297 - 26) * mm) };
+    await page.setViewportSize(printable);
+    await page.goto(URL);
+    await page.getByLabel("Modern (two columns)").check();
+    await page.emulateMedia({ media: "print" });
+    const height = await sheet(page).evaluate((el) => el.getBoundingClientRect().height);
+    // At most 98 %: DejaVu Sans, the default sans on many Linux systems, needs about 1.5 %
+    // more height than narrower system fonts.
+    expect(height).toBeLessThanOrEqual(printable.height * 0.98);
+  });
+
   for (const [width, height] of [[360, 740], [320, 640]]) {
     test(`no horizontal scrolling at ${width} px in both layouts`, async ({ page }) => {
       await page.setViewportSize({ width, height });
