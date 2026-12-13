@@ -16,6 +16,62 @@
       "created": "2026-12-12"
     },
     {
+      "slug": "car-3d",
+      "path": "sites/car-3d/",
+      "title": "3D car model",
+      "description": "An original concept car modelled in code with three.js: paint and finish, rims, doors, lights, steering, exploded view, wireframe and studio or night scenes.",
+      "status": "done",
+      "tags": [
+        "webgl",
+        "threejs",
+        "3d",
+        "modeling"
+      ],
+      "created": "2026-12-13"
+    },
+    {
+      "slug": "color-type-pairings",
+      "path": "sites/color-type-pairings/",
+      "title": "Rainbow colour & type pairings",
+      "description": "Rainbow colour palettes generated in OKLCH with WCAG contrast checks, colour-blindness simulation and heading/body font pairings with a live type scale. Export CSS or design tokens.",
+      "status": "done",
+      "tags": [
+        "design",
+        "color",
+        "typography",
+        "accessibility"
+      ],
+      "created": "2026-12-13"
+    },
+    {
+      "slug": "crypto-diagram",
+      "path": "sites/crypto-diagram/",
+      "title": "How cryptocurrency works – diagram",
+      "description": "An interactive SVG explainer of how a cryptocurrency like Bitcoin works: keys, signing, the network, mempool, blocks, proof of work vs proof of stake, plus a toy blockchain and mining demo.",
+      "status": "done",
+      "tags": [
+        "diagram",
+        "svg",
+        "blockchain",
+        "education"
+      ],
+      "created": "2026-12-13"
+    },
+    {
+      "slug": "cybersecurity-report",
+      "path": "sites/cybersecurity-report/",
+      "title": "Cybersecurity research report (example)",
+      "description": "Educational example report on the cybersecurity threat landscape, built only from cited public data (Verizon DBIR, FBI IC3, CISA KEV, ENISA), with accessible SVG charts, scroll-spy contents, print and dark mode.",
+      "status": "done",
+      "tags": [
+        "report",
+        "security",
+        "charts",
+        "research"
+      ],
+      "created": "2026-12-13"
+    },
+    {
       "slug": "digital-world",
       "path": "sites/digital-world/",
       "title": "Digital world 3D",
@@ -30,6 +86,48 @@
       "created": "2026-12-12"
     },
     {
+      "slug": "dimensions",
+      "path": "sites/dimensions/",
+      "title": "Jump between dimensions",
+      "description": "Animated explainer: extrude a point into a line, square, cube, tesseract and penteract, then rotate them with your own 4D/5D projection maths. Counts table, shadow analogy, Flatland notes.",
+      "status": "done",
+      "tags": [
+        "animation",
+        "canvas",
+        "math",
+        "geometry"
+      ],
+      "created": "2026-12-13"
+    },
+    {
+      "slug": "dimensions-mockups",
+      "path": "sites/dimensions-mockups/",
+      "title": "Dimensions app – UI mockups",
+      "description": "Design-review page with phone and desktop mockups for a Jump between dimensions app: annotated screens, design tokens with live contrast ratios, component states, light/dark and compare mode.",
+      "status": "done",
+      "tags": [
+        "design",
+        "mockups",
+        "ui",
+        "design-system"
+      ],
+      "created": "2026-12-13"
+    },
+    {
+      "slug": "github-test-page",
+      "path": "sites/github-test-page/",
+      "title": "GitHub test page",
+      "description": "What this repository is for and how it is tested: a diagram of the layout, the live site list from the manifest, the testing pyramid with the exact commands, and an in-browser runner that checks every site.",
+      "status": "done",
+      "tags": [
+        "testing",
+        "ci",
+        "documentation",
+        "dashboard"
+      ],
+      "created": "2026-12-13"
+    },
+    {
       "slug": "hello-world",
       "path": "sites/hello-world/",
       "title": "Hello World",
@@ -40,6 +138,20 @@
         "template"
       ],
       "created": "2026-12-12"
+    },
+    {
+      "slug": "html-email",
+      "path": "sites/html-email/",
+      "title": "HTML email design",
+      "description": "Responsive, table-based HTML email template for the networkluki developer newsletter: inlined styles, bulletproof buttons, dark mode, plain-text version and a client-compatibility checklist.",
+      "status": "done",
+      "tags": [
+        "email",
+        "html",
+        "design",
+        "accessibility"
+      ],
+      "created": "2026-12-13"
     },
     {
       "slug": "image-gallery",
@@ -56,6 +168,20 @@
       "created": "2026-12-12"
     },
     {
+      "slug": "landing-page",
+      "path": "sites/landing-page/",
+      "title": "Landing page",
+      "description": "Marketing landing page for Tidelark, a fictional calm focus and notes app: hero illustration, features, how it works, pricing toggle, FAQ and a demo signup form.",
+      "status": "done",
+      "tags": [
+        "html",
+        "css",
+        "marketing",
+        "responsive"
+      ],
+      "created": "2026-12-13"
+    },
+    {
       "slug": "markdown-editor",
       "path": "sites/markdown-editor/",
       "title": "Markdown editor",
@@ -68,6 +194,19 @@
         "security"
       ],
       "created": "2026-12-12"
+    },
+    {
+      "slug": "mobile-app-design",
+      "path": "sites/mobile-app-design/",
+      "title": "Mobile app design",
+      "description": "Interactive prototype of Mossbell, a fictional plant-care app, that re-lays out live for mobile, tablet and web, with design tokens, light and dark themes and design notes.",
+      "status": "done",
+      "tags": [
+        "design",
+        "responsive",
+        "prototype"
+      ],
+      "created": "2026-12-13"
     },
     {
       "slug": "notes-snippets",
@@ -114,6 +253,34 @@
       "created": "2026-12-12"
     },
     {
+      "slug": "resume",
+      "path": "sites/resume/",
+      "title": "Résumé example – IT & data",
+      "description": "Fictional example CV for an IT and data professional: two layouts, accent colour, in-place editing, JSON Resume export/import and a one-or-two-page A4 print stylesheet.",
+      "status": "done",
+      "tags": [
+        "html",
+        "css",
+        "print",
+        "resume"
+      ],
+      "created": "2026-12-13"
+    },
+    {
+      "slug": "snippet-writer",
+      "path": "sites/snippet-writer/",
+      "title": "Write a document by snippets",
+      "description": "Build a document from about 400 prompt snippets: fill in their blanks, add your own text and snippets, reorder, and export Markdown or plain text. Command palette, favourites, prompt builder, light and dark themes.",
+      "status": "done",
+      "tags": [
+        "writing",
+        "editor",
+        "snippets",
+        "productivity"
+      ],
+      "created": "2026-12-13"
+    },
+    {
       "slug": "solar-system",
       "path": "sites/solar-system/",
       "title": "Solar system 3D",
@@ -126,6 +293,36 @@
         "space",
         "science",
         "i18n"
+      ],
+      "created": "2026-12-13"
+    },
+    {
+      "slug": "space-flier",
+      "path": "sites/space-flier/",
+      "title": "Space flier",
+      "description": "A print-ready A4 / US Letter poster for a fictional public stargazing evening: vector night-sky artwork, verified sky facts, schedule, an ink-saving print mode and editable title, date and place.",
+      "status": "done",
+      "tags": [
+        "print",
+        "css",
+        "design",
+        "space",
+        "svg"
+      ],
+      "created": "2026-12-13"
+    },
+    {
+      "slug": "space-slides",
+      "path": "sites/space-slides/",
+      "title": "Random space slides",
+      "description": "A slide deck of procedurally generated space pictures (nebulae, galaxies, star fields, ringed planets, moons, comets, auroras), each from a shareable seed, with real NASA/ESA facts, speaker notes, grid overview, autoplay and PNG export.",
+      "status": "done",
+      "tags": [
+        "canvas",
+        "generative",
+        "slides",
+        "space",
+        "web-worker"
       ],
       "created": "2026-12-13"
     },
