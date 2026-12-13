@@ -360,9 +360,13 @@ test.describe("page", () => {
     await expect(page.locator("#overlay")).toBeHidden();
 
     await page.keyboard.down("KeyW");
-    await expect.poll(async () => Number((await hudPos(page).textContent()).match(/x (-?[\d.]+)/)[1]), { timeout: 10_000 }).toBeGreaterThan(17.2);
+    // Hold W until both the position and the distance counter have moved. The counter shows
+    // whole metres (rounded down), so it reads "0 m" until a full metre has been walked, and
+    // each frame advances at most 0.1 s, so a slow machine walks more slowly.
+    await expect.poll(async () => Number((await hudPos(page).textContent()).match(/x (-?[\d.]+)/)[1]), { timeout: 15_000 }).toBeGreaterThan(17.2);
+    await expect(page.locator("#hud-dist")).not.toHaveText("0 m", { timeout: 15_000 });
     await page.keyboard.up("KeyW");
-    await expect(page.locator("#hud-dist")).not.toHaveText("0 m", { timeout: 5000 });
+    await expect(page.locator("#hud-dist")).not.toHaveText("0 m");
     // Facing east at the start: y stays the same.
     await expect(hudPos(page)).toHaveText(/y 16\.5$/);
   });
