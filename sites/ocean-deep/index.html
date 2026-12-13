@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <meta name="description" content="Scroll from the surface to the Challenger Deep: pressure, light, sea life, submarines and the risks at each depth, including the Titan implosion, with a depth rail, Boyle&#39;s law demos, a dive clock, optional sound and a quiz. Swedish and English.">
+  <meta name="description" content="Scroll or let the autopilot dive from the surface to the Challenger Deep: pressure, light, sea life, submarines and the Titan implosion, with lights-off bioluminescence, scale landmarks, sonar, a discovery log, dive clock, sound and a quiz. Swedish and English.">
   <title>Ocean Deep</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
@@ -42,16 +42,21 @@
       <h1 data-i18n="title">Ocean Deep</h1>
       <p class="intro" data-i18n="intro"></p>
       <p class="hint" data-i18n="scrollHint"></p>
+      <p class="sky-actions"><button type="button" class="dive-cta" id="sky-dive" data-i18n="skyDive"></button></p>
       <p class="sky-links"><a href="#quiz" data-i18n="quizLink"></a></p>
       <noscript><p class="intro">This page needs JavaScript. / Sidan kräver JavaScript.</p></noscript>
     </div>
     <div class="waves" aria-hidden="true"></div>
   </section>
 
+  <div class="veil" id="veil" aria-hidden="true"></div>
+
   <main class="ocean" id="ocean">
     <div class="rays" aria-hidden="true"></div>
     <div class="scale" id="scale" aria-hidden="true"></div>
+    <div class="landmarks" id="landmarks" hidden></div>
     <div class="life" id="life"></div>
+    <div class="glow-life" id="glow-life" aria-hidden="true" inert></div>
     <div class="markers" id="markers"></div>
     <div class="seabed" aria-hidden="true"></div>
   </main>
@@ -64,12 +69,49 @@
     </section>
     <h2 data-i18n="sourcesTitle"></h2>
     <p data-i18n="modelNote"></p>
+    <p class="log-after"><button type="button" class="text-btn" id="log-open-after" data-i18n="logAfter"></button></p>
     <ul id="sources" class="sources"></ul>
     <p class="back-top"><a href="#top" data-i18n="backToTop"></a></p>
   </section>
 
   <aside class="hud" id="hud" aria-labelledby="hud-title">
     <h2 id="hud-title" class="visually-hidden" data-i18n="hudTitle"></h2>
+    <section class="console" aria-labelledby="console-title">
+      <h3 id="console-title" class="visually-hidden" data-i18n="consoleTitle"></h3>
+      <div class="pilot" id="pilot">
+        <button type="button" class="pilot-btn" id="pilot-toggle" data-state="idle">
+          <svg class="pilot-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path class="icon-play" d="M8 5v14l11-7z" fill="currentColor"/>
+            <path class="icon-pause" d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/>
+          </svg>
+          <span id="pilot-label"></span>
+        </button>
+        <label class="pilot-speed" id="pilot-speed-field">
+          <span class="visually-hidden" data-i18n="pilotSpeedLabel"></span>
+          <select id="pilot-speed"></select>
+        </label>
+        <button type="button" class="pilot-step" id="step-up" hidden data-i18n="stepUp"></button>
+        <button type="button" class="pilot-step" id="step-down" hidden data-i18n="stepDown"></button>
+      </div>
+      <div class="tools">
+        <button type="button" class="tool" id="lights-toggle" aria-pressed="false">
+          <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9h7l9-4v14l-9-4H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M6 15l1 4h3l-1-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          <span class="tool-text" data-i18n="lightsLabel"></span>
+        </button>
+        <button type="button" class="tool" id="landmarks-toggle" aria-pressed="false">
+          <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 4h20L14 20l-3-6-2 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          <span class="tool-text" data-i18n="landmarksLabel"></span>
+        </button>
+        <button type="button" class="tool" id="log-open" aria-haspopup="dialog">
+          <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z M12 6v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          <span class="tool-line"><span class="tool-text" data-i18n="logLabel"></span> <span class="log-count" id="log-count"></span></span>
+        </button>
+      </div>
+      <p class="pilot-status" id="pilot-status" role="status"></p>
+      <p class="pilot-eta" id="pilot-eta"></p>
+      <p class="tool-note" id="lights-note" hidden></p>
+      <p class="tool-note" id="landmarks-note" hidden></p>
+    </section>
     <dl class="readings">
       <div class="reading reading-depth"><dt data-i18n="depth"></dt><dd id="hud-depth"></dd></div>
       <div class="reading"><dt data-i18n="pressure"></dt><dd id="hud-pressure"></dd></div>
@@ -104,6 +146,7 @@
         <div class="tabs" role="tablist" aria-labelledby="lab-toggle">
           <button type="button" role="tab" class="tab" id="tab-pressure" aria-controls="panel-pressure" aria-selected="true" data-i18n="tabPressure"></button>
           <button type="button" role="tab" class="tab" id="tab-clock" aria-controls="panel-clock" aria-selected="false" tabindex="-1" data-i18n="tabClock"></button>
+          <button type="button" role="tab" class="tab" id="tab-sonar" aria-controls="panel-sonar" aria-selected="false" tabindex="-1" data-i18n="tabSonar"></button>
           <button type="button" role="tab" class="tab" id="tab-sound" aria-controls="panel-sound" aria-selected="false" tabindex="-1" data-i18n="tabSound"></button>
         </div>
         <div class="tab-panel" role="tabpanel" id="panel-pressure" aria-labelledby="tab-pressure">
@@ -142,6 +185,16 @@
             <div><dt data-i18n="clockTotal"></dt><dd id="clock-total"></dd></div>
           </dl>
           <p class="note" id="rate-note"></p>
+        </div>
+        <div class="tab-panel" role="tabpanel" id="panel-sonar" aria-labelledby="tab-sonar" hidden>
+          <button type="button" class="pill-btn" id="sonar-ping" data-i18n="sonarPing"></button>
+          <div class="sonar-trace" id="sonar-trace"></div>
+          <dl class="clock sonar-readings">
+            <div><dt data-i18n="sonarBottom"></dt><dd id="sonar-bottom"></dd></div>
+            <div><dt data-i18n="sonarSurface"></dt><dd id="sonar-surface"></dd></div>
+          </dl>
+          <p class="note" id="sonar-status" role="status"></p>
+          <p class="note" data-i18n="sonarNote"></p>
         </div>
         <div class="tab-panel" role="tabpanel" id="panel-sound" aria-labelledby="tab-sound" hidden>
           <p class="note" data-i18n="soundIntro"></p>
@@ -190,6 +243,37 @@
     <h3 id="info-name"></h3>
     <p class="info-depth" id="info-depth"></p>
     <p id="info-fact"></p>
+    <p class="info-log" id="info-log" hidden></p>
   </aside>
+
+  <p class="visually-hidden" id="log-status" role="status"></p>
+
+  <dialog class="log" id="log" aria-labelledby="log-title">
+    <div class="log-inner">
+      <div class="log-head">
+        <h2 id="log-title" data-i18n="logTitle"></h2>
+        <button type="button" class="info-close" id="log-close" data-i18n-label="close">&times;</button>
+      </div>
+      <p class="log-intro" data-i18n="logIntro"></p>
+      <p class="log-notice" id="log-notice" hidden></p>
+      <p class="log-progress-text" id="log-progress-text"></p>
+      <progress class="log-progress" id="log-progress" max="1" value="0" aria-labelledby="log-progress-text"></progress>
+      <h3 data-i18n="logAnimals"></h3>
+      <ul class="log-list" id="log-animals"></ul>
+      <h3 data-i18n="logPlaces"></h3>
+      <ul class="log-list" id="log-places"></ul>
+      <h3 data-i18n="logRecords"></h3>
+      <p class="note" data-i18n="logRecordsNote"></p>
+      <dl class="log-records" id="log-records"></dl>
+      <div class="log-reset">
+        <button type="button" class="text-btn" id="log-reset" data-i18n="logReset"></button>
+        <div class="log-confirm" id="log-reset-confirm" hidden>
+          <p data-i18n="logResetConfirm"></p>
+          <button type="button" class="pill-btn danger" id="log-reset-yes" data-i18n="logResetYes"></button>
+          <button type="button" class="pill-btn" id="log-reset-no" data-i18n="logResetNo"></button>
+        </div>
+      </div>
+    </div>
+  </dialog>
 </body>
 </html>

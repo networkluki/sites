@@ -14,13 +14,18 @@ import {
   waterColour,
   yToDepth,
 } from "./depth.js";
-import { CREATURES, LAB_INFO, LANGS, MARKERS, SOURCES, UI, VESSELS, ZONES_TEXT } from "./content.js";
-import { CREATURE_ART, VESSEL_ART, debrisArt } from "./art.js";
+import { CREATURES, LAB_INFO, LANDMARKS, LANGS, MARKERS, SOURCES, UI, VESSELS, ZONES_TEXT } from "./content.js";
+import { CREATURE_ART, FACES_RIGHT, VESSEL_ART, debrisArt } from "./art.js";
 import { el } from "./dom.js";
 import { createRail } from "./rail.js";
 import { createLab } from "./lab-ui.js";
 import { createQuizUI } from "./quiz-ui.js";
 import { OceanSound } from "./sound.js";
+import { createAutopilot } from "./autopilot-ui.js";
+import { DARK_FROM, createLights } from "./lights.js";
+import { createLandmarks } from "./landmarks-ui.js";
+import { createSonar } from "./sonar-ui.js";
+import { createLog } from "./log-ui.js";
 
 // Shared origin with the other sites: prefix storage keys with the slug.
 const NS = "sites.ocean-deep";
@@ -37,6 +42,7 @@ const els = {
   ocean: $("ocean"),
   scale: $("scale"),
   life: $("life"),
+  glowLife: $("glow-life"),
   markers: $("markers"),
   sources: $("sources"),
   after: $("after"),
@@ -65,6 +71,7 @@ const els = {
   infoName: $("info-name"),
   infoDepth: $("info-depth"),
   infoFact: $("info-fact"),
+  infoLog: $("info-log"),
   infoClose: $("info-close"),
   soundToggle: $("sound-toggle"),
   volume: $("volume"),
@@ -159,12 +166,17 @@ function renderVesselOptions() {
   );
 }
 
-function renderJumpOptions() {
-  const targets = [
+// Places the jump menu offers; the reduced-motion autopilot steps between the same stops.
+function jumpTargets() {
+  return [
     { depth: 0, label: `${ui().surface} (0 m)` },
     ...ZONES.slice(1).map((z) => ({ depth: z.from, label: `${tr(ZONES_TEXT[z.id]).name} (${metres(z.from)})` })),
     ...MARKERS.filter((m) => m.jump).map((m) => ({ depth: m.depth, label: tr(m.title) })),
   ].sort((a, b) => a.depth - b.depth);
+}
+
+function renderJumpOptions() {
+  const targets = jumpTargets();
   els.jump.replaceChildren(
     el("option", { value: "", text: ui().jumpPlaceholder }),
     ...targets.map((t) => el("option", { value: String(t.depth), text: t.label })),
@@ -198,6 +210,18 @@ function renderZones() {
   });
 }
 
+function placeButton(id) {
+  const button = el("button", { type: "button", className: "log-place", dataset: { log: id } });
+  renderPlaceButton(button);
+  return button;
+}
+
+function renderPlaceButton(button) {
+  const found = log.has(button.dataset.log);
+  button.textContent = found ? ui().logPlaceDone : ui().logPlace;
+  button.dataset.found = String(found);
+}
+
 function renderMarkers() {
   const cards = MARKERS.map((marker) => ({
     depth: marker.depth,
@@ -206,6 +230,7 @@ function renderMarkers() {
       el("h3", { text: tr(marker.title) }),
       ...tr(marker.body).map((p) => el("p", { text: p })),
       ...(marker.link ? [el("p", { className: "marker-link" }, [el("a", { href: marker.link.href, text: tr(marker.link.text) })])] : []),
+      ...(marker.log ? [el("p", { className: "marker-log" }, [placeButton(marker.log)])] : []),
     ]),
   }));
   // Zone headings first at equal depth, then by depth: this is also the reading order.
@@ -227,12 +252,35 @@ function layoutMarkers() {
   els.ocean.style.height = `${needed}px`;
 }
 
+// Rows of glowing creatures in the dark zone get a twin in #glow-life that holds only
+// the glowing parts, for lights-off mode (see lights.js).
+const twinOf = new WeakMap();
+const twinPairs = [];
+// The shallowest swimmer of each species: where "show me" in the discovery log goes.
+const firstOf = new Map();
+
+function makeTwin(row, swimmer, classes) {
+  const twin = el("div", { className: `twin${classes}`, style: { top: row.style.top } });
+  const twinSwimmer = el("span", { className: "twin-swimmer" });
+  for (const prop of ["--dur", "--delay", "--size", "--x"]) twinSwimmer.style.setProperty(prop, swimmer.style.getPropertyValue(prop));
+  twinSwimmer.innerHTML = swimmer.innerHTML; // constant artwork from art.js
+  for (const svg of twinSwimmer.querySelectorAll("svg")) {
+    for (const part of [...svg.children]) if (!part.matches(".glow") && !part.querySelector(".glow")) part.remove();
+  }
+  twin.append(twinSwimmer);
+  twinOf.set(row, twin);
+  twinPairs.push([row, twin]);
+  return twin;
+}
+
 // Each creature is a stationary full-width row (observed for visibility) holding
 // an animated button. Observing the row, not the swimmer, keeps a creature that
 // swims out sideways from being paused off-screen for good. Places such as the
 // hydrothermal vent are "still": they keep their spot and do not swim.
+// Most drawings face left: CSS mirrors them when they swim right (see art.js).
 function renderCreatures() {
   const items = [];
+  const twins = [];
   CREATURES.forEach((def, defIndex) => {
     const rand = mulberry32(1000 + defIndex * 97);
     for (let i = 0; i < def.count; i += 1) {
@@ -241,8 +289,9 @@ function renderCreatures() {
       const duration = (def.drift ? 14 : 18) + rand() * (def.drift ? 10 : 22);
       const size = def.still ? def.width : def.width * (0.75 + rand() * 0.5);
       const kind = def.still ? " still" : def.drift ? " drift" : "";
+      const classes = `${leftward ? " leftward" : ""}${kind}${FACES_RIGHT.has(def.art) ? " faces-right" : ""}`;
       const row = el("div", {
-        className: `creature c-${def.id}${leftward ? " leftward" : ""}${kind}`,
+        className: `creature c-${def.id}${classes}`,
         dataset: { creature: def.id },
         style: { top: `${depthToY(depth)}px` },
       });
@@ -277,16 +326,17 @@ function renderCreatures() {
       }
       row.append(swimmer);
       items.push({ depth, def, row, swimmer });
+      if (def.bioluminescent && depth >= DARK_FROM - 100) twins.push(makeTwin(row, swimmer, classes));
     }
   });
   // Depth order is also the tab order; only the shallowest of each species is a tab stop.
   items.sort((x, y) => x.depth - y.depth);
-  const seen = new Set();
   for (const item of items) {
-    if (seen.has(item.def.id)) item.swimmer.tabIndex = -1;
-    else seen.add(item.def.id);
+    if (firstOf.has(item.def.id)) item.swimmer.tabIndex = -1;
+    else firstOf.set(item.def.id, item);
   }
   els.life.replaceChildren(...items.map((item) => item.row));
+  els.glowLife.replaceChildren(...twins);
   observeCreatures();
 }
 
@@ -302,7 +352,10 @@ function observeCreatures() {
   creatureObserver?.disconnect();
   creatureObserver = new IntersectionObserver(
     (entries) => {
-      for (const entry of entries) entry.target.classList.toggle("in-view", entry.isIntersecting);
+      for (const entry of entries) {
+        entry.target.classList.toggle("in-view", entry.isIntersecting);
+        twinOf.get(entry.target)?.classList.toggle("in-view", entry.isIntersecting);
+      }
     },
     { rootMargin: "200px 0px" },
   );
@@ -337,6 +390,11 @@ function renderAll() {
   lab.render();
   quizUI.render();
   renderSoundState();
+  autopilot.render();
+  lights.render();
+  landmarks.render();
+  sonar.render(state.depth);
+  log.render();
   state.messageKey = "";
   update(true);
 }
@@ -461,6 +519,7 @@ function updateScene(depth) {
 function update(force = false) {
   state.frame = 0;
   updateLayers();
+  lights.update();
   const depth = currentDepth();
   if (!force && Math.abs(depth - state.depth) < 0.05) return;
   state.depth = depth;
@@ -469,8 +528,10 @@ function update(force = false) {
   updateScene(depth);
   rail.update(depth);
   lab.update(depth);
+  sonar.update(depth);
   sound.setDepth(depth);
   sound.setStatus(state.status);
+  log.reach(state.vessel, depth);
 }
 
 function scheduleUpdate() {
@@ -482,7 +543,16 @@ function scrollToDepth(depth, smooth = true) {
   window.scrollTo({ top: Math.max(0, top), behavior: smooth && !reducedMotion.matches ? "smooth" : "auto" });
 }
 
+// The autopilot's scroll: instant, to a whole pixel, and it reports where it went so a
+// scroll that differs can be recognised as the reader's own.
+function pilotScrollTo(depth) {
+  const top = Math.max(0, Math.round(state.oceanTop + depthToY(clampDepth(depth)) - window.innerHeight / 2));
+  window.scrollTo(0, top);
+  return top;
+}
+
 function jumpTo(depth) {
+  autopilot.pause("input");
   const d = Math.round(clampDepth(depth));
   history.replaceState(null, "", `#depth=${d}`);
   scrollToDepth(d);
@@ -502,9 +572,27 @@ function showInfo(id) {
   els.infoDepth.textContent = def.depthNote ? tr(def.depthNote) : ui().infoDepth(fmt(def.range[0]), metres(def.range[1]));
   els.infoDepth.hidden = false;
   els.infoFact.textContent = tr(def.fact);
+  els.infoLog.textContent = log.has(id) ? ui().logInfo(log.count, log.total) : "";
+  els.infoLog.hidden = !log.has(id);
   els.info.hidden = false;
   els.info.dataset.creature = id;
+  delete els.info.dataset.landmark;
   state.info = { creature: id };
+}
+
+function showLandmarkInfo(id) {
+  const landmark = LANDMARKS.find((l) => l.id === id);
+  if (!landmark) return;
+  const height = `${fmt(landmark.height, landmark.digits ?? 0)} m`;
+  els.infoName.textContent = tr(landmark.name);
+  els.infoDepth.textContent = landmark.approx ? ui().landmarkHeightApprox(height) : ui().landmarkHeight(height);
+  els.infoDepth.hidden = false;
+  els.infoFact.textContent = tr(landmark.fact);
+  els.infoLog.hidden = true;
+  els.info.hidden = false;
+  delete els.info.dataset.creature;
+  els.info.dataset.landmark = id;
+  state.info = { landmark: id };
 }
 
 function showLabInfo(key) {
@@ -514,8 +602,10 @@ function showLabInfo(key) {
   els.infoDepth.textContent = "";
   els.infoDepth.hidden = true;
   els.infoFact.textContent = text.text;
+  els.infoLog.hidden = true;
   els.info.hidden = false;
   delete els.info.dataset.creature;
+  delete els.info.dataset.landmark;
   state.info = { lab: key };
 }
 
@@ -535,6 +625,36 @@ const lab = createLab(context, {
 const quizUI = createQuizUI(context);
 // Created now, but the AudioContext itself only exists once the reader turns sound on.
 const sound = new OceanSound({ AudioContext: window.AudioContext ?? window.webkitAudioContext });
+const prefs = {
+  get: (key) => storageGet(`${NS}.${key}`),
+  set: (key, value) => storageSet(`${NS}.${key}`, value),
+};
+const autopilot = createAutopilot(context, {
+  rate: () => lab.rate(),
+  depth: () => currentDepth(),
+  scrollTo: pilotScrollTo,
+  jump: jumpTo,
+  stops: jumpTargets,
+  reducedMotion,
+  storage: prefs,
+});
+const lights = createLights(context, {
+  storage: prefs,
+  twins: () => twinPairs,
+  twinOf: (row) => twinOf.get(row),
+  oceanTop: () => state.oceanTop,
+});
+const landmarks = createLandmarks(context, { storage: prefs, onSelect: showLandmarkInfo });
+const sonar = createSonar(context, { sound, depth: () => state.depth });
+const log = createLog(context, {
+  storage: { get: storageGet, set: storageSet },
+  jump: jumpTo,
+  firstDepth: (id) => firstOf.get(id)?.depth,
+  target: (id) => firstOf.get(id)?.swimmer ?? [...els.markers.querySelectorAll(".log-place")].find((b) => b.dataset.log === id),
+  onChange: () => {
+    for (const button of els.markers.querySelectorAll(".log-place")) renderPlaceButton(button);
+  },
+});
 
 // --- wiring -------------------------------------------------------------------
 
@@ -563,7 +683,9 @@ function setLang(lang) {
   measure();
   if (state.info?.creature) showInfo(state.info.creature);
   else if (state.info?.lab) showLabInfo(state.info.lab);
+  else if (state.info?.landmark) showLandmarkInfo(state.info.landmark);
   restorePosition(position);
+  autopilot.resync();
 }
 
 function setVessel(id) {
@@ -608,7 +730,13 @@ function init() {
   for (const button of els.langButtons) button.addEventListener("click", () => setLang(button.dataset.lang));
   els.life.addEventListener("click", (event) => {
     const creature = event.target.closest("[data-creature]");
-    if (creature) showInfo(creature.dataset.creature);
+    if (!creature) return;
+    log.discover(creature.dataset.creature);
+    showInfo(creature.dataset.creature);
+  });
+  els.markers.addEventListener("click", (event) => {
+    const button = event.target.closest(".log-place");
+    if (button) log.discover(button.dataset.log);
   });
   els.infoClose.addEventListener("click", hideInfo);
   els.coloursInfo.addEventListener("click", () => showLabInfo("colours"));
@@ -622,10 +750,18 @@ function init() {
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !els.info.hidden) hideInfo();
   });
-  window.addEventListener("scroll", scheduleUpdate, { passive: true });
+  window.addEventListener(
+    "scroll",
+    () => {
+      autopilot.noticeScroll();
+      scheduleUpdate();
+    },
+    { passive: true },
+  );
   window.addEventListener("resize", () => {
     layoutMarkers();
     measure();
+    autopilot.resync();
     update(true);
   });
   window.addEventListener("hashchange", () => {

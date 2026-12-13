@@ -1,6 +1,6 @@
 {
   "title": "Ocean Deep",
-  "description": "Scroll from the surface to the Challenger Deep: pressure, light, sea life, submarines and the risks at each depth, including the Titan implosion, with a depth rail, Boyle's law demos, a dive clock, optional sound and a quiz. Swedish and English.",
+  "description": "Scroll or let the autopilot dive from the surface to the Challenger Deep: pressure, light, sea life, submarines and the Titan implosion, with lights-off bioluminescence, scale landmarks, sonar, a discovery log, dive clock, sound and a quiz. Swedish and English.",
   "status": "done",
   "tags": [
     "javascript",
@@ -9,7 +9,8 @@
     "science",
     "i18n",
     "web-audio",
-    "quiz"
+    "quiz",
+    "game"
   ],
   "created": "2026-12-12"
 }

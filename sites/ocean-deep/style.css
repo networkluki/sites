@@ -1,3 +1,10 @@
+/* Torch position for lights-off mode. Not inherited, so moving the torch restyles only
+   the two layers that use it, not every creature inside them. */
+@property --torch-x { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --torch-y { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --torch-ly { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --veil-top { syntax: "<length>"; inherits: false; initial-value: 0px; }
+
 :root {
   color-scheme: dark;
   --fg: #eaf4fb;
@@ -12,6 +19,7 @@
   --zone: #6fd3ff;
   --place: #c9a2ff;
   --rail-w: 2.75rem;
+  --torch-r: clamp(90px, 26vmin, 200px);
   --water: rgb(64 170 220);
   --sun: 1;
   --snow: 0;
@@ -217,12 +225,14 @@ select {
   line-height: 0;
 }
 
-.life {
+.life,
+.glow-life {
   position: absolute;
   inset: 0;
   z-index: 1;
   overflow: hidden;
   overflow: clip; /* unlike hidden, focus cannot scroll it sideways */
+  pointer-events: none; /* the swimmers take clicks; landmarks below stay clickable */
 }
 
 .markers {
@@ -305,7 +315,8 @@ select {
 
 /* Creatures -------------------------------------------------------------- */
 
-.creature {
+.creature,
+.twin {
   position: absolute;
   left: 0;
   right: 0;
@@ -313,7 +324,8 @@ select {
   pointer-events: none;
 }
 
-.swimmer {
+.swimmer,
+.twin-swimmer {
   position: absolute;
   top: 0;
   left: 0;
@@ -329,25 +341,33 @@ select {
   will-change: transform;
 }
 
-.creature.in-view .swimmer {
+.creature.in-view .swimmer,
+.twin.in-view .twin-swimmer {
   animation-play-state: running;
 }
 
-.creature.leftward .swimmer {
+.creature.leftward .swimmer,
+.twin.leftward .twin-swimmer {
   animation-direction: reverse;
 }
 
-.swimmer svg {
+.swimmer svg,
+.twin-swimmer svg {
   display: block;
   width: 100%;
   height: auto;
 }
 
-.creature.leftward svg {
+/* Most drawings face left (see art.js): mirror them when they swim right. */
+.creature:not(.leftward, .faces-right, .still) svg,
+.creature.leftward.faces-right svg,
+.twin:not(.leftward, .faces-right, .still) svg,
+.twin.leftward.faces-right svg {
   transform: scaleX(-1);
 }
 
-.creature.drift .swimmer {
+.creature.drift .swimmer,
+.twin.drift .twin-swimmer {
   left: var(--x);
   animation-name: drift;
   animation-timing-function: ease-in-out;
@@ -370,8 +390,15 @@ select {
   width: var(--size);
 }
 
-.creature .glow {
+.creature .glow,
+.twin .glow {
   filter: drop-shadow(0 0 3px #9ff) drop-shadow(0 0 6px #6ff);
+}
+
+/* A twin holds still while its creature has keyboard focus (see lights.js). */
+.twin.held .twin-swimmer {
+  left: var(--x);
+  animation: none;
 }
 
 .c-angler,
@@ -950,14 +977,17 @@ body.shake .vessel {
   transform: rotate(45deg) translate(-2px, -2px);
 }
 
+/* Four tabs: one row where there is room, otherwise two by two. */
 .tabs {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr));
   gap: 0.3rem;
   margin: 0.4rem 0 0.5rem;
 }
 
 .tab {
-  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
   padding: 0.25rem 0.3rem;
   border: 1px solid var(--card-border);
   border-radius: 999px;
@@ -1269,7 +1299,8 @@ body:not(.underwater) .rail {
 
 /* Creatures that stay put, and new artwork --------------------------------------- */
 
-.creature.still .swimmer {
+.creature.still .swimmer,
+.twin.still .twin-swimmer {
   left: var(--x);
   animation: none;
 }
@@ -1442,8 +1473,29 @@ body:not(.underwater) .rail {
   }
 
   .controls {
+    flex: 1 1 auto;
     flex-wrap: nowrap;
+    justify-content: flex-end;
+    min-width: 0;
     gap: 0.35rem;
+  }
+
+  .back,
+  .lang,
+  .sound-toggle {
+    flex: none;
+  }
+
+  /* The two menus give way first when the bar is short of room (narrow phones,
+     wider fonts). */
+  .control {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .control select {
+    width: 100%;
+    min-width: 2.75rem;
   }
 
   /* Keep the labels for screen readers, hide them visually. */
@@ -1655,6 +1707,553 @@ body:not(.underwater) .rail {
   }
 }
 
+/* Sky: start the dive ---------------------------------------------------------- */
+
+.sky-actions {
+  margin: 1.25rem 0 0;
+}
+
+.dive-cta {
+  padding: 0.6rem 1.4rem;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: #0b3558;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgb(0 30 60 / 35%);
+}
+
+/* Dive console (autopilot and view tools) ------------------------------------- */
+
+.console {
+  margin-bottom: 0.6rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--card-border);
+}
+
+.pilot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.pilot-btn {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: 0.35rem 0.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #02121f;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pilot-icon {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+
+.pilot-btn .icon-pause,
+.pilot-btn[data-state="running"] .icon-play {
+  display: none;
+}
+
+.pilot-btn[data-state="running"] .icon-pause {
+  display: inline;
+}
+
+.pilot-speed {
+  display: inline-flex;
+  min-width: 0;
+}
+
+.pilot-speed select {
+  max-width: none;
+  padding: 0.3rem 0.4rem;
+  font-size: 0.8rem;
+}
+
+.pilot-step,
+.pill-btn {
+  flex: 1 1 7rem;
+  min-width: 0;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: transparent;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.pill-btn.danger {
+  border-color: var(--event);
+  color: var(--event);
+}
+
+.tools {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin-top: 0.45rem;
+}
+
+.tool {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  min-width: 0;
+  padding: 0.3rem 0.25rem;
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  background: transparent;
+  font-size: 0.7rem;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: break-word;
+  cursor: pointer;
+}
+
+.tool[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: rgb(111 211 255 / 15%);
+  color: var(--accent);
+}
+
+.tool-icon {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.log-count {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.pilot-status,
+.pilot-eta,
+.tool-note {
+  margin: 0.35rem 0 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+
+.pilot-eta {
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.pilot-eta:empty {
+  display: none;
+}
+
+/* Lights off --------------------------------------------------------------------- */
+
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: 1; /* above the water and landmarks, below the creatures and cards */
+  display: none;
+  pointer-events: none;
+  background: radial-gradient(circle var(--torch-r) at var(--torch-x) var(--torch-y), rgb(255 238 200 / 9%) 0%, rgb(0 0 0 / 0%) 50%, rgb(0 0 4 / 95%) 100%);
+  clip-path: inset(var(--veil-top) 0 0 0);
+}
+
+body.lights-off.lights-deep .veil,
+body.lights-off.lights-deep .glow-life {
+  display: block;
+}
+
+.glow-life {
+  display: none;
+}
+
+.twin-swimmer {
+  pointer-events: none;
+}
+
+/* Everything above 1,000 m, plus the torch circle, stays visible. */
+body.lights-off.lights-deep .life {
+  -webkit-mask-image: linear-gradient(#000, #000), radial-gradient(closest-side, #000 45%, transparent 100%);
+  mask-image: linear-gradient(#000, #000), radial-gradient(closest-side, #000 45%, transparent 100%);
+  -webkit-mask-size: 100% var(--dark-top), calc(var(--torch-r) * 2) calc(var(--torch-r) * 2);
+  mask-size: 100% var(--dark-top), calc(var(--torch-r) * 2) calc(var(--torch-r) * 2);
+  -webkit-mask-position: 0 0, calc(var(--torch-x) - var(--torch-r)) calc(var(--torch-ly) - var(--torch-r));
+  mask-position: 0 0, calc(var(--torch-x) - var(--torch-r)) calc(var(--torch-ly) - var(--torch-r));
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+body.lights-off.lights-deep .snow {
+  opacity: calc(var(--snow) * 0.3);
+}
+
+/* Scale landmarks ---------------------------------------------------------------- */
+
+.landmarks {
+  position: absolute;
+  top: 0;
+  left: max(0.5rem, calc(100% - min(440px, 44vw) - clamp(1rem, 4vw, 3rem) - var(--rail-w) - 180px - 1.5rem));
+  width: 180px;
+  pointer-events: none;
+}
+
+.landmark-art {
+  display: block;
+}
+
+.landmark-shape {
+  fill: var(--lm);
+  fill-opacity: 0.07;
+  stroke: var(--lm);
+  stroke-opacity: 0.6;
+  stroke-width: 1.2;
+}
+
+.lm-statue { --lm: #7fdcb6; }
+.lm-eiffel { --lm: #e0b46c; }
+.lm-burj { --lm: #9fc8f0; }
+.lm-fuji { --lm: #d7b8ff; }
+.lm-everest { --lm: #f2eee4; }
+.lm-maunakea { --lm: #ff9f7a; }
+
+.landmark-tip {
+  position: absolute;
+  z-index: 3; /* above the cards, so a tip is never hidden behind one */
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.landmark-dot {
+  display: block;
+  width: 14px;
+  height: 14px;
+  margin: 7px;
+  border: 2px solid #02121f;
+  border-radius: 50%;
+  background: var(--lm);
+}
+
+.landmark-label {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 50%;
+  display: none;
+  width: max-content;
+  max-width: min(15rem, 70vw);
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--lm);
+  border-radius: 6px;
+  background: rgb(2 10 20 / 92%);
+  font-size: 0.78rem;
+  line-height: 1.35;
+  transform: translateX(-50%);
+}
+
+.landmark-tip:hover .landmark-label,
+.landmark-tip:focus .landmark-label {
+  display: block;
+}
+
+/* Sonar -------------------------------------------------------------------------- */
+
+#sonar-ping {
+  display: block;
+  width: 100%;
+}
+
+.sonar-trace {
+  margin-top: 0.4rem;
+}
+
+.sonar-trace svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sonar-axis,
+.sonar-tick {
+  stroke: rgb(255 255 255 / 35%);
+  stroke-width: 1;
+}
+
+.sonar-tick-label {
+  fill: var(--muted);
+  font-size: 9px;
+}
+
+.echo path {
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.sonar-readings div {
+  display: grid;
+  gap: 0;
+}
+
+.sonar-readings dt::before {
+  content: "";
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-right: 0.35rem;
+  border-radius: 2px;
+  background: var(--life);
+}
+
+.sonar-readings div:last-child dt::before {
+  background: var(--accent);
+}
+
+.echo-out path { stroke: #fff; }
+.echo-surface path { stroke: var(--accent); }
+.echo-bottom path { stroke: var(--life); }
+
+.echo-surface,
+.echo-bottom {
+  opacity: 0.5;
+}
+
+.sonar-sweep {
+  stroke: rgb(111 211 255 / 85%);
+  stroke-width: 1.5;
+  opacity: 0;
+}
+
+.pinging .sonar-sweep {
+  animation: sonar-sweep var(--sweep-dur, 1s) linear forwards;
+}
+
+.pinging .echo-surface {
+  animation: echo-flash 900ms ease-out var(--echo-s, 0s);
+}
+
+.pinging .echo-bottom {
+  animation: echo-flash 900ms ease-out var(--echo-b, 0s);
+}
+
+@keyframes sonar-sweep {
+  0% { opacity: 1; transform: translateX(0); }
+  95% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(var(--sweep-x, 0px)); }
+}
+
+@keyframes echo-flash {
+  0% { opacity: 1; stroke-width: 4; }
+  100% { opacity: 0.5; }
+}
+
+/* Discovery log ------------------------------------------------------------------ */
+
+.info-log {
+  color: var(--life);
+  font-size: 0.8rem;
+}
+
+.marker .marker-log {
+  margin-top: 0.65rem;
+}
+
+.log-place {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--place);
+  border-radius: 999px;
+  background: transparent;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.log-place[data-found="true"] {
+  border-color: var(--life);
+  color: var(--life);
+}
+
+.log-after {
+  margin: 0 0 1.5rem;
+}
+
+.log {
+  width: min(36rem, calc(100vw - 1.5rem));
+  max-height: min(88vh, 52rem);
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  background: #06121f;
+  color: var(--fg);
+}
+
+.log::backdrop {
+  background: rgb(0 4 10 / 70%);
+}
+
+.log-inner {
+  padding: 1rem 1.15rem 1.25rem;
+}
+
+.log-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.log-head h2 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.log-head .info-close {
+  position: static;
+  flex: none;
+}
+
+.log h3 {
+  margin: 1rem 0 0.35rem;
+  font-size: 1rem;
+}
+
+.log-intro,
+.log-notice,
+.log-progress-text {
+  margin: 0.4rem 0 0;
+  font-size: 0.85rem;
+}
+
+.log-notice {
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--risk);
+  border-radius: 8px;
+  color: var(--risk);
+}
+
+.log-progress {
+  width: 100%;
+  height: 0.6rem;
+  accent-color: var(--life);
+}
+
+.log-list {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.log-item {
+  display: grid;
+  grid-template-columns: 1.6rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+}
+
+.log-item[data-state="found"] {
+  border-color: rgb(110 231 168 / 45%);
+  background: rgb(110 231 168 / 7%);
+}
+
+.log-mark {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px dashed var(--muted);
+  border-radius: 50%;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.log-item[data-state="found"] .log-mark {
+  border: 1px solid var(--life);
+  color: var(--life);
+}
+
+.log-main {
+  display: grid;
+  min-width: 0;
+}
+
+.log-name {
+  font-weight: 600;
+  overflow-wrap: break-word;
+}
+
+.log-state,
+.log-depth {
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.log-item[data-state="found"] .log-state {
+  color: var(--life);
+}
+
+.log-records {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+}
+
+.log-records div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+}
+
+.log-records dt {
+  color: var(--muted);
+}
+
+.log-records dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.log-reset {
+  margin-top: 1rem;
+}
+
+.log-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.log-confirm p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
 /* Reduced motion: no swimming, flashing, shaking or bobbing ------------------ */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1691,5 +2290,110 @@ body:not(.underwater) .rail {
   body.shake .hud,
   body.shake .vessel {
     animation: none;
+  }
+}
+
+/* Small screens: the dive console on one row where it fits, tools as icons. */
+@media (max-width: 760px) {
+  .console {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    margin-bottom: 0.35rem;
+    padding-bottom: 0.35rem;
+  }
+
+  .pilot {
+    flex: 1 1 auto;
+  }
+
+  .tools {
+    display: flex;
+    flex: none;
+    gap: 0.3rem;
+    margin: 0 0 0 auto;
+  }
+
+  .tool {
+    flex-direction: row;
+    padding: 0.3rem 0.45rem;
+  }
+
+  .tool-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .pilot-status,
+  .pilot-eta,
+  .tool-note {
+    flex-basis: 100%;
+    margin: 0;
+  }
+
+  /* One line each; the full text is still read out. */
+  .pilot-status,
+  .tool-note {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .landmarks {
+    left: calc(50% - 90px);
+  }
+
+  /* Never cover more than half of a phone screen; the rest scrolls inside. */
+  .hud {
+    max-height: 50vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+@media (max-width: 420px) {
+  /* The colour strip is a desktop extra; on small phones the space goes to the page. */
+  .colours {
+    display: none;
+  }
+
+  .log-inner {
+    padding: 0.85rem 0.8rem 1rem;
+  }
+
+  .log-item {
+    grid-template-columns: 1.6rem minmax(0, 1fr);
+    gap: 0.1rem 0.5rem;
+  }
+
+  .log-show {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+/* Reduced motion for the newer features: no sonar sweep, no swimming twins. */
+@media (prefers-reduced-motion: reduce) {
+  .twin-swimmer {
+    left: var(--x) !important;
+    animation: none !important;
+  }
+
+  .pinging .sonar-sweep,
+  .pinging .echo {
+    animation: none !important;
+  }
+
+  .pinging .echo {
+    opacity: 1;
+  }
+
+  .landmark-label {
+    transition: none;
   }
 }

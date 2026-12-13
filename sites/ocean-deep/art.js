@@ -1,6 +1,10 @@
 // Inline SVG artwork for creatures and vessels. All strings are constants from
 // this file (never user input), so building them with innerHTML is safe.
-// Every drawing faces right; CSS mirrors it for leftward swimmers.
+// Creature drawings face left, except those in FACES_RIGHT; CSS mirrors a drawing
+// when it swims the other way. Parts marked class="glow" are bioluminescent: they stay
+// visible in lights-off mode.
+
+export const FACES_RIGHT = new Set(["turtle", "seapig"]);
 
 const svg = (viewBox, body, cls = "") =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" class="${cls}" aria-hidden="true" focusable="false">${body}</svg>`;
@@ -59,6 +63,12 @@ export const CREATURE_ART = {
 
   whalefall: () =>
     svg("0 0 200 70", `<path d="M0 70 Q40 52 100 56 Q160 50 200 70Z" fill="#2a2f36"/><path d="M20 50 Q22 38 40 38 L60 40" stroke="#ddd5c4" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M58 44 L176 44" stroke="#ddd5c4" stroke-width="4" stroke-linecap="round"/><g stroke="#ddd5c4" stroke-width="3" stroke-linecap="round" fill="none"><path d="M70 44 Q66 30 76 22"/><path d="M84 44 Q80 28 90 20"/><path d="M98 44 Q94 28 104 20"/><path d="M112 44 Q108 30 118 22"/><path d="M126 44 Q122 32 130 26"/><path d="M140 44 Q138 36 144 30"/></g><path d="M176 44 L194 34 M176 44 L194 54" stroke="#ddd5c4" stroke-width="3" stroke-linecap="round"/><g fill="#e2332f"><circle cx="72" cy="40" r="1.6"/><circle cx="88" cy="41" r="1.6"/><circle cx="104" cy="40" r="1.6"/><circle cx="120" cy="41" r="1.6"/></g>`),
+
+  atolla: () =>
+    svg("0 0 48 56", `<path d="M24 22 Q28 36 22 46 Q18 52 24 56" stroke="#7a1a2c" stroke-width="1.2" fill="none"/><g stroke="#7a1a2c" stroke-width="1" fill="none"><path d="M9 21 Q6 28 9 34"/><path d="M17 23 Q15 29 17 33"/><path d="M31 23 Q33 29 31 33"/><path d="M39 21 Q42 28 39 34"/></g><path d="M4 18 Q6 4 24 4 Q42 4 44 18 L40 21 L36 18.5 L32 22 L28 19 L24 22.5 L20 19 L16 22 L12 18.5 L8 21Z" fill="#6e1426"/><path d="M12 12 Q24 5 36 12" stroke="#a3283d" stroke-width="2" fill="none"/><ellipse cx="24" cy="12" rx="7" ry="3" fill="#8c1f35"/><g class="glow" fill="#5ab8ff"><circle cx="7" cy="19" r="1.5"/><circle cx="13" cy="20.5" r="1.5"/><circle cx="19" cy="21.5" r="1.5"/><circle cx="29" cy="21.5" r="1.5"/><circle cx="35" cy="20.5" r="1.5"/><circle cx="41" cy="19" r="1.5"/></g>`),
+
+  loosejaw: () =>
+    svg("0 0 90 34", `<path d="M20 15 Q40 9 64 13 L76 7 L74 16 L80 25 L66 20 Q42 24 22 21Z" fill="#17141d"/><path d="M60 13 L54 9 L50 13Z M52 22 L46 27 L44 21Z" fill="#221e2a"/><path d="M22 15 L4 9 L7 12.5 L20 17Z" fill="#221e2a"/><path d="M22 20 L3 27 L6 23.5 L20 19Z" fill="#221e2a"/><path d="M8 12 l1 2 M12 14 l1 2 M7 24 l1 -2 M11 22.5 l1 -2" stroke="#d9d4c8" stroke-width="0.8"/><circle cx="24" cy="15" r="2.1" fill="#a9bdd0"/><ellipse cx="25.5" cy="19.6" rx="3.4" ry="1.7" fill="#ff3030" class="glow"/><circle cx="30" cy="15.4" r="1.1" fill="#7fd8ff" class="glow"/>`),
 
   turtle: () =>
     svg("0 0 70 40", `<ellipse cx="34" cy="20" rx="22" ry="13" fill="#4f7a3a"/><path d="M20 14 L48 14 M18 20 L50 20 M22 26 L46 26" stroke="#3b5d2b" stroke-width="1.5"/><ellipse cx="62" cy="20" rx="7" ry="5" fill="#7aa35a"/><circle cx="65" cy="18" r="1.2" fill="#0b1d2a"/><path d="M44 8 L56 0 L50 12Z M44 32 L56 40 L50 28Z M18 10 L10 4 L14 14Z M18 30 L10 36 L14 26Z" fill="#7aa35a"/>`),

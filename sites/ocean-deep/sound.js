@@ -11,6 +11,7 @@ import { MAX_DEPTH, clampDepth } from "./depth.js";
 export const MAX_GAIN = 0.22; // master gain at volume 1
 export const SONAR_ZONE = Object.freeze({ from: 1000, to: 4000 }); // the midnight zone
 const RAMP = 0.25; // s, time constant for smooth parameter changes
+const SURF_GAIN = 0.3; // surf level at the surface, before the master gain
 
 // Drone low-pass cutoff in Hz: bright near the surface, dark and muffled at depth.
 export function droneCutoff(depth) {
@@ -26,6 +27,20 @@ export function droneFrequency(depth) {
 export function inSonarZone(depth) {
   const d = clampDepth(depth);
   return d >= SONAR_ZONE.from && d < SONAR_ZONE.to;
+}
+
+// Zone ambience: lapping surf near the surface that fades out by SURF_DEPTH, and a
+// slower, shallower wobble of the drone in the hadal zone.
+export const SURF_DEPTH = 60; // m
+export const HADAL_FROM = 6000; // m
+export function ambience(depth) {
+  const d = clampDepth(depth);
+  const hadal = d >= HADAL_FROM;
+  return {
+    surf: Math.max(0, 1 - d / SURF_DEPTH) ** 2,
+    lfoRate: hadal ? 0.035 : 0.08,
+    lfoDepth: hadal ? 18 : 30,
+  };
 }
 
 export class OceanSound {
@@ -119,6 +134,21 @@ export class OceanSound {
     this.#nodes.filter.frequency.setTargetAtTime(droneCutoff(this.#depth), now, RAMP);
     this.#nodes.osc1.frequency.setTargetAtTime(droneFrequency(this.#depth), now, RAMP);
     this.#nodes.osc2.frequency.setTargetAtTime(droneFrequency(this.#depth) * 1.5, now, RAMP);
+    const amb = ambience(this.#depth);
+    this.#nodes.surfGain.gain.setTargetAtTime(amb.surf * SURF_GAIN, now, RAMP);
+    this.#nodes.lfo.frequency.setTargetAtTime(amb.lfoRate, now, 2);
+    this.#nodes.lfoGain.gain.setTargetAtTime(amb.lfoDepth, now, 2);
+  }
+
+  // A ping from the sonar panel, then its echoes: [delay in s, peak gain] pairs, delays
+  // already sped up for listening. Plays only while sound is on; returns whether it did.
+  ping(echoes = []) {
+    if (!this.#ctx || !this.#audible()) return false;
+    this.#ping(0, 0.2);
+    for (const [delay, peak] of echoes) {
+      if (Number.isFinite(delay) && delay >= 0 && delay <= 10) this.#ping(delay, Math.min(0.2, Math.max(0.01, Number(peak) || 0.05)));
+    }
+    return true;
   }
 
   setStatus(status) {
@@ -164,22 +194,47 @@ export class OceanSound {
     osc2Gain.connect(filter);
 
     // A slow wobble of the filter keeps the drone from sounding static.
+    const amb = ambience(this.#depth);
     const lfo = ctx.createOscillator();
-    lfo.frequency.value = 0.08;
+    lfo.frequency.value = amb.lfoRate;
     const lfoGain = ctx.createGain();
-    lfoGain.gain.value = 30;
+    lfoGain.gain.value = amb.lfoDepth;
     lfo.connect(lfoGain);
     lfoGain.connect(filter.frequency);
 
-    // Two seconds of white noise, reused for every hull creak.
+    // Two seconds of white noise, reused for every hull creak and looped for the surf.
     const noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 2), ctx.sampleRate);
     const data = noise.getChannelData(0);
     for (let i = 0; i < data.length; i += 1) data[i] = this.#random() * 2 - 1;
 
+    // Surf: low-passed noise whose level swells slowly like waves, faded out with depth.
+    const surf = ctx.createBufferSource();
+    surf.buffer = noise;
+    surf.loop = true;
+    const surfFilter = ctx.createBiquadFilter();
+    surfFilter.type = "lowpass";
+    surfFilter.frequency.value = 550;
+    const waves = ctx.createGain();
+    waves.gain.value = 0.55;
+    const wavesLfo = ctx.createOscillator();
+    wavesLfo.frequency.value = 0.12;
+    const wavesDepth = ctx.createGain();
+    wavesDepth.gain.value = 0.4;
+    wavesLfo.connect(wavesDepth);
+    wavesDepth.connect(waves.gain);
+    const surfGain = ctx.createGain();
+    surfGain.gain.value = amb.surf * SURF_GAIN;
+    surf.connect(surfFilter);
+    surfFilter.connect(waves);
+    waves.connect(surfGain);
+    surfGain.connect(master);
+
     osc1.start();
     osc2.start();
     lfo.start();
-    this.#nodes = { master, filter, osc1, osc2, noise };
+    wavesLfo.start();
+    surf.start();
+    this.#nodes = { master, filter, osc1, osc2, noise, lfo, lfoGain, surfGain };
   }
 
   #setMaster() {
