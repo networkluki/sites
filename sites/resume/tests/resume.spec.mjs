@@ -304,6 +304,33 @@ test.describe("page", () => {
     await expect(editable(page, "basics.name")).toHaveText(EXAMPLE_NAME);
   });
 
+  test("an incomplete email is not saved, so a reload keeps every other edit", async ({ page }) => {
+    await page.goto(URL);
+    await page.getByRole("button", { name: "Edit text" }).click();
+    await editable(page, "basics.label").fill("Platform engineer");
+    const email = editable(page, "basics.email");
+    await email.fill("sam@");
+    await expect(page.locator("#save-status")).toContainText("not a complete email address");
+    await expect(email).toHaveAttribute("aria-invalid", "true");
+    await editable(page, "basics.label").click();
+    await expect(email).toHaveText(EXAMPLE_RESUME.basics.email);
+    await expect(email).not.toHaveAttribute("aria-invalid");
+
+    await email.fill("sam@example.org");
+    await expect(page.locator("#save-status")).toHaveText("Saved in this browser.");
+    await email.fill("");
+    await expect(page.locator("#save-status")).toHaveText("Saved in this browser.");
+    await email.fill("sam@example.org");
+    await email.fill("sam@example");
+    await page.getByRole("button", { name: "Done editing" }).click();
+    await page.reload();
+    await expect(page.locator("#notice")).toBeHidden();
+    await expect(editable(page, "basics.label")).toHaveText("Platform engineer");
+    await expect(editable(page, "basics.email")).toHaveText("sam@example.org");
+    const backups = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.includes(".corrupt-")));
+    expect(backups).toEqual([]);
+  });
+
   test("JSON export and import round-trip, with validation", async ({ page }) => {
     await page.goto(URL);
     await page.getByRole("button", { name: "Edit text" }).click();

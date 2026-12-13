@@ -236,6 +236,9 @@ let library;
 
 function afterStructural(result, { focus = null, message = "" } = {}) {
   state.blocks = result.blocks;
+  // A delete or clear toast undoes one specific change: once another change is on the
+  // stack, its Undo would hit that one instead, so the toast goes.
+  if (result.entry && state.toastUndo) hideToast();
   if (result.entry) state.undo = pushUndo(state.undo, result.entry);
   updateUndoButton();
   saveDocumentNow();
@@ -283,7 +286,7 @@ const ops = {
     const result = removeBlock(state.blocks, id);
     const next = result.blocks[Math.min(result.entry.index, result.blocks.length - 1)];
     afterStructural(result, { focus: next ? { id: next.id, target: "delete" } : { id: null, target: "add" }, message: `Deleted ${label}.` });
-    showToast(`Deleted ${label}.`, () => ops.undo());
+    showToast(`Deleted ${label}.`, undoOnly(result.entry));
   },
   duplicate(id) {
     const result = duplicateBlock(state.blocks, id);
@@ -305,7 +308,7 @@ const ops = {
     const result = clearBlocks(state.blocks);
     if (!result) return;
     afterStructural(result, { focus: { id: null, target: "add" }, message: "Cleared the document." });
-    showToast("Cleared the document.", () => ops.undo());
+    showToast("Cleared the document.", undoOnly(result.entry));
   },
   undo() {
     const entry = state.undo.at(-1);
@@ -321,6 +324,13 @@ const ops = {
     announce(`Undid ${undoName(entry)}.`);
   },
 };
+
+// Undo callback for a toast: acts only while its change is still the latest one.
+function undoOnly(entry) {
+  return () => {
+    if (state.undo.at(-1) === entry) ops.undo();
+  };
+}
 
 function undoName(entry) {
   return { insert: "insert", remove: "delete", move: "move", clear: "clear" }[entry?.type] ?? "change";

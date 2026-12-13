@@ -205,6 +205,39 @@ test.describe("starters and the editor", () => {
     await expect(blocks(page)).toHaveCount(3);
   });
 
+  test("a delete or clear toast never undoes a later change", async ({ page }) => {
+    await fresh(page);
+    for (const t of ["one", "two"]) await page.getByRole("button", { name: "Add paragraph" }).click().then(() => page.keyboard.type(t));
+
+    // Delete, then add a block while the toast is still up: the toast must go, so its
+    // Undo cannot remove the new block instead of restoring the deleted one.
+    await page.getByRole("button", { name: "Delete block 1" }).click();
+    await expect(page.locator("#toast-text")).toHaveText("Deleted block 1.");
+    await page.getByRole("button", { name: "Add paragraph" }).click();
+    await page.keyboard.type("three");
+    await expect(page.locator("#toast")).toBeHidden();
+    await expect(preview(page).locator("p")).toHaveText(["two", "three"]);
+
+    // The same for clear followed by a new block, and for delete followed by a duplicate.
+    await page.getByRole("button", { name: "Clear document" }).click();
+    await expect(page.locator("#toast-text")).toHaveText("Cleared the document.");
+    await page.getByRole("button", { name: "Add paragraph" }).click();
+    await page.keyboard.type("four");
+    await expect(page.locator("#toast")).toBeHidden();
+    await page.getByRole("button", { name: "Add paragraph" }).click();
+    await page.keyboard.type("five");
+    await page.getByRole("button", { name: "Delete block 2" }).click();
+    await expect(page.locator("#toast-text")).toHaveText("Deleted block 2.");
+    await page.getByRole("button", { name: "Duplicate block 1" }).click();
+    await expect(page.locator("#toast")).toBeHidden();
+    await expect(preview(page).locator("p")).toHaveText(["four", "four"]);
+
+    // The undo stack itself still works in order: undo the duplicate (an insert), then the delete.
+    await page.getByRole("button", { name: "Undo insert" }).click();
+    await page.getByRole("button", { name: "Undo delete" }).click();
+    await expect(preview(page).locator("p")).toHaveText(["four", "five"]);
+  });
+
   test("user text in blanks is rendered as text, never as HTML", async ({ page }) => {
     await fresh(page);
     const payload = '<img src=x onerror="window.__xss=1"><script>window.__xss=2</script>';

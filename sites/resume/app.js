@@ -425,6 +425,17 @@ function commitField(node) {
     els.saveStatus.textContent = "The name cannot be empty; the previous name is kept.";
     return;
   }
+  // Saved data must pass the same validation as an import, or a reload would reject the
+  // whole résumé. Keep the last valid address until the new one is complete.
+  if (path === "basics.email") {
+    const valid = !value || isEmail(value);
+    if (valid) node.removeAttribute("aria-invalid");
+    else node.setAttribute("aria-invalid", "true");
+    if (!valid) {
+      els.saveStatus.textContent = "This is not a complete email address yet; the last valid one is kept.";
+      return;
+    }
+  }
   try {
     state.resume = setAt(state.resume, path, value);
   } catch {
@@ -496,6 +507,7 @@ els.sheet.addEventListener("focusout", (event) => {
   commitField(node);
   const value = getAt(state.resume, node.dataset.path);
   node.textContent = Array.isArray(value) ? value.join(", ") : value ?? "";
+  node.removeAttribute("aria-invalid"); // the field now shows the saved value again
 });
 
 function setEditing(on) {
