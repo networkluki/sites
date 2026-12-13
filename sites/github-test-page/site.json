@@ -1,0 +1,12 @@
+{
+  "title": "GitHub test page",
+  "description": "What this repository is for and how it is tested: a diagram of the layout, the live site list from the manifest, the testing pyramid with the exact commands, and an in-browser runner that checks every site.",
+  "status": "done",
+  "tags": [
+    "testing",
+    "ci",
+    "documentation",
+    "dashboard"
+  ],
+  "created": "2026-12-13"
+}

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="What this repository is for and how it is tested: a diagram of the layout, the live site list from the manifest, the testing pyramid with the exact commands, and an in-browser runner that checks every site.">
+  <title>GitHub test page</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="back" href="../../">&larr; Dashboard</a>
+    <fieldset class="theme" id="theme">
+      <legend class="visually-hidden">Colour scheme</legend>
+      <label><input type="radio" name="theme" value="auto" checked><span>Auto</span></label>
+      <label><input type="radio" name="theme" value="light"><span>Light</span></label>
+      <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+    </fieldset>
+  </header>
+
+  <main id="main">
+    <header class="hero">
+      <p class="eyebrow"><code>networkluki/sites</code></p>
+      <h1>GitHub test page</h1>
+      <p class="lead">
+        This repository is a workspace for practising web development: one small site per folder,
+        each with its own tests, and a dashboard that lists them all. This page explains how it is
+        organised and tested, and then tests every site from your browser.
+      </p>
+      <dl class="hero-stats" id="hero-stats" aria-label="At a glance">
+        <div><dt>Sites</dt><dd id="stat-sites">&hellip;</dd></div>
+        <div><dt>Test layers</dt><dd id="stat-layers">&hellip;</dd></div>
+        <div><dt>Checks per site</dt><dd id="stat-checks">&hellip;</dd></div>
+      </dl>
+      <nav class="toc" aria-label="On this page">
+        <a href="#overview">Overview</a>
+        <a href="#sites">Live site list</a>
+        <a href="#testing">How we test</a>
+        <a href="#selftest">Run checks</a>
+      </nav>
+    </header>
+
+    <section class="panel" id="overview" aria-labelledby="overview-title">
+      <h2 id="overview-title">How the repository is organised</h2>
+      <p>
+        Every site lives in <code>sites/&lt;slug&gt;/</code> with an <code>index.html</code>, a
+        <code>site.json</code> with its metadata and, usually, a <code>tests/</code> folder.
+        <code>scripts/sites.py</code> creates sites from <code>templates/basic/</code>, builds
+        <code>sites/manifest.json</code> from the metadata and checks everything; the dashboard reads the
+        manifest. Select a box to read what it does.
+      </p>
+      <div class="diagram-wrap">
+        <figure class="diagram" id="diagram" aria-labelledby="diagram-caption">
+          <div class="diagram-canvas" id="diagram-canvas"></div>
+          <figcaption id="diagram-caption">Parts of the repository and how they connect. Arrows point from what acts to what it acts on.</figcaption>
+        </figure>
+        <aside class="node-detail" id="node-detail" aria-live="polite" aria-labelledby="node-detail-title">
+          <h3 id="node-detail-title">Select a part</h3>
+          <p id="node-detail-text">Choose a box in the diagram, with a click or with Tab and Enter, to see what it is for and what it connects to.</p>
+          <ul class="node-paths" id="node-detail-paths"></ul>
+          <ul class="node-links" id="node-detail-links"></ul>
+        </aside>
+      </div>
+      <h3>How the parts connect</h3>
+      <ul class="connections" id="connections"></ul>
+      <h3>Workflow for a site</h3>
+      <ol class="steps">
+        <li><code>make new SLUG=&lt;slug&gt;</code> copies <code>templates/basic/</code> to <code>sites/&lt;slug&gt;/</code>, writes <code>site.json</code> and rebuilds the manifest.</li>
+        <li>Work in the folder with <code>make serve</code> running; the dev server disables caching and generates the manifest on every request.</li>
+        <li>Update <code>status</code> in <code>site.json</code> as the site progresses (<code>idea</code>, <code>wip</code>, <code>done</code>, <code>archived</code>).</li>
+        <li>Add tests in <code>sites/&lt;slug&gt;/tests/*.spec.mjs</code>.</li>
+        <li>Before committing: <code>make build</code> if metadata changed, then <code>make check</code>, <code>make smoke</code> and <code>make e2e</code> for the site.</li>
+      </ol>
+    </section>
+
+    <section class="panel" id="sites" aria-labelledby="sites-title">
+      <h2 id="sites-title">Live site list</h2>
+      <p>Read at runtime from <code>sites/manifest.json</code>, validated entry by entry before anything is shown.</p>
+      <div class="notice error" id="sites-error" role="alert" hidden>
+        <p><strong>Could not load the site list.</strong> <span id="sites-error-text"></span></p>
+        <button type="button" id="sites-retry">Try again</button>
+      </div>
+      <p class="status" id="sites-loading">Loading the manifest&hellip;</p>
+      <div id="sites-body" hidden>
+        <div class="counts">
+          <div>
+            <h3 class="small-title">By status</h3>
+            <dl class="status-counts" id="status-counts"></dl>
+          </div>
+          <div>
+            <h3 class="small-title">By tag <span class="muted" id="tag-total"></span></h3>
+            <ul class="tag-cloud" id="tag-cloud" aria-label="Most used tags"></ul>
+          </div>
+        </div>
+        <form class="toolbar" id="site-filter" role="search" aria-label="Filter sites">
+          <label class="field grow">
+            <span>Search</span>
+            <input type="search" id="site-search" placeholder="Title, description, tag&hellip;" autocomplete="off" spellcheck="false" maxlength="200">
+          </label>
+          <label class="field">
+            <span>Status</span>
+            <select id="site-status"></select>
+          </label>
+          <label class="field">
+            <span>Tag</span>
+            <select id="site-tag"></select>
+          </label>
+          <button type="button" id="site-clear">Clear filters</button>
+        </form>
+        <p class="status" id="site-count" aria-live="polite"></p>
+        <p class="notice warn" id="sites-invalid" hidden></p>
+        <ul class="site-list" id="site-list" aria-label="Sites"></ul>
+      </div>
+    </section>
+
+    <section class="panel" id="testing" aria-labelledby="testing-title">
+      <h2 id="testing-title">How we test</h2>
+      <p>
+        Cheap, fast checks run first and catch most mistakes; slower browser tests sit on top.
+        Select a layer to see the exact command and what it catches. <code>make test</code> runs
+        <span id="make-test-runs"></span>.
+      </p>
+      <div class="pyramid-wrap">
+        <ol class="pyramid" id="pyramid" aria-label="Testing pyramid, from the top"></ol>
+        <article class="layer-detail" id="layer-detail" aria-live="polite"></article>
+      </div>
+      <div class="ci-card" id="ci-card"></div>
+      <h3>Lessons learned</h3>
+      <ul class="lessons" id="lessons"></ul>
+    </section>
+
+    <section class="panel" id="selftest" aria-labelledby="selftest-title">
+      <h2 id="selftest-title">Run checks</h2>
+      <p>
+        A small test runner written for this page. It loads the manifest, fetches every listed page as
+        text, parses it with <code>DOMParser</code> (scripts in it never run and nothing from it is added
+        to this page) and checks it. Requests run a few at a time, each with a timeout.
+      </p>
+      <ul class="check-list" id="check-list"></ul>
+      <div class="runner-controls">
+        <button type="button" class="primary" id="run">Run checks</button>
+        <button type="button" id="cancel" disabled>Cancel</button>
+        <label class="field inline">
+          <span>Parallel requests</span>
+          <select id="concurrency">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="4" selected>4</option>
+            <option value="8">8</option>
+          </select>
+        </label>
+        <label class="field inline">
+          <span>Timeout per page</span>
+          <select id="timeout">
+            <option value="1000">1 s</option>
+            <option value="3000">3 s</option>
+            <option value="5000" selected>5 s</option>
+            <option value="10000">10 s</option>
+          </select>
+        </label>
+        <button type="button" id="copy-report" disabled>Copy report</button>
+      </div>
+      <div class="progress" id="progress" hidden>
+        <progress id="progress-bar" max="1" value="0"></progress>
+        <span id="progress-text"></span>
+      </div>
+      <div class="summary" id="summary" role="status" aria-live="polite"></div>
+      <p class="status" id="copy-status" aria-live="polite"></p>
+      <label class="toggle" id="only-failures-wrap" hidden>
+        <input type="checkbox" id="only-failures">
+        <span>Show only failing sites</span>
+      </label>
+      <ol class="results" id="results" aria-label="Results per site"></ol>
+      <details class="report" id="report">
+        <summary>Plain-text report</summary>
+        <pre id="report-text" tabindex="0"></pre>
+      </details>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Vanilla HTML, CSS and JavaScript modules; no build step and no third-party code. The page's own tests live in <code>sites/github-test-page/tests/</code>.</p>
+  </footer>
+</body>
+</html>
