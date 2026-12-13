@@ -222,6 +222,7 @@ input[type="radio"],
 input[type="checkbox"] {
   width: 1.1rem;
   height: 1.1rem;
+  flex: none;
   margin: 0 0.45rem 0 0;
   accent-color: var(--accent);
 }
@@ -266,6 +267,11 @@ input[readonly] {
   display: inline-flex;
   align-items: center;
   min-height: 2.4rem;
+}
+
+.checks label code {
+  margin-inline-start: 0.35rem;
+  overflow-wrap: anywhere;
 }
 
 .gen-options {

@@ -33,8 +33,8 @@ export const LAYERS = Object.freeze([
     name: "Smoke test",
     make: "make smoke",
     commands: ["node tests/smoke.mjs", "node tests/smoke.mjs <slug>"],
-    runs: "Serves the repository from its own static server and loads the dashboard and every site in the manifest in headless Chromium.",
-    catches: "Console errors, uncaught exceptions, failed requests and HTTP errors on any page, and a dashboard that shows the wrong number of cards.",
+    runs: "Serves the repository from its own static server and loads the dashboard and every site in the manifest in headless Chromium, as a 1280 × 800 desktop and as a touch phone at 320 × 640 and 844 × 390.",
+    catches: "Console errors, uncaught exceptions, failed requests and HTTP errors on any page, a dashboard that shows the wrong number of cards, sideways scrolling at any of the three sizes and touch targets under 24 px.",
   },
   {
     id: "e2e",

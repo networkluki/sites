@@ -421,6 +421,9 @@ select {
 }
 
 .open {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 1.5rem;
   font-weight: 600;
   color: var(--accent);
   text-decoration: none;

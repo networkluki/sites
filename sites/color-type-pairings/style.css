@@ -109,6 +109,11 @@ main {
   font-size: 0.9rem;
 }
 
+/* Keep running text readable on wide screens. */
+.panel > p {
+  max-inline-size: 75ch;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -742,5 +747,16 @@ select {
 
   .badges {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Sliders: at least a 24 px tall hit area (WCAG 2.5.8), 44 px on touch screens. */
+input[type="range"] {
+  min-block-size: 1.5rem;
+}
+
+@media (pointer: coarse) {
+  input[type="range"] {
+    min-block-size: 2.75rem;
   }
 }

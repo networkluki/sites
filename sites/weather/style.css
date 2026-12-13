@@ -607,6 +607,7 @@ td {
 }
 
 .about {
+  max-inline-size: 75ch;
   margin-top: 2rem;
   color: var(--muted);
   font-size: 0.92rem;

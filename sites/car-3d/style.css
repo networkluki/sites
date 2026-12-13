@@ -415,3 +415,14 @@ button[aria-pressed="true"] {
     transition: none !important;
   }
 }
+
+/* Sliders: at least a 24 px tall hit area (WCAG 2.5.8), 44 px on touch screens. */
+input[type="range"] {
+  min-block-size: 1.5rem;
+}
+
+@media (pointer: coarse) {
+  input[type="range"] {
+    min-block-size: 2.75rem;
+  }
+}

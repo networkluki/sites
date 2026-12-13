@@ -108,11 +108,19 @@ a {
   display: flex;
   gap: 0.45rem;
   align-items: center;
+  min-block-size: 1.5rem;
   padding: 0.15rem 0;
   cursor: pointer;
 }
 
+@media (pointer: coarse) {
+  .choice {
+    min-block-size: 2.75rem;
+  }
+}
+
 .choice input {
+  flex: none;
   accent-color: var(--ui-accent);
   width: 1.05rem;
   height: 1.05rem;

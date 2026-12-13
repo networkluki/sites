@@ -4,6 +4,12 @@
 // Loads each page in headless Chromium from a local static server and fails on
 // console errors, uncaught exceptions, failed requests and HTTP errors.
 //
+// Each page is loaded twice: once as a 1280 x 800 desktop and once as a touch
+// phone (320 x 640, then turned to 844 x 390). At every size the page must not
+// scroll sideways, and on the touch screen every control must offer a target of
+// at least 24 x 24 CSS px (WCAG 2.2, 2.5.8). Links inside running text and
+// disabled or hidden controls are exempt; a checkbox or radio counts its label.
+//
 // Usage:
 //   node tests/smoke.mjs              dashboard + all sites
 //   node tests/smoke.mjs SLUG [...]   only the given sites
@@ -18,6 +24,11 @@ import { chromium } from "playwright";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const NAV_TIMEOUT_MS = 15_000;
+const DESKTOP = { width: 1280, height: 800 };
+const PHONE = { width: 320, height: 640 };
+const PHONE_LANDSCAPE = { width: 844, height: 390 };
+const MIN_TARGET_PX = 24;
+const MAX_SMALL_TARGETS_REPORTED = 5;
 const TYPES = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
@@ -94,30 +105,104 @@ async function loadTargets(slugs) {
   return targets;
 }
 
+// Runs in the page. Returns layout problems at the current viewport size.
+function measureLayout({ checkTargets, minTarget, maxReported }) {
+  const problems = [];
+  const root = document.documentElement;
+  const overflow = root.scrollWidth - root.clientWidth;
+  if (overflow > 0) problems.push(`scrolls sideways by ${overflow} px`);
+  if (!checkTargets) return problems;
+
+  const hidden = (el) => {
+    for (let node = el; node && node !== document.documentElement; node = node.parentElement) {
+      const style = getComputedStyle(node);
+      if (style.display === "none" || style.visibility === "hidden" || style.clip !== "auto") return true;
+      if (node.inert || node.getAttribute("aria-hidden") === "true") return true;
+    }
+    return false;
+  };
+  const describe = (el) => {
+    const text = (el.getAttribute("aria-label") || el.textContent || el.value || "").trim().replace(/\s+/g, " ").slice(0, 30);
+    return `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ""}${text ? ` "${text}"` : ""}`;
+  };
+
+  const small = [];
+  const controls = "a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab], [role=link]";
+  for (const el of document.querySelectorAll(controls)) {
+    if (el.disabled || getComputedStyle(el).display === "inline" || el.closest("p")) continue;
+    const box = el.getBoundingClientRect();
+    if (!box.width || !box.height || hidden(el)) continue;
+    let { width, height } = box;
+    if (el.matches("input[type=checkbox], input[type=radio]")) {
+      const label = el.closest("label") ?? el.labels?.[0];
+      if (label) {
+        const labelBox = label.getBoundingClientRect();
+        width = Math.max(width, labelBox.width);
+        height = Math.max(height, labelBox.height);
+      }
+    }
+    // Half a pixel of slack for font rendering differences between machines.
+    if (width < minTarget - 0.5 || height < minTarget - 0.5) small.push(`${describe(el)} ${Math.round(width)}x${Math.round(height)}`);
+  }
+  if (small.length) {
+    const more = small.length > maxReported ? ` (+${small.length - maxReported} more)` : "";
+    problems.push(`${small.length} touch target(s) under ${minTarget} px: ${small.slice(0, maxReported).join("; ")}${more}`);
+  }
+  return problems;
+}
+
+async function checkLayout(page, label, checkTargets, problems) {
+  // Let resize handlers and the next frame settle before measuring.
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  const found = await page.evaluate(measureLayout, { checkTargets, minTarget: MIN_TARGET_PX, maxReported: MAX_SMALL_TARGETS_REPORTED });
+  for (const problem of found) problems.push(`${label}: ${problem}`);
+}
+
+function watch(page, prefix, problems) {
+  page.on("console", (msg) => {
+    if (msg.type() === "error") problems.push(`${prefix}console error: ${msg.text()}`);
+  });
+  page.on("pageerror", (error) => problems.push(`${prefix}uncaught exception: ${error.message}`));
+  page.on("requestfailed", (req) => problems.push(`${prefix}request failed: ${req.url()} (${req.failure()?.errorText ?? "unknown"})`));
+  page.on("response", (res) => {
+    if (res.status() >= 400) problems.push(`${prefix}HTTP ${res.status()}: ${res.url()}`);
+  });
+}
+
 async function visit(browser, origin, target) {
   const problems = [];
-  const context = await browser.newContext();
-  const page = await context.newPage();
-  page.on("console", (msg) => {
-    if (msg.type() === "error") problems.push(`console error: ${msg.text()}`);
-  });
-  page.on("pageerror", (error) => problems.push(`uncaught exception: ${error.message}`));
-  page.on("requestfailed", (req) => problems.push(`request failed: ${req.url()} (${req.failure()?.errorText ?? "unknown"})`));
-  page.on("response", (res) => {
-    if (res.status() >= 400) problems.push(`HTTP ${res.status()}: ${res.url()}`);
-  });
 
+  // Desktop: load errors, the dashboard's card count and the wide layout.
+  const desktop = await browser.newContext({ viewport: DESKTOP });
   try {
+    const page = await desktop.newPage();
+    watch(page, "", problems);
     const response = await page.goto(origin + target.url, { waitUntil: "networkidle", timeout: NAV_TIMEOUT_MS });
     if (!response) problems.push("no response for the page");
     if (target.expectCards !== undefined) {
       const cards = await page.locator("[data-site-card]").count();
       if (cards !== target.expectCards) problems.push(`dashboard shows ${cards} card(s), manifest has ${target.expectCards}`);
     }
+    await checkLayout(page, `${DESKTOP.width}x${DESKTOP.height}`, false, problems);
   } catch (error) {
     problems.push(`navigation: ${error.message.split("\n")[0]}`);
   } finally {
-    await context.close();
+    await desktop.close();
+  }
+
+  // Touch phone, upright and then turned sideways.
+  const phone = await browser.newContext({ viewport: PHONE, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
+  try {
+    const page = await phone.newPage();
+    watch(page, "phone: ", problems);
+    await page.goto(origin + target.url, { waitUntil: "networkidle", timeout: NAV_TIMEOUT_MS });
+    await checkLayout(page, `${PHONE.width}x${PHONE.height} touch`, true, problems);
+    await page.setViewportSize(PHONE_LANDSCAPE);
+    await checkLayout(page, `${PHONE_LANDSCAPE.width}x${PHONE_LANDSCAPE.height} touch`, true, problems);
+  } catch (error) {
+    problems.push(`phone: ${error.message.split("\n")[0]}`);
+  } finally {
+    await phone.close();
   }
   return problems;
 }

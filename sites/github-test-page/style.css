@@ -1229,3 +1229,8 @@ progress {
     animation: none !important;
   }
 }
+
+/* Keep running text readable on wide screens. */
+#ci-card > p {
+  max-inline-size: 75ch;
+}

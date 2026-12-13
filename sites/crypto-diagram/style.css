@@ -445,6 +445,10 @@ tbody th {
 
 /* ---------- Toy chain ---------- */
 
+.demo > p {
+  max-inline-size: 75ch;
+}
+
 .toy-note {
   padding: 0.6rem 0.8rem;
   border-radius: 0.5rem;
@@ -748,5 +752,16 @@ tbody th {
 
   td[data-col="pos"]::before {
     content: "Proof of stake: ";
+  }
+}
+
+/* Sliders: at least a 24 px tall hit area (WCAG 2.5.8), 44 px on touch screens. */
+input[type="range"] {
+  min-block-size: 1.5rem;
+}
+
+@media (pointer: coarse) {
+  input[type="range"] {
+    min-block-size: 2.75rem;
   }
 }

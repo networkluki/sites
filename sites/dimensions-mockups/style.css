@@ -914,7 +914,8 @@ h3 {
   appearance: none;
   width: 100%;
   min-width: 0;
-  height: calc(var(--u) * 28);
+  /* Never below a 24 px hit area, however small the mockup is drawn. */
+  height: max(24px, calc(var(--u) * 28));
   margin: 0;
   background: transparent;
   --fill: 50%;
@@ -2415,6 +2416,10 @@ h3 {
 
 .spec .m-btn {
   padding: 0 var(--sp-4);
+}
+
+.page-footer > p {
+  max-inline-size: 75ch;
 }
 
 .page-footer {

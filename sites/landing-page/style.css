@@ -316,8 +316,17 @@ main:focus {
 }
 
 .back {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 1.5rem;
   color: var(--muted);
   text-decoration: none;
+}
+
+@media (pointer: coarse) {
+  .back {
+    min-block-size: 2.75rem;
+  }
 }
 
 .back:hover {

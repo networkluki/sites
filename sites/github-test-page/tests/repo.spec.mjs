@@ -342,6 +342,11 @@ test.describe("the page matches the repository", () => {
   test("smoke test claims", () => {
     const smoke = read("tests/smoke.mjs");
     for (const phrase of ['"console"', '"pageerror"', '"requestfailed"', "res.status() >= 400", "expectCards"]) expect(smoke).toContain(phrase);
+    for (const phrase of ["const DESKTOP = { width: 1280, height: 800 }", "const PHONE = { width: 320, height: 640 }", "const PHONE_LANDSCAPE = { width: 844, height: 390 }", "const MIN_TARGET_PX = 24", "hasTouch: true", "root.scrollWidth - root.clientWidth"]) expect(smoke).toContain(phrase);
+    const smokeLayer = LAYERS.find((layer) => layer.id === "smoke");
+    expect(smokeLayer.runs).toContain("1280 × 800");
+    expect(smokeLayer.runs).toContain("320 × 640 and 844 × 390");
+    expect(smokeLayer.catches).toContain("touch targets under 24 px");
   });
 
   test("lessons are complete sentences", () => {
