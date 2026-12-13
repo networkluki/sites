@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="Design-review page with phone and desktop mockups for a Jump between dimensions app: annotated screens, design tokens with live contrast ratios, component states, light/dark and compare mode.">
+  <title>Dimensions app – UI mockups</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="back" href="../../">&larr; Dashboard</a>
+  </header>
+
+  <main class="page">
+    <section class="hero" aria-labelledby="page-title">
+      <p class="kicker"><span class="tag">Design review</span> concept mockups, not a shipped app</p>
+      <h1 id="page-title">Dimensions app – UI mockups</h1>
+      <p class="lead">Screens for a phone and desktop app version of <a href="../dimensions/" id="live-link">Jump between dimensions</a>, the live explainer. Each screen is built in HTML and CSS, with numbered notes that explain the design decisions.</p>
+      <dl class="meta">
+        <div><dt>Screens</dt><dd>6</dd></div>
+        <div><dt>Devices</dt><dd>Phone (360 × 740) and desktop (1024 × 640)</dd></div>
+        <div><dt>Themes</dt><dd>Light and dark</dd></div>
+        <div><dt>Status</dt><dd>Ready for review</dd></div>
+      </dl>
+      <noscript><p class="notice">The screens are drawn with JavaScript. The design-system tables need it too.</p></noscript>
+    </section>
+
+    <section class="review" aria-labelledby="review-title">
+      <h2 id="review-title">Screens</h2>
+      <div class="toolbar">
+        <div class="tabs" role="tablist" aria-label="Screens" id="screen-tabs">
+          <button type="button" role="tab" id="tab-onboarding" data-screen="onboarding" aria-controls="stage" aria-selected="false" tabindex="-1">Onboarding</button>
+          <button type="button" role="tab" id="tab-picker" data-screen="picker" aria-controls="stage" aria-selected="false" tabindex="-1">Dimension picker</button>
+          <button type="button" role="tab" id="tab-viewer" data-screen="viewer" aria-controls="stage" aria-selected="true" tabindex="0">Viewer</button>
+          <button type="button" role="tab" id="tab-learn" data-screen="learn" aria-controls="stage" aria-selected="false" tabindex="-1">Learn card</button>
+          <button type="button" role="tab" id="tab-settings" data-screen="settings" aria-controls="stage" aria-selected="false" tabindex="-1">Settings</button>
+          <button type="button" role="tab" id="tab-achievements" data-screen="achievements" aria-controls="stage" aria-selected="false" tabindex="-1">Achievements</button>
+        </div>
+        <div class="toolbar-row">
+          <fieldset class="seg-field">
+            <legend>Device</legend>
+            <div class="seg">
+              <label><input type="radio" name="device" value="phone" checked><span>Phone</span></label>
+              <label><input type="radio" name="device" value="desktop"><span>Desktop</span></label>
+              <label><input type="radio" name="device" value="compare"><span>Compare</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="seg-field">
+            <legend>Mockup theme</legend>
+            <div class="seg">
+              <label><input type="radio" name="theme" value="light" checked><span>Light</span></label>
+              <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+            </div>
+          </fieldset>
+          <button type="button" class="toggle-btn" id="annotations-toggle" aria-pressed="true"><span class="toggle-track" aria-hidden="true"></span>Annotations</button>
+        </div>
+      </div>
+
+      <div class="stage" id="stage" role="tabpanel" aria-labelledby="tab-viewer" tabindex="0" data-device="phone" data-mock-theme="light" data-annotations="on">
+        <div class="screen-head">
+          <h3 class="screen-title" id="screen-title">Viewer</h3>
+          <p class="screen-goal" id="screen-goal"></p>
+          <p class="screen-live" id="screen-live" hidden><a id="screen-live-link" href="../dimensions/">Open this screen's live version</a></p>
+        </div>
+        <div class="frames">
+          <section class="frame-col frame-col--phone" aria-labelledby="phone-notes-title">
+            <figure class="device device--phone" id="phone-figure">
+              <div class="device-body">
+                <span class="device-notch" aria-hidden="true"></span>
+                <div class="screen mock-scope" data-device="phone">
+                  <div class="screen-content" inert></div>
+                  <div class="pins" aria-hidden="true"></div>
+                </div>
+              </div>
+              <figcaption>Phone · 360 × 740</figcaption>
+            </figure>
+            <div class="notes">
+              <h4 class="notes-title" id="phone-notes-title">Phone notes</h4>
+              <ol class="note-list" data-device="phone"></ol>
+            </div>
+          </section>
+          <section class="frame-col frame-col--desktop" aria-labelledby="desktop-notes-title">
+            <figure class="device device--desktop" id="desktop-figure">
+              <div class="window-bar" aria-hidden="true"><span class="win-dot"></span><span class="win-dot"></span><span class="win-dot"></span><span class="win-title">Dimensions</span></div>
+              <div class="screen mock-scope" data-device="desktop">
+                <div class="screen-content" inert></div>
+                <div class="pins" aria-hidden="true"></div>
+              </div>
+              <figcaption>Desktop · 1024 × 640</figcaption>
+            </figure>
+            <div class="notes">
+              <h4 class="notes-title" id="desktop-notes-title">Desktop notes</h4>
+              <ol class="note-list" data-device="desktop"></ol>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="ds" aria-labelledby="ds-title">
+      <h2 id="ds-title">Design system</h2>
+      <p class="section-intro">The mockups above use these tokens and components. Sizes in the app scale with the device frame; here they are shown at 1:1.</p>
+
+      <section class="ds-block" aria-labelledby="tokens-title">
+        <h3 id="tokens-title">Colour tokens</h3>
+        <p>Contrast ratios are computed live in your browser from the CSS custom properties, with the WCAG 2 formula. Text needs 4.5:1. UI parts and graphics need 3:1. Ratios are rounded down, so a shown 4.50:1 really passes.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="tokens-title">
+          <table class="token-table" id="token-table">
+            <thead>
+              <tr>
+                <th scope="col">Token</th>
+                <th scope="col">Light</th>
+                <th scope="col">Dark</th>
+                <th scope="col">Checked on</th>
+                <th scope="col">Light contrast</th>
+                <th scope="col">Dark contrast</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="ds-summary" id="token-summary"></p>
+      </section>
+
+      <section class="ds-block" aria-labelledby="checker-title">
+        <h3 id="checker-title">Contrast checker</h3>
+        <form class="checker" id="checker" novalidate>
+          <div class="checker-field">
+            <label for="fg-text">Text colour</label>
+            <div class="color-pair">
+              <input type="color" id="fg-picker" value="#14172b" aria-label="Pick the text colour">
+              <input type="text" id="fg-text" value="#14172b" spellcheck="false" autocomplete="off" maxlength="40" aria-describedby="checker-help">
+            </div>
+          </div>
+          <div class="checker-field">
+            <label for="bg-text">Background colour</label>
+            <div class="color-pair">
+              <input type="color" id="bg-picker" value="#ffffff" aria-label="Pick the background colour">
+              <input type="text" id="bg-text" value="#ffffff" spellcheck="false" autocomplete="off" maxlength="40" aria-describedby="checker-help">
+            </div>
+          </div>
+          <button type="button" class="page-btn" id="swap-colors">Swap</button>
+          <p class="checker-help" id="checker-help">Hex (#rgb or #rrggbb) or rgb(r, g, b).</p>
+        </form>
+        <div class="checker-result" id="checker-result" aria-live="polite">
+          <p class="checker-ratio"><span id="checker-ratio">17.68:1</span></p>
+          <p class="checker-sample" id="checker-sample">Jump between dimensions</p>
+          <ul class="checker-levels" id="checker-levels"></ul>
+          <p class="checker-error" id="checker-error" hidden></p>
+        </div>
+      </section>
+
+      <section class="ds-block" aria-labelledby="type-title">
+        <h3 id="type-title">Type scale</h3>
+        <p>Major third (× 1.25) from a 16 px base. Sizes below are read from the rendered samples.</p>
+        <ul class="type-scale ds-scope theme-light" id="type-scale">
+          <li data-token="--fs-3xl"><span class="type-sample m-fs-3xl">Tesseract</span><span class="type-meta"></span></li>
+          <li data-token="--fs-2xl"><span class="type-sample m-fs-2xl">Jump to 4D</span><span class="type-meta"></span></li>
+          <li data-token="--fs-xl"><span class="type-sample m-fs-xl">Choose a dimension</span><span class="type-meta"></span></li>
+          <li data-token="--fs-lg"><span class="type-sample m-fs-lg">Every shape starts as a point</span><span class="type-meta"></span></li>
+          <li data-token="--fs-md"><span class="type-sample m-fs-md">Drag the cube along W, a fourth direction.</span><span class="type-meta"></span></li>
+          <li data-token="--fs-sm"><span class="type-sample m-fs-sm">16 vertices · 32 edges</span><span class="type-meta"></span></li>
+          <li data-token="--fs-xs"><span class="type-sample m-fs-xs">STEP 1 OF 3</span><span class="type-meta"></span></li>
+        </ul>
+      </section>
+
+      <section class="ds-block" aria-labelledby="space-title">
+        <h3 id="space-title">Spacing</h3>
+        <p>A 4 px base grid. Touch targets use the 48 px step.</p>
+        <ul class="space-scale ds-scope theme-light" id="space-scale">
+          <li data-token="--sp-1"><span class="space-bar sp-1"></span><span class="space-meta"></span></li>
+          <li data-token="--sp-2"><span class="space-bar sp-2"></span><span class="space-meta"></span></li>
+          <li data-token="--sp-3"><span class="space-bar sp-3"></span><span class="space-meta"></span></li>
+          <li data-token="--sp-4"><span class="space-bar sp-4"></span><span class="space-meta"></span></li>
+          <li data-token="--sp-5"><span class="space-bar sp-5"></span><span class="space-meta"></span></li>
+          <li data-token="--sp-6"><span class="space-bar sp-6"></span><span class="space-meta"></span></li>
+          <li data-token="--sp-7"><span class="space-bar sp-7"></span><span class="space-meta"></span></li>
+        </ul>
+      </section>
+
+      <section class="ds-block" aria-labelledby="components-title">
+        <h3 id="components-title">Components and states</h3>
+        <p>Each component in its default, hover, focus and disabled state, in both themes. The state samples are pictures of the states: they are not interactive.</p>
+        <div class="ds-themes">
+          <div class="ds-panel ds-scope theme-light" id="components-light">
+            <h4 class="ds-panel-title">Light</h4>
+          </div>
+          <div class="ds-panel ds-scope theme-dark" id="components-dark">
+            <h4 class="ds-panel-title">Dark</h4>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <footer class="page-footer">
+      <p>These are concept mockups for discussion. The geometry and numbers shown in them match the <a href="../dimensions/">live explainer</a>. Touch-target notes refer to WCAG 2.2 (2.5.8, minimum 24 × 24 CSS px; 2.5.5, enhanced 44 × 44) and Android's 48 × 48 dp guidance.</p>
+    </footer>
+  </main>
+
+  <!-- Probes for reading token values in each theme. -->
+  <div class="probes" aria-hidden="true">
+    <div class="mock-scope theme-light" id="probe-light"><span></span></div>
+    <div class="mock-scope theme-dark" id="probe-dark"><span></span></div>
+  </div>
+
+  <!-- ===================== Screen templates ===================== -->
+
+  <template id="tpl-statusbar">
+    <div class="m-status"><span>9:41</span><span class="m-status-icons"><i></i><i></i><i></i></span></div>
+  </template>
+
+  <template id="tpl-nav">
+    <nav class="m-nav" aria-label="App">
+      <span class="m-logo"><span class="m-logo-mark"></span>Dimensions</span>
+      <a class="m-nav-item" data-nav="explore" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Explore</span></a>
+      <a class="m-nav-item" data-nav="learn" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5c.8 0 1.5-.7 1.5-1.5z"/></svg><span>Learn</span></a>
+      <a class="m-nav-item" data-nav="badges" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v5a5 5 0 0 1-10 0zM12 13v4M8 21h8M9 17h6"/></svg><span>Badges</span></a>
+      <a class="m-nav-item" data-nav="settings" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><span>Settings</span></a>
+    </nav>
+  </template>
+
+  <template id="tpl-onboarding">
+    <div class="m-app m-app--onboarding">
+      <div data-slot="status"></div>
+      <div class="onb">
+        <div class="onb-art">
+          <span class="onb-step"><span data-fig="0"></span><small>0D</small></span>
+          <span class="onb-step"><span data-fig="1"></span><small>1D</small></span>
+          <span class="onb-step"><span data-fig="2"></span><small>2D</small></span>
+          <span class="onb-step"><span data-fig="3"></span><small>3D</small></span>
+        </div>
+        <div class="onb-text">
+          <p class="m-eyebrow">Step 1 of 3</p>
+          <h3 class="m-h1">Every shape starts as a point</h3>
+          <p class="m-body">Drag it, and it becomes a line. Drag the line sideways and you get a square. Each drag adds a direction at right angles to all the others.</p>
+          <div class="m-dots"><span class="m-dot is-on"></span><span class="m-dot"></span><span class="m-dot"></span></div>
+          <div class="onb-actions">
+            <button type="button" class="m-btn m-btn--ghost">Skip</button>
+            <button type="button" class="m-btn m-btn--primary">Next</button>
+          </div>
+          <p class="m-kbd-hint"><kbd>Enter</kbd> next · <kbd>Esc</kbd> skip</p>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-picker">
+    <div class="m-app m-app--picker">
+      <div data-slot="status"></div>
+      <div data-slot="nav" data-active="explore"></div>
+      <div class="m-main">
+        <header class="m-appbar"><h3 class="m-title">Choose a dimension</h3><span class="m-meta">4 of 6 explored</span></header>
+        <div class="picker">
+          <ul class="dim-grid">
+            <li class="dim-card is-done"><span data-fig="0"></span><b>0D</b><span class="dim-name">Point</span><small>1 vertex</small><span class="dim-state"><span class="m-check"></span>Done</span></li>
+            <li class="dim-card is-done"><span data-fig="1"></span><b>1D</b><span class="dim-name">Line segment</span><small>2 vertices · 1 edge</small><span class="dim-state"><span class="m-check"></span>Done</span></li>
+            <li class="dim-card is-done"><span data-fig="2"></span><b>2D</b><span class="dim-name">Square</span><small>4 vertices · 4 edges</small><span class="dim-state"><span class="m-check"></span>Done</span></li>
+            <li class="dim-card is-done"><span data-fig="3"></span><b>3D</b><span class="dim-name">Cube</span><small>8 vertices · 12 edges</small><span class="dim-state"><span class="m-check"></span>Done</span></li>
+            <li class="dim-card is-current"><span data-fig="4"></span><b>4D</b><span class="dim-name">Tesseract</span><small>16 vertices · 32 edges</small><span class="dim-state"><span class="m-check"></span>Current</span></li>
+            <li class="dim-card is-bonus"><span data-fig="5"></span><b>5D</b><span class="dim-name">Penteract</span><small>32 vertices · 80 edges</small><span class="dim-state">Bonus</span></li>
+          </ul>
+          <aside class="continue m-card">
+            <p class="m-eyebrow">Continue</p>
+            <span data-fig="4"></span>
+            <h4 class="m-h2">4D · Tesseract</h4>
+            <p class="m-body-sm">Next idea: turn it in the XW plane and watch the inner cube swap places.</p>
+            <button type="button" class="m-btn m-btn--primary">Open viewer</button>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-viewer">
+    <div class="m-app m-app--viewer">
+      <div data-slot="status"></div>
+      <div data-slot="nav" data-active="explore"></div>
+      <div class="m-main viewer">
+        <header class="m-appbar m-appbar--viewer">
+          <span class="m-icon-btn">&lsaquo;</span>
+          <h3 class="m-title">4D · Tesseract</h3>
+          <span class="m-shortcuts"><kbd>0</kbd>–<kbd>5</kbd> jump · <kbd>Space</kbd> play</span>
+          <span class="m-icon-btn">i</span>
+        </header>
+        <div class="viewer-body">
+          <div class="m-canvas">
+            <span data-fig="4" class="fig-large"></span>
+            <ul class="m-legend"><li class="lx">X</li><li class="ly">Y</li><li class="lz">Z</li><li class="lw">W</li></ul>
+          </div>
+          <section class="sheet">
+            <span class="sheet-handle"></span>
+            <div class="sheet-top">
+              <div class="sheet-planes">
+                <div class="m-plane is-w"><span class="m-plane-name">XW</span><input type="range" class="m-range" min="-180" max="180" value="40" aria-label="XW"><span class="m-plane-val">40°</span></div>
+                <div class="m-plane is-w"><span class="m-plane-name">YW</span><input type="range" class="m-range" min="-180" max="180" value="0" aria-label="YW"><span class="m-plane-val">0°</span></div>
+                <div class="m-plane is-w"><span class="m-plane-name">ZW</span><input type="range" class="m-range" min="-180" max="180" value="-25" aria-label="ZW"><span class="m-plane-val">−25°</span></div>
+                <div class="m-plane desk-only"><span class="m-plane-name">XY</span><input type="range" class="m-range" min="-180" max="180" value="10" aria-label="XY"><span class="m-plane-val">10°</span></div>
+                <div class="m-plane desk-only"><span class="m-plane-name">XZ</span><input type="range" class="m-range" min="-180" max="180" value="30" aria-label="XZ"><span class="m-plane-val">30°</span></div>
+                <div class="m-plane desk-only"><span class="m-plane-name">YZ</span><input type="range" class="m-range" min="-180" max="180" value="0" aria-label="YZ"><span class="m-plane-val">0°</span></div>
+              </div>
+              <button type="button" class="m-play" aria-label="Pause"><span></span><span></span></button>
+            </div>
+            <p class="m-more phone-only">More planes (6)</p>
+            <div class="m-seg desk-only"><span class="is-on">Perspective</span><span>Parallel</span></div>
+            <table class="m-counts desk-only">
+              <tr><th>Vertices</th><td>16</td></tr>
+              <tr><th>Edges</th><td>32</td></tr>
+              <tr><th>Squares</th><td>24</td></tr>
+              <tr><th>Cubes</th><td>8</td></tr>
+            </table>
+            <div class="m-stepper">
+              <button type="button" class="m-btn m-btn--secondary">&lsaquo; 3D cube</button>
+              <span class="m-stepper-cur">4D</span>
+              <button type="button" class="m-btn m-btn--secondary">5D penteract &rsaquo;</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-learn">
+    <div class="m-app m-app--learn">
+      <div data-slot="status"></div>
+      <div data-slot="nav" data-active="learn"></div>
+      <div class="m-main">
+        <header class="m-appbar"><h3 class="m-title">Learn</h3><span class="m-meta">Lesson 2 of 5</span></header>
+        <div class="learn">
+          <ol class="lessons">
+            <li class="is-done"><span class="m-check"></span>Copy and drag</li>
+            <li class="is-current">Flatland</li>
+            <li>Cross-sections</li>
+            <li>Shadows</li>
+            <li>Rotating in planes</li>
+          </ol>
+          <article class="lesson m-card">
+            <span class="m-chip">Mathematics, not physics</span>
+            <h4 class="m-h1">Flatland</h4>
+            <div class="lesson-art"><span data-fig="flatland"></span></div>
+            <div class="lesson-text">
+              <p class="m-body">In Edwin A. Abbott's 1884 story, a Square who lives in a plane meets a Sphere. He only sees where the Sphere crosses his plane: a circle that grows, then shrinks.</p>
+              <p class="m-body">We see a tesseract the same way: in slices and shadows.</p>
+            </div>
+            <div class="lesson-actions">
+              <button type="button" class="m-btn m-btn--ghost">Back</button>
+              <button type="button" class="m-btn m-btn--primary">Try it in 4D</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-settings">
+    <div class="m-app m-app--settings">
+      <div data-slot="status"></div>
+      <div data-slot="nav" data-active="settings"></div>
+      <div class="m-main">
+        <header class="m-appbar"><h3 class="m-title">Settings</h3></header>
+        <div class="settings">
+          <section class="set-group m-card">
+            <h4 class="m-h3">Motion</h4>
+            <div class="set-row"><span>Reduce motion</span><span class="m-seg m-seg--sm"><span class="is-on">System</span><span>On</span><span>Off</span></span></div>
+            <div class="set-row"><span>Rotation speed</span><input type="range" class="m-range" min="0" max="100" value="45" aria-label="Rotation speed"></div>
+          </section>
+          <section class="set-group m-card">
+            <h4 class="m-h3">Display</h4>
+            <div class="set-row"><span>Theme</span><span class="m-seg m-seg--sm"><span class="is-on">System</span><span>Light</span><span>Dark</span></span></div>
+            <div class="set-row"><span>Projection</span><span class="m-seg m-seg--sm"><span class="is-on">Perspective</span><span>Parallel</span></span></div>
+          </section>
+          <section class="set-group m-card">
+            <h4 class="m-h3">Accessibility</h4>
+            <div class="set-row"><span>Axis letters on edges</span><span class="m-switch is-on"><span class="m-switch-track"></span><span class="m-switch-text">On</span></span></div>
+            <div class="set-row"><span>Colour edges by direction</span><span class="m-switch is-on"><span class="m-switch-track"></span><span class="m-switch-text">On</span></span></div>
+            <div class="set-row"><span>Text size</span><span class="text-size"><small>A</small><input type="range" class="m-range" min="0" max="100" value="50" aria-label="Text size"><b>A</b></span></div>
+            <p class="set-preview m-body-sm">Preview: 16 vertices · 32 edges</p>
+          </section>
+          <p class="set-note m-body-sm">Changes apply right away.</p>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-achievements">
+    <div class="m-app m-app--achievements">
+      <div data-slot="status"></div>
+      <div data-slot="nav" data-active="badges"></div>
+      <div class="m-main">
+        <header class="m-appbar"><h3 class="m-title">Badges</h3></header>
+        <div class="badges-wrap">
+          <div class="m-progress"><span class="m-progress-text">3 of 6 badges</span><span class="m-progress-bar"><span class="m-progress-fill"></span></span></div>
+          <ul class="badges">
+            <li class="badge is-earned"><span class="badge-icon"><span data-fig="1"></span></span><b>First drag</b><small><span class="m-check"></span>Earned</small></li>
+            <li class="badge is-earned"><span class="badge-icon"><span data-fig="3"></span></span><b>Cube spinner</b><small><span class="m-check"></span>Earned</small></li>
+            <li class="badge is-earned is-selected"><span class="badge-icon"><span data-fig="4"></span></span><b>Into 4D</b><small><span class="m-check"></span>Earned</small></li>
+            <li class="badge"><span class="badge-icon"><span data-fig="2"></span></span><b>Shadow caster</b><small>Compare 2 of 3 shadows</small></li>
+            <li class="badge"><span class="badge-icon"><span data-fig="flatland"></span></span><b>Flatlander</b><small>Finish the Flatland lesson</small></li>
+            <li class="badge"><span class="badge-icon"><span data-fig="5"></span></span><b>Penteract pilot</b><small>Visit 5D</small></li>
+          </ul>
+          <p class="badges-note m-body-sm">No streaks, no timers. Badges never expire.</p>
+          <aside class="badge-detail m-card">
+            <p class="m-eyebrow">Earned</p>
+            <span data-fig="4"></span>
+            <h4 class="m-h2">Into 4D</h4>
+            <p class="m-body-sm">You dragged a cube along W and saw its shadow become a cube inside a cube.</p>
+            <button type="button" class="m-btn m-btn--secondary">Open in viewer</button>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-components">
+    <section class="spec" aria-label="Buttons">
+      <h5 class="spec-title">Buttons</h5>
+      <table class="spec-table">
+        <thead><tr><td></td><th scope="col">Default</th><th scope="col">Hover</th><th scope="col">Focus</th><th scope="col">Disabled</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Primary</th>
+            <td><span class="visually-hidden">Primary button, default</span><span class="spec-cell" inert><button type="button" class="m-btn m-btn--primary">Next</button></span></td>
+            <td><span class="visually-hidden">Primary button, hover</span><span class="spec-cell" inert><button type="button" class="m-btn m-btn--primary is-hover">Next</button></span></td>
+            <td><span class="visually-hidden">Primary button, focus</span><span class="spec-cell" inert><button type="button" class="m-btn m-btn--primary is-focus">Next</button></span></td>
+            <td><span class="visually-hidden">Primary button, disabled</span><span class="spec-cell" inert><button type="button" class="m-btn m-btn--primary" disabled>Next</button></span></td>
+          </tr>
+          <tr><th scope="row">Secondary</th>
+            <td><span class="visually-hidden">Secondary button, default</span><span class="spec-cell" inert><button type="button" class="m-btn m-btn--secondary">3D cube</button></span></td>
+            <td><span class="visually-hidden">Secondary button, hover</span><span class="spec-cell" inert><button type="button" class="m-btn m-btn--secondary is-hover">3D cube</button></span></td>
+            <td><span class="visually-hidden">Secondary button, focus</span><span class="spec-cell" inert><button type="button" class="m-btn m-btn--secondary is-focus">3D cube</button></span></td>
+            <td><span class="visually-hidden">Secondary button, disabled</span><span class="spec-cell" inert><button type="button" class="m-btn m-btn--secondary" disabled>3D cube</button></span></td>
+          </tr>
+          <tr><th scope="row">Ghost</th>
+            <td><span class="visually-hidden">Ghost button, default</span><span class="spec-cell" inert><button type="button" class="m-btn m-btn--ghost">Skip</button></span></td>
+            <td><span class="visually-hidden">Ghost button, hover</span><span class="spec-cell" inert><button type="button" class="m-btn m-btn--ghost is-hover">Skip</button></span></td>
+            <td><span class="visually-hidden">Ghost button, focus</span><span class="spec-cell" inert><button type="button" class="m-btn m-btn--ghost is-focus">Skip</button></span></td>
+            <td><span class="visually-hidden">Ghost button, disabled</span><span class="spec-cell" inert><button type="button" class="m-btn m-btn--ghost" disabled>Skip</button></span></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="spec" aria-label="Slider">
+      <h5 class="spec-title">Slider</h5>
+      <table class="spec-table">
+        <thead><tr><th scope="col">Default</th><th scope="col">Hover</th><th scope="col">Focus</th><th scope="col">Disabled</th></tr></thead>
+        <tbody><tr>
+          <td><span class="visually-hidden">Slider, default</span><span class="spec-cell" inert><input type="range" class="m-range" min="0" max="100" value="40" aria-label="Default"></span></td>
+          <td><span class="visually-hidden">Slider, hover</span><span class="spec-cell" inert><input type="range" class="m-range is-hover" min="0" max="100" value="40" aria-label="Hover"></span></td>
+          <td><span class="visually-hidden">Slider, focus</span><span class="spec-cell" inert><input type="range" class="m-range is-focus" min="0" max="100" value="40" aria-label="Focus"></span></td>
+          <td><span class="visually-hidden">Slider, disabled</span><span class="spec-cell" inert><input type="range" class="m-range" min="0" max="100" value="40" disabled aria-label="Disabled"></span></td>
+        </tr></tbody>
+      </table>
+    </section>
+    <section class="spec" aria-label="Tabs">
+      <h5 class="spec-title">Tabs</h5>
+      <table class="spec-table">
+        <thead><tr><th scope="col">Selected</th><th scope="col">Default</th><th scope="col">Hover</th><th scope="col">Focus</th><th scope="col">Disabled</th></tr></thead>
+        <tbody><tr>
+          <td><span class="visually-hidden">Tab, selected</span><span class="spec-cell" inert><span class="m-tab is-selected">Viewer</span></span></td>
+          <td><span class="visually-hidden">Tab, default</span><span class="spec-cell" inert><span class="m-tab">Learn</span></span></td>
+          <td><span class="visually-hidden">Tab, hover</span><span class="spec-cell" inert><span class="m-tab is-hover">Learn</span></span></td>
+          <td><span class="visually-hidden">Tab, focus</span><span class="spec-cell" inert><span class="m-tab is-focus">Learn</span></span></td>
+          <td><span class="visually-hidden">Tab, disabled</span><span class="spec-cell" inert><span class="m-tab is-disabled">5D</span></span></td>
+        </tr></tbody>
+      </table>
+    </section>
+    <section class="spec" aria-label="Switch">
+      <h5 class="spec-title">Switch</h5>
+      <table class="spec-table">
+        <thead><tr><th scope="col">Off</th><th scope="col">On</th><th scope="col">Focus</th><th scope="col">Disabled</th></tr></thead>
+        <tbody><tr>
+          <td><span class="visually-hidden">Switch, off</span><span class="spec-cell" inert><span class="m-switch"><span class="m-switch-track"></span><span class="m-switch-text">Off</span></span></span></td>
+          <td><span class="visually-hidden">Switch, on</span><span class="spec-cell" inert><span class="m-switch is-on"><span class="m-switch-track"></span><span class="m-switch-text">On</span></span></span></td>
+          <td><span class="visually-hidden">Switch, focus</span><span class="spec-cell" inert><span class="m-switch is-on is-focus"><span class="m-switch-track"></span><span class="m-switch-text">On</span></span></span></td>
+          <td><span class="visually-hidden">Switch, disabled</span><span class="spec-cell" inert><span class="m-switch is-disabled"><span class="m-switch-track"></span><span class="m-switch-text">Off</span></span></span></td>
+        </tr></tbody>
+      </table>
+    </section>
+  </template>
+</body>
+</html>
