@@ -10,7 +10,7 @@ export function initOptimiser(app) {
   const qualityIn = $("opt-quality");
   const strengthIn = $("opt-strength");
   const methodSel = $("opt-method");
-  const state = { result: null, shown: 0, seed: 1, reveal: 0 };
+  const state = { result: null, shown: 0, seed: 1, reveal: 0, stale: false };
   const chart = managedCanvas($("opt-chart"), draw, { aspect: 0.7, minHeight: 220, maxHeight: 380 });
 
   for (const [key, input] of Object.entries(inputs)) {
@@ -58,7 +58,7 @@ export function initOptimiser(app) {
     $("opt-yours").textContent = `${ui.optResult(duration(mine.time, lang), num(mine.quality, lang), num(mine.strength, lang))}. ${ok ? ui.optYoursOk : ui.optYoursFail}`;
     const r = state.result;
     const status = $("opt-status");
-    if (!r) status.textContent = "";
+    if (!r) status.textContent = state.stale ? ui.optStale : "";
     else if (state.shown < r.trace.length) status.textContent = ui.optSearching(num(state.shown, lang), num(r.trace.length, lang));
     else if (!r.best) status.textContent = ui.optNone;
     else if (r.best.time < mine.time) status.textContent = ui.optBest(duration(r.best.time, lang), duration(mine.time - r.best.time, lang), paramsText(r.best.params));
@@ -142,6 +142,7 @@ export function initOptimiser(app) {
 
   function startSearch() {
     runner.stop();
+    state.stale = false;
     state.result = search({ method: METHODS.includes(methodSel.value) ? methodSel.value : "random", start: params(), constraints: constraints(), seed: state.seed });
     state.seed += 1;
     if (reducedMotion()) {
@@ -155,7 +156,18 @@ export function initOptimiser(app) {
     }
   }
 
-  for (const input of [...Object.values(inputs), qualityIn, strengthIn]) input.addEventListener("input", render);
+  for (const input of Object.values(inputs)) input.addEventListener("input", render);
+  // A search result was chosen against the old requirements: drop it rather than offer it.
+  for (const input of [qualityIn, strengthIn]) {
+    input.addEventListener("input", () => {
+      if (state.result) {
+        runner.stop();
+        state.result = null;
+        state.stale = true;
+      }
+      render();
+    });
+  }
   $("opt-search").addEventListener("click", startSearch);
   $("opt-apply").addEventListener("click", () => {
     const best = state.result?.best;

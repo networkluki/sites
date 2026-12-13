@@ -344,6 +344,11 @@ test.describe("AI demos", () => {
     await page.locator("#opt-quality").fill("95");
     await page.locator("#opt-strength").fill("80");
     await expect(page.locator("#opt-yours")).toContainText("do not meet");
+    // A result found for the old requirements must not be offered for the new ones.
+    await expect(page.locator("#opt-status")).toHaveText("The requirements changed. Search again to find settings that meet them.");
+    await expect(page.locator("#opt-apply")).toBeDisabled();
+    await page.locator("#opt-search").click();
+    await expect(page.locator("#opt-status")).not.toHaveText(/changed/);
   });
 
   test("text to 3D: Swedish and English prompts, hostile input stays text", async ({ page }) => {

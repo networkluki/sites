@@ -431,6 +431,20 @@ test.describe("text-to-3D toy", () => {
     expect(X.parsePrompt("vase and sphere").notes).toContain("oneShape");
   });
 
+  test("an explicit sphere size is its diameter, and the build-volume check sees it", () => {
+    const big = X.parsePrompt("sphere 300 mm");
+    expect(big).toMatchObject({ shape: "sphere", sizeGiven: true, height: 300, radius: 150 });
+    const fits = (spec) => X.printability(spec).checks.find((c) => c.id === "fits").ok;
+    expect(fits(big)).toBe(false);
+    const small = X.parsePrompt("klot 3 cm");
+    expect(small).toMatchObject({ shape: "sphere", height: 30, radius: 15 });
+    expect(fits(small)).toBe(true);
+    // Clamped sizes stay spherical, and without a size the default diameter is used.
+    expect(X.parsePrompt("sphere 2000 mm")).toMatchObject({ height: 400, radius: 200 });
+    const plain = X.parsePrompt("sphere");
+    expect(plain.height).toBeCloseTo(plain.radius * 2, 9);
+  });
+
   test("untrusted text is only tokenised, never interpreted", () => {
     const s = X.parsePrompt('<img src=x onerror="alert(1)"> dragon');
     expect(s.shape).toBeNull();

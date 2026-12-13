@@ -128,8 +128,11 @@ export function parsePrompt(text) {
   if (mods.has("short") && !spec.sizeGiven) spec.height *= 0.5;
   if (mods.has("wide")) spec.radius *= 1.5;
   if (mods.has("narrow")) spec.radius *= 0.6;
-  if (spec.shape === "sphere" && !mods.has("tall") && !mods.has("short")) spec.height = spec.radius * 2;
+  const round = spec.shape === "sphere" && !mods.has("tall") && !mods.has("short");
+  if (round && !spec.sizeGiven) spec.height = spec.radius * 2;
   spec.height = Math.min(400, Math.max(5, spec.height));
+  // An explicit size of a sphere is its diameter: keep it, and keep the sphere round.
+  if (round && spec.sizeGiven) spec.radius = spec.height / 2;
   if (mods.has("twisted")) spec.twist = 90;
   spec.hollow = mods.has("solid") ? false : mods.has("hollow") ? true : def.hollow;
   if (mods.has("thin")) spec.wall = 0.6;
