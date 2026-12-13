@@ -36,3 +36,12 @@ export function traceX(seconds, width, max = TRACE_MAX_SECONDS) {
   if (!Number.isFinite(s) || !(max > 0)) return 0;
   return Math.min(1, Math.max(0, s / max)) * width;
 }
+
+// Decide which echo marks to redraw. Each cached position only changes when its
+// transform is actually written, so small steps accumulate until they reach the
+// threshold (otherwise a slow descent would never move the marks).
+export function echoWrites(shown, s, b, threshold = 0.5) {
+  const writeS = Math.abs(s - shown.s) >= threshold;
+  const writeB = Math.abs(b - shown.b) >= threshold;
+  return { writeS, writeB, shown: { s: writeS ? s : shown.s, b: writeB ? b : shown.b } };
+}

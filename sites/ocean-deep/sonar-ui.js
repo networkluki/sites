@@ -1,7 +1,7 @@
 // Sonar tab of the lab panel: echo times from the current depth to the seafloor and to
 // the surface, an echo-sounder trace and a "ping" button. update() runs in the scroll
 // frame and only writes to the DOM.
-import { SONAR_PLAYBACK, TRACE_MAX_SECONDS, sonarReadings, traceX } from "./sonar.js";
+import { SONAR_PLAYBACK, TRACE_MAX_SECONDS, echoWrites, sonarReadings, traceX } from "./sonar.js";
 import { svgEl } from "./dom.js";
 
 const W = 240;
@@ -60,9 +60,10 @@ export function createSonar(t, deps) {
     setText(els.surface, text.surface);
     const s = traceX(r.surfaceSeconds, W - 12);
     const b = traceX(r.bottomSeconds, W - 12);
-    if (Math.abs(s - shown.s) >= 0.5) surfaceEcho.setAttribute("transform", `translate(${s.toFixed(1)} 0)`);
-    if (Math.abs(b - shown.b) >= 0.5) bottomEcho.setAttribute("transform", `translate(${b.toFixed(1)} 0)`);
-    shown = { s, b };
+    const next = echoWrites(shown, s, b);
+    if (next.writeS) surfaceEcho.setAttribute("transform", `translate(${s.toFixed(1)} 0)`);
+    if (next.writeB) bottomEcho.setAttribute("transform", `translate(${b.toFixed(1)} 0)`);
+    shown = next.shown;
   }
 
   function ping() {

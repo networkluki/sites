@@ -13,7 +13,7 @@ import {
   secondsToBottom,
   splitSeconds,
 } from "../autopilot.js";
-import { SONAR_PLAYBACK, SOUND_SPEED, TRACE_MAX_SECONDS, sonarReadings, traceX, twoWaySeconds } from "../sonar.js";
+import { SONAR_PLAYBACK, SOUND_SPEED, TRACE_MAX_SECONDS, echoWrites, sonarReadings, traceX, twoWaySeconds } from "../sonar.js";
 import { LANDMARK_SHAPES, landmarkPath, outlineDepths } from "../landmarks.js";
 import { MAX_RAW_LENGTH, buildCatalogue, parseLog, serializeLog, updateRecord, vesselReach } from "../discoveries.js";
 import { CREATURES, LANDMARKS, LANGS, MARKERS, SOURCES, UI, VESSELS } from "../content.js";
@@ -107,6 +107,24 @@ test.describe("sonar maths", () => {
     expect(traceX(7.5, 200)).toBe(100);
     expect(traceX(99, 200)).toBe(200);
     expect(traceX(Number.NaN, 200)).toBe(0);
+  });
+
+  test("echo positions follow a slow descent in 1 m steps instead of freezing", () => {
+    let shown = { s: -1, b: -1 };
+    const written = { s: [], b: [] };
+    for (let depth = 0; depth <= 4000; depth += 1) {
+      const r = sonarReadings(depth);
+      const next = echoWrites(shown, traceX(r.surfaceSeconds, 228), traceX(r.bottomSeconds, 228));
+      if (next.writeS) written.s.push(next.shown.s);
+      if (next.writeB) written.b.push(next.shown.b);
+      shown = next.shown;
+    }
+    // Over 4,000 m the surface echo moves about 81 of 228 units: it must have been redrawn many times.
+    expect(written.s.length).toBeGreaterThan(100);
+    expect(written.s.at(-1)).toBeCloseTo(traceX(sonarReadings(4000).surfaceSeconds, 228), 0);
+    expect(written.b.length).toBeGreaterThan(100);
+    // Never redrawn for less than half a unit.
+    for (let i = 1; i < written.s.length; i += 1) expect(Math.abs(written.s[i] - written.s[i - 1])).toBeGreaterThanOrEqual(0.5);
   });
 });
 

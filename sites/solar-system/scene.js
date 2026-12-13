@@ -753,8 +753,12 @@ export function createScene(canvas, overlay, { reduced = false, onSelect = () =>
     select(id, { instant = false } = {}) {
       selected = id;
       if (sky.on) {
-        // Turn to look at the body instead of flying.
-        const target = scenePositionOf(id).sub(bodies.get("earth").scenePos).normalize();
+        // Turn to look at the body instead of flying. Aim from the true heliocentric
+        // positions: right after switching to the sky view the cached scene positions
+        // can still hold the compressed visible-scale layout until the next frame.
+        const from = helio.get("earth");
+        const to = helio.get(id);
+        const target = from && to ? v3(toScene(vec.sub(to, from))).normalize() : scenePositionOf(id).sub(bodies.get("earth").scenePos).normalize();
         sky.pitch = -Math.asin(Math.max(-1, Math.min(1, target.y)));
         sky.yaw = Math.atan2(-target.x, -target.z);
         invalidate();
