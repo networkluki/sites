@@ -214,5 +214,5 @@ export function createLab(t, storage) {
     updateClock(d);
   }
 
-  return { render, update, selectTab: (id) => selectTab(document.getElementById(id), false) };
+  return { render, update, rate: currentRate, selectTab: (id) => selectTab(document.getElementById(id), false) };
 }

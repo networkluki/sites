@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="Explore the Sun, planets, dwarf planets and major moons in 3D at their real positions for any date 1800–2050 (JPL Keplerian elements), in visible or true scale, with NASA facts, light- and travel-time, age and weight tools. Swedish and English.">
+  <title>Solar system 3D</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+  <header class="topbar">
+    <a class="back" href="../../">&larr; <span data-i18n="back">Dashboard</span></a>
+    <div class="lang" role="group" data-i18n-label="langGroup" aria-label="Language">
+      <button type="button" data-lang="sv" lang="sv" aria-pressed="false">SV</button>
+      <button type="button" data-lang="en" lang="en" aria-pressed="true">EN</button>
+    </div>
+  </header>
+
+  <p class="visually-hidden" id="announce" role="status"></p>
+  <main id="main">
+    <section class="intro" id="top" aria-labelledby="page-title">
+      <p class="kicker" data-i18n="kicker">Sun, planets, dwarf planets, moons and comets</p>
+      <h1 id="page-title" data-i18n="title">Solar system 3D</h1>
+      <div class="lead" data-text="lead"></div>
+      <noscript><p class="notice">This page needs JavaScript. / Sidan kräver JavaScript.</p></noscript>
+      <nav class="toc" data-i18n-label="tocLabel" aria-label="Contents">
+        <a href="#sim" data-i18n="navSim">The simulator</a>
+        <a href="#tools" data-i18n="navTools">Tools</a>
+        <a href="#mission" data-i18n="navMission">Mission planner</a>
+        <a href="#events" data-i18n="navEvents">Events</a>
+        <a href="#earth" data-i18n="navEarth">Earth and the seasons</a>
+        <a href="#positions" data-i18n="navPositions">Positions</a>
+        <a href="#sources" data-i18n="navSources">Sources</a>
+      </nav>
+    </section>
+
+    <!-- Simulator ---------------------------------------------------------------------- -->
+    <section class="sim" id="sim" aria-labelledby="sim-title">
+      <h2 id="sim-title" class="visually-hidden" data-i18n="navSim">The simulator</h2>
+      <div class="sim-layout">
+        <div class="stage">
+          <div class="viewer" id="viewer" data-state="loading" data-scale="visible">
+            <canvas id="canvas" tabindex="0" role="img" data-i18n-label="canvasLabel" aria-label="3D view of the solar system"></canvas>
+            <div class="overlay" id="overlay" aria-hidden="true"></div>
+            <p class="readout" id="readout" aria-hidden="true"></p>
+            <p class="viewer-status" id="viewer-status" role="status" data-i18n="loading">Loading the 3D view …</p>
+            <div class="fallback" id="fallback" hidden>
+              <h3 data-i18n="fallbackTitle">The 3D view needs WebGL 2</h3>
+              <p data-i18n="fallbackText"></p>
+            </div>
+          </div>
+
+          <div class="controls">
+            <fieldset class="box time-box">
+              <legend data-i18n="timeGroup">Time</legend>
+              <p class="sim-date"><span data-i18n="simDate">Simulated date</span>: <output id="sim-date" data-ms=""></output></p>
+              <div class="row">
+                <label class="field"><span data-i18n="dateLabel">Date (UTC)</span>
+                  <input type="date" id="date-input" min="1800-01-01" max="2050-12-31" required aria-describedby="date-error range-note">
+                </label>
+                <label class="field"><span data-i18n="timeLabel">Time (UTC)</span>
+                  <input type="time" id="time-input" step="60">
+                </label>
+              </div>
+              <p class="error" id="date-error" role="alert" hidden></p>
+              <div class="row buttons">
+                <button type="button" id="play" class="primary" aria-pressed="false" data-i18n="play">Play</button>
+                <button type="button" id="reverse" aria-pressed="false" data-i18n="reverse">Reverse</button>
+                <button type="button" id="today" data-i18n="today">Today</button>
+                <label class="field inline"><span data-i18n="speedLabel">Speed</span>
+                  <select id="speed"></select>
+                </label>
+              </div>
+              <p class="hint" id="range-note" data-i18n="rangeNote"></p>
+              <p class="status" id="time-status" role="status"></p>
+            </fieldset>
+
+            <fieldset class="box view-box">
+              <legend data-i18n="viewGroup">View</legend>
+              <div class="segmented" role="radiogroup" data-i18n-label="scaleLabel" aria-label="Scale">
+                <label><input type="radio" name="scale" value="visible" checked> <span data-i18n="scaleVisible">Visible scale</span></label>
+                <label><input type="radio" name="scale" value="true"> <span data-i18n="scaleTrue">True scale</span></label>
+              </div>
+              <div class="row checks">
+                <label class="check"><input type="checkbox" id="opt-labels" checked> <span data-i18n="showLabels">Names</span></label>
+                <label class="check"><input type="checkbox" id="opt-orbits" checked> <span data-i18n="showOrbits">Orbits</span></label>
+                <label class="check"><input type="checkbox" id="opt-highlight"> <span data-i18n="highlight">Find the planets</span></label>
+                <label class="check"><input type="checkbox" id="opt-lagrange"> <span data-i18n="showLagrange">Lagrange points and JWST</span></label>
+              </div>
+              <div class="row buttons">
+                <button type="button" id="overview" data-i18n="overview">Overview</button>
+                <button type="button" id="sky" aria-pressed="false" data-i18n="skyView">View from Earth</button>
+              </div>
+              <div class="scale-text" id="scale-text" aria-live="polite"></div>
+            </fieldset>
+          </div>
+          <p class="hint" data-i18n="viewerHelp"></p>
+
+          <div class="panel" id="sky-panel" hidden>
+            <h3 data-i18n="skyTitle">View from Earth</h3>
+            <p data-i18n="skyOn"></p>
+            <button type="button" id="sky-exit" data-i18n="exitSky">Leave the view</button>
+          </div>
+          <div class="panel" id="lagrange-panel" hidden>
+            <h3 data-i18n="lagrangeTitle">The Lagrange points and James Webb</h3>
+            <div class="prose" data-text="lagrange"></div>
+            <div class="section-sources" data-sources="lagrange"></div>
+          </div>
+        </div>
+
+        <aside class="side">
+          <nav class="bodies" aria-labelledby="bodies-title">
+            <h2 id="bodies-title" data-i18n="bodiesTitle">Bodies</h2>
+            <div id="body-list"></div>
+          </nav>
+
+          <section class="info" id="info" aria-labelledby="info-name" tabindex="-1">
+            <p class="muted" id="info-empty" data-i18n="infoEmpty"></p>
+            <div id="info-body" hidden>
+              <div class="info-head">
+                <div>
+                  <p class="kind" id="info-kind"></p>
+                  <h2 id="info-name"></h2>
+                </div>
+                <button type="button" class="icon" id="info-close" data-i18n-label="closeInfo" aria-label="Close">×</button>
+              </div>
+              <p class="fact" id="info-fact"></p>
+              <h3 class="small" data-i18n="factsHeading">Facts</h3>
+              <dl class="stats" id="info-stats"></dl>
+              <h3 class="small" data-i18n="nowHeading">Right now (simulated date)</h3>
+              <dl class="stats" id="info-now"></dl>
+              <div id="info-interior" hidden>
+                <h3 class="small" data-i18n="interiorHeading">Interior (approximate)</h3>
+                <div class="interior">
+                  <canvas id="interior-canvas" width="160" height="160" role="img" aria-label="Cross-section"></canvas>
+                  <ul class="layer-list" id="interior-list"></ul>
+                </div>
+                <p class="note" data-i18n="interiorNote"></p>
+              </div>
+              <p class="note" id="info-note" hidden></p>
+              <h3 class="small" data-i18n="sourcesHeading">Sources</h3>
+              <ul class="source-list" id="info-sources"></ul>
+            </div>
+          </section>
+
+          <section class="tour box" id="tour" aria-labelledby="tour-title">
+            <h2 id="tour-title" data-i18n="tourTitle">Guided tour</h2>
+            <p class="tour-step" id="tour-step" aria-live="polite"></p>
+            <div class="row buttons">
+              <button type="button" id="tour-prev" data-i18n="tourPrev" hidden>Previous</button>
+              <button type="button" id="tour-next" class="primary" data-i18n="tourStart">Start the tour</button>
+              <button type="button" id="tour-end" data-i18n="tourEnd" hidden>End</button>
+            </div>
+          </section>
+        </aside>
+      </div>
+      <div class="section-sources" data-sources="sim"></div>
+    </section>
+
+    <!-- Tools --------------------------------------------------------------------------- -->
+    <section class="section" id="tools" aria-labelledby="tools-title">
+      <h2 id="tools-title" data-i18n="toolsTitle">Tools</h2>
+      <div class="grid-2">
+        <article class="box" id="travel" aria-labelledby="travel-title">
+          <h3 id="travel-title" data-i18n="travelTitle">Light and travel time</h3>
+          <p data-i18n="travelIntro"></p>
+          <div class="row">
+            <label class="field"><span data-i18n="from">From</span> <select id="travel-from"></select></label>
+            <label class="field"><span data-i18n="to">To</span> <select id="travel-to"></select></label>
+          </div>
+          <p class="error" id="travel-error" role="alert" hidden></p>
+          <dl class="stats" id="travel-results" aria-live="polite"></dl>
+          <p class="note" data-i18n="travelNote"></p>
+          <div class="section-sources" data-sources="travel"></div>
+        </article>
+
+        <article class="box" id="age" aria-labelledby="age-title">
+          <h3 id="age-title" data-i18n="ageTitle">Your age and weight on other worlds</h3>
+          <form id="age-form" class="row" novalidate>
+            <label class="field"><span data-i18n="birthLabel">Date of birth</span>
+              <input type="date" id="birth" min="1900-01-01" aria-describedby="birth-error">
+            </label>
+            <label class="field"><span data-i18n="weightLabel">Weight (kg)</span>
+              <input type="text" id="weight" inputmode="decimal" autocomplete="off" value="70" aria-describedby="weight-error">
+            </label>
+          </form>
+          <p class="error" id="birth-error" role="alert" hidden></p>
+          <p class="error" id="weight-error" role="alert" hidden></p>
+          <div class="table-wrap">
+            <table class="data" id="age-table">
+              <thead><tr><th scope="col" data-i18n="ageHeadBody">Body</th><th scope="col" data-i18n="ageHeadAge">Age</th><th scope="col" data-i18n="ageHeadNext">Next birthday in</th><th scope="col" data-i18n="ageHeadWeight">The scale shows</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p class="note" data-i18n="ageNote"></p>
+          <div class="section-sources" data-sources="age"></div>
+        </article>
+      </div>
+
+      <article class="box sizes" id="sizes" aria-labelledby="sizes-title">
+        <h3 id="sizes-title" data-i18n="sizeTitle">Size comparison</h3>
+        <p data-i18n="sizeIntro"></p>
+        <ul class="size-strip" id="size-strip"></ul>
+      </article>
+    </section>
+
+    <!-- Mission planner ---------------------------------------------------------------------- -->
+    <section class="section" id="mission" aria-labelledby="mission-title">
+      <h2 id="mission-title" data-i18n="missionTitle">Mission planner: Hohmann transfer</h2>
+      <p data-i18n="missionIntro"></p>
+      <div class="box">
+        <div class="row">
+          <label class="field"><span data-i18n="origin">Origin</span> <select id="mission-from"></select></label>
+          <label class="field"><span data-i18n="destination">Destination</span> <select id="mission-to"></select></label>
+        </div>
+        <p class="error" id="mission-error" role="alert" hidden></p>
+        <dl class="stats" id="mission-results" aria-live="polite"></dl>
+        <div class="row buttons">
+          <button type="button" id="launch" class="primary" data-i18n="launch">Launch at the next window</button>
+          <button type="button" id="remove-probe" data-i18n="removeProbe" hidden>Remove the probe</button>
+        </div>
+        <p class="status" id="probe-status" role="status"></p>
+        <p class="note" data-i18n="missionNote"></p>
+        <div class="section-sources" data-sources="mission"></div>
+      </div>
+    </section>
+
+    <!-- Events --------------------------------------------------------------------------------- -->
+    <section class="section" id="events" aria-labelledby="events-title">
+      <h2 id="events-title" data-i18n="eventsTitle">Upcoming events</h2>
+      <p data-i18n="eventsIntro"></p>
+      <div class="box">
+        <button type="button" id="events-refresh" data-i18n="eventsRefresh">Search from the simulated date</button>
+        <ol class="events" id="event-list"></ol>
+        <p class="note" data-i18n="eventsAccuracy"></p>
+        <div class="section-sources" data-sources="events"></div>
+      </div>
+    </section>
+
+    <!-- Earth -------------------------------------------------------------------------------- -->
+    <section class="section" id="earth" aria-labelledby="earth-title">
+      <h2 id="earth-title" data-i18n="earthTitle">Earth: day, night and the seasons</h2>
+      <div class="grid-2">
+        <div class="box">
+          <dl class="stats" id="season-stats" aria-live="polite"></dl>
+          <canvas id="tilt-canvas" class="tilt-canvas" width="320" height="200" role="img" data-i18n-label="tiltLabel" aria-label="Axial tilt sketch"></canvas>
+        </div>
+        <div class="box">
+          <canvas id="map-canvas" class="map-canvas" width="720" height="360" role="img" data-i18n-label="mapLabel" aria-label="Day and night map"></canvas>
+          <p class="note" data-i18n="earthNote"></p>
+        </div>
+      </div>
+      <div class="section-sources" data-sources="earth"></div>
+    </section>
+
+    <!-- Positions table ---------------------------------------------------------------------- -->
+    <section class="section" id="positions" aria-labelledby="positions-title">
+      <h2 id="positions-title" data-i18n="positionsTitle">Where are the bodies?</h2>
+      <p data-i18n="positionsIntro"></p>
+      <div class="table-wrap">
+        <table class="data" id="positions-table">
+          <thead><tr><th scope="col" data-i18n="colBody">Body</th><th scope="col" data-i18n="colSun">From the Sun</th><th scope="col" data-i18n="colEarth">From Earth</th><th scope="col" data-i18n="colLon">Ecliptic longitude</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Sources ----------------------------------------------------------------------------------- -->
+    <section class="section" id="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title" data-i18n="sourcesTitle">Sources and method</h2>
+      <div class="prose" data-text="method"></div>
+      <div id="source-groups"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p data-i18n="footerNote"></p>
+    <p><a href="#top" data-i18n="backToTop">Back to the top ↑</a></p>
+  </footer>
+</body>
+</html>

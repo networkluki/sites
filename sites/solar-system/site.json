@@ -1,0 +1,14 @@
+{
+  "title": "Solar system 3D",
+  "description": "Explore the Sun, planets, dwarf planets and major moons in 3D at their real positions for any date 1800–2050 (JPL Keplerian elements), in visible or true scale, with NASA facts, light- and travel-time, age and weight tools. Swedish and English.",
+  "status": "done",
+  "tags": [
+    "javascript",
+    "webgl",
+    "threejs",
+    "space",
+    "science",
+    "i18n"
+  ],
+  "created": "2026-12-13"
+}
