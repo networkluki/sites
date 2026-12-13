@@ -1,0 +1,13 @@
+{
+  "title": "Random space slides",
+  "description": "A slide deck of procedurally generated space pictures (nebulae, galaxies, star fields, ringed planets, moons, comets, auroras), each from a shareable seed, with real NASA/ESA facts, speaker notes, grid overview, autoplay and PNG export.",
+  "status": "done",
+  "tags": [
+    "canvas",
+    "generative",
+    "slides",
+    "space",
+    "web-worker"
+  ],
+  "created": "2026-12-13"
+}
