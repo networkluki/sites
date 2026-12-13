@@ -1,0 +1,12 @@
+{
+  "title": "3D car model",
+  "description": "An original concept car modelled in code with three.js: paint and finish, rims, doors, lights, steering, exploded view, wireframe and studio or night scenes.",
+  "status": "done",
+  "tags": [
+    "webgl",
+    "threejs",
+    "3d",
+    "modeling"
+  ],
+  "created": "2026-12-13"
+}

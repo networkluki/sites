@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="An original concept car modelled in code with three.js: paint and finish, rims, doors, lights, steering, exploded view, wireframe and studio or night scenes.">
+  <title>3D car model</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body data-state="loading">
+  <header class="site-header">
+    <a class="back" href="../../">&larr; Dashboard</a>
+    <h1>3D car model</h1>
+    <p class="tagline">An original coupé concept, modelled entirely in code.</p>
+  </header>
+
+  <main class="layout">
+    <section class="stage" aria-label="3D view">
+      <canvas id="view" class="view" tabindex="0" role="application" aria-roledescription="3D view"
+        aria-label="3D view of the car. Drag or use the arrow keys to orbit, plus and minus to zoom, Home to reset the camera."
+        aria-describedby="view-help"></canvas>
+      <p class="loading" id="loading" role="status">Loading the 3D model&hellip;</p>
+      <p class="view-help" id="view-help">Drag to orbit, scroll or pinch to zoom. With the view focused: arrow keys orbit, <kbd>+</kbd>/<kbd>&minus;</kbd> zoom, <kbd>Home</kbd> resets.</p>
+
+      <section class="fallback" id="fallback" aria-labelledby="fallback-title" hidden>
+        <h2 id="fallback-title">WebGL 2 is not available</h2>
+        <p>This 3D car needs WebGL&nbsp;2, which your browser or device does not provide right now.</p>
+        <p>Try a current version of Firefox, Chrome, Edge or Safari, and check that hardware acceleration is turned on in the browser settings.</p>
+      </section>
+    </section>
+
+    <aside class="panel" id="panel" aria-label="Configurator" hidden>
+      <fieldset class="group">
+        <legend>Paint</legend>
+        <div class="swatches" id="swatches"></div>
+        <label class="custom-colour">Custom colour <input type="color" id="paint-custom" value="#c8102e"></label>
+        <p class="current">Current: <output id="paint-name">Signal red</output></p>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend>Finish</legend>
+        <div class="segmented" id="finish">
+          <label><input type="radio" name="finish" value="gloss" checked> Gloss</label>
+          <label><input type="radio" name="finish" value="metallic"> Metallic</label>
+          <label><input type="radio" name="finish" value="matte"> Matte</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend>Rims</legend>
+        <div class="segmented two" id="rims">
+          <label><input type="radio" name="rims" value="five" checked> Five-spoke</label>
+          <label><input type="radio" name="rims" value="mesh"> Twin mesh</label>
+          <label><input type="radio" name="rims" value="turbine"> Turbine</label>
+          <label><input type="radio" name="rims" value="aero"> Aero disc</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend>Body</legend>
+        <div class="buttons">
+          <button type="button" id="doors" aria-pressed="false">Open doors</button>
+          <button type="button" id="boot" aria-pressed="false">Open boot</button>
+          <button type="button" id="lights" aria-pressed="false">Lights on</button>
+          <button type="button" id="explode" aria-pressed="false">Exploded view</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend>Wheels</legend>
+        <div class="buttons">
+          <button type="button" id="drive" aria-pressed="false">Drive</button>
+        </div>
+        <div class="slider">
+          <label for="steer">Steering</label>
+          <input type="range" id="steer" min="-35" max="35" step="1" value="0" aria-describedby="steer-help">
+          <output id="steer-value" for="steer">straight</output>
+        </div>
+        <p class="hint" id="steer-help">Left and right angles differ (Ackermann geometry): the inner wheel turns more.</p>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend>Scene</legend>
+        <div class="segmented" id="env">
+          <label><input type="radio" name="env" value="studio" checked> Studio</label>
+          <label><input type="radio" name="env" value="night"> Night</label>
+        </div>
+        <label class="check"><input type="checkbox" id="turntable" checked> Turntable (auto-rotate)</label>
+        <p class="hint" id="turntable-note" hidden>Auto-rotate is off because your system asks for reduced motion.</p>
+        <label class="check"><input type="checkbox" id="wireframe"> Wireframe</label>
+        <button type="button" id="reset-view">Reset camera</button>
+      </fieldset>
+    </aside>
+  </main>
+
+  <noscript><p class="noscript">This 3D car needs JavaScript and WebGL 2.</p></noscript>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="An interactive SVG explainer of how a cryptocurrency like Bitcoin works: keys, signing, the network, mempool, blocks, proof of work vs proof of stake, plus a toy blockchain and mining demo.">
+  <title>How cryptocurrency works – diagram</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="back" href="../../">&larr; Dashboard</a>
+  </header>
+
+  <main>
+    <div class="intro">
+      <h1>How cryptocurrency works</h1>
+      <p class="lead">Follow one payment from a key in a wallet to a block deep in the chain. Bitcoin is the main example; Ethereum shows how proof of stake differs. This page explains the technology only: no prices and no financial advice.</p>
+    </div>
+
+    <section class="explorer" aria-labelledby="diagram-title">
+      <h2 id="diagram-title">The journey of a payment</h2>
+      <div class="toolbar">
+        <fieldset class="consensus">
+          <legend>Consensus mechanism</legend>
+          <label><input type="radio" name="consensus" value="pow" checked> Proof of work <span class="hint-inline">(Bitcoin)</span></label>
+          <label><input type="radio" name="consensus" value="pos"> Proof of stake <span class="hint-inline">(Ethereum)</span></label>
+        </fieldset>
+        <div class="stepper" role="group" aria-label="Step-by-step mode">
+          <button type="button" id="step-prev">Previous</button>
+          <span class="step-count" id="step-count" aria-live="polite">Overview</span>
+          <button type="button" id="step-next">Next step</button>
+          <button type="button" id="step-reset" class="quiet">Show all</button>
+        </div>
+      </div>
+
+      <div class="step-panel" id="step-panel" aria-live="polite">
+        <h3 id="step-title">Overview</h3>
+        <p id="step-text">Press <strong>Next step</strong> to walk through the diagram, or select any box to read what it does.</p>
+      </div>
+
+      <div class="diagram-wrap" id="diagram-wrap"></div>
+
+      <aside class="info" id="info" aria-labelledby="info-title" aria-live="polite">
+        <h3 id="info-title">Select a box</h3>
+        <p id="info-text">Every box and every block header field can be selected with a click, a tap or the keyboard (Tab, then Enter or Space).</p>
+        <ul class="sources-inline" id="info-sources"></ul>
+      </aside>
+    </section>
+
+    <section class="compare" aria-labelledby="compare-title">
+      <h2 id="compare-title">Proof of work vs proof of stake</h2>
+      <p>Both answer the same question: who may add the next block, and why should everyone else accept it? The highlighted column follows the switch above.</p>
+      <div class="table-wrap">
+        <table id="compare-table">
+          <caption class="visually-hidden">Comparison of proof of work and proof of stake</caption>
+          <thead>
+            <tr><th scope="col">Aspect</th><th scope="col" data-col="pow">Proof of work</th><th scope="col" data-col="pos">Proof of stake</th></tr>
+          </thead>
+          <tbody id="compare-body"></tbody>
+        </table>
+      </div>
+      <ul class="sources-inline" id="compare-sources"></ul>
+    </section>
+
+    <section class="demo" id="chain-demo" aria-labelledby="chain-title">
+      <h2 id="chain-title">Toy blockchain: try to change history</h2>
+      <p class="toy-note"><strong>Toy demo.</strong> Each block is hashed once with SHA-256 (from your browser's Web Crypto) over a text version of its fields, and a valid block's hash must start with <code>000</code>. Real Bitcoin hashes an 80-byte binary header twice with SHA-256 against a vastly harder target.</p>
+      <p>Edit the data of any block. Its hash changes, its proof of work breaks, and the next block's <em>previous hash</em> no longer matches. Use <strong>Mine</strong> to repair a block: it copies in the current hash of the block before and searches for a new nonce. Every later block then needs mining again.</p>
+      <div class="chain" id="chain"></div>
+      <p class="chain-summary" id="chain-summary" role="status"></p>
+      <button type="button" id="chain-reset">Reset the chain</button>
+    </section>
+
+    <section class="demo" id="mine-demo" aria-labelledby="mine-title" data-status="idle">
+      <h2 id="mine-title">Toy mining</h2>
+      <p class="toy-note"><strong>Toy demo, not real mining.</strong> It searches for a nonce that makes the SHA-256 hash of the text below start with a number of zeros. It runs in short slices so the page stays responsive, and it earns nothing.</p>
+      <div class="mine-form">
+        <label for="mine-data">Block data</label>
+        <input type="text" id="mine-data" maxlength="200" value="Toy block: Alice pays Bob 0.5 coins" autocomplete="off" spellcheck="false">
+        <label for="difficulty">Difficulty</label>
+        <div class="difficulty">
+          <input type="range" id="difficulty" min="1" max="5" step="1" value="3" aria-describedby="difficulty-value">
+          <output id="difficulty-value" for="difficulty"></output>
+        </div>
+      </div>
+      <div class="mine-buttons">
+        <button type="button" id="mine-start" class="primary">Start mining</button>
+        <button type="button" id="mine-stop" disabled>Stop</button>
+      </div>
+      <dl class="stats">
+        <div><dt>Nonce</dt><dd id="mine-nonce">–</dd></div>
+        <div><dt>Hashes tried</dt><dd id="mine-attempts">0</dd></div>
+        <div><dt>Time</dt><dd id="mine-time">0.0 s</dd></div>
+        <div><dt>Hash rate</dt><dd id="mine-rate">–</dd></div>
+      </dl>
+      <p class="hash-line"><span>Current hash</span> <code class="hash" id="mine-hash">–</code></p>
+      <p class="mine-result" id="mine-result" role="status"></p>
+    </section>
+
+    <section class="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title">Sources</h2>
+      <p>Every explanation on this page was checked against these documents.</p>
+      <ol id="sources-list"></ol>
+    </section>
+  </main>
+</body>
+</html>

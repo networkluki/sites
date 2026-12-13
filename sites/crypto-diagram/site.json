@@ -1,0 +1,12 @@
+{
+  "title": "How cryptocurrency works – diagram",
+  "description": "An interactive SVG explainer of how a cryptocurrency like Bitcoin works: keys, signing, the network, mempool, blocks, proof of work vs proof of stake, plus a toy blockchain and mining demo.",
+  "status": "done",
+  "tags": [
+    "diagram",
+    "svg",
+    "blockchain",
+    "education"
+  ],
+  "created": "2026-12-13"
+}
