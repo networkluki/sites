@@ -204,7 +204,12 @@ h3.small {
 
 .lead p {
   margin: 0 0 0.6rem;
-  max-width: 62rem;
+  max-width: 75ch;
+}
+
+/* Keep running text readable on wide screens. */
+#sources p {
+  max-width: 75ch;
 }
 
 .toc {
@@ -212,6 +217,12 @@ h3.small {
   flex-wrap: wrap;
   gap: 0.3rem 1rem;
   font-size: 0.95rem;
+}
+
+.toc a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 1.75rem;
 }
 
 .sim {
@@ -468,6 +479,7 @@ legend {
 
 .hint,
 .note {
+  max-width: 75ch;
   margin: 0.5rem 0 0;
   color: var(--muted);
   font-size: 0.88rem;

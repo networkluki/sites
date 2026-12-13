@@ -84,6 +84,11 @@ a {
 }
 
 .back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 1.5rem;
+  min-block-size: 1.5rem;
   color: var(--fg);
   text-decoration: none;
   opacity: 0.85;
@@ -329,7 +334,12 @@ select {
   position: absolute;
   top: 0;
   left: 0;
+  display: flex;
+  align-items: center;
   width: var(--size);
+  /* Small fish still get a 24 px tap target; the drawing stays centred in it. */
+  min-width: 1.5rem;
+  min-height: 1.5rem;
   padding: 0;
   border: 0;
   background: none;
@@ -1210,12 +1220,12 @@ body:not(.underwater) .rail {
 
 .rail-mark {
   position: absolute;
-  top: -11px;
-  left: calc(var(--rail-w) / 2 - 11px);
+  top: -12px;
+  left: calc(var(--rail-w) / 2 - 12px);
   display: flex;
   align-items: center;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   padding: 0;
   border: 0;
   border-radius: 50%;

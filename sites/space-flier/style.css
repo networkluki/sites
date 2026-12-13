@@ -1,0 +1,800 @@
+:root {
+  color-scheme: light dark;
+  --bg: #f3f2ee;
+  --fg: #1b1c22;
+  --muted: #5a5e6b;
+  --panel: #ffffff;
+  --border: #d6d7dd;
+  --accent: #2547c4;
+  --accent-fg: #ffffff;
+  --focus: #d48a00;
+  --error: #b3261e;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.55;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111217;
+    --fg: #ebebf0;
+    --muted: #a6a9b6;
+    --panel: #1a1c24;
+    --border: #2f3240;
+    --accent: #93a9ff;
+    --accent-fg: #111217;
+    --focus: #ffc94a;
+    --error: #ff8a80;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.site-header {
+  padding: 0.75rem 1.25rem 0;
+}
+
+.back {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.back:hover {
+  color: var(--accent);
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.app {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 0.5rem 1.25rem 3rem;
+}
+
+.page-intro h1 {
+  margin: 0.25rem 0;
+  font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.2rem);
+  line-height: 1.2;
+}
+
+.lead {
+  margin: 0 0 1rem;
+  color: var(--muted);
+}
+
+button,
+select,
+input {
+  font: inherit;
+}
+
+button,
+select {
+  min-height: 2.5rem;
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--panel);
+  color: var(--fg);
+}
+
+button {
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+  font-weight: 600;
+}
+
+button.primary:hover {
+  filter: brightness(1.08);
+  color: var(--accent-fg);
+}
+
+button[aria-pressed="true"],
+button[aria-expanded="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+button[aria-pressed="true"]::before {
+  content: "\2713\00a0";
+}
+
+button.link {
+  min-height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid #c98a00;
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, #ffc94a 18%, var(--panel));
+}
+
+.notice p {
+  margin: 0;
+  flex: 1 1 16rem;
+  overflow-wrap: anywhere;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.inline-field {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.editor {
+  margin-bottom: 1.25rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  background: var(--panel);
+}
+
+.editor h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.hint {
+  margin: 0.2rem 0 0.75rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.editor-fields {
+  display: grid;
+  gap: 0.75rem;
+}
+
+@media (min-width: 44rem) {
+  .editor-fields {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.field label {
+  display: block;
+  font-weight: 600;
+}
+
+.field input {
+  width: 100%;
+  margin-top: 0.2rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.field input[aria-invalid="true"] {
+  border-color: var(--error);
+  box-shadow: 0 0 0 1px var(--error);
+}
+
+.field-help,
+.field-error {
+  margin: 0.2rem 0 0;
+  font-size: 0.85rem;
+}
+
+.field-help {
+  color: var(--muted);
+}
+
+.field-error {
+  color: var(--error);
+  font-weight: 600;
+}
+
+.editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  margin-top: 0.9rem;
+}
+
+.status {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* --- the flier --------------------------------------------------------------- */
+
+.flier {
+  /* Night palette (default). */
+  --paper: #0a0f2c;
+  --ink: #f6f3e8;
+  --ink-muted: #c3c8e0;
+  --ink-accent: #ffd27a;
+  --rule: rgb(255 255 255 / 0.2);
+  --card: rgb(255 255 255 / 0.06);
+  --card-border: rgb(255 255 255 / 0.12);
+  --sky-0: #050817;
+  --sky-1: #111a4b;
+  --sky-2: #2c337c;
+  --band: #c9d2ff;
+  --star: #ffffff;
+  --star-bright: #fff6dc;
+  --line: #a2b6ff;
+  --moon: #f6efd2;
+  --ring-a: #a98c5e;
+  --ring-b: #f0e2c0;
+  --ring-gap: #2a2a48;
+  --planet-a: #e9c98f;
+  --planet-b: #c49158;
+  --planet-c: #f4e1b8;
+  --shade: #000000;
+  --hill-back: #0e1539;
+  --hill-front: #04060f;
+  --figure: #010208;
+  --outline: none;
+  --outline-w: 0;
+  --headline-shadow: 0 0.1em 0.6em rgb(0 0 0 / 0.65);
+
+  --fs-kicker: 0.8rem;
+  --fs-title: clamp(2.1rem, 1.2rem + 4.5vw, 3.8rem);
+  --fs-tagline: clamp(1rem, 0.9rem + 0.5vw, 1.2rem);
+  --fs-h3: 1rem;
+  --fs-body: 0.98rem;
+  --fs-main: 1.3rem;
+  --fs-small: 0.85rem;
+  --pad: 1.4rem;
+
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 52rem;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 0.3);
+  font-size: var(--fs-body);
+  line-height: 1.4;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* Print-friendly: light paper, dark ink, outlines instead of fills. */
+.flier.ink-saver {
+  --paper: #ffffff;
+  --ink: #15171f;
+  --ink-muted: #474c5a;
+  --ink-accent: #7a4d00;
+  --rule: #c5c8d2;
+  --card: transparent;
+  --card-border: #c5c8d2;
+  --sky-0: #ffffff;
+  --sky-1: #ffffff;
+  --sky-2: #ffffff;
+  --band: #dfe2ea;
+  --star: #2a2e3a;
+  --star-bright: #111318;
+  --line: #6f7689;
+  --moon: #ffffff;
+  --ring-a: #8f95a3;
+  --ring-b: #c9ccd4;
+  --ring-gap: #ffffff;
+  --planet-a: #f6f6f6;
+  --planet-b: #dddddd;
+  --planet-c: #fbfbfb;
+  --shade: #ffffff;
+  --hill-back: #f3f4f7;
+  --hill-front: #e6e8ee;
+  --figure: #8a8fa0;
+  --outline: #4a4f5e;
+  --outline-w: 1.5;
+  --headline-shadow: none;
+  box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 0.12);
+  outline: 1px solid var(--border);
+}
+
+.flier-art {
+  position: relative;
+  min-height: 15rem;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+}
+
+.art {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sky-0 {
+  stop-color: var(--sky-0);
+}
+
+.sky-1 {
+  stop-color: var(--sky-1);
+}
+
+.sky-2 {
+  stop-color: var(--sky-2);
+}
+
+.band-stop {
+  stop-color: var(--band);
+}
+
+.ring-a {
+  stop-color: var(--ring-a);
+}
+
+.ring-b {
+  stop-color: var(--ring-b);
+}
+
+.shade-stop {
+  stop-color: var(--shade);
+}
+
+.meteor-stop {
+  stop-color: var(--star);
+}
+
+.art-stars circle,
+.art-sparkles path {
+  fill: var(--star);
+}
+
+.art-stars-faint circle {
+  opacity: 0.55;
+}
+
+.art-lines line {
+  stroke: var(--line);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.art-dipper circle {
+  fill: var(--star-bright);
+}
+
+.art-label {
+  fill: var(--line);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.art-meteor {
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.art-moon {
+  fill: var(--moon);
+  stroke: var(--outline);
+  stroke-width: var(--outline-w);
+}
+
+.art-ring path {
+  fill: none;
+}
+
+.art-ring .art-ring-inner {
+  stroke: var(--ring-gap);
+  stroke-width: 2.5;
+}
+
+.art-globe {
+  fill: var(--planet-a);
+}
+
+.band-a {
+  fill: var(--planet-b);
+}
+
+.band-b {
+  fill: var(--planet-c);
+}
+
+.art-globe-outline {
+  fill: none;
+  stroke: var(--outline);
+  stroke-width: var(--outline-w);
+}
+
+.art-hill-back {
+  fill: var(--hill-back);
+  stroke: var(--outline);
+  stroke-width: var(--outline-w);
+}
+
+.art-hill-front {
+  fill: var(--hill-front);
+  stroke: var(--outline);
+  stroke-width: var(--outline-w);
+}
+
+.art-figures {
+  fill: var(--figure);
+}
+
+.art-figures .art-figure-line {
+  fill: none;
+  stroke: var(--figure);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.flier-headline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0 var(--pad) calc(var(--pad) * 0.8);
+  text-shadow: var(--headline-shadow);
+}
+
+.flier-kicker {
+  margin: 0 0 0.3em;
+  color: var(--ink-accent);
+  font-size: var(--fs-kicker);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.flier-title {
+  margin: 0;
+  max-width: 18ch;
+  font-size: var(--fs-title);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.flier-tagline {
+  margin: 0.4em 0 0;
+  max-width: 34em;
+  color: var(--ink-muted);
+  font-size: var(--fs-tagline);
+}
+
+.flier-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.1rem 1.6rem;
+  padding: var(--pad);
+}
+
+.flier h3 {
+  margin: 0 0 0.45em;
+  color: var(--ink-accent);
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.flier p {
+  margin: 0;
+}
+
+.when-where {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.8rem;
+}
+
+.ww-item {
+  padding: 0.7em 0.9em;
+  border: 1px solid var(--card-border);
+  border-radius: 0.5em;
+  background: var(--card);
+}
+
+.ww-main {
+  font-size: var(--fs-main);
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.ww-sub {
+  margin-top: 0.25em !important;
+  color: var(--ink-muted);
+  font-size: var(--fs-small);
+}
+
+.see-list,
+.schedule-list,
+.bring-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.see-list li {
+  display: grid;
+  grid-template-columns: 1.7em minmax(0, 1fr);
+  gap: 0.6em;
+  align-items: start;
+  margin-bottom: 0.65em;
+}
+
+.icon {
+  width: 1.7em;
+  height: 1.7em;
+  fill: var(--ink-accent);
+  stroke: var(--ink-accent);
+  stroke-width: 0;
+}
+
+.icon .icon-stroke {
+  fill: none;
+  stroke-width: 1.6;
+}
+
+.see-list strong {
+  color: var(--ink);
+}
+
+.schedule-list li {
+  display: grid;
+  grid-template-columns: 3.4em minmax(0, 1fr);
+  gap: 0.5em;
+  padding: 0.3em 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.schedule-list li:last-child {
+  border-bottom: 0;
+}
+
+.time {
+  color: var(--ink-accent);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.bring-list li {
+  position: relative;
+  margin-bottom: 0.4em;
+  padding-left: 1.3em;
+}
+
+.bring-list li::before {
+  content: "";
+  position: absolute;
+  left: 0.15em;
+  top: 0.4em;
+  width: 0.55em;
+  height: 0.55em;
+  border: 2px solid var(--ink-accent);
+  border-radius: 0.15em;
+}
+
+.flier-footer {
+  padding: 0.9em var(--pad) 1.1em;
+  border-top: 1px solid var(--rule);
+  color: var(--ink-muted);
+  font-size: var(--fs-small);
+}
+
+.flier-footer .fine {
+  margin-top: 0.3em;
+  font-size: 0.9em;
+  opacity: 0.9;
+}
+
+.placeholder {
+  border-bottom: 1px dashed currentColor;
+  color: var(--ink);
+}
+
+@media (min-width: 40rem) {
+  .flier-body {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-areas:
+      "ww ww"
+      "see schedule"
+      "see bring";
+  }
+
+  .when-where {
+    grid-area: ww;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .see {
+    grid-area: see;
+  }
+
+  .schedule {
+    grid-area: schedule;
+  }
+
+  .bring {
+    grid-area: bring;
+  }
+}
+
+.sources {
+  margin-top: 2rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.sources h2 {
+  margin: 0 0 0.3rem;
+  font-size: 1rem;
+  color: var(--fg);
+}
+
+.sources ul {
+  margin: 0 0 0.5rem;
+  padding-left: 1.2rem;
+}
+
+@media (max-width: 30rem) {
+  .app {
+    padding-inline: 0.75rem;
+  }
+
+  .flier {
+    --pad: 1rem;
+  }
+
+  .flier-art {
+    aspect-ratio: 1 / 1;
+  }
+}
+
+/* --- print ------------------------------------------------------------------------ */
+
+/* The @page size and margins live in print-a4.css and print-letter.css;
+   the page switches between them when the paper size changes. */
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+  }
+
+  .site-header,
+  .page-intro,
+  .notice,
+  .toolbar,
+  .editor,
+  .sources {
+    display: none !important;
+  }
+
+  .app {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* One page: the flier fills the printable area of the chosen paper, and the
+     artwork absorbs whatever height the text does not need. */
+  .flier {
+    --fs-kicker: 9pt;
+    --fs-title: 34pt;
+    --fs-tagline: 12.5pt;
+    --fs-h3: 10.5pt;
+    --fs-body: 9.6pt;
+    --fs-main: 14pt;
+    --fs-small: 8.2pt;
+    --pad: 7mm;
+
+    width: 190mm;
+    height: 276mm;
+    max-width: none;
+    margin: 0;
+    border-radius: 0;
+    break-inside: avoid;
+  }
+
+  .flier,
+  .flier.ink-saver {
+    box-shadow: none;
+    outline: none;
+  }
+
+  .paper-letter .flier {
+    width: 190.5mm;
+    height: 253mm;
+  }
+
+  .flier-art {
+    flex: 1 1 auto;
+    aspect-ratio: auto;
+    min-height: 72mm;
+  }
+
+  .flier-body {
+    flex: none;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-areas:
+      "ww ww"
+      "see schedule"
+      "see bring";
+    gap: 4.5mm 7mm;
+    padding: 6mm var(--pad) 5mm;
+  }
+
+  .when-where {
+    grid-area: ww;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5mm;
+  }
+
+  .see {
+    grid-area: see;
+  }
+
+  .schedule {
+    grid-area: schedule;
+  }
+
+  .bring {
+    grid-area: bring;
+  }
+
+  .flier-footer {
+    flex: none;
+  }
+}

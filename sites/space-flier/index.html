@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en" class="paper-a4">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="A print-ready A4 / US Letter poster for a fictional public stargazing evening: vector night-sky artwork, verified sky facts, schedule, an ink-saving print mode and editable title, date and place.">
+  <title>Space flier</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="print-a4.css" media="print" id="page-a4">
+  <link rel="stylesheet" href="print-letter.css" media="print" id="page-letter" disabled>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="back" href="../../">&larr; Dashboard</a>
+  </header>
+
+  <main class="app">
+    <header class="page-intro">
+      <h1>Space flier</h1>
+      <p class="lead">A poster for an invented public stargazing evening, designed for printing on A4 or US Letter. Change the title, date and place, then print it or save it as a PDF.</p>
+    </header>
+
+    <div class="notice" id="notice" role="alert" hidden>
+      <p id="notice-text"></p>
+      <button type="button" class="link" id="notice-close">Dismiss</button>
+    </div>
+
+    <div class="toolbar" role="group" aria-label="Flier tools">
+      <button type="button" class="primary" id="print">Print / Save as PDF</button>
+      <button type="button" id="ink-saver" aria-pressed="false">Print-friendly (light)</button>
+      <label class="inline-field">
+        <span>Paper</span>
+        <select id="paper">
+          <option value="a4">A4</option>
+          <option value="letter">US Letter</option>
+        </select>
+      </label>
+      <button type="button" id="edit-toggle" aria-expanded="false" aria-controls="editor">Edit text</button>
+    </div>
+
+    <form class="editor" id="editor" novalidate hidden>
+      <h2>Edit the flier</h2>
+      <p class="hint">Changes appear on the flier as you type and are kept in this browser.</p>
+      <div class="editor-fields">
+        <div class="field">
+          <label for="edit-title">Title</label>
+          <input id="edit-title" name="title" type="text" maxlength="200" autocomplete="off" required aria-describedby="title-help title-error">
+          <p class="field-help" id="title-help">Up to 60 characters.</p>
+          <p class="field-error" id="title-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="edit-date">Date</label>
+          <input id="edit-date" name="date" type="text" maxlength="200" autocomplete="off" required aria-describedby="date-help date-error">
+          <p class="field-help" id="date-help">Up to 60 characters, for example “Saturday 14 March”.</p>
+          <p class="field-error" id="date-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="edit-place">Place</label>
+          <input id="edit-place" name="place" type="text" maxlength="200" autocomplete="off" required aria-describedby="place-help place-error">
+          <p class="field-help" id="place-help">Up to 80 characters.</p>
+          <p class="field-error" id="place-error" hidden></p>
+        </div>
+      </div>
+      <div class="editor-actions">
+        <button type="button" id="reset">Reset to the example text</button>
+        <p class="status" id="save-status" aria-live="polite"></p>
+      </div>
+    </form>
+
+    <div class="sheet" id="sheet">
+      <article class="flier" id="flier" aria-labelledby="flier-title">
+        <div class="flier-art">
+          <svg id="art" class="art" role="img" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div class="flier-headline">
+            <p class="flier-kicker">Free public stargazing evening</p>
+            <h2 class="flier-title" id="flier-title">Fernhollow Star Night</h2>
+            <p class="flier-tagline">Look up with us: telescopes, friendly guides and a sky full of stars.</p>
+          </div>
+        </div>
+
+        <div class="flier-body">
+          <section class="when-where" aria-label="When and where">
+            <div class="ww-item">
+              <h3>When</h3>
+              <p class="ww-main" id="flier-date">Saturday · date to be announced</p>
+              <p class="ww-sub">19:30 to about 22:30 · called off if cloudy</p>
+            </div>
+            <div class="ww-item">
+              <h3>Where</h3>
+              <p class="ww-main" id="flier-place">Fernhollow Green (a fictional venue)</p>
+              <p class="ww-sub">Free · all ages · no booking needed</p>
+            </div>
+          </section>
+
+          <section class="see" aria-labelledby="see-title">
+            <h3 id="see-title">What you might see</h3>
+            <ul class="see-list">
+              <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="5.5"/><ellipse class="icon-stroke" cx="12" cy="12" rx="10.5" ry="3.2" transform="rotate(-20 12 12)"/></svg><p><strong>Planets.</strong> Five planets can be seen without a telescope: Mercury, Venus, Mars, Jupiter and Saturn. Which ones are up depends on the date.</p></li>
+              <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 2.5a9.5 9.5 0 1 0 6.5 15A7.5 7.5 0 0 1 15 2.5z"/></svg><p><strong>The Moon.</strong> Its dark patches, the maria, are plains of ancient lava. Our telescopes will show its craters up close.</p></li>
+              <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9.5" width="6" height="5" rx="1"/><rect x="1.5" y="6" width="5" height="12"/><rect x="17.5" y="6" width="5" height="12"/><path class="icon-stroke" d="M6.5 12h11"/></svg><p><strong>The space station.</strong> It looks like a bright star moving steadily across the sky, with no blinking lights, and is best seen within a few hours of sunset or sunrise.</p></li>
+              <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse class="icon-stroke" cx="12" cy="12" rx="10.5" ry="4.6" transform="rotate(-25 12 12)"/><circle cx="12" cy="12" r="3"/></svg><p><strong>The Milky Way and Andromeda.</strong> On a dark, moonless night our galaxy shows as a faint band of light, and the Andromeda Galaxy, about 2.5 million light-years away, as a fuzzy patch.</p></li>
+            </ul>
+          </section>
+
+          <section class="schedule" aria-labelledby="schedule-title">
+            <h3 id="schedule-title">Schedule</h3>
+            <ol class="schedule-list">
+              <li><span class="time">19:30</span> Welcome, red lights on</li>
+              <li><span class="time">20:00</span> Naked-eye tour of the sky</li>
+              <li><span class="time">20:45</span> Telescopes open: Moon and planets</li>
+              <li><span class="time">21:30</span> Star clusters and galaxies</li>
+              <li><span class="time">22:30</span> Last look and goodnight</li>
+            </ol>
+          </section>
+
+          <section class="bring" aria-labelledby="bring-title">
+            <h3 id="bring-title">What to bring</h3>
+            <ul class="bring-list">
+              <li>Warm layers, a hat and gloves</li>
+              <li>A red torch: white light spoils night vision, and eyes need about 30 minutes to adapt fully to the dark</li>
+              <li>Binoculars, if you have them</li>
+              <li>A folding chair or a blanket, and a hot drink</li>
+            </ul>
+          </section>
+        </div>
+
+        <footer class="flier-footer">
+          <p>Hosted by the Fernhollow Astronomy Circle (an invented club). Contact: <span class="placeholder">[add the organiser’s contact details here]</span></p>
+          <p class="fine">Design exercise: this event, club and venue are fictional. Sky facts checked against NASA and ESA pages (December 2026).</p>
+        </footer>
+      </article>
+    </div>
+
+    <section class="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title">Sources for the sky facts</h2>
+      <ul>
+        <li><a href="https://science.nasa.gov/skywatching/" rel="noopener noreferrer" target="_blank">Skywatching (NASA Science)</a>: the five planets visible to the naked eye.</li>
+        <li><a href="https://sci.esa.int/web/smart-1/-/31412-moon" rel="noopener noreferrer" target="_blank">Moon (SMART-1, ESA)</a>: the maria are lava-filled impact basins.</li>
+        <li><a href="https://www.nasa.gov/spot-the-station/" rel="noopener noreferrer" target="_blank">Spot the Station (NASA)</a> and its <a href="https://www.nasa.gov/missions/station/spot-the-station-frequently-asked-questions/" rel="noopener noreferrer" target="_blank">FAQ</a>: how the space station looks and when it can be seen.</li>
+        <li><a href="https://science.nasa.gov/solar-system/how-to-find-good-places-to-stargaze/" rel="noopener noreferrer" target="_blank">How to Find Good Places to Stargaze (NASA Science)</a>: the Milky Way needs dark skies.</li>
+        <li><a href="https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-31/" rel="noopener noreferrer" target="_blank">Messier 31 (NASA Hubble)</a> and <a href="https://science.nasa.gov/solar-system/skywatching/night-sky-network/catch-andromeda-rising/" rel="noopener noreferrer" target="_blank">Catch Andromeda Rising (NASA Night Sky Network)</a>: distance and naked-eye visibility.</li>
+        <li><a href="https://science.nasa.gov/solar-system/skywatching/night-sky-network/may2024-night-sky-notes/" rel="noopener noreferrer" target="_blank">Stargazing for Beginners (NASA Night Sky Network)</a>: why red light keeps night vision; <a href="https://nightsky.jpl.nasa.gov/news/162/" rel="noopener noreferrer" target="_blank">The Bortle Scale (NASA Night Sky Network)</a>: eyes take about 30 minutes to adapt to the dark.</li>
+      </ul>
+      <p>The Big Dipper in the artwork is drawn from the stars' catalogue positions. All artwork is generated by this page's code.</p>
+    </section>
+  </main>
+</body>
+</html>

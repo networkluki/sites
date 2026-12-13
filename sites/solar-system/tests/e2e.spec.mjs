@@ -147,6 +147,26 @@ test.describe("page", () => {
     expect(problems).toEqual([]);
   });
 
+  test("view from Earth aims at the selected body using true-scale positions", async ({ page }) => {
+    const problems = watchConsole(page);
+    await ready(page);
+    await pause(page);
+    await setDate(page, "2026-12-13", "12:00");
+    await page.locator('#body-list button[data-body="jupiter"]').click();
+    await page.locator("#sky").click();
+    await expect(page.locator("#canvas")).toHaveAttribute("data-camera", /^sky\|/);
+    const parse = (value) => value.split("|")[1].split(",").slice(0, 2).map(Number);
+    const first = parse(await camera(page));
+    // Aim again once a frame has updated the positions: both aims must agree.
+    await page.waitForTimeout(300);
+    await page.locator('#body-list button[data-body="jupiter"]').click();
+    await expect.poll(async () => (await camera(page)).startsWith("sky|")).toBe(true);
+    const second = parse(await camera(page));
+    expect(Math.abs(first[0] - second[0])).toBeLessThan(0.02);
+    expect(Math.abs(first[1] - second[1])).toBeLessThan(0.02);
+    expect(problems).toEqual([]);
+  });
+
   test("time and rendering stop while the tab is hidden", async ({ page }) => {
     const problems = watchConsole(page);
     await ready(page);

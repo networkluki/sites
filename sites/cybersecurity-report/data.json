@@ -1,0 +1,203 @@
+{
+  "reportDate": "2026-12-13",
+  "sources": [
+    {
+      "id": "ic3-2025",
+      "title": "2025 IC3 Annual Report",
+      "publisher": "FBI Internet Crime Complaint Center (IC3)",
+      "date": "April 2026",
+      "url": "https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf"
+    },
+    {
+      "id": "ic3-2024",
+      "title": "2024 IC3 Annual Report",
+      "publisher": "FBI Internet Crime Complaint Center (IC3)",
+      "date": "April 2025",
+      "url": "https://www.ic3.gov/AnnualReport/Reports/2024_IC3Report.pdf"
+    },
+    {
+      "id": "fbi-2025-release",
+      "title": "Cryptocurrency and AI Scams Bilk Americans of Billions (press release on the 2025 IC3 report)",
+      "publisher": "Federal Bureau of Investigation",
+      "date": "April 2026",
+      "url": "https://www.fbi.gov/news/press-releases/cryptocurrency-and-ai-scams-bilk-americans-of-billions"
+    },
+    {
+      "id": "dbir-2026",
+      "title": "2026 Data Breach Investigations Report (DBIR)",
+      "publisher": "Verizon Business",
+      "date": "2026",
+      "url": "https://www.verizon.com/business/resources/reports/dbir/"
+    },
+    {
+      "id": "dbir-2026-summary",
+      "title": "2026 DBIR executive summary",
+      "publisher": "Verizon Business",
+      "date": "2026",
+      "url": "https://www.verizon.com/business/resources/executivebriefs/2026-dbir-executive-summary.pdf"
+    },
+    {
+      "id": "dbir-2025-release",
+      "title": "Verizon's 2025 Data Breach Investigations Report: Alarming surge in cyberattacks through third-parties",
+      "publisher": "Verizon",
+      "date": "2025",
+      "url": "https://www.verizon.com/about/news/2025-data-breach-investigations-report"
+    },
+    {
+      "id": "cisa-kev",
+      "title": "Known Exploited Vulnerabilities Catalog",
+      "publisher": "Cybersecurity and Infrastructure Security Agency (CISA)",
+      "date": "catalog version 2026.12.11, retrieved 13 December 2026",
+      "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+    },
+    {
+      "id": "cisa-kev-data",
+      "title": "cisagov/kev-data: KEV catalog data files (JSON and CSV)",
+      "publisher": "CISA on GitHub",
+      "date": "commit of 12 December 2026 (catalog version 2026.12.11)",
+      "url": "https://github.com/cisagov/kev-data"
+    },
+    {
+      "id": "enisa-2026",
+      "title": "ENISA Threat Landscape 2026",
+      "publisher": "European Union Agency for Cybersecurity (ENISA)",
+      "date": "September 2026",
+      "url": "https://www.enisa.europa.eu/publications/enisa-threat-landscape-2026"
+    },
+    {
+      "id": "nist-csf-2",
+      "title": "The NIST Cybersecurity Framework (CSF) 2.0, NIST CSWP 29",
+      "publisher": "National Institute of Standards and Technology",
+      "date": "26 February 2024",
+      "url": "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf"
+    },
+    {
+      "id": "cis-controls",
+      "title": "The 18 CIS Critical Security Controls (v8.1)",
+      "publisher": "Center for Internet Security",
+      "date": "accessed December 2026",
+      "url": "https://www.cisecurity.org/controls/cis-controls-list"
+    },
+    {
+      "id": "nsa-cloud-2024",
+      "title": "NSA's Top Ten Cloud Security Mitigation Strategies",
+      "publisher": "National Security Agency",
+      "date": "March 2024",
+      "url": "https://media.defense.gov/2024/Mar/07/2003407860/-1/-1/0/CSI-CLOUDTOP10-MITIGATION-STRATEGIES.PDF"
+    },
+    {
+      "id": "nsa-cloud-2020",
+      "title": "Mitigating Cloud Vulnerabilities",
+      "publisher": "National Security Agency",
+      "date": "22 January 2020",
+      "url": "https://media.defense.gov/2020/Jan/22/2002237484/-1/-1/0/CSI-MITIGATING-CLOUD-VULNERABILITIES_20200121.PDF"
+    },
+    {
+      "id": "attack-enterprise",
+      "title": "MITRE ATT&CK Enterprise techniques",
+      "publisher": "The MITRE Corporation",
+      "date": "accessed December 2026",
+      "url": "https://attack.mitre.org/techniques/enterprise/"
+    }
+  ],
+  "charts": [
+    {
+      "id": "ic3-losses",
+      "title": "Losses reported to the FBI's IC3 per year, 2021–2025",
+      "subtitle": "US dollars, billions. Losses victims reported; not total cost.",
+      "orientation": "vertical",
+      "format": "usd-billions",
+      "series": [{ "key": "losses", "label": "Reported losses" }],
+      "summary": "Reported losses rose every year, from $6.9 billion in 2021 to $20.9 billion in 2025, about three times as much.",
+      "points": [
+        { "label": "2021", "values": { "losses": 6.9 }, "sources": { "losses": "https://www.ic3.gov/AnnualReport/Reports/2024_IC3Report.pdf" } },
+        { "label": "2022", "values": { "losses": 10.3 }, "sources": { "losses": "https://www.ic3.gov/AnnualReport/Reports/2024_IC3Report.pdf" } },
+        { "label": "2023", "values": { "losses": 12.5 }, "sources": { "losses": "https://www.ic3.gov/AnnualReport/Reports/2024_IC3Report.pdf" } },
+        { "label": "2024", "values": { "losses": 16.6 }, "sources": { "losses": "https://www.ic3.gov/AnnualReport/Reports/2024_IC3Report.pdf" } },
+        { "label": "2025", "values": { "losses": 20.9 }, "sources": { "losses": "https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf" } }
+      ],
+      "note": "2025 value rounded from $20.877 billion."
+    },
+    {
+      "id": "dbir-shift",
+      "title": "Share of breaches in Verizon's DBIR: 2025 vs 2026 edition",
+      "subtitle": "Percent of breaches in each edition's dataset.",
+      "orientation": "horizontal",
+      "format": "percent",
+      "series": [
+        { "key": "y2025", "label": "2025 DBIR" },
+        { "key": "y2026", "label": "2026 DBIR" }
+      ],
+      "summary": "Exploitation of vulnerabilities rose from 20% to 31% of breaches and overtook credential abuse (22% to 13%) as the leading initial access vector. Ransomware rose from 44% to 48% and third-party involvement from 30% to 48%; the human element stayed about the same (60% to 62%).",
+      "points": [
+        {
+          "label": "Human element involved",
+          "values": { "y2025": 60, "y2026": 62 },
+          "sources": { "y2025": "https://www.verizon.com/business/resources/reports/dbir/", "y2026": "https://www.verizon.com/business/resources/reports/dbir/" }
+        },
+        {
+          "label": "Ransomware present",
+          "values": { "y2025": 44, "y2026": 48 },
+          "sources": { "y2025": "https://www.verizon.com/about/news/2025-data-breach-investigations-report", "y2026": "https://www.verizon.com/business/resources/reports/dbir/" }
+        },
+        {
+          "label": "Third party involved",
+          "values": { "y2025": 30, "y2026": 48 },
+          "sources": { "y2025": "https://www.verizon.com/about/news/2025-data-breach-investigations-report", "y2026": "https://www.verizon.com/business/resources/reports/dbir/" }
+        },
+        {
+          "label": "Initial access: exploited vulnerability",
+          "values": { "y2025": 20, "y2026": 31 },
+          "sources": { "y2025": "https://www.verizon.com/about/news/2025-data-breach-investigations-report", "y2026": "https://www.verizon.com/business/resources/reports/dbir/" }
+        },
+        {
+          "label": "Initial access: credential abuse",
+          "values": { "y2025": 22, "y2026": 13 },
+          "sources": { "y2025": "https://www.verizon.com/about/news/2025-data-breach-investigations-report", "y2026": "https://www.verizon.com/business/resources/reports/dbir/" }
+        }
+      ],
+      "note": "Each edition analyses a different dataset; compare directions, not exact differences."
+    },
+    {
+      "id": "kev-per-year",
+      "title": "Vulnerabilities added to CISA's KEV catalog per year",
+      "subtitle": "Entries by year added, and how many of them CISA marks as known to be used in ransomware campaigns.",
+      "orientation": "vertical",
+      "format": "number",
+      "series": [
+        { "key": "added", "label": "Added to the catalog" },
+        { "key": "ransomware", "label": "Of these, known ransomware use" }
+      ],
+      "summary": "CISA added 342 vulnerabilities in 2026 up to 11 December, more than in 2023 (187), 2024 (186) or 2025 (245); 2021 and 2022 include the catalog's initial backlog. 364 of all 1,826 entries are marked as known to be used in ransomware campaigns.",
+      "points": [
+        { "label": "2021", "values": { "added": 311, "ransomware": 84 }, "sources": { "added": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog", "ransomware": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog" } },
+        { "label": "2022", "values": { "added": 555, "ransomware": 132 }, "sources": { "added": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog", "ransomware": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog" } },
+        { "label": "2023", "values": { "added": 187, "ransomware": 43 }, "sources": { "added": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog", "ransomware": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog" } },
+        { "label": "2024", "values": { "added": 186, "ransomware": 44 }, "sources": { "added": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog", "ransomware": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog" } },
+        { "label": "2025", "values": { "added": 245, "ransomware": 31 }, "sources": { "added": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog", "ransomware": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog" } },
+        { "label": "2026*", "values": { "added": 342, "ransomware": 30 }, "sources": { "added": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog", "ransomware": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog" } }
+      ],
+      "note": "Counted from the catalog's JSON file, version 2026.12.11. 2021 starts at the catalog's launch on 3 November 2021 (287 entries that day); *2026 runs to 11 December. The ransomware marking reflects CISA's current assessment, so recent years may still rise."
+    },
+    {
+      "id": "kev-vendors",
+      "title": "Vendors with the most entries in CISA's KEV catalog",
+      "subtitle": "All entries from November 2021 to 11 December 2026 (1,826 in total).",
+      "orientation": "horizontal",
+      "format": "number",
+      "series": [{ "key": "entries", "label": "Catalog entries" }],
+      "summary": "Microsoft has by far the most entries (395), followed by Cisco (105), Apple (96), Adobe (83) and Google (77).",
+      "points": [
+        { "label": "Microsoft", "values": { "entries": 395 }, "sources": { "entries": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog" } },
+        { "label": "Cisco", "values": { "entries": 105 }, "sources": { "entries": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog" } },
+        { "label": "Apple", "values": { "entries": 96 }, "sources": { "entries": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog" } },
+        { "label": "Adobe", "values": { "entries": 83 }, "sources": { "entries": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog" } },
+        { "label": "Google", "values": { "entries": 77 }, "sources": { "entries": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog" } },
+        { "label": "Oracle", "values": { "entries": 46 }, "sources": { "entries": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog" } },
+        { "label": "Apache", "values": { "entries": 43 }, "sources": { "entries": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog" } },
+        { "label": "Ivanti", "values": { "entries": 38 }, "sources": { "entries": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog" } }
+      ],
+      "note": "Counted by the catalog's vendorProject field, version 2026.12.11. A high count partly reflects how widely a vendor's products are used; it is not a security ranking."
+    }
+  ]
+}

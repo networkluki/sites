@@ -1,0 +1,12 @@
+{
+  "title": "Cybersecurity research report (example)",
+  "description": "Educational example report on the cybersecurity threat landscape, built only from cited public data (Verizon DBIR, FBI IC3, CISA KEV, ENISA), with accessible SVG charts, scroll-spy contents, print and dark mode.",
+  "status": "done",
+  "tags": [
+    "report",
+    "security",
+    "charts",
+    "research"
+  ],
+  "created": "2026-12-13"
+}

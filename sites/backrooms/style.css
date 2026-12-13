@@ -319,6 +319,7 @@ kbd {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
+  min-block-size: 1.75rem;
 }
 
 .settings input[type="checkbox"] {
@@ -329,7 +330,18 @@ kbd {
 
 .settings input[type="range"] {
   width: 8rem;
+  min-block-size: 1.5rem;
   accent-color: var(--accent);
+}
+
+@media (pointer: coarse) {
+  .settings label {
+    min-block-size: 2.75rem;
+  }
+
+  .settings input[type="range"] {
+    min-block-size: 2.75rem;
+  }
 }
 
 .note {

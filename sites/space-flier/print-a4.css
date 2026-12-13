@@ -1,0 +1,5 @@
+/* A4 paper: 210 x 297 mm with 10 mm margins (printable area 190 x 277 mm). */
+@page {
+  size: A4;
+  margin: 10mm;
+}

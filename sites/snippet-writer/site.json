@@ -1,0 +1,12 @@
+{
+  "title": "Write a document by snippets",
+  "description": "Build a document from about 400 prompt snippets: fill in their blanks, add your own text and snippets, reorder, and export Markdown or plain text. Command palette, favourites, prompt builder, light and dark themes.",
+  "status": "done",
+  "tags": [
+    "writing",
+    "editor",
+    "snippets",
+    "productivity"
+  ],
+  "created": "2026-12-13"
+}

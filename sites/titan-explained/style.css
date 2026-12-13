@@ -313,7 +313,14 @@ input[aria-invalid="true"] {
 
 input[type="range"] {
   width: 100%;
+  min-block-size: 1.5rem;
   accent-color: var(--accent);
+}
+
+@media (pointer: coarse) {
+  input[type="range"] {
+    min-block-size: 2.75rem;
+  }
 }
 
 .field {
@@ -337,6 +344,21 @@ input[type="range"] {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  min-block-size: 1.5rem;
+}
+
+.check input {
+  flex: none;
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+@media (pointer: coarse) {
+  .check {
+    min-block-size: 2.75rem;
+  }
 }
 
 .inline {

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="Animated explainer: extrude a point into a line, square, cube, tesseract and penteract, then rotate them with your own 4D/5D projection maths. Counts table, shadow analogy, Flatland notes.">
+  <title>Jump between dimensions</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="back" href="../../">&larr; Dashboard</a>
+  </header>
+
+  <main class="page">
+    <section class="intro" aria-labelledby="page-title">
+      <p class="kicker"><span class="math-badge">Mathematics</span> geometry, not physics</p>
+      <h1 id="page-title">Jump between dimensions</h1>
+      <p class="lead">Drag a point and it sweeps out a line. Drag the line sideways and you get a square, drag the square and you get a cube. The same rule keeps working in 4D and 5D. We can't see those shapes directly, only their shadows.</p>
+      <noscript><p class="notice">The animation needs JavaScript. The table and explanations below work without it.</p></noscript>
+    </section>
+
+    <section class="explorer" aria-labelledby="explorer-title">
+      <h2 id="explorer-title" class="visually-hidden">Explorer</h2>
+      <div class="viewer" id="viewer" data-dim="0" data-target="0" data-phase="idle">
+        <canvas id="scene" class="scene" tabindex="0" role="img" aria-label="A single point (0D)"></canvas>
+        <p class="viewer-tag" id="viewer-tag" aria-hidden="true">0D · Point</p>
+        <p class="viewer-caption" id="viewer-caption" aria-hidden="true"></p>
+        <ul class="legend" id="legend" aria-label="Edge colours show the direction of each edge">
+          <li data-axis="0"><span class="swatch axis-0" aria-hidden="true"></span>X</li>
+          <li data-axis="1"><span class="swatch axis-1" aria-hidden="true"></span>Y</li>
+          <li data-axis="2"><span class="swatch axis-2" aria-hidden="true"></span>Z</li>
+          <li data-axis="3"><span class="swatch axis-3" aria-hidden="true"></span>W</li>
+          <li data-axis="4"><span class="swatch axis-4" aria-hidden="true"></span>V</li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <div class="dim-picker" role="group" aria-label="Dimension">
+          <button type="button" class="dim-btn" data-dim="0" aria-pressed="true" aria-keyshortcuts="0">0D<span class="visually-hidden"> point</span></button>
+          <button type="button" class="dim-btn" data-dim="1" aria-pressed="false" aria-keyshortcuts="1">1D<span class="visually-hidden"> line segment</span></button>
+          <button type="button" class="dim-btn" data-dim="2" aria-pressed="false" aria-keyshortcuts="2">2D<span class="visually-hidden"> square</span></button>
+          <button type="button" class="dim-btn" data-dim="3" aria-pressed="false" aria-keyshortcuts="3">3D<span class="visually-hidden"> cube</span></button>
+          <button type="button" class="dim-btn" data-dim="4" aria-pressed="false" aria-keyshortcuts="4">4D<span class="visually-hidden"> tesseract</span></button>
+          <button type="button" class="dim-btn" data-dim="5" aria-pressed="false" aria-keyshortcuts="5">5D<span class="visually-hidden"> penteract</span></button>
+        </div>
+        <div class="step-row">
+          <button type="button" class="btn" id="prev">&larr; Previous</button>
+          <button type="button" class="btn btn-primary" id="next">Next &rarr;</button>
+          <button type="button" class="btn" id="play">Pause rotation</button>
+        </div>
+        <p class="note" id="motion-note" hidden>Your system asks for reduced motion, so nothing spins on its own and jumps are instant. Use the sliders to turn the shape.</p>
+        <p class="status" id="status" role="status">0D point: 1 vertex.</p>
+
+        <section class="card" aria-labelledby="dim-title">
+          <h2 id="dim-title">0D · A point</h2>
+          <p id="dim-text"></p>
+          <p class="jump" id="dim-jump"></p>
+        </section>
+
+        <fieldset class="planes">
+          <legend>Turn in a plane</legend>
+          <p class="hint" id="planes-hint"></p>
+          <div class="plane-sliders" id="plane-sliders"></div>
+          <button type="button" class="btn btn-small" id="reset-angles">Reset rotation</button>
+        </fieldset>
+
+        <fieldset class="view-options">
+          <legend>View</legend>
+          <div class="field">
+            <label for="projection">Projection</label>
+            <select id="projection">
+              <option value="perspective">Perspective (light at a point)</option>
+              <option value="parallel">Parallel (light far away)</option>
+            </select>
+          </div>
+          <label class="check"><input type="checkbox" id="show-faces"> Fill square faces</label>
+          <label class="check"><input type="checkbox" id="show-vertices" checked> Show vertices</label>
+          <button type="button" class="btn" id="shadow-toggle" aria-expanded="false" aria-controls="shadow">Show the shadow comparison</button>
+        </fieldset>
+      </div>
+    </section>
+
+    <section class="shadow" id="shadow" aria-labelledby="shadow-title" hidden>
+      <h2 id="shadow-title">Shadows: one dimension down</h2>
+      <p>A lamp above a cube throws a flat, 2D shadow. A lamp placed further along W than a tesseract would throw a 3D shadow into our space. The tesseract pictures above are exactly such shadows. The edges along the lamp's direction (Y for the cube, W for the tesseract) are orange.</p>
+      <div class="shadow-pair">
+        <figure class="shadow-fig">
+          <canvas id="shadow-cube" class="shadow-canvas" role="img" aria-label="A cube under a lamp and its shadow on the floor: a big square, a small square and four trapezoids"></canvas>
+          <figcaption><strong>3D cube → 2D shadow.</strong> The big square is the top face (nearest the lamp), the small square is the bottom face, and the four trapezoids are the side faces.</figcaption>
+        </figure>
+        <figure class="shadow-fig">
+          <canvas id="shadow-tesseract" class="shadow-canvas" role="img" aria-label="The 3D shadow of a tesseract: a big cube, a small cube and six frustums joining them"></canvas>
+          <figcaption><strong>4D tesseract → 3D shadow.</strong> The big cube is the cell nearest the lamp, the small cube is the far cell, and the six frustums (cut-off pyramids) are the other six cells. In 4D all eight cells are equal cubes.</figcaption>
+        </figure>
+      </div>
+      <div class="field shadow-slider">
+        <div class="field-head"><label for="shadow-angle">Turn towards the lamp (cube in XY, tesseract in XW)</label> <output id="shadow-angle-out" for="shadow-angle">0°</output></div>
+        <input type="range" id="shadow-angle" min="0" max="360" step="1" value="0">
+      </div>
+    </section>
+
+    <section class="counts" aria-labelledby="counts-title">
+      <h2 id="counts-title">How many corners, edges and faces?</h2>
+      <p>Each jump copies the shape and joins every part to its copy. So every count doubles, plus what the trails add: each old vertex drags out a new edge, each old edge drags out a new square, and so on.</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="counts-title">
+        <table class="counts-table" id="counts-table">
+          <caption>Number of k-dimensional faces of the n-cube</caption>
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="formula">k-faces of an n-cube: 2<sup>n−k</sup> · C(n, k). So vertices = 2<sup>n</sup> and edges = n · 2<sup>n−1</sup>. Adding up all the counts gives 3<sup>n</sup>. The alternating sum vertices − edges + squares − … (counting the shape itself) is always 1.</p>
+      <p class="verify" id="counts-verify"></p>
+    </section>
+
+    <section class="ideas" aria-labelledby="ideas-title">
+      <h2 id="ideas-title">The ideas behind it</h2>
+      <div class="idea-grid">
+        <article class="idea">
+          <h3>One rule: copy and drag</h3>
+          <p>Take a shape and a direction at right angles to every direction it already uses. Slide a copy one unit along it. The two copies and the trail between them make the next shape. On the canvas the new trails are drawn thicker while they appear.</p>
+          <p>In coordinates it's even simpler: the corners of the n-cube are all the points whose n coordinates are each −1 or +1. Two corners share an edge when they differ in exactly one coordinate.</p>
+        </article>
+        <article class="idea">
+          <h3>The Flatland analogy</h3>
+          <p>In Edwin A. Abbott's 1884 novella <cite>Flatland: A Romance of Many Dimensions</cite>, a Square who lives in a plane is visited by a Sphere. The Square can only see where the Sphere meets his plane: a circle that grows and shrinks as the Sphere moves up and down through Flatland.</p>
+          <p>We are in the Square's position with a tesseract: we can only see slices and shadows of it.</p>
+        </article>
+        <article class="idea">
+          <h3>Cross-sections</h3>
+          <p>Push a cube face first through Flatland and the Square sees a square appear, stay the same, and vanish. Push it corner first and he sees a growing triangle, then a hexagon (a regular one halfway through), then a shrinking triangle.</p>
+          <p>A tesseract pushed corner first through our space would look like a growing tetrahedron, then a truncated tetrahedron, with a regular octahedron exactly halfway. Face (cell) first, it would just be a cube that appears and vanishes.</p>
+        </article>
+        <article class="idea">
+          <h3>Shadows and projection</h3>
+          <p>A drawing of a cube on paper is a shadow: three coordinates squashed to two. The tesseract on the canvas goes through one more step, 4D → 3D → 2D, and the penteract through two more. With a point light (perspective), parts nearer the light come out bigger. That's why the tesseract looks like a cube inside a cube. Parallel projection drops the extra coordinates without resizing anything.</p>
+        </article>
+        <article class="idea">
+          <h3>Rotating in planes</h3>
+          <p>A rotation turns one plane: the two axes that span it trade places, and every other direction stays where it is. In n dimensions there are n(n−1)/2 such coordinate planes: 1 in 2D, 3 in 3D, 6 in 4D and 10 in 5D. In 3D a rotation keeps an axis fixed. In 4D a simple rotation keeps a whole plane fixed. Turning in a plane that contains W makes the tesseract's shadow look as if it turns inside out.</p>
+        </article>
+        <article class="idea idea-note">
+          <h3>Mathematics, not physics</h3>
+          <p>Everything on this page is geometry. A "dimension" here is just one more coordinate that a point can have. Nothing here claims anything about extra dimensions of physical space, time as a fourth dimension, or what physicists study. The word <em>tesseract</em> was coined by Charles Howard Hinton in his 1888 book <cite>A New Era of Thought</cite>.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="keys" aria-labelledby="keys-title">
+      <h2 id="keys-title">Keyboard</h2>
+      <ul>
+        <li><kbd>0</kbd> to <kbd>5</kbd>: jump straight to that dimension.</li>
+        <li>With the picture focused: <kbd>&larr;</kbd> / <kbd>&rarr;</kbd> step down or up, <kbd>Space</kbd> starts or stops the rotation.</li>
+        <li>Sliders: arrow keys turn by 1°, <kbd>Page Up</kbd> / <kbd>Page Down</kbd> by larger steps.</li>
+        <li>Links like <code>#d=4</code> open a dimension directly.</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

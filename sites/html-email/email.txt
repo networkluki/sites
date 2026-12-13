@@ -1,0 +1,55 @@
+networkluki – Developer newsletter
+==================================
+Issue 12 · December 2026
+
+RELEASE
+networkluki vX.Y is ready to try
+--------------------------------
+Placeholder lead story: two or three sentences on what changed in this
+release and why it matters to the people who build with networkluki.
+
+Link to the full release notes rather than repeating them here; short
+emails are read more often and are less likely to be clipped.
+
+Read the release notes:
+https://example.com/networkluki/releases
+
+In this issue
+-------------
+* Upgrade notes
+  Placeholder: anything people must change when they upgrade, in one
+  short paragraph.
+
+* Fixed in this release
+  Placeholder: the two or three fixes readers asked about most, each
+  with a link to its issue.
+
+New in the docs
+---------------
+Placeholder: a sentence about a new guide or tutorial and who it is for.
+Open the guide: https://example.com/networkluki/docs
+
+Contributor call
+----------------
+Placeholder: date, time zone and agenda for the next open call. Everyone
+is welcome.
+See the agenda: https://example.com/networkluki/community
+
+Try it locally
+--------------
+    $ git pull --rebase
+    $ make test
+
+Placeholder commands: replace them with the project's real upgrade
+steps.
+
+-- 
+You are receiving this email because you subscribed to networkluki
+developer updates.
+Questions or feedback? Reply to this email or write to dev@example.com.
+
+View in browser: https://example.com/networkluki/newsletter/12
+Manage preferences: https://example.com/networkluki/preferences
+Unsubscribe: https://example.com/networkluki/unsubscribe
+
+[Postal address placeholder]

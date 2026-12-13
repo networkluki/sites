@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="Build a document from about 400 prompt snippets: fill in their blanks, add your own text and snippets, reorder, and export Markdown or plain text.">
+  <meta name="color-scheme" content="light dark">
+  <title>Write a document by snippets</title>
+  <link rel="icon" href="data:,">
+  <!-- Applies the saved theme before first paint; must stay a blocking classic script. -->
+  <script src="theme-init.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#document">Skip to the document</a>
+  <header class="site-header">
+    <a class="back" href="../../">&larr; Dashboard</a>
+    <div class="header-tools">
+      <button type="button" id="open-palette" class="palette-open" aria-keyshortcuts="Control+K Meta+K">
+        <span>Search all snippets</span> <kbd id="palette-kbd">Ctrl K</kbd>
+      </button>
+      <fieldset class="segmented theme-switch">
+        <legend>Theme</legend>
+        <label><input type="radio" name="theme" value="light"><span>Light</span></label>
+        <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+        <label><input type="radio" name="theme" value="system" checked><span>System</span></label>
+      </fieldset>
+    </div>
+  </header>
+
+  <main class="app">
+    <header class="app-head">
+      <h1>Write a document by snippets</h1>
+      <p class="lead">Pick a snippet, fill in its blanks, add your own paragraphs and headings, then export the result. Everything stays in this browser.</p>
+      <nav class="quick-nav" aria-label="Sections">
+        <a href="#library">Library</a>
+        <a href="#document">Document</a>
+        <a href="#builder">Prompt builder</a>
+        <a href="#preview">Preview &amp; export</a>
+      </nav>
+    </header>
+
+    <div class="notice" id="notice" role="alert" hidden>
+      <p id="notice-text"></p>
+      <button type="button" class="link" id="notice-close">Dismiss</button>
+    </div>
+
+    <div class="layout">
+      <section class="panel library" id="library" aria-labelledby="library-title" tabindex="-1">
+        <div class="panel-head">
+          <h2 id="library-title">Snippet library</h2>
+          <p class="muted small" id="library-count"></p>
+        </div>
+
+        <div class="library-tools">
+          <label class="field">
+            <span>Search snippets</span>
+            <input type="search" id="lib-search" placeholder="e.g. mobile app, résumé" autocomplete="off" spellcheck="false" maxlength="200">
+          </label>
+          <label class="field">
+            <span>Category</span>
+            <select id="lib-category">
+              <option value="">All categories</option>
+            </select>
+          </label>
+          <div class="row">
+            <button type="button" id="surprise">Surprise me</button>
+            <label class="check"><input type="checkbox" id="surprise-scope"> <span>Only from the chosen category</span></label>
+          </div>
+          <label class="check"><input type="checkbox" id="show-hidden"> <span>Show hidden snippets (<span id="hidden-count">0</span>)</span></label>
+        </div>
+        <p class="status" id="lib-status" aria-live="polite"></p>
+
+        <details class="jump" id="jump">
+          <summary>Jump to category</summary>
+          <ol class="jump-list" id="jump-list"></ol>
+        </details>
+
+        <section class="recent" aria-labelledby="recent-title">
+          <h3 id="recent-title" class="small-head">Recently used</h3>
+          <ol class="recent-list" id="recent-list"></ol>
+          <p class="muted small" id="recent-empty">Snippets you insert appear here.</p>
+        </section>
+
+        <div id="lib-groups" class="groups"></div>
+
+        <div id="lib-results" class="results" hidden>
+          <ul class="cards" id="results-list"></ul>
+          <button type="button" id="results-more" hidden>Show more</button>
+        </div>
+
+        <details class="custom-wrap" id="custom-wrap">
+          <summary>Create your own snippet</summary>
+          <form id="custom-form" class="custom-form" novalidate>
+            <label class="field">
+              <span>Snippet text</span>
+              <input id="c-template" autocomplete="off" spellcheck="true" placeholder="Plan a trip to {city} for {people}" aria-describedby="c-help c-preview">
+            </label>
+            <p class="muted small" id="c-help">Write <code>{name}</code> for each blank, using letters, digits and hyphens, for example <code>{target-audience}</code>. Up to 300 characters.</p>
+            <p class="small c-preview" id="c-preview"></p>
+            <div class="grid-2">
+              <label class="field">
+                <span>Category</span>
+                <select id="c-kind">
+                  <option value="Design">Design</option>
+                  <option value="Writing">Writing</option>
+                  <option value="Visual">Visual</option>
+                  <option value="3D">3D</option>
+                  <option value="Research">Research</option>
+                  <option value="Other" selected>Other</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Description <span class="muted">(optional)</span></span>
+                <input id="c-description" autocomplete="off">
+              </label>
+            </div>
+            <label class="field">
+              <span>Example <span class="muted">(optional)</span></span>
+              <input id="c-example" autocomplete="off">
+            </label>
+            <p class="form-error" id="c-error" role="alert" hidden></p>
+            <div class="row">
+              <button type="submit" class="primary" id="c-save">Save snippet</button>
+              <button type="button" id="c-cancel" hidden>Cancel edit</button>
+            </div>
+          </form>
+          <div class="row io">
+            <button type="button" id="export-snippets">Export my snippets (.json)</button>
+            <label class="button file-button">Import snippets (.json)<input type="file" id="import-snippets" accept="application/json,.json" class="visually-hidden"></label>
+          </div>
+        </details>
+      </section>
+
+      <div class="work">
+        <section class="panel" id="document" aria-labelledby="doc-title" tabindex="-1">
+          <div class="panel-head">
+            <h2 id="doc-title">Document</h2>
+            <p class="muted small" id="save-status" aria-live="polite"></p>
+          </div>
+          <div class="toolbar">
+            <button type="button" id="add-text">Add paragraph</button>
+            <button type="button" id="add-heading">Add heading</button>
+            <button type="button" id="add-master">Insert master prompt</button>
+            <button type="button" id="undo" disabled>Undo</button>
+            <button type="button" class="danger" id="clear-doc">Clear document</button>
+          </div>
+          <p class="hint">Reorder blocks by dragging the handle or with <kbd>Alt</kbd>+<kbd>&uarr;</kbd> / <kbd>Alt</kbd>+<kbd>&darr;</kbd>. <kbd>Ctrl</kbd>+<kbd>Z</kbd> outside a text field undoes the last insert, move, duplicate or delete.</p>
+
+          <p class="doc-stats" id="doc-stats"></p>
+          <details class="outline" id="outline">
+            <summary>Outline <span class="muted" id="outline-count"></span></summary>
+            <ol class="outline-list" id="outline-list"></ol>
+            <p class="muted small" id="outline-empty">Add headings to build an outline.</p>
+          </details>
+
+          <ol class="blocks" id="blocks" aria-label="Document blocks"></ol>
+          <div class="empty" id="doc-empty">
+            <p>Your document is empty. Insert a snippet from the library, or start with a paragraph or a heading.</p>
+          </div>
+        </section>
+
+        <section class="panel" id="builder" aria-labelledby="builder-title" tabindex="-1">
+          <div class="panel-head">
+            <h2 id="builder-title">Prompt builder</h2>
+          </div>
+          <p class="muted">Start from a Universal Creation prompt, tick the stages of the pipeline you want, add constraints, then insert or copy the assembled prompt.</p>
+          <form id="builder-form" class="builder" novalidate>
+            <label class="field">
+              <span>1. Starter</span>
+              <select id="b-starter" aria-describedby="b-function"></select>
+            </label>
+            <p class="small b-function" id="b-function"></p>
+            <div id="b-slots" class="b-slots"></div>
+
+            <fieldset class="stepper">
+              <legend>2. Pipeline stages</legend>
+              <ol class="steps" id="b-steps"></ol>
+              <div class="row">
+                <button type="button" id="b-all">Tick all</button>
+                <button type="button" id="b-none">Clear stages</button>
+              </div>
+            </fieldset>
+
+            <fieldset class="constraints">
+              <legend>3. Constraints <span class="muted">(optional)</span></legend>
+              <div class="grid-2">
+                <label class="field"><span>Audience</span><input id="b-audience" maxlength="120" autocomplete="off" placeholder="e.g. hobby gardeners"></label>
+                <label class="field"><span>Platform</span><input id="b-platform" maxlength="120" autocomplete="off" placeholder="e.g. mobile web"></label>
+                <label class="field"><span>Tone</span>
+                  <select id="b-tone">
+                    <option value="">Any</option>
+                    <option value="neutral">Neutral</option>
+                    <option value="formal">Formal</option>
+                    <option value="friendly">Friendly</option>
+                    <option value="technical">Technical</option>
+                    <option value="persuasive">Persuasive</option>
+                  </select>
+                </label>
+                <label class="field"><span>Length</span>
+                  <select id="b-length">
+                    <option value="">Any</option>
+                    <option value="short">Short</option>
+                    <option value="medium">Medium</option>
+                    <option value="long">Long</option>
+                  </select>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="field">
+              <span id="b-output-label">4. Assembled prompt</span>
+              <pre class="b-output" id="b-output" tabindex="0" aria-labelledby="b-output-label"></pre>
+              <p class="muted small" id="b-blanks" aria-live="polite"></p>
+            </div>
+            <div class="row">
+              <button type="submit" class="primary" id="b-insert">Insert into document</button>
+              <button type="button" id="b-copy">Copy prompt</button>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      <section class="panel preview-panel" id="preview" aria-labelledby="preview-title" tabindex="-1">
+        <div class="panel-head">
+          <h2 id="preview-title">Assembled document</h2>
+        </div>
+        <fieldset class="segmented view-switch">
+          <legend>Show as</legend>
+          <label><input type="radio" name="view" value="formatted" checked><span>Formatted</span></label>
+          <label><input type="radio" name="view" value="markdown"><span>Markdown</span></label>
+          <label><input type="radio" name="view" value="plain"><span>Plain text</span></label>
+        </fieldset>
+        <div class="toolbar exports">
+          <button type="button" id="dl-md">Download .md</button>
+          <button type="button" id="dl-txt">Download .txt</button>
+          <button type="button" id="copy-md">Copy Markdown</button>
+          <button type="button" id="copy-txt">Copy plain text</button>
+          <button type="button" id="print">Print</button>
+        </div>
+        <article class="preview-doc" id="preview-doc" aria-labelledby="preview-title"></article>
+        <pre class="preview-src" id="preview-src" tabindex="0" aria-label="Document source" hidden></pre>
+        <p class="muted" id="preview-empty">Nothing to show yet: the assembled text appears here as you write.</p>
+      </section>
+    </div>
+
+    <div class="toast" id="toast" role="status" hidden>
+      <span id="toast-text"></span>
+      <button type="button" class="link" id="toast-undo">Undo</button>
+    </div>
+
+    <p class="privacy">
+      Saved with the browser's localStorage on this device only; nothing is sent anywhere.
+      Any page served from the same origin can read this storage, so do not keep secrets here.
+    </p>
+  </main>
+
+  <dialog class="palette" id="palette" aria-labelledby="palette-title">
+    <div class="palette-inner">
+    <div class="palette-head">
+      <h2 id="palette-title">Insert a snippet</h2>
+      <button type="button" class="icon" id="palette-close" aria-label="Close">&times;</button>
+    </div>
+    <input id="palette-input" type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" aria-label="Search all snippets" placeholder="Type to search…" autocomplete="off" spellcheck="false" maxlength="200">
+    <ul class="palette-list" id="palette-list" role="listbox" aria-label="Matching snippets"></ul>
+    <p class="muted small" id="palette-status" aria-live="polite"></p>
+    <p class="hint small"><kbd>&uarr;</kbd> <kbd>&darr;</kbd> choose · <kbd>Enter</kbd> insert · <kbd>Esc</kbd> close</p>
+    </div>
+  </dialog>
+
+  <p class="visually-hidden" id="announcer" aria-live="polite"></p>
+</body>
+</html>

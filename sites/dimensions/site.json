@@ -1,0 +1,12 @@
+{
+  "title": "Jump between dimensions",
+  "description": "Animated explainer: extrude a point into a line, square, cube, tesseract and penteract, then rotate them with your own 4D/5D projection maths. Counts table, shadow analogy, Flatland notes.",
+  "status": "done",
+  "tags": [
+    "animation",
+    "canvas",
+    "math",
+    "geometry"
+  ],
+  "created": "2026-12-13"
+}

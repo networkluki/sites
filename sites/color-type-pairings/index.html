@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="Rainbow colour palettes generated in OKLCH with WCAG contrast checks, colour-blindness simulation and heading/body font pairings with a live type scale. Export CSS or design tokens.">
+  <title>Rainbow colour &amp; type pairings</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body data-cvd="none">
+  <header class="site-header">
+    <a class="back" href="../../">&larr; Dashboard</a>
+    <h1>Rainbow colour &amp; type pairings</h1>
+    <p class="lead">Pick a band of the rainbow, generate a palette in OKLCH, check every colour pair against WCAG contrast rules, see it through simulated colour-vision deficiencies and pair it with fonts. Then copy it as CSS or design tokens.</p>
+  </header>
+
+  <main>
+    <section class="panel" aria-labelledby="palette-title">
+      <h2 id="palette-title">Palette</h2>
+      <fieldset class="bands">
+        <legend>Rainbow band</legend>
+        <div class="band-list" id="bands"></div>
+      </fieldset>
+      <fieldset class="chips">
+        <legend>Scheme</legend>
+        <div class="chip-list" id="schemes"></div>
+      </fieldset>
+      <div class="actions">
+        <button type="button" id="shuffle" class="primary">Shuffle unlocked colours</button>
+        <button type="button" id="regenerate">Reset unlocked colours</button>
+      </div>
+      <p class="hint">Lock the colours you like, then shuffle the rest. Colours are generated in OKLCH and mapped into the sRGB gamut with the CSS Color&nbsp;4 algorithm.</p>
+      <ul class="swatches" id="swatches" aria-label="Palette colours"></ul>
+      <h3>Tonal ramp</h3>
+      <ol class="ramp" id="ramp" aria-label="Tints and shades of the selected band"></ol>
+
+      <fieldset class="chips cvd">
+        <legend>Colour vision simulation</legend>
+        <div class="chip-list" id="cvd-options">
+          <label><input type="radio" name="cvd" value="none" checked> Typical vision</label>
+          <label><input type="radio" name="cvd" value="protanopia"> Protanopia</label>
+          <label><input type="radio" name="cvd" value="deuteranopia"> Deuteranopia</label>
+          <label><input type="radio" name="cvd" value="tritanopia"> Tritanopia</label>
+        </div>
+      </fieldset>
+      <p class="hint" id="cvd-note">The simulation changes how the swatches, contrast samples and preview are drawn (Machado, Oliveira &amp; Fernandes 2009 matrices for full dichromacy). Hex values and contrast ratios always describe the real colours. Simulations are approximations; tritanopia is the least reliable.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="contrast-title">
+      <h2 id="contrast-title">Contrast of every pair</h2>
+      <p>WCAG 2.x contrast ratios for all 15 pairs (the ratio is the same whichever colour is the text). AA needs 4.5:1 for normal text and 3:1 for large text; AAA needs 7:1 and 4.5:1. Large text means at least 18&nbsp;pt (24&nbsp;px), or 14&nbsp;pt (about 18.7&nbsp;px) bold.</p>
+      <ul class="pairs" id="pairs"></ul>
+    </section>
+
+    <section class="panel" aria-labelledby="type-title">
+      <h2 id="type-title">Typography</h2>
+      <fieldset class="pairings">
+        <legend>Heading and body fonts</legend>
+        <div class="pairing-list" id="pairings"></div>
+      </fieldset>
+      <div class="type-controls">
+        <div class="control">
+          <label for="ratio">Type scale (modular ratio)</label>
+          <select id="ratio"></select>
+        </div>
+        <div class="control">
+          <label for="base">Body size</label>
+          <input type="range" id="base" min="14" max="22" step="1" value="17">
+          <output id="base-value" for="base">17 px</output>
+        </div>
+        <div class="control">
+          <label for="line-height">Line height</label>
+          <input type="range" id="line-height" min="1.1" max="2" step="0.05" value="1.6">
+          <output id="line-height-value" for="line-height">1.60</output>
+        </div>
+      </div>
+      <table class="scale-table">
+        <caption>Sizes from the modular scale (size = body &times; ratio<sup>step</sup>)</caption>
+        <thead><tr><th scope="col">Use</th><th scope="col">Step</th><th scope="col">px</th><th scope="col">rem</th></tr></thead>
+        <tbody id="scale-body"></tbody>
+      </table>
+    </section>
+
+    <section class="panel" aria-labelledby="preview-title">
+      <h2 id="preview-title">Live preview</h2>
+      <div class="preview" id="preview">
+        <article class="sample">
+          <p class="sample-kicker">Sample article</p>
+          <h3 class="sample-h1">Colour and type, working together</h3>
+          <p class="sample-meta">Set in the chosen fonts, sizes and colours</p>
+          <p>This paragraph uses the body font at the body size and line height you picked. Read a few lines: comfortable text should flow without the lines feeling cramped or drifting apart.</p>
+          <h4 class="sample-h2">A second-level heading</h4>
+          <p>Headings step up the modular scale. A larger ratio makes the hierarchy more dramatic; a smaller one keeps it calm.</p>
+          <div class="sample-card">
+            <p class="sample-tag">Card</p>
+            <h5 class="sample-h3">A card on the surface colour</h5>
+            <p>The card sits on the surface colour with the primary colour for the button and the accent for the tag.</p>
+            <p class="sample-actions"><a href="#preview" class="sample-button">Primary action</a> <a href="#preview" class="sample-link">Secondary link</a></p>
+          </div>
+          <p class="sample-small">Small print uses step &minus;1 of the scale.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="export-title">
+      <h2 id="export-title">Export</h2>
+      <div class="exports">
+        <div class="export">
+          <div class="export-head">
+            <h3 id="css-title">CSS custom properties</h3>
+            <button type="button" id="copy-css">Copy CSS</button>
+          </div>
+          <pre class="code" id="css-output" aria-labelledby="css-title" tabindex="0"></pre>
+        </div>
+        <div class="export">
+          <div class="export-head">
+            <h3 id="json-title">Design tokens (JSON)</h3>
+            <button type="button" id="copy-json">Copy JSON</button>
+          </div>
+          <pre class="code" id="json-output" aria-labelledby="json-title" tabindex="0"></pre>
+        </div>
+      </div>
+      <p class="status" id="copy-status" role="status"></p>
+      <p class="hint">The JSON follows the W3C Design Tokens Community Group format (2025.10): colours as sRGB components with a hex fallback, sizes as value and unit.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="fav-title">
+      <h2 id="fav-title">Favourites</h2>
+      <form class="fav-form" id="fav-form">
+        <label for="fav-name">Name</label>
+        <input type="text" id="fav-name" maxlength="60" required autocomplete="off" placeholder="e.g. Sunset editorial">
+        <button type="submit" class="primary">Save favourite</button>
+      </form>
+      <p class="status" id="fav-status" role="status"></p>
+      <p class="notice" id="fav-notice" role="alert" hidden></p>
+      <ul class="favourites" id="favourites"></ul>
+      <p class="hint" id="fav-empty">No favourites yet. They are stored in this browser only.</p>
+    </section>
+
+    <section class="panel sources" aria-labelledby="sources-title">
+      <h2 id="sources-title">Sources and credits</h2>
+      <ul>
+        <li><a href="https://www.w3.org/TR/css-color-4/">W3C CSS Color Module Level 4</a>: OKLab/OKLCH conversion matrices, sample code and the binary-search gamut-mapping algorithm (deltaE OK, JND 0.02).</li>
+        <li><a href="https://bottosson.github.io/posts/oklab/">Björn Ottosson: A perceptual color space for image processing</a> (the OKLab colour space).</li>
+        <li><a href="https://www.w3.org/TR/WCAG22/#dfn-relative-luminance">WCAG 2.2 definitions</a> of relative luminance, contrast ratio and large-scale text; <a href="https://www.w3.org/TR/WCAG22/#contrast-minimum">1.4.3 Contrast (Minimum)</a> and <a href="https://www.w3.org/TR/WCAG22/#contrast-enhanced">1.4.6 Contrast (Enhanced)</a>.</li>
+        <li>G. M. Machado, M. M. Oliveira and L. A. F. Fernandes, <a href="https://doi.org/10.1109/TVCG.2009.113">A Physiologically-based Model for Simulation of Color Vision Deficiency</a>, IEEE TVCG 15(6), 2009. Matrices for severity 1.0 as tabulated in <a href="https://github.com/colour-science/colour/blob/develop/colour/blindness/datasets/machado2010.py">colour-science</a>, applied in linear RGB like <a href="https://github.com/DaltonLens/DaltonLens-Python">DaltonLens</a>.</li>
+        <li><a href="https://github.com/design-tokens/community-group">W3C Design Tokens Community Group</a>: format module 2025.10 (colour and dimension token types).</li>
+        <li>Fonts from <a href="https://fontsource.org/">Fontsource</a> (npm packages version 5.3), each under the SIL Open Font License 1.1: <a href="fonts/playfair-display/OFL.txt">Playfair Display</a>, <a href="fonts/source-serif-4/OFL.txt">Source Serif 4</a>, <a href="fonts/space-grotesk/OFL.txt">Space Grotesk</a>, <a href="fonts/inter/OFL.txt">Inter</a>, <a href="fonts/atkinson-hyperlegible/OFL.txt">Atkinson Hyperlegible</a>.</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

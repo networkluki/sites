@@ -1,0 +1,12 @@
+{
+  "title": "Rainbow colour & type pairings",
+  "description": "Rainbow colour palettes generated in OKLCH with WCAG contrast checks, colour-blindness simulation and heading/body font pairings with a live type scale. Export CSS or design tokens.",
+  "status": "done",
+  "tags": [
+    "design",
+    "color",
+    "typography",
+    "accessibility"
+  ],
+  "created": "2026-12-13"
+}
