@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="Interactive prototype of Mossbell, a fictional plant-care app, that re-lays out live for mobile, tablet and web, with design tokens, light and dark themes and design notes.">
+  <meta name="color-scheme" content="light dark">
+  <title>Mobile app design</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <a class="back" href="../../">&larr; Dashboard</a>
+  </header>
+
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-today" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></symbol>
+    <symbol id="i-plants" viewBox="0 0 24 24"><path d="M12 21v-8"/><path d="M12 13c0-4.5 3-7.5 8-7.5 0 4.5-3 7.5-8 7.5z"/><path d="M12 15c0-3.5-2.4-6-6.5-6 0 3.5 2.4 6 6.5 6z"/><path d="M7.5 21h9"/></symbol>
+    <symbol id="i-add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5z"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4.5 19.5l1-4L15.8 5.2a2 2 0 0 1 2.9 0l.1.1a2 2 0 0 1 0 2.9L8.5 18.5z"/><path d="M13.5 7.5l3 3"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-8 5-14 14.5-14 0 9.5-6 14.5-14 14.5"/><path d="M5 19l7.5-7.5"/></symbol>
+  </svg>
+
+  <main id="main" class="page" tabindex="-1">
+    <header class="page-head">
+      <h1>Mobile app design</h1>
+      <p class="lead">
+        <strong>Mossbell</strong> is a plant-care app that does not exist. This is its interactive prototype:
+        one set of screens that re-lays itself out for a phone, a tablet and the web. Switch devices or drag the frame width
+        and watch the navigation move from a bottom tab bar to a rail to a sidebar.
+      </p>
+    </header>
+
+    <div class="notice" id="notice" role="alert" hidden>
+      <p id="notice-text"></p>
+      <button type="button" class="link-button" id="notice-close">Dismiss</button>
+    </div>
+
+    <section class="showcase" aria-labelledby="proto-title">
+      <h2 id="proto-title">Prototype</h2>
+
+      <div class="toolbar" role="group" aria-label="Prototype controls">
+        <fieldset class="segmented" id="device-switch">
+          <legend>Device</legend>
+          <div class="segmented-options">
+            <label><input type="radio" name="device" value="mobile" checked><span>Mobile</span></label>
+            <label><input type="radio" name="device" value="tablet"><span>Tablet</span></label>
+            <label><input type="radio" name="device" value="web"><span>Web</span></label>
+          </div>
+        </fieldset>
+
+        <div class="width-control">
+          <label for="frame-width">Frame width</label>
+          <div class="width-row">
+            <input type="range" id="frame-width" min="320" max="1280" step="1" value="375" aria-describedby="layout-status">
+            <output id="frame-width-out" for="frame-width">375 px</output>
+          </div>
+        </div>
+
+        <div class="toolbar-toggles">
+          <button type="button" class="toggle" id="proto-theme" aria-pressed="false">
+            <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+            Dark theme
+          </button>
+          <button type="button" class="toggle" id="proto-guides" aria-pressed="false">
+            <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+            Show touch targets &amp; safe areas
+          </button>
+        </div>
+      </div>
+      <p class="layout-status" id="layout-status">Layout: bottom tab bar</p>
+
+      <div class="stage" id="stage">
+        <div class="device-box" id="device-box">
+          <div class="device" id="device" data-kind="mobile">
+            <div class="browser-bar" aria-hidden="true">
+              <span class="browser-dots"><span></span><span></span><span></span></span>
+              <span class="browser-url">mossbell.example</span>
+            </div>
+
+            <div class="app" id="app" data-theme="light" data-screen="today">
+              <div class="status-bar" aria-hidden="true">
+                <span class="status-time">10:24</span>
+                <span class="sensor"></span>
+                <span class="status-icons"><span class="signal"><span></span><span></span><span></span><span></span></span><span class="battery"></span></span>
+              </div>
+
+              <div class="app-shell">
+                <nav class="app-nav" id="app-nav" aria-label="Mossbell">
+                  <p class="app-brand">
+                    <svg class="app-icon" aria-hidden="true" focusable="false"><use href="#i-leaf"/></svg>
+                    <span>Mossbell</span>
+                  </p>
+                  <ul class="nav-list">
+                    <li><button type="button" class="nav-item" data-nav="today"><span class="nav-icon"><svg class="app-icon" aria-hidden="true" focusable="false"><use href="#i-today"/></svg></span><span class="nav-label">Today</span></button></li>
+                    <li><button type="button" class="nav-item" data-nav="plants"><span class="nav-icon"><svg class="app-icon" aria-hidden="true" focusable="false"><use href="#i-plants"/></svg></span><span class="nav-label">Plants</span></button></li>
+                    <li><button type="button" class="nav-item nav-item-add" data-nav="add"><span class="nav-icon"><svg class="app-icon" aria-hidden="true" focusable="false"><use href="#i-add"/></svg></span><span class="nav-label">Add plant</span></button></li>
+                    <li><button type="button" class="nav-item" data-nav="settings"><span class="nav-icon"><svg class="app-icon" aria-hidden="true" focusable="false"><use href="#i-settings"/></svg></span><span class="nav-label">Settings</span></button></li>
+                  </ul>
+                </nav>
+
+                <div class="app-main">
+                  <div class="app-bar">
+                    <button type="button" class="icon-btn app-back" id="app-back" hidden>
+                      <svg class="app-icon" aria-hidden="true" focusable="false"><use href="#i-back"/></svg>
+                      <span class="visually-hidden" id="app-back-label">Back</span>
+                    </button>
+                    <h3 class="app-title" id="app-title" tabindex="-1">Today</h3>
+                  </div>
+                  <div class="app-content" id="app-content"></div>
+                </div>
+              </div>
+
+              <div class="app-toast" id="app-toast" role="status" hidden>
+                <span id="app-toast-text"></span>
+                <button type="button" class="toast-action" id="app-toast-undo">Undo</button>
+              </div>
+              <div class="home-indicator" aria-hidden="true"><span></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="stage-note" id="stage-note"></p>
+      <p class="visually-hidden" id="app-announcer" aria-live="polite"></p>
+    </section>
+
+    <section class="panel tokens" id="tokens" aria-labelledby="tokens-title">
+      <h2 id="tokens-title">Design tokens</h2>
+      <p class="section-lead">
+        Every colour, size, gap and corner in the prototype comes from these CSS custom properties, set on the prototype's root element.
+        The values below are read back from the running prototype, currently in its <strong id="tokens-theme">light</strong> theme.
+      </p>
+      <div class="token-grid">
+        <section class="token-group token-colors" aria-labelledby="tk-colors">
+          <h3 id="tk-colors">Colour</h3>
+          <ul class="swatches" id="swatches"></ul>
+        </section>
+        <section class="token-group" aria-labelledby="tk-type">
+          <h3 id="tk-type">Type scale</h3>
+          <ul class="type-scale" id="type-scale"></ul>
+        </section>
+        <section class="token-group" aria-labelledby="tk-space">
+          <h3 id="tk-space">Spacing</h3>
+          <ul class="spacing" id="spacing"></ul>
+        </section>
+        <section class="token-group" aria-labelledby="tk-radius">
+          <h3 id="tk-radius">Radii and sizes</h3>
+          <ul class="radii" id="radii"></ul>
+          <ul class="sizes" id="sizes"></ul>
+        </section>
+        <section class="token-group token-contrast" aria-labelledby="tk-contrast">
+          <h3 id="tk-contrast">Contrast check</h3>
+          <div class="table-wrap">
+            <table class="contrast-table">
+              <caption>Text colour pairs, WCAG contrast ratio</caption>
+              <thead><tr><th scope="col">Text</th><th scope="col">Background</th><th scope="col">Ratio</th><th scope="col">Result</th></tr></thead>
+              <tbody id="contrast-body"></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="token-group" aria-labelledby="tk-try">
+          <h3 id="tk-try">Try it: primary colour</h3>
+          <p>Change the primary token and the prototype restyles itself. Text on primary switches between light and dark for the better contrast. Not saved.</p>
+          <div class="picker-row">
+            <label for="primary-picker">Primary colour</label>
+            <input type="color" id="primary-picker" value="#2c6a45">
+            <button type="button" class="button" id="primary-reset">Reset</button>
+          </div>
+          <p class="primary-report" id="primary-report" aria-live="polite"></p>
+        </section>
+      </div>
+    </section>
+
+    <section class="panel notes" aria-labelledby="notes-title">
+      <h2 id="notes-title">Design notes</h2>
+      <div class="notes-grid">
+        <article>
+          <h3>One app, three navigation patterns</h3>
+          <p>Under 600&nbsp;px the app uses a bottom tab bar within thumb reach. From 600&nbsp;px it switches to a navigation rail, and from 960&nbsp;px to a labelled sidebar, with the plant list and the plant details side by side. These breakpoints are design choices for Mossbell.</p>
+          <p>They are <strong>container queries</strong> on the app's own width, not media queries on the browser window, so the same markup adapts inside any frame. Drag the frame width slider to watch it switch.</p>
+        </article>
+        <article>
+          <h3>Touch targets of at least 44&nbsp;&times;&nbsp;44&nbsp;px</h3>
+          <p>Every control in the prototype is at least 44 CSS pixels wide and tall; turn on the guides to see them outlined. That meets WCAG&nbsp;2.2 success criterion 2.5.5, Target Size (Enhanced, level AAA), of 44&nbsp;&times;&nbsp;44 CSS pixels, and is well above the 24&nbsp;&times;&nbsp;24 minimum of 2.5.8 (level AA).</p>
+          <p>Platform guidance is in the same range: Apple suggests controls of at least 44&nbsp;&times;&nbsp;44 points, Android's accessibility help 48&nbsp;&times;&nbsp;48&nbsp;dp. When the frame is scaled down to fit your screen, the preview shrinks too; the layout itself keeps 44&nbsp;px.</p>
+        </article>
+        <article>
+          <h3>Contrast</h3>
+          <p>Text tokens are checked with the WCAG&nbsp;2 contrast formula: at least 4.5:1 for normal text (success criterion 1.4.3, level AA, which allows 3:1 for large text of 18&nbsp;pt, or 14&nbsp;pt bold). Control borders and the focus ring reach at least 3:1 against their background, as 1.4.11 Non-text Contrast asks.</p>
+          <p>The contrast table is computed live from the tokens, including a primary colour you pick.</p>
+        </article>
+        <article>
+          <h3>Safe areas</h3>
+          <p>Phones have notches, rounded corners and a home indicator. On the web, <code>env(safe-area-inset-top)</code> and its <code>-right</code>, <code>-bottom</code> and <code>-left</code> siblings report those insets when the viewport meta tag includes <code>viewport-fit=cover</code>; this page uses them, with fallbacks, for its own padding.</p>
+          <p>Inside the frame the insets are simulated with <code>--safe-top</code> and <code>--safe-bottom</code>: the status bar and the strip under the tab bar stay free of controls. The guides show them hatched.</p>
+        </article>
+        <article>
+          <h3>Motion, focus and keyboard</h3>
+          <p>Screens fade in only when the system allows motion (<code>prefers-reduced-motion</code>). Every control is a native button or form field, focus is always visible, and when you open a plant or save a form, focus moves to the new screen's heading so screen reader users hear where they are.</p>
+        </article>
+        <article>
+          <h3>Data stays in this browser</h3>
+          <p>Plants and settings are saved in localStorage under <code>sites.mobile-app-design.*</code> and validated when loaded. Unreadable data is backed up under a separate key instead of being overwritten. The sample plants and their watering intervals are made up for the demo and are not plant-care advice.</p>
+        </article>
+      </div>
+      <h3 class="sources-title">Sources</h3>
+      <ul class="sources">
+        <li><a href="https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html">W3C: Understanding SC 2.5.5 Target Size (Enhanced)</a></li>
+        <li><a href="https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html">W3C: Understanding SC 2.5.8 Target Size (Minimum)</a></li>
+        <li><a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html">W3C: Understanding SC 1.4.3 Contrast (Minimum)</a></li>
+        <li><a href="https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html">W3C: Understanding SC 1.4.11 Non-text Contrast</a></li>
+        <li><a href="https://www.w3.org/TR/WCAG22/#dfn-relative-luminance">W3C: WCAG 2.2 definition of relative luminance</a></li>
+        <li><a href="https://developer.apple.com/design/tips/">Apple Developer: UI design dos and don'ts</a></li>
+        <li><a href="https://support.google.com/accessibility/android/answer/7101858">Android Accessibility Help: Touch target size</a></li>
+        <li><a href="https://developer.mozilla.org/en-US/docs/Web/CSS/env">MDN: env()</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Mossbell is fictional; any resemblance to a real app is accidental. Prototype data stays in this browser.</p>
+  </footer>
+
+  <template id="tpl-today">
+    <div class="screen screen-today">
+      <p class="greeting" data-greeting></p>
+      <ul class="stat-row">
+        <li class="stat stat-due"><span class="stat-value" data-stat="due"></span><span class="stat-label">need water today</span></li>
+        <li class="stat"><span class="stat-value" data-stat="week"></span><span class="stat-label">due in 7 days</span></li>
+        <li class="stat"><span class="stat-value" data-stat="total"></span><span class="stat-label">plants</span></li>
+      </ul>
+      <div class="today-columns">
+        <section class="card" aria-labelledby="today-due-title">
+          <h4 id="today-due-title">Water today</h4>
+          <ul class="task-list" data-list="due"></ul>
+          <p class="empty" data-empty="due" hidden>All watered. Nice work.</p>
+        </section>
+        <section class="card" aria-labelledby="today-soon-title">
+          <h4 id="today-soon-title">Coming up</h4>
+          <ul class="task-list" data-list="soon"></ul>
+          <p class="empty" data-empty="soon" hidden>Nothing due in the next 7 days.</p>
+        </section>
+      </div>
+      <p class="disclaimer">Sample data with made-up watering intervals. Not plant-care advice.</p>
+    </div>
+  </template>
+
+  <template id="tpl-plants">
+    <div class="screen screen-plants">
+      <div class="plants-layout" data-view="list">
+        <div class="pane list-pane">
+          <div class="filters">
+            <div class="field">
+              <label for="plant-search">Search plants</label>
+              <input type="search" id="plant-search" autocomplete="off" maxlength="60" data-search>
+            </div>
+            <div class="field">
+              <label for="plant-room">Room</label>
+              <select id="plant-room" data-room>
+                <option value="all">All rooms</option>
+              </select>
+            </div>
+          </div>
+          <p class="count" data-count></p>
+          <ul class="plant-list" data-list></ul>
+        </div>
+        <div class="pane detail-pane" data-detail></div>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-detail">
+    <article class="detail" aria-labelledby="detail-name">
+      <div class="detail-head">
+        <span class="avatar avatar-large" aria-hidden="true"><svg class="app-icon"><use href="#i-plants"/></svg></span>
+        <div>
+          <h4 id="detail-name" data-name tabindex="-1"></h4>
+          <p class="detail-species" data-species></p>
+        </div>
+      </div>
+      <p class="due-chip" data-due></p>
+      <dl class="facts">
+        <div><dt>Room</dt><dd data-room></dd></div>
+        <div><dt>Water every</dt><dd data-every></dd></div>
+        <div><dt>Light</dt><dd data-light></dd></div>
+        <div><dt>Last watered</dt><dd data-last></dd></div>
+        <div><dt>Next watering</dt><dd data-next></dd></div>
+      </dl>
+      <p class="notes-text" data-notes></p>
+      <div class="detail-actions">
+        <button type="button" class="btn btn-primary" data-action="water"><svg class="app-icon" aria-hidden="true"><use href="#i-drop"/></svg>Water now</button>
+        <button type="button" class="btn" data-action="edit"><svg class="app-icon" aria-hidden="true"><use href="#i-edit"/></svg>Edit</button>
+        <button type="button" class="btn btn-danger" data-action="delete"><svg class="app-icon" aria-hidden="true"><use href="#i-trash"/></svg>Delete</button>
+      </div>
+    </article>
+  </template>
+
+  <template id="tpl-detail-empty">
+    <div class="detail-empty">
+      <span class="avatar avatar-large" aria-hidden="true"><svg class="app-icon"><use href="#i-leaf"/></svg></span>
+      <p>Select a plant to see its details.</p>
+    </div>
+  </template>
+
+  <template id="tpl-form">
+    <div class="screen screen-form">
+      <form class="plant-form" novalidate>
+        <p class="form-summary" data-summary role="alert" hidden></p>
+        <div class="form-grid">
+          <div class="field">
+            <label for="f-name">Name</label>
+            <input id="f-name" name="name" maxlength="40" autocomplete="off" required aria-describedby="f-name-error">
+            <p class="field-error" id="f-name-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="f-species">Species <span class="optional">(optional)</span></label>
+            <input id="f-species" name="species" maxlength="60" autocomplete="off" aria-describedby="f-species-error">
+            <p class="field-error" id="f-species-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="f-room">Room</label>
+            <select id="f-room" name="room" aria-describedby="f-room-error">
+              <option value="">Choose a room</option>
+            </select>
+            <p class="field-error" id="f-room-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="f-every">Water every (days)</label>
+            <input id="f-every" name="everyDays" type="number" inputmode="numeric" min="1" max="60" step="1" aria-describedby="f-everyDays-error">
+            <p class="field-error" id="f-everyDays-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="f-last">Last watered</label>
+            <input id="f-last" name="lastWatered" type="date" aria-describedby="f-lastWatered-error">
+            <p class="field-error" id="f-lastWatered-error" hidden></p>
+          </div>
+          <fieldset class="field choice-group" aria-describedby="f-light-error">
+            <legend>Light</legend>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="light" value="low"><span>Low</span></label>
+              <label class="choice"><input type="radio" name="light" value="medium"><span>Medium</span></label>
+              <label class="choice"><input type="radio" name="light" value="bright"><span>Bright</span></label>
+            </div>
+            <p class="field-error" id="f-light-error" hidden></p>
+          </fieldset>
+        </div>
+        <div class="field">
+          <label for="f-notes">Notes <span class="optional">(optional)</span></label>
+          <textarea id="f-notes" name="notes" rows="3" maxlength="280" aria-describedby="f-notes-count f-notes-error"></textarea>
+          <p class="hint" id="f-notes-count"></p>
+          <p class="field-error" id="f-notes-error" hidden></p>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" data-submit>Save plant</button>
+          <button type="button" class="btn" data-cancel>Cancel</button>
+        </div>
+      </form>
+    </div>
+  </template>
+
+  <template id="tpl-settings">
+    <div class="screen screen-settings">
+      <form class="settings-form" novalidate>
+        <div class="card">
+          <div class="field">
+            <label for="s-name">Your name</label>
+            <input id="s-name" maxlength="30" autocomplete="off" aria-describedby="s-name-hint s-name-error">
+            <p class="hint" id="s-name-hint">Used in the greeting on Today.</p>
+            <p class="field-error" id="s-name-error" hidden></p>
+          </div>
+          <fieldset class="field choice-group">
+            <legend>Text size</legend>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="textSize" value="default"><span>Default</span></label>
+              <label class="choice"><input type="radio" name="textSize" value="large"><span>Large</span></label>
+            </div>
+          </fieldset>
+        </div>
+        <div class="card">
+          <div class="setting-row">
+            <span id="s-reminders-label">Watering reminders</span>
+            <button type="button" class="switch" role="switch" id="s-reminders" aria-checked="true" aria-labelledby="s-reminders-label"><span class="switch-thumb"></span></button>
+          </div>
+          <div class="field">
+            <label for="s-time">Remind me at</label>
+            <input id="s-time" type="time">
+          </div>
+          <p class="hint">Reminders are part of the design only. Nothing is scheduled.</p>
+        </div>
+        <div class="card">
+          <button type="button" class="btn btn-danger-outline" data-reset>Reset sample data</button>
+          <p class="hint">Replaces your plants with the five sample plants. You can undo it.</p>
+        </div>
+      </form>
+    </div>
+  </template>
+</body>
+</html>

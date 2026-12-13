@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="Tidelark is a fictional calm focus and notes app. A demo marketing landing page with features, pricing, FAQ and a signup form that sends nothing.">
+  <meta name="color-scheme" content="light dark">
+  <title>Landing page</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="theme-init.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <nav class="dash-bar" aria-label="Dashboard">
+    <a class="back" href="../../">&larr; Dashboard</a>
+    <span class="dash-note">Demo page for a fictional product</span>
+  </nav>
+
+  <!-- Icon sprite: referenced with <use href="#…">, hidden from assistive tech. -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2.5h6"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><rect x="4.5" y="3" width="15" height="18" rx="3"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6.5 16v-5a5.5 5.5 0 0 1 11 0v5l1.5 2h-14z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19l7-7"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3M12 15v2"/></symbol>
+    <symbol id="i-sync" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 0 1-13.1 5M4.5 12a7.5 7.5 0 0 1 13.1-5"/><path d="M18 3.5V7h-3.5M6 20.5V17h3.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A7.5 7.5 0 1 1 9.5 4.5a6 6 0 0 0 10 10z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+    <symbol id="mark" viewBox="0 0 32 32"><circle class="mark-bg" cx="16" cy="16" r="15"/><path class="mark-wave" d="M5 20.5c3-2.2 5.5-2.2 8.5 0s5.5 2.2 8.5 0 4.5-2 5 -1"/><path class="mark-bird" d="M10 12.5c2.2-2.2 4.4-2.2 6 .2 1.6-2.4 3.8-2.4 6-.2-2.3-.6-4 .2-6 2.2-2-2-3.7-2.8-6-2.2z"/></symbol>
+  </svg>
+
+  <header class="masthead" id="masthead">
+    <div class="masthead-inner wrap">
+      <a class="brand" href="#top" aria-label="Tidelark, back to top">
+        <svg class="brand-mark" aria-hidden="true" focusable="false"><use href="#mark"/></svg>
+        <span class="brand-name">Tidelark</span>
+      </a>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Main">
+        <button type="button" class="icon-button menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="primary-menu">
+          <svg class="icon icon-open" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg>
+          <svg class="icon icon-close" aria-hidden="true" focusable="false"><use href="#i-close"/></svg>
+          <span class="visually-hidden">Menu</span>
+        </button>
+        <ul class="menu-list" id="primary-menu">
+          <li><a href="#features">Features</a></li>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#faq">FAQ</a></li>
+          <li class="menu-cta-item"><a class="button button-primary" href="#signup">Join the waitlist</a></li>
+        </ul>
+      </nav>
+
+      <div class="masthead-actions">
+        <button type="button" class="icon-button theme-toggle" id="theme-toggle" aria-pressed="false">
+          <svg class="icon icon-moon" aria-hidden="true" focusable="false"><use href="#i-moon"/></svg>
+          <svg class="icon icon-sun" aria-hidden="true" focusable="false"><use href="#i-sun"/></svg>
+          <span class="visually-hidden">Dark theme</span>
+        </button>
+        <a class="button button-primary header-cta" href="#signup">Join the waitlist</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Focus timer &middot; quiet notes &middot; gentle recap</p>
+          <h1 id="hero-title">A quieter place to think.</h1>
+          <p class="hero-sub">Tidelark keeps one task, one timer and one page of notes in front of you, and lets everything else wait until the tide comes back in.</p>
+          <div class="hero-actions">
+            <a class="button button-primary button-large" href="#signup">
+              Join the waitlist
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg>
+            </a>
+            <a class="button button-ghost button-large" href="#how">See how it works</a>
+          </div>
+          <p class="hero-fineprint">Free plan for one device. Tidelark is a fictional product made for this demo.</p>
+        </div>
+
+        <figure class="hero-art-wrap">
+          <svg class="hero-art" viewBox="0 0 520 440" role="img" aria-labelledby="art-title art-desc">
+            <title id="art-title">Illustration of the Tidelark app</title>
+            <desc id="art-desc">An app window with a low sun over gentle waves and a bird gliding past, next to a focus timer card showing 25 minutes and a short checklist note.</desc>
+            <defs>
+              <linearGradient id="art-sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" class="sky-top"/>
+                <stop offset="1" class="sky-bottom"/>
+              </linearGradient>
+              <clipPath id="art-window">
+                <rect x="40" y="30" width="440" height="360" rx="28"/>
+              </clipPath>
+            </defs>
+            <rect class="art-shadow" x="54" y="48" width="440" height="360" rx="28"/>
+            <g clip-path="url(#art-window)">
+              <rect x="40" y="30" width="440" height="360" fill="url(#art-sky)"/>
+              <circle class="art-sun" cx="330" cy="214" r="60"/>
+              <circle class="art-sun-glow" cx="330" cy="214" r="92"/>
+              <g class="art-tide">
+                <path class="art-wave-3" d="M40 262c80-24 160 20 240-2s140-22 200-4v134H40z"/>
+                <path class="art-wave-2" d="M40 298c90-24 170 22 260-2s130-18 180-4v98H40z"/>
+                <path class="art-wave-1" d="M40 336c100-22 190 18 280-2s120-14 160-6v62H40z"/>
+              </g>
+              <path class="art-bird art-bird-1" d="M168 132c10-10 22-12 32-2 10-10 22-8 32 2-12-4-22-2-32 8-10-10-20-12-32-8z"/>
+              <path class="art-bird art-bird-2" d="M236 98c6-6 13-7 19-1 6-6 13-5 19 1-7-2-13-1-19 5-6-6-12-7-19-5z"/>
+              <rect class="art-bar" x="40" y="30" width="440" height="40"/>
+              <circle class="art-dot" cx="68" cy="50" r="6"/>
+              <circle class="art-dot" cx="88" cy="50" r="6"/>
+              <circle class="art-dot" cx="108" cy="50" r="6"/>
+              <rect class="art-pill" x="196" y="42" width="128" height="16" rx="8"/>
+            </g>
+
+            <g class="art-card art-card-timer">
+              <rect class="art-card-bg" x="6" y="110" width="156" height="164" rx="24"/>
+              <circle class="art-ring-track" cx="84" cy="180" r="44"/>
+              <circle class="art-ring" cx="84" cy="180" r="44" transform="rotate(-90 84 180)"/>
+              <text class="art-timer" x="84" y="187" text-anchor="middle">25:00</text>
+              <text class="art-label" x="84" y="252" text-anchor="middle">Focus</text>
+            </g>
+
+            <g class="art-card art-card-note">
+              <rect class="art-card-bg" x="318" y="296" width="190" height="128" rx="22"/>
+              <circle class="art-check" cx="346" cy="330" r="10"/>
+              <path class="art-check-mark" d="M341 330.5l3.5 3.5 6.5-7"/>
+              <rect class="art-line" x="366" y="324" width="112" height="10" rx="5"/>
+              <circle class="art-check-empty" cx="346" cy="362" r="10"/>
+              <rect class="art-line art-line-soft" x="366" y="356" width="90" height="10" rx="5"/>
+              <rect class="art-line art-line-soft" x="338" y="388" width="140" height="10" rx="5"/>
+            </g>
+          </svg>
+        </figure>
+      </div>
+    </section>
+
+    <section class="logos" aria-labelledby="logos-title">
+      <div class="wrap">
+        <h2 class="logos-title" id="logos-title">Your logo strip goes here</h2>
+        <p class="logos-note">Placeholder marks invented for this demo. They are not real companies or customers.</p>
+        <ul class="logo-list">
+          <li class="logo">
+            <svg class="logo-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l9 16H3z"/></svg>
+            <span>Lorem Labs</span>
+          </li>
+          <li class="logo">
+            <svg class="logo-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg>
+            <span>Ipsum Studio</span>
+          </li>
+          <li class="logo">
+            <svg class="logo-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="5" width="14" height="14" rx="2" transform="rotate(45 12 12)"/></svg>
+            <span>Dolor Works</span>
+          </li>
+          <li class="logo">
+            <svg class="logo-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z"/></svg>
+            <span>Sitamet &amp; Co.</span>
+          </li>
+          <li class="logo">
+            <svg class="logo-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><circle class="logo-hole" cx="12" cy="12" r="3.5"/></svg>
+            <span>Placeholder Inc.</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section features" id="features" aria-labelledby="features-title">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <p class="eyebrow">Features</p>
+          <h2 id="features-title">Less to look at. More done.</h2>
+          <p class="section-lead">Every screen in Tidelark answers one question: what are you doing right now?</p>
+        </header>
+        <ul class="feature-grid">
+          <li class="feature reveal">
+            <span class="feature-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-timer"/></svg></span>
+            <h3>Focus sessions</h3>
+            <p>Pick a length, press start, and the rest of the app dims until the timer ends.</p>
+          </li>
+          <li class="feature reveal">
+            <span class="feature-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-note"/></svg></span>
+            <h3>One quiet page</h3>
+            <p>A single note for the session. No folders to sort, no formatting toolbar to tame.</p>
+          </li>
+          <li class="feature reveal">
+            <span class="feature-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-bell"/></svg></span>
+            <h3>Gentle nudges</h3>
+            <p>Soft reminders you schedule yourself. Nothing pings during a session.</p>
+          </li>
+          <li class="feature reveal">
+            <span class="feature-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-leaf"/></svg></span>
+            <h3>Daily recap</h3>
+            <p>At the end of the day, see what you finished and carry one thing to tomorrow.</p>
+          </li>
+          <li class="feature reveal">
+            <span class="feature-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg></span>
+            <h3>Private by default</h3>
+            <p>Notes stay on your device unless you turn on sync. No ads, no tracking pixels.</p>
+          </li>
+          <li class="feature reveal">
+            <span class="feature-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-sync"/></svg></span>
+            <h3>Calm sync</h3>
+            <p>On paid plans, notes follow you between devices, quietly, in the background.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section how" id="how" aria-labelledby="how-title">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <p class="eyebrow">How it works</p>
+          <h2 id="how-title">Four steps, once a session</h2>
+          <p class="section-lead">The whole routine fits in the time it takes to make tea.</p>
+        </header>
+        <ol class="stepper">
+          <li class="step reveal">
+            <span class="step-marker" aria-hidden="true">1</span>
+            <div class="step-body">
+              <h3>Empty your head</h3>
+              <p>Dump every loose thought into the inbox. Tidelark keeps them out of sight.</p>
+            </div>
+          </li>
+          <li class="step reveal">
+            <span class="step-marker" aria-hidden="true">2</span>
+            <div class="step-body">
+              <h3>Choose one thing</h3>
+              <p>Pull a single task forward. That is the only thing on screen.</p>
+            </div>
+          </li>
+          <li class="step reveal">
+            <span class="step-marker" aria-hidden="true">3</span>
+            <div class="step-body">
+              <h3>Start the tide</h3>
+              <p>Run a focus session. Jot notes on the one quiet page as you go.</p>
+            </div>
+          </li>
+          <li class="step reveal">
+            <span class="step-marker" aria-hidden="true">4</span>
+            <div class="step-body">
+              <h3>Let it settle</h3>
+              <p>Close with a short recap, then take a real break before the next round.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section quotes" aria-labelledby="quotes-title">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <p class="eyebrow">Sample quotes</p>
+          <h2 id="quotes-title">What a calmer week might sound like</h2>
+          <p class="section-lead">Placeholder quotes written for this demo. They are not from real customers or real people.</p>
+        </header>
+        <div class="quote-grid">
+          <figure class="quote reveal">
+            <span class="sample-badge">Sample text</span>
+            <blockquote>
+              <p>&ldquo;I open it, pick one thing, and the afternoon stops feeling like twelve tabs at once.&rdquo;</p>
+            </blockquote>
+            <figcaption>Placeholder persona: a freelance writer</figcaption>
+          </figure>
+          <figure class="quote reveal">
+            <span class="sample-badge">Sample text</span>
+            <blockquote>
+              <p>&ldquo;The recap is the part I did not know I needed. One line for tomorrow, then I close the laptop.&rdquo;</p>
+            </blockquote>
+            <figcaption>Placeholder persona: a product designer</figcaption>
+          </figure>
+          <figure class="quote reveal">
+            <span class="sample-badge">Sample text</span>
+            <blockquote>
+              <p>&ldquo;Quiet hours for the whole team means fewer &lsquo;quick questions&rsquo; at the worst moment.&rdquo;</p>
+            </blockquote>
+            <figcaption>Placeholder persona: a team lead</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section pricing" id="pricing" aria-labelledby="pricing-title">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <p class="eyebrow">Pricing</p>
+          <h2 id="pricing-title">Simple plans, no surprises</h2>
+          <p class="section-lead">Example prices for a fictional product, in US dollars. Switch to yearly billing to see the discount.</p>
+        </header>
+
+        <fieldset class="cycle-switch">
+          <legend class="visually-hidden">Billing period</legend>
+          <label class="cycle-option">
+            <input type="radio" name="cycle" value="monthly" checked>
+            <span>Monthly</span>
+          </label>
+          <label class="cycle-option">
+            <input type="radio" name="cycle" value="yearly">
+            <span>Yearly <span class="save-badge" id="save-badge"></span></span>
+          </label>
+        </fieldset>
+        <p class="visually-hidden" id="pricing-status" role="status"></p>
+
+        <div class="plan-grid">
+          <article class="plan" data-plan="free" aria-labelledby="plan-free-title">
+            <h3 id="plan-free-title">Free</h3>
+            <p class="plan-tagline">For trying the routine on one device.</p>
+            <p class="price"><span class="price-amount" data-amount>&mdash;</span> <span class="price-period" data-period></span></p>
+            <p class="price-note" data-note></p>
+            <ul class="plan-features">
+              <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Focus timer and one quiet page</li>
+              <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Daily recap</li>
+              <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>One device</li>
+            </ul>
+            <a class="button button-ghost plan-cta" href="#signup">Start free</a>
+          </article>
+
+          <article class="plan plan-featured" data-plan="plus" aria-labelledby="plan-plus-title">
+            <p class="plan-flag">Most popular</p>
+            <h3 id="plan-plus-title">Plus</h3>
+            <p class="plan-tagline">For people who think on more than one screen.</p>
+            <p class="price"><span class="price-amount" data-amount>&mdash;</span> <span class="price-period" data-period></span></p>
+            <p class="price-note" data-note></p>
+            <ul class="plan-features">
+              <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Everything in Free</li>
+              <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Calm sync on up to five devices</li>
+              <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Scheduled gentle nudges</li>
+            </ul>
+            <a class="button button-primary plan-cta" href="#signup">Choose Plus</a>
+          </article>
+
+          <article class="plan" data-plan="team" aria-labelledby="plan-team-title">
+            <h3 id="plan-team-title">Team</h3>
+            <p class="plan-tagline">Shared quiet hours for small teams.</p>
+            <p class="price"><span class="price-amount" data-amount>&mdash;</span> <span class="price-period" data-period></span></p>
+            <div class="seats">
+              <label for="seats">Seats</label>
+              <div class="stepper-input">
+                <button type="button" class="icon-button small" id="seats-down">
+                  <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-minus"/></svg>
+                  <span class="visually-hidden">Fewer seats</span>
+                </button>
+                <input id="seats" name="seats" type="text" inputmode="numeric" autocomplete="off" value="3" maxlength="4" aria-describedby="seats-error">
+                <button type="button" class="icon-button small" id="seats-up">
+                  <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>
+                  <span class="visually-hidden">More seats</span>
+                </button>
+              </div>
+              <p class="field-error" id="seats-error" hidden></p>
+            </div>
+            <p class="price-note" data-note></p>
+            <ul class="plan-features">
+              <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Everything in Plus</li>
+              <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Team quiet hours</li>
+              <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>One invoice for everyone</li>
+            </ul>
+            <a class="button button-ghost plan-cta" href="#signup">Choose Team</a>
+          </article>
+        </div>
+        <noscript><p class="section-lead">Prices are calculated with JavaScript, which is turned off.</p></noscript>
+      </div>
+    </section>
+
+    <section class="section faq" id="faq" aria-labelledby="faq-title">
+      <div class="wrap faq-wrap">
+        <header class="section-head reveal">
+          <p class="eyebrow">FAQ</p>
+          <h2 id="faq-title">Questions, answered quietly</h2>
+        </header>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>Is Tidelark a real app?</summary>
+            <div class="faq-body"><p>No. Tidelark is a fictional product invented for this landing page exercise. Nothing here can be downloaded or bought.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>What happens when I join the waitlist?</summary>
+            <div class="faq-body"><p>Nothing leaves your browser. The form checks the address and shows a confirmation, but it does not send or store anything.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>How is the yearly price worked out?</summary>
+            <div class="faq-body"><p>Yearly billing takes a fixed percentage off twelve monthly payments. The page calculates every price from the monthly price, so the numbers always agree.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>Can I switch plans later?</summary>
+            <div class="faq-body"><p>In this imaginary product, yes: you could move between plans at any time, and the change would apply from the next billing period.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>Does the page respect reduced motion?</summary>
+            <div class="faq-body"><p>Yes. If your system asks for reduced motion, sections appear without sliding and the illustration stays still.</p></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section signup" id="signup" aria-labelledby="signup-title">
+      <div class="wrap">
+        <div class="signup-card reveal">
+          <div class="signup-copy">
+            <p class="eyebrow">Waitlist</p>
+            <h2 id="signup-title">Get a quiet note when we launch</h2>
+            <p>One email, no newsletter flood. Well, not even that: this is a demo, so nothing is sent.</p>
+          </div>
+
+          <form class="signup-form" id="signup-form" action="#signup" novalidate>
+            <div class="field">
+              <label for="email">Email address</label>
+              <input id="email" name="email" type="email" autocomplete="email" spellcheck="false" maxlength="320" aria-describedby="email-hint email-error" required>
+              <p class="field-hint" id="email-hint">We will never share it. In this demo we do not even keep it.</p>
+              <p class="field-error" id="email-error" hidden></p>
+            </div>
+            <button type="submit" class="button button-primary button-large">Join the waitlist</button>
+          </form>
+
+          <div class="signup-success" id="signup-success" role="status" hidden>
+            <h3 id="success-title" tabindex="-1">You are on the list (in spirit)</h3>
+            <p>We checked <strong id="success-email"></strong> and it looks valid.</p>
+            <p class="demo-note">This demo sends nothing: no request left your browser and the address was not stored.</p>
+            <button type="button" class="button button-ghost" id="signup-reset">Try another address</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div class="footer-brand">
+        <span class="brand">
+          <svg class="brand-mark" aria-hidden="true" focusable="false"><use href="#mark"/></svg>
+          <span class="brand-name">Tidelark</span>
+        </span>
+        <p>A fictional calm focus and notes app, made up for a web design exercise. Logos, quotes and prices on this page are placeholders.</p>
+      </div>
+      <nav aria-label="Footer">
+        <ul class="footer-links">
+          <li><a href="#features">Features</a></li>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#faq">FAQ</a></li>
+          <li><a href="#top">Back to top</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
