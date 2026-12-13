@@ -391,6 +391,20 @@ const hasInk = (page, id) => page.evaluate((cid) => {
 // Waits until the browser has painted two more animation frames.
 const nextFrames = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
+// Reads a canvas once it has stopped changing: two reads two animation frames apart match.
+// A change of shape is drawn on the next frame and a resize may redraw once more, which a
+// slow machine can delay; a canvas that keeps changing (something rotating) fails here.
+async function settledCanvas(page, id = "scene") {
+  let last = await canvasData(page, id);
+  for (let i = 0; i < 20; i += 1) {
+    await nextFrames(page);
+    const now = await canvasData(page, id);
+    if (now === last) return now;
+    last = now;
+  }
+  throw new Error(`canvas #${id} kept changing`);
+}
+
 async function settledAt(page, dim) {
   await expect(viewer(page)).toHaveAttribute("data-dim", String(dim), { timeout: 10_000 });
   await expect(viewer(page)).toHaveAttribute("data-phase", "idle");
@@ -539,13 +553,14 @@ test.describe("explorer", () => {
 
   test("the picture keeps rotating until paused", async ({ page }) => {
     await page.goto(URL + "#d=3");
-    const a = await canvasData(page);
-    await page.waitForTimeout(400);
-    const b = await canvasData(page);
-    expect(b).not.toBe(a);
-    await page.getByRole("button", { name: "Pause rotation" }).click();
     await nextFrames(page);
-    const c = await canvasData(page);
+    // It keeps changing on its own: two changes in a row, not just the first draw.
+    const a = await canvasData(page);
+    await expect.poll(() => canvasData(page)).not.toBe(a);
+    const b = await canvasData(page);
+    await expect.poll(() => canvasData(page)).not.toBe(b);
+    await page.getByRole("button", { name: "Pause rotation" }).click();
+    const c = await settledCanvas(page);
     await page.waitForTimeout(400);
     expect(await canvasData(page)).toBe(c);
   });
@@ -633,7 +648,7 @@ test.describe("reduced motion", () => {
     await page.keyboard.press("5");
     expect(await viewer(page).getAttribute("data-dim")).toBe("5");
 
-    const a = await canvasData(page);
+    const a = await settledCanvas(page);
     await page.waitForTimeout(600);
     expect(await canvasData(page)).toBe(a);
 
@@ -642,8 +657,7 @@ test.describe("reduced motion", () => {
     await expect.poll(() => canvasData(page)).not.toBe(a);
 
     await page.getByRole("button", { name: "Show the shadow comparison" }).click();
-    await page.waitForTimeout(300); // first draw at the panel's real size
-    const s = await canvasData(page, "shadow-cube");
+    const s = await settledCanvas(page, "shadow-cube"); // first draw at the panel's real size
     await page.waitForTimeout(500);
     expect(await canvasData(page, "shadow-cube")).toBe(s);
     expect(errors).toEqual([]);

@@ -39,6 +39,36 @@ const simMs = async (page) => Number(await page.locator("#sim-date").getAttribut
 const auOf = async (page, id, col = 2) => Number(await page.locator(`#positions-table tr[data-body=${id}] td:nth-child(${col})`).getAttribute("data-au"));
 const camera = async (page) => page.locator("#canvas").getAttribute("data-camera");
 
+// Clicks an element in the page and counts animation frames until a canvas attribute
+// changes. A jump shows on the very next drawn frame; a flight or transition takes over a second
+// of frames. Counting frames instead of milliseconds keeps this true on a slow machine,
+// where a single software-rendered frame can take hundreds of milliseconds.
+const framesUntilChange = (page, selector, attribute) =>
+  page.evaluate(([selector, attribute]) => new Promise((resolve, reject) => {
+    const canvas = document.getElementById("canvas");
+    const before = canvas.getAttribute(attribute);
+    let frames = 0;
+    let done = false;
+    const observer = new MutationObserver(() => {
+      if (done || canvas.getAttribute(attribute) === before) return;
+      done = true;
+      observer.disconnect();
+      resolve({ frames, value: canvas.getAttribute(attribute) });
+    });
+    observer.observe(canvas, { attributes: true, attributeFilter: [attribute] });
+    const tick = () => {
+      if (done) return;
+      frames += 1;
+      if (frames > 600) {
+        done = true;
+        observer.disconnect();
+        reject(new Error(`${attribute} never changed`));
+      } else requestAnimationFrame(tick);
+    };
+    document.querySelector(selector).click();
+    requestAnimationFrame(tick);
+  }), [selector, attribute]);
+
 test.describe("page", () => {
   test.use({ locale: "en-GB" });
 
@@ -325,8 +355,13 @@ test.describe("page", () => {
     const windowMs = Number(await page.locator("#mission-window").getAttribute("data-ms"));
     expect(new Date(windowMs).toISOString() > "2028-11-01").toBe(true);
     expect(new Date(windowMs).toISOString() < "2029-02-28").toBe(true);
-    await page.locator("#launch").click();
-    await expect(page.locator("#sim-date")).toHaveAttribute("data-ms", String(Math.round(windowMs)));
+    // Launch and read the clock in the same task: the launch also starts time at a week per
+    // second, so a later read would include however long a busy machine took to sample it.
+    const launchedAt = await page.evaluate(() => {
+      document.getElementById("launch").click();
+      return document.getElementById("sim-date").dataset.ms;
+    });
+    expect(launchedAt).toBe(String(Math.round(windowMs)));
     await expect(page.locator("#probe-status")).toHaveAttribute("data-phase", "flying");
     await expect(page.locator("#overlay .label[data-id=probe]")).toBeVisible();
     await expect(page.locator("#play")).toHaveAttribute("aria-pressed", "true");
@@ -430,10 +465,13 @@ test.describe("reduced motion", () => {
     const start = await simMs(page);
     await page.waitForTimeout(500);
     expect(await simMs(page)).toBe(start);
-    await page.locator("#body-list button[data-body=saturn]").click();
-    await expect.poll(() => camera(page), { timeout: 400 }).toMatch(/^saturn\|/);
-    await page.locator('input[name="scale"][value="true"]').check();
-    await expect(page.locator("#canvas")).toHaveAttribute("data-t", "1.00", { timeout: 400 });
+    const jump = await framesUntilChange(page, "#body-list button[data-body=saturn]", "data-camera");
+    expect(jump.value).toMatch(/^saturn\|/);
+    expect(jump.frames).toBeLessThanOrEqual(1);
+    const scale = await framesUntilChange(page, 'input[name="scale"][value="true"]', "data-t");
+    expect(scale.value).toBe("1.00");
+    expect(scale.frames).toBeLessThanOrEqual(1);
+    await expect(page.locator('input[name="scale"][value="true"]')).toBeChecked();
     expect(problems).toEqual([]);
   });
 });

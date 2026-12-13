@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="How a 3D printer builds things layer by layer, and what changes when you combine it with AI: generative design, print-failure detection, closed-loop control, text-to-model, self-driving labs, plus the risks.">
+  <title>3D printing meets AI</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+  <header class="topbar">
+    <a class="back" href="../../">&larr; <span data-i18n="back">Dashboard</span></a>
+    <div class="lang" role="group" data-i18n-label="langGroup" aria-label="Language">
+      <button type="button" data-lang="sv" lang="sv" aria-pressed="false">Svenska</button>
+      <button type="button" data-lang="en" lang="en" aria-pressed="true">English</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="page-title">
+      <p class="kicker" data-i18n="kicker">Interactive explainer</p>
+      <h1 id="page-title" data-i18n="title">3D printing meets AI</h1>
+      <div class="lead prose" data-text="lead"></div>
+      <p class="notice" data-i18n="toyNotice">Every simulation on this page is a simplified toy model.</p>
+      <noscript><p class="notice">This page needs JavaScript. / Sidan kräver JavaScript.</p></noscript>
+    </section>
+
+    <nav class="toc" aria-labelledby="toc-title">
+      <h2 id="toc-title" data-i18n="tocTitle">Contents</h2>
+      <ol>
+        <li><a href="#printer" data-i18n="navPrinter">How a 3D printer builds</a></li>
+        <li><a href="#build" data-i18n="navBuild">What can you build?</a></li>
+        <li><a href="#tech" data-i18n="navTech">Technologies at a glance</a></li>
+        <li><a href="#ai" data-i18n="navAi">Where AI fits in</a></li>
+        <li><a href="#combos" data-i18n="navCombos">What if you combine …?</a></li>
+        <li><a href="#prompts" data-i18n="navPrompts">Advanced AI prompts</a></li>
+        <li><a href="#risks" data-i18n="navRisks">Risks and responsibility</a></li>
+        <li><a href="#glossary" data-i18n="navGlossary">Glossary</a></li>
+        <li><a href="#sources" data-i18n="navSources">Sources and method</a></li>
+      </ol>
+    </nav>
+
+    <!-- 1. Simulator ---------------------------------------------------------------------- -->
+    <section class="section" id="printer" aria-labelledby="printer-title">
+      <h2 id="printer-title"><span data-i18n="printerTitle">How a 3D printer builds</span> <a class="anchor" href="#printer" data-i18n-label="linkToSection" aria-label="Link to this section">#</a></h2>
+      <div class="prose" data-text="printerIntro"></div>
+      <div class="panel sim">
+        <fieldset class="controls sim-controls">
+          <legend class="visually-hidden" data-i18n="printerTitle">Settings</legend>
+          <div class="field">
+            <label for="print-object" data-i18n="objectLabel">Object</label>
+            <select id="print-object"></select>
+          </div>
+          <div class="field">
+            <label for="print-layer"><span data-i18n="layerHeightLabel">Layer height</span> <output id="print-layer-out" for="print-layer"></output></label>
+            <input type="range" id="print-layer" min="0.08" max="0.32" step="0.04" value="0.2">
+          </div>
+          <div class="field">
+            <label for="print-infill"><span data-i18n="infillLabel">Infill</span> <output id="print-infill-out" for="print-infill"></output></label>
+            <input type="range" id="print-infill" min="0" max="100" step="5" value="20">
+          </div>
+          <div class="field">
+            <label for="print-pattern" data-i18n="patternLabel">Infill pattern</label>
+            <select id="print-pattern"></select>
+          </div>
+          <div class="field">
+            <label for="print-temp"><span data-i18n="temperatureLabel">Nozzle temperature</span> <output id="print-temp-out" for="print-temp"></output></label>
+            <input type="range" id="print-temp" min="180" max="250" step="5" value="210">
+          </div>
+          <div class="field">
+            <label for="print-speed"><span data-i18n="speedLabel">Print speed</span> <output id="print-speed-out" for="print-speed"></output></label>
+            <input type="range" id="print-speed" min="10" max="150" step="5" value="50">
+          </div>
+        </fieldset>
+        <div class="sim-views">
+          <figure class="canvas-box">
+            <canvas id="print-iso" role="img" aria-label="3D view"></canvas>
+          </figure>
+          <figure class="canvas-box">
+            <canvas id="print-layerview" role="img" aria-label="Layer view"></canvas>
+          </figure>
+        </div>
+        <div class="toolbar">
+          <button type="button" id="print-play" class="primary" data-i18n="play">Play</button>
+          <button type="button" id="print-prev" data-i18n="prevLayer">Previous layer</button>
+          <button type="button" id="print-next" data-i18n="nextLayer">Next layer</button>
+          <button type="button" id="print-restart" data-i18n="restart">Restart</button>
+          <div class="field inline-field">
+            <label for="print-rate" data-i18n="playbackLabel">Playback speed</label>
+            <select id="print-rate"></select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="print-scrub" data-i18n="scrubLabel">Print progress</label>
+          <input type="range" id="print-scrub" min="0" max="1000" step="1" value="0">
+        </div>
+        <p class="hint" id="print-reduced" data-i18n="reducedNote" hidden></p>
+        <dl class="readings" id="print-readings">
+          <div><dt data-i18n="readLayer">Layer</dt><dd id="read-layer"></dd></div>
+          <div><dt data-i18n="readElapsed">Simulated time</dt><dd id="read-elapsed"></dd></div>
+          <div><dt data-i18n="readTime">Estimated print time</dt><dd id="read-time"></dd></div>
+          <div><dt data-i18n="readFilament">Filament</dt><dd id="read-filament"></dd></div>
+          <div><dt data-i18n="readMass">Mass</dt><dd id="read-mass"></dd></div>
+          <div><dt data-i18n="readFlow">Plastic to melt</dt><dd id="read-flow"></dd></div>
+        </dl>
+        <p class="gcode-line"><span class="gcode-label" data-i18n="gcodeLabel">Simplified G-code</span> <output id="print-gcode" class="code"></output></p>
+        <ul class="warnings" id="print-warnings" aria-live="polite"></ul>
+        <div class="legend-box">
+          <p class="legend-title" data-i18n="legendTitle">Colours in the layer view</p>
+          <ul class="legend" id="print-legend"></ul>
+        </div>
+        <details class="assumptions">
+          <summary><span data-i18n="assumptionsTitle">Formulas and assumptions</span> <span class="badge" data-i18n="toyBadge">Simplified toy model</span></summary>
+          <ul data-list="assumptions"></ul>
+        </details>
+      </div>
+    </section>
+
+    <!-- 2. What you can build ----------------------------------------------------------- -->
+    <section class="section" id="build" aria-labelledby="build-title">
+      <h2 id="build-title"><span data-i18n="buildTitle">What can you build?</span> <a class="anchor" href="#build" data-i18n-label="linkToSection" aria-label="Link to this section">#</a></h2>
+      <div class="prose" data-text="buildIntro"></div>
+      <div class="filters">
+        <fieldset class="chips" id="build-scale">
+          <legend data-i18n="scaleLabel">Scale</legend>
+        </fieldset>
+        <fieldset class="chips" id="build-maturity">
+          <legend data-i18n="maturityLabel">Maturity</legend>
+        </fieldset>
+      </div>
+      <p class="status-line" id="build-count" role="status"></p>
+      <ul class="cards build-cards" id="build-cards"></ul>
+      <div class="panel goal">
+        <h3 data-i18n="goalTitle">Match my goal</h3>
+        <div class="field">
+          <label for="goal-select" data-i18n="goalLabel">What do you want to do?</label>
+          <select id="goal-select"></select>
+        </div>
+        <div id="goal-result" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- 3. Technologies ---------------------------------------------------------------- -->
+    <section class="section" id="tech" aria-labelledby="tech-title">
+      <h2 id="tech-title"><span data-i18n="techTitle">Technologies at a glance</span> <a class="anchor" href="#tech" data-i18n-label="linkToSection" aria-label="Link to this section">#</a></h2>
+      <div class="prose" data-text="techIntro"></div>
+      <ul class="cards tech-cards" id="tech-cards"></ul>
+      <h3 data-i18n="techOthersTitle">The other categories in the standard</h3>
+      <ul class="plain-list" id="tech-others"></ul>
+    </section>
+
+    <!-- 4. AI ---------------------------------------------------------------------------- -->
+    <section class="section" id="ai" aria-labelledby="ai-title">
+      <h2 id="ai-title"><span data-i18n="aiTitle">Where AI fits in</span> <a class="anchor" href="#ai" data-i18n-label="linkToSection" aria-label="Link to this section">#</a></h2>
+      <div class="prose" data-text="aiIntro"></div>
+
+      <article class="demo" id="ai-topology" aria-labelledby="topo-title">
+        <h3 id="topo-title"><span data-i18n="topoTitle">Generative design</span> <span class="badge" data-i18n="toyBadge">Simplified toy model</span></h3>
+        <div class="prose" data-text="topoIntro"></div>
+        <div class="demo-grid">
+          <div>
+            <figure class="canvas-box">
+              <canvas id="topo-canvas" tabindex="0" role="img" aria-label="Topology grid"></canvas>
+            </figure>
+            <p class="hint" data-i18n="topoHelp"></p>
+          </div>
+          <div class="controls">
+            <fieldset class="chips" id="topo-tools">
+              <legend data-i18n="toolLabel">Tool</legend>
+            </fieldset>
+            <div class="field">
+              <label for="topo-preset" data-i18n="presetLabel">Load case</label>
+              <select id="topo-preset"></select>
+            </div>
+            <div class="field">
+              <label for="topo-volume"><span data-i18n="volumeLabel">Amount of material</span> <output id="topo-volume-out" for="topo-volume"></output></label>
+              <input type="range" id="topo-volume" min="0.3" max="0.8" step="0.05" value="0.4">
+            </div>
+            <div class="toolbar">
+              <button type="button" id="topo-run" class="primary" data-i18n="run">Optimise</button>
+              <button type="button" id="topo-step" data-i18n="stepOnce">One step</button>
+              <button type="button" id="topo-reset" data-i18n="resetDesign">Start over</button>
+              <button type="button" id="topo-clear" data-i18n="clearMarks">Clear supports and loads</button>
+            </div>
+            <p class="status-line" id="topo-status" role="status"></p>
+            <dl class="readings compact">
+              <div><dt data-i18n="topoIter">Iteration</dt><dd id="topo-iter">0</dd></div>
+              <div><dt data-i18n="topoMass">Material</dt><dd id="topo-mass"></dd></div>
+              <div><dt data-i18n="topoStiffness">Stiffness</dt><dd id="topo-stiff">–</dd></div>
+            </dl>
+            <p class="note" id="topo-even"></p>
+            <p class="note" id="topo-printable" data-i18n="topoPrintable" hidden></p>
+          </div>
+        </div>
+        <h4 data-i18n="topoResults">Your results</h4>
+        <div class="demo-grid narrow-chart">
+          <figure class="canvas-box">
+            <canvas id="topo-chart" role="img" aria-label="Results chart"></canvas>
+          </figure>
+          <div>
+            <ol class="results-list" id="topo-results" hidden></ol>
+            <p class="muted" id="topo-noresults"></p>
+          </div>
+        </div>
+        <h4 data-i18n="realWorldTitle">How real systems do it</h4>
+        <div class="prose" data-text="topoReal"></div>
+      </article>
+
+      <article class="demo" id="ai-detect" aria-labelledby="cam-title">
+        <h3 id="cam-title"><span data-i18n="camTitle">Detecting failed prints</span> <span class="badge" data-i18n="toyBadge">Simplified toy model</span></h3>
+        <div class="prose" data-text="camIntro"></div>
+        <div class="demo-grid">
+          <div>
+            <figure class="canvas-box camera">
+              <canvas id="cam-canvas" role="img" aria-label="Camera"></canvas>
+            </figure>
+            <p class="status-line" id="cam-status" role="status"></p>
+          </div>
+          <div class="controls">
+            <div class="toolbar">
+              <button type="button" id="cam-play" class="primary" data-i18n="camPlay">Start</button>
+              <button type="button" id="cam-step" data-i18n="camStep">One frame</button>
+              <button type="button" id="cam-restart" data-i18n="camRestart">New print</button>
+              <button type="button" id="cam-resume" data-i18n="camResume" hidden>Continue anyway</button>
+            </div>
+            <div class="field">
+              <label for="cam-failure" data-i18n="failureLabel">Failure to inject</label>
+              <select id="cam-failure"></select>
+            </div>
+            <button type="button" id="cam-inject" data-i18n="inject">Inject the failure now</button>
+            <p class="hint" id="cam-injected" aria-live="polite"></p>
+            <div class="field">
+              <label for="cam-noise"><span data-i18n="noiseLabel">Camera noise</span> <output id="cam-noise-out" for="cam-noise"></output></label>
+              <input type="range" id="cam-noise" min="0" max="0.08" step="0.01" value="0.02">
+            </div>
+            <div class="field">
+              <label for="cam-threshold"><span data-i18n="thresholdLabel">Alarm threshold</span> <output id="cam-threshold-out" for="cam-threshold"></output></label>
+              <input type="range" id="cam-threshold" min="0.5" max="0.95" step="0.05" value="0.8">
+            </div>
+            <h4 data-i18n="confidenceTitle">Detector confidence</h4>
+            <ul class="meters" id="cam-meters"></ul>
+          </div>
+        </div>
+        <details class="assumptions">
+          <summary data-i18n="camRules">The rules the detector uses</summary>
+          <ul data-list="camRules"></ul>
+        </details>
+        <h4 data-i18n="realWorldTitle">How real systems do it</h4>
+        <div class="prose" data-text="camReal"></div>
+      </article>
+
+      <article class="demo" id="ai-control" aria-labelledby="ctl-title">
+        <h3 id="ctl-title"><span data-i18n="ctlTitle">Closed-loop control</span> <span class="badge" data-i18n="toyBadge">Simplified toy model</span></h3>
+        <div class="prose" data-text="ctlIntro"></div>
+        <div class="demo-grid">
+          <figure class="canvas-box">
+            <canvas id="ctl-chart" role="img" aria-label="Control chart"></canvas>
+            <figcaption class="chart-legend" id="ctl-legend"></figcaption>
+          </figure>
+          <div class="controls">
+            <div class="field">
+              <label for="ctl-mode" data-i18n="modeLabel">What should be controlled?</label>
+              <select id="ctl-mode"></select>
+            </div>
+            <div class="field">
+              <label for="ctl-kp"><span data-i18n="kpLabel">Kp</span> <output id="ctl-kp-out" for="ctl-kp"></output></label>
+              <input type="range" id="ctl-kp">
+            </div>
+            <div class="field">
+              <label for="ctl-ki"><span data-i18n="kiLabel">Ki</span> <output id="ctl-ki-out" for="ctl-ki"></output></label>
+              <input type="range" id="ctl-ki">
+            </div>
+            <fieldset class="checks" id="ctl-dist">
+              <legend data-i18n="disturbanceTitle">Disturbances</legend>
+            </fieldset>
+            <label class="check"><input type="checkbox" id="ctl-noise" checked> <span data-i18n="sensorNoise">Sensor noise</span></label>
+            <button type="button" id="ctl-reset" data-i18n="resetGains">Default values</button>
+            <dl class="readings compact" id="ctl-stats"></dl>
+          </div>
+        </div>
+        <h4 data-i18n="realWorldTitle">How real systems do it</h4>
+        <div class="prose" data-text="ctlReal"></div>
+      </article>
+
+      <article class="demo" id="ai-optimise" aria-labelledby="opt-title">
+        <h3 id="opt-title"><span data-i18n="optTitle">Optimising slicer settings</span> <span class="badge" data-i18n="toyBadge">Simplified toy model</span></h3>
+        <div class="prose" data-text="optIntro"></div>
+        <div class="demo-grid">
+          <div class="controls">
+            <h4 data-i18n="yourSettings">Your settings</h4>
+            <div class="field">
+              <label for="opt-layerHeight"><span data-i18n="optLayer">Layer height</span> <output id="opt-layerHeight-out" for="opt-layerHeight"></output></label>
+              <input type="range" id="opt-layerHeight">
+            </div>
+            <div class="field">
+              <label for="opt-speed"><span data-i18n="optSpeed">Speed</span> <output id="opt-speed-out" for="opt-speed"></output></label>
+              <input type="range" id="opt-speed">
+            </div>
+            <div class="field">
+              <label for="opt-temperature"><span data-i18n="optTemp">Temperature</span> <output id="opt-temperature-out" for="opt-temperature"></output></label>
+              <input type="range" id="opt-temperature">
+            </div>
+            <div class="field">
+              <label for="opt-infill"><span data-i18n="optInfill">Infill</span> <output id="opt-infill-out" for="opt-infill"></output></label>
+              <input type="range" id="opt-infill">
+            </div>
+            <p class="status-line" id="opt-yours"></p>
+            <h4 data-i18n="constraintsTitle">Requirements</h4>
+            <div class="field">
+              <label for="opt-quality"><span data-i18n="minQuality">Minimum quality</span> <output id="opt-quality-out" for="opt-quality"></output></label>
+              <input type="range" id="opt-quality">
+            </div>
+            <div class="field">
+              <label for="opt-strength"><span data-i18n="minStrength">Minimum strength</span> <output id="opt-strength-out" for="opt-strength"></output></label>
+              <input type="range" id="opt-strength">
+            </div>
+            <div class="field">
+              <label for="opt-method" data-i18n="methodLabel">Search method</label>
+              <select id="opt-method"></select>
+            </div>
+            <div class="toolbar">
+              <button type="button" id="opt-search" class="primary" data-i18n="search">Search</button>
+              <button type="button" id="opt-apply" data-i18n="applyBest" disabled>Use the best one</button>
+            </div>
+          </div>
+          <div>
+            <figure class="canvas-box">
+              <canvas id="opt-chart" role="img" aria-label="Search chart"></canvas>
+              <figcaption class="chart-legend" id="opt-legend"></figcaption>
+            </figure>
+            <p class="status-line" id="opt-status" role="status"></p>
+          </div>
+        </div>
+        <h4 data-i18n="realWorldTitle">How real systems do it</h4>
+        <div class="prose" data-text="optReal"></div>
+      </article>
+
+      <article class="demo" id="ai-text3d" aria-labelledby="t3d-title">
+        <h3 id="t3d-title"><span data-i18n="t3dTitle">Text to 3D model</span> <span class="badge" data-i18n="toyBadge">Simplified toy model</span></h3>
+        <div class="prose" data-text="t3dIntro"></div>
+        <form class="t3d-form" id="t3d-form">
+          <label for="t3d-input" data-i18n="t3dLabel">Describe a shape</label>
+          <div class="input-row">
+            <input type="text" id="t3d-input" maxlength="200" autocomplete="off" spellcheck="false">
+            <button type="submit" class="primary" data-i18n="t3dGenerate">Make shape</button>
+          </div>
+        </form>
+        <div class="examples"><span data-i18n="t3dExamples">Try</span> <span id="t3d-examples" class="example-list"></span></div>
+        <div class="demo-grid">
+          <figure class="canvas-box">
+            <canvas id="t3d-canvas" role="img" aria-label="Shape preview"></canvas>
+          </figure>
+          <div>
+            <dl class="readings compact" id="t3d-readings"></dl>
+            <ul class="notes" id="t3d-notes" aria-live="polite"></ul>
+            <h4 data-i18n="t3dChecks">Can it be printed?</h4>
+            <ul class="checklist" id="t3d-checks"></ul>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo" id="ai-lab" aria-labelledby="lab-title">
+        <h3 id="lab-title"><span data-i18n="labTitle">Self-driving labs</span> <span class="badge" data-i18n="toyBadge">Simplified toy model</span></h3>
+        <div class="prose" data-text="labIntro"></div>
+        <div class="demo-grid">
+          <div>
+            <ol class="loop" id="lab-loop" data-i18n-label="labLoopLabel" aria-label="The lab loop"></ol>
+            <p class="status-line" id="lab-status" role="status"></p>
+          </div>
+          <div class="controls">
+            <fieldset class="chips" id="lab-strategy">
+              <legend data-i18n="strategyLabel">Who chooses the experiments?</legend>
+            </fieldset>
+            <div class="toolbar">
+              <button type="button" id="lab-step" class="primary" data-i18n="labStep">Next step</button>
+              <button type="button" id="lab-run" data-i18n="labRun">Run 5 experiments</button>
+              <button type="button" id="lab-reset" data-i18n="labReset">Start over</button>
+              <button type="button" id="lab-new" data-i18n="labNew">New hidden material</button>
+            </div>
+            <label class="check"><input type="checkbox" id="lab-reveal"> <span data-i18n="revealLabel">Show the hidden curve</span></label>
+            <dl class="readings compact" id="lab-readings"></dl>
+          </div>
+        </div>
+        <figure class="canvas-box">
+          <canvas id="lab-chart" role="img" aria-label="Lab chart"></canvas>
+        </figure>
+        <div class="toolbar">
+          <button type="button" id="lab-race" data-i18n="labRace">Race: AI against chance</button>
+        </div>
+        <p class="status-line" id="lab-race-result" aria-live="polite"></p>
+      </article>
+    </section>
+
+    <!-- 5. Combinations ----------------------------------------------------------------- -->
+    <section class="section" id="combos" aria-labelledby="combos-title">
+      <h2 id="combos-title"><span data-i18n="combosTitle">What happens if you combine …?</span> <a class="anchor" href="#combos" data-i18n-label="linkToSection" aria-label="Link to this section">#</a></h2>
+      <div class="prose" data-text="combosIntro"></div>
+      <fieldset class="chips combo-picks" id="combo-items">
+        <legend data-i18n="combosPick">Pick two or three</legend>
+      </fieldset>
+      <p class="hint" id="combo-hint" aria-live="polite"></p>
+      <div class="panel combo-result" id="combo-result" aria-live="polite"></div>
+    </section>
+
+    <!-- 6. Prompts ----------------------------------------------------------------------- -->
+    <section class="section" id="prompts" aria-labelledby="prompts-title">
+      <h2 id="prompts-title"><span data-i18n="promptsTitle">Advanced AI prompts</span> <a class="anchor" href="#prompts" data-i18n-label="linkToSection" aria-label="Link to this section">#</a></h2>
+      <div class="prose" data-text="promptsIntro"></div>
+      <p class="status-line" id="prompt-summary"></p>
+      <p class="notice" id="prompt-storage-note" role="status" hidden></p>
+      <div class="prompt-layout">
+        <div class="prompt-main">
+          <div class="filters prompt-filters">
+            <div class="field">
+              <label for="prompt-search" data-i18n="promptsSearch">Search the prompts</label>
+              <input type="search" id="prompt-search" maxlength="100" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="field">
+              <label for="prompt-category" data-i18n="promptsCategory">Category</label>
+              <select id="prompt-category"></select>
+            </div>
+            <label class="check"><input type="checkbox" id="prompt-favonly"> <span data-i18n="promptsFavOnly">Favourites only</span></label>
+          </div>
+          <p class="status-line" id="prompt-count" role="status"></p>
+          <div id="prompt-list"></div>
+        </div>
+        <aside class="panel bench" id="prompt-bench" aria-labelledby="bench-title" tabindex="-1">
+          <h3 id="bench-title" data-i18n="benchTitle">Workbench</h3>
+          <p class="bench-label" data-i18n="benchPrompt">Chosen prompt</p>
+          <p class="bench-prompt" id="bench-prompt"></p>
+          <div class="field" id="bench-fill-field">
+            <label for="bench-fill" data-i18n="benchFill">Fill in the ending</label>
+            <input type="text" id="bench-fill" maxlength="300" autocomplete="off">
+          </div>
+          <p class="hint" id="bench-fill-done" data-i18n="benchFillDone" hidden></p>
+          <details class="bench-context" id="bench-context">
+            <summary data-i18n="benchContext">Add 3D-printing context</summary>
+            <div class="field">
+              <label for="bench-printer" data-i18n="benchPrinter">Printer type</label>
+              <select id="bench-printer"></select>
+            </div>
+            <div class="field">
+              <label for="bench-material" data-i18n="benchMaterial">Material</label>
+              <select id="bench-material"></select>
+            </div>
+            <fieldset class="volume">
+              <legend data-i18n="benchVolume">Build volume (mm)</legend>
+              <div class="volume-row">
+                <div class="field"><label for="bench-x" data-i18n="benchVolumeX">Width X</label><input type="text" inputmode="numeric" id="bench-x" maxlength="4" autocomplete="off"></div>
+                <div class="field"><label for="bench-y" data-i18n="benchVolumeY">Depth Y</label><input type="text" inputmode="numeric" id="bench-y" maxlength="4" autocomplete="off"></div>
+                <div class="field"><label for="bench-z" data-i18n="benchVolumeZ">Height Z</label><input type="text" inputmode="numeric" id="bench-z" maxlength="4" autocomplete="off"></div>
+              </div>
+              <p class="error" id="bench-volume-error" data-i18n="benchVolumeError" hidden></p>
+            </fieldset>
+            <div class="field">
+              <label for="bench-constraints" data-i18n="benchConstraints">Requirements and constraints</label>
+              <textarea id="bench-constraints" rows="2" maxlength="300"></textarea>
+            </div>
+          </details>
+          <div class="field">
+            <label for="bench-result" data-i18n="benchResult">Finished prompt</label>
+            <textarea id="bench-result" rows="5" readonly></textarea>
+          </div>
+          <button type="button" id="bench-copy" class="primary" data-i18n="copy" disabled>Copy</button>
+          <p class="status-line" id="bench-status" role="status"></p>
+        </aside>
+      </div>
+      <h3 id="combine-title" data-i18n="combineTitle">Combine</h3>
+      <div class="prose" data-text="combineIntro"></div>
+      <p class="sv-heading" id="combine-heading" lang="sv"></p>
+      <ul class="cards combine-cards" id="prompt-combos"></ul>
+    </section>
+
+    <!-- 7. Risks ------------------------------------------------------------------------- -->
+    <section class="section" id="risks" aria-labelledby="risks-title">
+      <h2 id="risks-title"><span data-i18n="risksTitle">Risks and responsibility</span> <a class="anchor" href="#risks" data-i18n-label="linkToSection" aria-label="Link to this section">#</a></h2>
+      <div class="prose" data-text="risksIntro"></div>
+      <ul class="cards risk-cards" id="risk-cards"></ul>
+    </section>
+
+    <!-- 8. Glossary ---------------------------------------------------------------------- -->
+    <section class="section" id="glossary" aria-labelledby="glossary-title">
+      <h2 id="glossary-title"><span data-i18n="glossaryTitle">Glossary</span> <a class="anchor" href="#glossary" data-i18n-label="linkToSection" aria-label="Link to this section">#</a></h2>
+      <div class="field glossary-filter">
+        <label for="glossary-filter" data-i18n="glossaryFilter">Filter the glossary</label>
+        <input type="search" id="glossary-filter" maxlength="60" autocomplete="off">
+      </div>
+      <dl class="glossary" id="glossary-list"></dl>
+      <p class="hint" id="glossary-none" data-i18n="glossaryNone" hidden></p>
+    </section>
+
+    <!-- 9. Sources ----------------------------------------------------------------------- -->
+    <section class="section" id="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title"><span data-i18n="sourcesTitle">Sources and method</span> <a class="anchor" href="#sources" data-i18n-label="linkToSection" aria-label="Link to this section">#</a></h2>
+      <div class="prose" data-text="method"></div>
+      <div id="source-groups"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p data-i18n="footerNote"></p>
+    <p><a href="#top" class="to-top" data-i18n="backToTop">Back to the top ↑</a></p>
+  </footer>
+</body>
+</html>

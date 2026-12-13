@@ -2,6 +2,21 @@
   "version": 1,
   "sites": [
     {
+      "slug": "ai-3d-printing",
+      "path": "sites/ai-3d-printing/",
+      "title": "3D printing meets AI",
+      "description": "How a 3D printer builds things layer by layer, and what changes when you combine it with AI: generative design, print-failure detection, closed-loop control, text-to-model, self-driving labs, plus the risks.",
+      "status": "done",
+      "tags": [
+        "3d-printing",
+        "ai",
+        "simulation",
+        "explainer",
+        "bilingual"
+      ],
+      "created": "2026-12-13"
+    },
+    {
       "slug": "backrooms",
       "path": "sites/backrooms/",
       "title": "Backrooms labyrinth",
