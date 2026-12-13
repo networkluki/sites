@@ -381,6 +381,13 @@ function watchErrors(page) {
 
 const viewer = (page) => page.locator("#viewer");
 const canvasData = (page, id = "scene") => page.evaluate((cid) => document.getElementById(cid).toDataURL(), id);
+// True once a canvas has at least one painted (non-transparent) pixel.
+const hasInk = (page, id) => page.evaluate((cid) => {
+  const c = document.getElementById(cid);
+  const data = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+  for (let i = 3; i < data.length; i += 4) if (data[i]) return true;
+  return false;
+}, id);
 // Waits until the browser has painted two more animation frames.
 const nextFrames = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
@@ -553,14 +560,9 @@ test.describe("explorer", () => {
     await expect(page.locator("#shadow")).toBeVisible();
     await expect(page.getByRole("img", { name: /cube under a lamp/i })).toBeVisible();
     await expect(page.getByRole("img", { name: /3D shadow of a tesseract/i })).toBeVisible();
-    const blank = await page.evaluate(() => {
-      const c = document.createElement("canvas");
-      const s = document.getElementById("shadow-cube");
-      c.width = s.width;
-      c.height = s.height;
-      return c.toDataURL();
-    });
-    expect(await canvasData(page, "shadow-cube")).not.toBe(blank);
+    // The shadows are drawn on the next animation frame, which a busy machine can delay.
+    await expect.poll(() => hasInk(page, "shadow-cube")).toBe(true);
+    await expect.poll(() => hasInk(page, "shadow-tesseract")).toBe(true);
     const slider = page.getByLabel(/Turn towards the lamp/);
     await slider.fill("45");
     await expect(page.locator("#shadow-angle-out")).toHaveText("45°");
@@ -568,8 +570,7 @@ test.describe("explorer", () => {
     await nextFrames(page);
     const at45 = await canvasData(page, "shadow-tesseract");
     await slider.fill("0");
-    await nextFrames(page);
-    expect(await canvasData(page, "shadow-tesseract")).not.toBe(at45);
+    await expect.poll(() => canvasData(page, "shadow-tesseract")).not.toBe(at45);
     await page.getByRole("button", { name: "Hide the shadow comparison" }).click();
     await expect(page.locator("#shadow")).toBeHidden();
   });
