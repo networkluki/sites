@@ -7,6 +7,11 @@ import { canvas, downloadZip, mockCdn, openEditor, pageText, runFrame, URL as ED
 
 const SITE = new URL("../", import.meta.url);
 
+// Directive name -> source list of a CSP string.
+const directives = (csp) => Object.fromEntries(csp.split(";").map((d) => d.trim().split(/\s+/)).filter((d) => d[0]).map(([name, ...values]) => [name, values]));
+// The editor allows 'unsafe-inline' only for style="..." attributes (see index.html).
+const unsafeInlineDirectives = (csp) => Object.entries(directives(csp)).filter(([, values]) => values.includes("'unsafe-inline'")).map(([name]) => name);
+
 const ATTACK = `
 const r = {};
 try { r.parentDoc = String(parent.document.title); } catch (e) { r.parentDoc = "denied:" + e.name; }
@@ -31,7 +36,7 @@ test.describe("isolation and robustness", () => {
     await context.addCookies([{ name: "editor_cookie", value: "secret", url: page.url() }]);
     // The editor's own CSP allows no inline scripts and no eval.
     const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute("content");
-    expect(csp).not.toContain("unsafe-inline");
+    expect(unsafeInlineDirectives(csp)).toEqual(["style-src-attr"]);
     expect(csp).not.toContain("unsafe-eval");
     await page.locator("#mode-code").click();
     await page.locator("#left-tab-files").click();
@@ -157,6 +162,32 @@ test.describe("isolation and robustness", () => {
     await expect(page.locator("#save-status")).toHaveText("Storage full");
     await expect(page.locator("#notice")).toContainText("the browser's storage is full");
     await expect(page.locator("#notice").getByRole("button", { name: "Export zip" })).toBeVisible();
+  });
+
+  test("inline style attributes in project HTML cause no CSP errors, while the editor CSP stays strict", async ({ page }) => {
+    const errors = watchErrors(page);
+    await openEditor(page, { template: "shop" }); // its pages use style="max-width: ..."
+    await page.locator('[data-block="contact"]').click(); // a block with style="max-width: 640px"
+    await expect(canvas(page).locator("#contact")).toBeVisible();
+    expect(errors).toEqual([]);
+    // Only style attributes are allowed: <style> elements and inline scripts stay blocked.
+    const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute("content");
+    expect(unsafeInlineDirectives(csp)).toEqual(["style-src-attr"]);
+    expect(directives(csp)["script-src"]).toBeUndefined(); // scripts fall back to default-src 'self'
+    const blocked = await page.evaluate(async () => {
+      const style = document.createElement("style");
+      style.textContent = "html { --se-csp-probe: 1; }";
+      document.head.append(style);
+      const script = document.createElement("script");
+      script.textContent = "window.__seCspProbe = 1;";
+      document.head.append(script);
+      await new Promise((r) => setTimeout(r, 50));
+      const result = { style: getComputedStyle(document.documentElement).getPropertyValue("--se-csp-probe").trim(), script: window.__seCspProbe };
+      style.remove();
+      script.remove();
+      return result;
+    });
+    expect(blocked).toEqual({ style: "", script: undefined });
   });
 
   test("a normal editing session logs no console errors", async ({ page }) => {
