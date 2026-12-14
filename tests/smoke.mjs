@@ -172,15 +172,25 @@ async function checkLayout(page, label, checkTargets, problems) {
   for (const problem of found) problems.push(`${label}: ${problem}`);
 }
 
+// Records problems until the returned stop() is called. Call it once the checks are done:
+// closing the context aborts requests still in flight (the dashboard's live previews keep
+// loading nested frames), and an abort the test itself causes is not a problem of the page.
 function watch(page, prefix, problems) {
+  let stopped = false;
+  const add = (problem) => {
+    if (!stopped) problems.push(`${prefix}${problem}`);
+  };
   page.on("console", (msg) => {
-    if (msg.type() === "error") problems.push(`${prefix}console error: ${msg.text()}`);
+    if (msg.type() === "error") add(`console error: ${msg.text()}`);
   });
-  page.on("pageerror", (error) => problems.push(`${prefix}uncaught exception: ${error.message}`));
-  page.on("requestfailed", (req) => problems.push(`${prefix}request failed: ${req.url()} (${req.failure()?.errorText ?? "unknown"})`));
+  page.on("pageerror", (error) => add(`uncaught exception: ${error.message}`));
+  page.on("requestfailed", (req) => add(`request failed: ${req.url()} (${req.failure()?.errorText ?? "unknown"})`));
   page.on("response", (res) => {
-    if (res.status() >= 400) problems.push(`${prefix}HTTP ${res.status()}: ${res.url()}`);
+    if (res.status() >= 400) add(`HTTP ${res.status()}: ${res.url()}`);
   });
+  return () => {
+    stopped = true;
+  };
 }
 
 async function visit(browser, origin, target) {
@@ -188,9 +198,10 @@ async function visit(browser, origin, target) {
 
   // Desktop: load errors, the dashboard's card count and the wide layout.
   const desktop = await browser.newContext({ viewport: DESKTOP });
+  let stopDesktop = () => {};
   try {
     const page = await desktop.newPage();
-    watch(page, "", problems);
+    stopDesktop = watch(page, "", problems);
     const response = await page.goto(origin + target.url, { waitUntil: "networkidle", timeout: NAV_TIMEOUT_MS });
     if (!response) problems.push("no response for the page");
     if (target.expectCards !== undefined) {
@@ -201,14 +212,16 @@ async function visit(browser, origin, target) {
   } catch (error) {
     problems.push(`navigation: ${error.message.split("\n")[0]}`);
   } finally {
+    stopDesktop();
     await desktop.close();
   }
 
   // Touch phone, upright and then turned sideways.
   const phone = await browser.newContext({ viewport: PHONE, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
+  let stopPhone = () => {};
   try {
     const page = await phone.newPage();
-    watch(page, "phone: ", problems);
+    stopPhone = watch(page, "phone: ", problems);
     await page.goto(origin + target.url, { waitUntil: "networkidle", timeout: NAV_TIMEOUT_MS });
     await checkLayout(page, `${PHONE.width}x${PHONE.height} touch`, true, problems);
     await page.setViewportSize(PHONE_LANDSCAPE);
@@ -216,6 +229,7 @@ async function visit(browser, origin, target) {
   } catch (error) {
     problems.push(`phone: ${error.message.split("\n")[0]}`);
   } finally {
+    stopPhone();
     await phone.close();
   }
   return problems;

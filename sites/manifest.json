@@ -282,6 +282,21 @@
       "created": "2026-12-13"
     },
     {
+      "slug": "site-editor",
+      "path": "sites/site-editor/",
+      "title": "Site editor",
+      "description": "Design websites with Bootstrap by drag and drop or in code: templates, pages, components, design variables, meta tags, a sandboxed live preview and a zip export per site.",
+      "status": "done",
+      "tags": [
+        "editor",
+        "bootstrap",
+        "drag-and-drop",
+        "ide",
+        "builder"
+      ],
+      "created": "2026-12-14"
+    },
+    {
       "slug": "snippet-writer",
       "path": "sites/snippet-writer/",
       "title": "Write a document by snippets",

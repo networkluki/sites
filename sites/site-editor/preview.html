@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!--
+    Loaded only inside <iframe sandbox="allow-scripts"> (no allow-same-origin), so this
+    document has an opaque origin: it cannot read the editor's DOM, storage or cookies.
+    User code runs here. 'unsafe-inline' and 'unsafe-eval' apply only inside this sandbox
+    (inline page scripts, Alpine.js-style frameworks and the console's evaluate box).
+  -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: https:; style-src 'self' 'unsafe-inline' blob: https:; img-src 'self' data: blob: https:; font-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src https:; connect-src https:; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Preview</title>
+  <link rel="icon" href="data:,">
+  <script src="js/preview-agent.js"></script>
+</head>
+<body></body>
+</html>
