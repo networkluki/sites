@@ -1,0 +1,88 @@
+{
+  "about": "SRI hashes for the dependency catalog, computed as sha384 over the exact file inside each package's npm tarball. The tarball itself was checked against the registry's dist.integrity (sha512). Files with a localCopy are kept in this site (vendor/) and re-hashed by tests/unit-core.spec.mjs; the others are too large to keep here and are documented by tarball URL, tarball integrity and path.",
+  "computed": "2026-12-14",
+  "entries": [
+    {
+      "id": "bootstrap-css",
+      "package": "bootstrap",
+      "version": "5.3.9",
+      "tarball": "https://registry.npmjs.org/bootstrap/-/bootstrap-5.3.9.tgz",
+      "tarballIntegrity": "sha512-20cU0rcfw8WdxtVbmfU+xT2EjvVTw9Ror/h1Qvd7DXCujRg8OO9mdBCsmTHdJFf3BuadmBNJtgIuUXsBqSkk/w==",
+      "file": "package/dist/css/bootstrap.min.css",
+      "bytes": 232360,
+      "sri": "sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX",
+      "cdn": "https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css",
+      "localCopy": "vendor/bootstrap/bootstrap.min.css"
+    },
+    {
+      "id": "bootstrap-js",
+      "package": "bootstrap",
+      "version": "5.3.9",
+      "tarball": "https://registry.npmjs.org/bootstrap/-/bootstrap-5.3.9.tgz",
+      "tarballIntegrity": "sha512-20cU0rcfw8WdxtVbmfU+xT2EjvVTw9Ror/h1Qvd7DXCujRg8OO9mdBCsmTHdJFf3BuadmBNJtgIuUXsBqSkk/w==",
+      "file": "package/dist/js/bootstrap.bundle.min.js",
+      "bytes": 80669,
+      "sri": "sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu",
+      "cdn": "https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js",
+      "localCopy": "vendor/bootstrap/bootstrap.bundle.min.js"
+    },
+    {
+      "id": "bootstrap-icons",
+      "package": "bootstrap-icons",
+      "version": "1.13.2",
+      "tarball": "https://registry.npmjs.org/bootstrap-icons/-/bootstrap-icons-1.13.2.tgz",
+      "tarballIntegrity": "sha512-fAU1Ly3dH7hwRg+CB8EZ0Vl0fF80zgXHeUVJyfUOKzoURr+TbwISbCW5tKUoQLERaWYG2emTCybcPbD96hdD1A==",
+      "file": "package/font/bootstrap-icons.min.css",
+      "bytes": 87008,
+      "sri": "sha384-nWN3KqaaVcbEsCjLSV+2jMjh62Iny/+mN3srM8TZeM8N6aj7eDl5wwYggjAJ4/sJ",
+      "cdn": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css"
+    },
+    {
+      "id": "alpinejs",
+      "package": "alpinejs",
+      "version": "3.17.6",
+      "tarball": "https://registry.npmjs.org/alpinejs/-/alpinejs-3.17.6.tgz",
+      "tarballIntegrity": "sha512-cUjW/G/rjIUy9o/XKnwHFOeQ3+k00p4gs+coaKMxA68Zhs3ZNpMsjTANA0ibsY3hP+9ZnvGVumQzsO1SUQeTRA==",
+      "file": "package/dist/cdn.min.js",
+      "bytes": 55969,
+      "sri": "sha384-xIMl+lkjsDN8G/RIDBscY4bn6EwDgUiYfxXAt02gtaARqjJCvekwd9j1fMnY6n5x",
+      "cdn": "https://cdn.jsdelivr.net/npm/alpinejs@3.17.6/dist/cdn.min.js",
+      "localCopy": "vendor/alpinejs/cdn.min.js"
+    },
+    {
+      "id": "chartjs",
+      "package": "chart.js",
+      "version": "4.6.3",
+      "tarball": "https://registry.npmjs.org/chart.js/-/chart.js-4.6.3.tgz",
+      "tarballIntegrity": "sha512-KbF9XJ3USE/eqhh5yNJh5fNIu/yDtVabYaNk2SueG86wpmN4XPAp+EAiOsTMQWdvnhUEDfvqd3RJuM37cWEKXg==",
+      "file": "package/dist/chart.umd.min.js",
+      "bytes": 222343,
+      "sri": "sha384-15+MaZPOQzB6LgzespevqKOM2SRE6r5627BhWsFOtm0OQQS0adbw35Gsmt3mxPVE",
+      "cdn": "https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"
+    },
+    {
+      "id": "aos-css",
+      "package": "aos",
+      "version": "2.3.4",
+      "tarball": "https://registry.npmjs.org/aos/-/aos-2.3.4.tgz",
+      "tarballIntegrity": "sha512-zh/ahtR2yME4I51z8IttIt4lC1Nw0ktsFtmeDzID1m9naJnWXhCoARaCgNOGXb5CLy3zm+wqmRAEgMYB5E2HUw==",
+      "file": "package/dist/aos.css",
+      "bytes": 26053,
+      "sri": "sha384-/rJKQnzOkEo+daG0jMjU1IwwY9unxt1NBw3Ef2fmOJ3PW/TfAg2KXVoWwMZQZtw9",
+      "cdn": "https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css",
+      "localCopy": "vendor/aos/aos.css"
+    },
+    {
+      "id": "aos-js",
+      "package": "aos",
+      "version": "2.3.4",
+      "tarball": "https://registry.npmjs.org/aos/-/aos-2.3.4.tgz",
+      "tarballIntegrity": "sha512-zh/ahtR2yME4I51z8IttIt4lC1Nw0ktsFtmeDzID1m9naJnWXhCoARaCgNOGXb5CLy3zm+wqmRAEgMYB5E2HUw==",
+      "file": "package/dist/aos.js",
+      "bytes": 14690,
+      "sri": "sha384-n1AULnKdMJlK1oQCLNDL9qZsDgXtH6jRYFCpBtWFc+a9Yve0KSoMn575rk755NJZ",
+      "cdn": "https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js",
+      "localCopy": "vendor/aos/aos.js"
+    }
+  ]
+}

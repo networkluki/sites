@@ -1,0 +1,13 @@
+{
+  "title": "Site editor",
+  "description": "Design websites with Bootstrap by drag and drop or in code: templates, pages, components, design variables, meta tags, a sandboxed live preview and a zip export per site.",
+  "status": "done",
+  "tags": [
+    "editor",
+    "bootstrap",
+    "drag-and-drop",
+    "ide",
+    "builder"
+  ],
+  "created": "2026-12-14"
+}
