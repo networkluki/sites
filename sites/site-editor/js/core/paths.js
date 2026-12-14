@@ -54,13 +54,32 @@ export function joinPath(dir, name) {
 
 /** Resolve a relative URL path (e.g. "../img/a.png") from the folder of fromPath. Returns null if it escapes. */
 export function resolveRelative(fromPath, ref) {
-  const parts = dirname(fromPath) ? dirname(fromPath).split("/") : [];
+  // "/x" is relative to the project root, not to the page's folder.
+  const parts = String(ref).startsWith("/") || !dirname(fromPath) ? [] : dirname(fromPath).split("/");
   for (const seg of String(ref).split("/")) {
     if (seg === "" || seg === ".") continue;
     if (seg === "..") { if (!parts.length) return null; parts.pop(); continue; }
     parts.push(seg);
   }
   return parts.join("/");
+}
+
+/**
+ * Encode a project path for a preview token (se-file:/se-missing:). Every character that could
+ * end the token in HTML or CSS (spaces, quotes, brackets) is percent-encoded; "/" is kept so
+ * tokens stay readable. The sandboxed agent decodes with decodeURIComponent.
+ */
+export function encodePathToken(path) {
+  return String(path).split("/").map((seg) => encodeURIComponent(seg).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)).join("/");
+}
+
+/** The inverse of encodePathToken, or null for a malformed token. */
+export function decodePathToken(token) {
+  try {
+    return decodeURIComponent(String(token));
+  } catch {
+    return null;
+  }
 }
 
 /** Relative prefix from a page to the project root, e.g. "blog/post.html" -> "../". */

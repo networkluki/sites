@@ -115,7 +115,10 @@
   }
 
   function replaceTokens(text, files, stack) {
-    return String(text).replace(/se-(file|missing):([^"'\s)<>]+)/g, function (all, kind, path) {
+    return String(text).replace(/se-(file|missing):([^"'\s)<>]+)/g, function (all, kind, token) {
+      // Paths are percent-encoded in tokens (encodePathToken in core/paths.js).
+      var path;
+      try { path = decodeURIComponent(token); } catch (e) { path = token; }
       if (kind === "file") return urlFor(path, files, stack);
       if (!missingReported[path]) {
         missingReported[path] = true;

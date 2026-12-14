@@ -8,7 +8,7 @@ import { parseDocument } from "./dom.js";
 import { applyMeta, emojiFaviconSVG, readMeta, withDefaults } from "./meta.js";
 import { ANIMATE_JS, BREAKPOINT_NAMES, COLOR_MODE_JS, animationCSS, responsiveCSS, themeCSS } from "./css-gen.js";
 import { CATALOG, bundledFiles, depElements, resolveDeps } from "./deps.js";
-import { isPagePath, mimeFor, resolveRelative, rootPrefix } from "./paths.js";
+import { decodePathToken, encodePathToken, isPagePath, mimeFor, resolveRelative, rootPrefix } from "./paths.js";
 import { listPages } from "./project.js";
 import { VIDEO_JS } from "./blocks.js";
 
@@ -234,9 +234,9 @@ export function previewRef(ref, fromPath, project, gen) {
   let target;
   try { target = resolveRelative(fromPath, decodeURIComponent(clean)); } catch { target = null; }
   if (target === null) return "se-missing:outside";
-  if (project.files[target] || (gen && gen[target] !== undefined)) return `se-file:${target}`;
+  if (project.files[target] || (gen && gen[target] !== undefined)) return `se-file:${encodePathToken(target)}`;
   if (VENDORED_FILES.includes(target)) return target; // served from the editor's own vendor folder
-  return `se-missing:${target}`;
+  return `se-missing:${encodePathToken(target)}`;
 }
 
 export function rewriteCssUrls(css, fromPath, project, gen) {
@@ -260,7 +260,8 @@ function rewriteRefs(doc, path, project, gen) {
       if (tag === "a" || tag === "area") {
         // Page links stay as they are; the agent turns clicks into page switches.
         const target = previewRef(v, path, project, gen);
-        if (target && target.startsWith("se-file:") && isPagePath(target.slice(8))) e.setAttribute("data-se-page", target.slice(8));
+        const linked = target && target.startsWith("se-file:") ? decodePathToken(target.slice(8)) : null;
+        if (linked && isPagePath(linked)) e.setAttribute("data-se-page", linked);
         continue;
       }
       if (a === "data-se-src") continue;

@@ -88,6 +88,23 @@ test.describe("code mode", () => {
     await expect(page.locator(".console-list li")).toHaveCount(0);
   });
 
+  test("an edit is kept when you switch files right away and type in the other one", async ({ page }) => {
+    await openEditor(page, { template: "blank" });
+    await openCode(page);
+    await page.locator("#left-tab-files").click();
+    await page.locator('[data-file="css/style.css"] .name').click();
+    await typeInEditor(page, ".kept-a { color: red; }");
+    // The text is on screen, but CodeMirror applies it to its document up to 80 ms later and
+    // the write-back to the project waits 250 ms: switch and type in the other file now.
+    await expect(page.locator(".CodeMirror-line").first()).toHaveText(".kept-a { color: red; }");
+    await page.locator('[data-file="js/main.js"] .name').click();
+    await typeInEditor(page, "const keptB = 1;");
+    await expect.poll(() => pageText(page, "js/main.js")).toBe("const keptB = 1;");
+    await expect.poll(() => pageText(page, "css/style.css")).toBe(".kept-a { color: red; }");
+    await page.locator('[data-file="css/style.css"] .name').click();
+    await expect(page.locator(".CodeMirror-line").first()).toHaveText(".kept-a { color: red; }");
+  });
+
   test("format a file and the whole project", async ({ page }) => {
     await openEditor(page, { template: "blank" });
     await openCode(page);
@@ -186,6 +203,28 @@ test.describe("code mode", () => {
     html = zip.text["index.html"];
     expect(html).not.toContain("chart.js");
     expect(html).toContain(CATALOG[0].integrity);
+  });
+
+  test("root-relative links and file names with spaces and brackets work in the preview", async ({ page }) => {
+    await mockCdn(page);
+    await page.goto(EDITOR);
+    await page.waitForSelector("html[data-ready]");
+    await page.getByRole("button", { name: "Import a website" }).click();
+    const png = Buffer.from("89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c6360000002000001e221bc330000000049454e44ae426082", "hex");
+    const zip = await pythonZip([
+      ["site/index.html", '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Home</title></head><body><h1>Home</h1><img src="img/my dot (1).png" alt="Dot"></body></html>'],
+      ["site/blog/post.html", '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Post</title><link rel="stylesheet" href="/css/site.css"></head><body><h1>Post</h1><img src="../img/my%20dot%20(1).png" alt="Dot"></body></html>'],
+      ["site/css/site.css", "h1 { color: rgb(4, 5, 6); }"],
+      ["site/img/my dot (1).png", png],
+    ]);
+    await page.locator("#import-zip").setInputFiles({ name: "site.zip", mimeType: "application/zip", buffer: zip });
+    await expect(page.locator("#dialog")).not.toBeVisible();
+    await expect(canvas(page).locator("h1")).toHaveText("Home");
+    await expect.poll(() => canvas(page).locator("img").evaluate((img) => img.naturalWidth)).toBe(1);
+    await page.locator("#page-select").selectOption("blog/post.html");
+    await expect(canvas(page).locator("h1")).toHaveText("Post");
+    await expect(canvas(page).locator("h1")).toHaveCSS("color", "rgb(4, 5, 6)");
+    await expect.poll(() => canvas(page).locator("img").evaluate((img) => img.naturalWidth)).toBe(1);
   });
 
   test("import a small zip; unsafe zips are refused", async ({ page }) => {

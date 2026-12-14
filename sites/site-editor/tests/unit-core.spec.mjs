@@ -110,6 +110,10 @@ test.describe("paths", () => {
     for (const bad of ["../x", "/x", "x\\y", "x/../y", ".hidden", "a/.env", "x?.html", "x<y>.html", "a/b/", "con\u0000.txt"]) expect(sanitizePath(bad).ok, bad).toBe(false);
     expect(resolveRelative("blog/post.html", "../css/a.css")).toBe("css/a.css");
     expect(resolveRelative("index.html", "../../x")).toBeNull();
+    // A leading "/" means the project root, wherever the page is.
+    expect(resolveRelative("blog/post.html", "/css/style.css")).toBe("css/style.css");
+    expect(resolveRelative("index.html", "/assets/a.png")).toBe("assets/a.png");
+    expect(resolveRelative("blog/post.html", "/../x")).toBeNull();
     expect(rootPrefix("blog/2026/post.html")).toBe("../../");
   });
 });
@@ -698,6 +702,14 @@ test.describe("build", () => {
     expect(rewriteCssUrls("a{background:url(../assets/a.png)} b{background:url(https://x.example/y.png)}", "css/style.css", p, gen)).toBe('a{background:url("se-file:assets/a.png")} b{background:url(https://x.example/y.png)}');
     expect(previewRef("../../../etc/passwd", "index.html", p, gen)).toBe("se-missing:outside");
     expect(previewRef("nope.png", "index.html", p, gen)).toBe("se-missing:nope.png");
+    // Root-relative references from a nested page resolve from the project root.
+    expect(previewRef("/css/style.css", "blog/post.html", p, gen)).toBe("se-file:css/style.css");
+    // Tokens keep every allowed path character: spaces and brackets are percent-encoded
+    // (each segment, so "/" stays readable) and the sandboxed agent decodes them again.
+    p.files["assets/my image (1).png"] = { data: new Uint8Array([1]), mime: "image/png" };
+    expect(previewRef("../assets/my%20image%20(1).png", "blog/post.html", p, gen)).toBe("se-file:assets/my%20image%20%281%29.png");
+    expect(previewRef("assets/no such (2).png", "index.html", p, gen)).toBe("se-missing:assets/no%20such%20%282%29.png");
+    delete p.files["assets/my image (1).png"];
     p.settings.inject.preview = false;
     expect(buildPage(p, "index.html", { target: "run", generated: gen, injectEnabled: false }).html).not.toContain("x-custom");
   });

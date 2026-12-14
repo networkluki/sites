@@ -25,7 +25,10 @@ export class CodeView {
     this.cm = null;
     this.CodeMirror = null;
     this.previewOn = prefs.get("codePreview", true) !== false;
-    this.writeBack = debounce((path) => this.flush(path), 250);
+    // Paths whose editor document has edits not yet written to the project. The debounced
+    // write-back saves all of them, so typing in another file never drops a pending save.
+    this.dirty = new Set();
+    this.writeBack = debounce(() => this.flushDirty(), 250);
     this.build();
     this.bindApp();
   }
@@ -107,7 +110,8 @@ export class CodeView {
       cm.on("changes", (c, changes) => {
         if (this.applyingExternal || !this.currentPath || this.isReadonly(this.currentPath)) return;
         if (changes.every((ch) => ch.origin === "setValue")) return;
-        this.writeBack(this.currentPath);
+        this.dirty.add(this.currentPath);
+        this.writeBack();
       });
       cm.on("inputRead", (c, change) => {
         const ch = change.text.join("");
@@ -142,6 +146,10 @@ export class CodeView {
 
   async openFile(path, { line = null, column = null, show = true } = {}) {
     if (!this.app.project) return;
+    // Save pending edits (including text CodeMirror has not read yet) before switching.
+    this.syncInput();
+    this.writeBack.cancel();
+    this.flushDirty();
     const text = this.textFor(path);
     if (text === null || text === undefined) { this.showAsset(path); return; }
     if (!this.open.includes(path)) this.open.push(path);
@@ -162,6 +170,8 @@ export class CodeView {
 
   showDoc(path) {
     if (!this.cm) return;
+    // Never replace unsaved edits with the project's older text: save them first.
+    if (this.dirty.has(path)) this.flush(path);
     let doc = this.docs.get(path);
     const text = this.textFor(path) ?? "";
     if (!doc) {
@@ -222,8 +232,12 @@ export class CodeView {
 
   renamed(from, to) {
     if (!this.open.includes(from)) return;
+    // Unsaved edits made under the old name move with the file instead of being dropped.
+    const pending = this.dirty.has(from) ? this.docs.get(from)?.getValue() : undefined;
+    this.dirty.delete(from);
     this.open = this.open.map((p) => (p === from ? to : p));
     this.docs.delete(from);
+    if (pending !== undefined && this.app.project?.files[to] && !this.isReadonly(to)) this.app.setFileText(to, pending);
     if (this.currentPath === from) { this.currentPath = to; this.showDoc(to); }
     this.renderTabs();
   }
@@ -235,12 +249,37 @@ export class CodeView {
     this.renderTabs();
   }
 
+  /**
+   * CodeMirror's contenteditable input style applies typed text to the document up to 80 ms
+   * later, and IME text only when composition ends. Read it now, before the document is
+   * saved or swapped, or a quick switch or export would drop the last keystrokes.
+   * (display.input is CodeMirror 5 internals; the input style only exists in this version.)
+   */
+  syncInput() {
+    const input = this.cm?.display?.input;
+    if (!input) return;
+    try {
+      if (typeof input.forceCompositionEnd === "function") input.forceCompositionEnd();
+      if (input.readDOMTimeout != null && typeof input.updateFromDOM === "function") input.updateFromDOM();
+      else if (typeof input.poll === "function") input.poll(); // the textarea input style
+    } catch {
+      // Never let the input layer block a save.
+    }
+  }
+
   flush(path = this.currentPath) {
-    if (!path || this.isReadonly(path)) return;
+    if (!path) return;
+    if (path === this.currentPath) this.syncInput();
+    this.dirty.delete(path);
+    if (this.isReadonly(path)) return;
     const doc = this.docs.get(path);
     if (!doc || !this.app.project?.files[path]) return;
     const text = doc.getValue();
     if (text !== this.app.pageText(path)) this.app.setFileText(path, text);
+  }
+
+  flushDirty() {
+    for (const path of [...this.dirty]) this.flush(path);
   }
 
   /** Project files changed elsewhere (visual edits, undo, replace all): update open documents. */
