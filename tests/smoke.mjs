@@ -24,6 +24,7 @@ import { chromium } from "playwright";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const NAV_TIMEOUT_MS = 15_000;
+const QUIET_MS = 500; // the same quiet period as Playwright's "networkidle"
 const DESKTOP = { width: 1280, height: 800 };
 const PHONE = { width: 320, height: 640 };
 const PHONE_LANDSCAPE = { width: 844, height: 390 };
@@ -193,6 +194,39 @@ function watch(page, prefix, problems) {
   };
 }
 
+// Loads a page and waits until no request from any of its frames has been in flight for
+// QUIET_MS, all within NAV_TIMEOUT_MS. Playwright's own waitUntil "networkidle" is not used:
+// on the dashboard, when several WebGL previews start at once, it was seen to stay pending
+// for frames with nothing in flight (no open request in Playwright's request events or in
+// Chromium's network events), in Chrome 153 and 158 alike. Counting requests here keeps
+// the same rule - everything finished, then a quiet network - without that stall.
+async function gotoAndSettle(page, url) {
+  const deadline = Date.now() + NAV_TIMEOUT_MS;
+  const inflight = new Set();
+  let lastActivity = Date.now();
+  page.on("request", (req) => {
+    inflight.add(req);
+    lastActivity = Date.now();
+  });
+  const done = (req) => {
+    inflight.delete(req);
+    lastActivity = Date.now();
+  };
+  page.on("requestfinished", done);
+  page.on("requestfailed", done);
+
+  const response = await page.goto(url, { waitUntil: "load", timeout: NAV_TIMEOUT_MS });
+  while (inflight.size > 0 || Date.now() - lastActivity < QUIET_MS) {
+    if (Date.now() > deadline) {
+      const open = [...inflight].slice(0, 3).map((req) => req.url());
+      const what = open.length ? `still loading ${open.join(", ")}` : "requests kept starting";
+      throw new Error(`network not quiet after ${NAV_TIMEOUT_MS} ms: ${what}`);
+    }
+    await page.waitForTimeout(100);
+  }
+  return response;
+}
+
 async function visit(browser, origin, target) {
   const problems = [];
 
@@ -202,7 +236,7 @@ async function visit(browser, origin, target) {
   try {
     const page = await desktop.newPage();
     stopDesktop = watch(page, "", problems);
-    const response = await page.goto(origin + target.url, { waitUntil: "networkidle", timeout: NAV_TIMEOUT_MS });
+    const response = await gotoAndSettle(page, origin + target.url);
     if (!response) problems.push("no response for the page");
     if (target.expectCards !== undefined) {
       const cards = await page.locator("[data-site-card]").count();
@@ -222,7 +256,7 @@ async function visit(browser, origin, target) {
   try {
     const page = await phone.newPage();
     stopPhone = watch(page, "phone: ", problems);
-    await page.goto(origin + target.url, { waitUntil: "networkidle", timeout: NAV_TIMEOUT_MS });
+    await gotoAndSettle(page, origin + target.url);
     await checkLayout(page, `${PHONE.width}x${PHONE.height} touch`, true, problems);
     await page.setViewportSize(PHONE_LANDSCAPE);
     await checkLayout(page, `${PHONE_LANDSCAPE.width}x${PHONE_LANDSCAPE.height} touch`, true, problems);
