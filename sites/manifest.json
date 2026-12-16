@@ -402,6 +402,22 @@
       "created": "2026-12-12"
     },
     {
+      "slug": "swedish-forests",
+      "path": "sites/swedish-forests/",
+      "title": "Sweden's forests",
+      "description": "Sweden's forests in numbers, maps and stories – tree species, forest regions, owners, carbon, threats, history and recent forest news – in Swedish and English.",
+      "status": "done",
+      "tags": [
+        "forest",
+        "sweden",
+        "nature",
+        "data",
+        "news",
+        "bilingual"
+      ],
+      "created": "2026-12-16"
+    },
+    {
       "slug": "text-crypto",
       "path": "sites/text-crypto/",
       "title": "Encrypt & decrypt text",
