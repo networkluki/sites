@@ -783,3 +783,14 @@ test("fixtures stay valid against the validators", () => {
   expect(validateRates(ratesResponse("EUR"), "EUR", "2026-12-17").ok).toBe(true);
   expect(validateQuote(clone(quoteResponse("MSFT"))).ok).toBe(true);
 });
+
+test("every own script and style URL carries the current version token", async () => {
+  // A deploy must give the page new URLs for changed code, or a browser may run new HTML with
+  // cached old scripts (that broke the page once). See tests/version.mjs.
+  const { computeToken, references } = await import("./version.mjs");
+  const token = computeToken();
+  const refs = references();
+  expect(refs.filter((r) => r.file === "index.html").map((r) => r.target).sort()).toEqual(["app.js", "style.css"]);
+  const stale = refs.filter((r) => r.token !== token).map((r) => `${r.file}: ${r.target}?v=${r.token ?? "(none)"}`);
+  expect(stale, `run: node sites/world-dashboard/tests/version.mjs --write  (expected ?v=${token})`).toEqual([]);
+});

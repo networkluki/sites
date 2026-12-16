@@ -1,7 +1,7 @@
 // All visible text in English and Swedish. Every key exists in both languages with the
 // same type (checked by the unit tests). Numbers and dates are formatted by format.js.
-import { EN } from "./text-en.js";
-import { SV } from "./text-sv.js";
+import { EN } from "./text-en.js?v=4876d2fb0e";
+import { SV } from "./text-sv.js?v=4876d2fb0e";
 
 export const LANGS = Object.freeze(["sv", "en"]);
 export const DEFAULT_LANG = "en";

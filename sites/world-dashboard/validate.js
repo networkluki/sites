@@ -4,9 +4,9 @@
 // are cleaned and length-capped, numbers must be finite and inside plausible ranges, links
 // must be https.
 
-import { cleanText, isPlainObject, normalizeCity } from "./storage.js";
-import { isValidTimeZone } from "./time.js";
-import { isWmoCode } from "./wmo.js";
+import { cleanText, isPlainObject, normalizeCity } from "./storage.js?v=4876d2fb0e";
+import { isValidTimeZone } from "./time.js?v=4876d2fb0e";
+import { isWmoCode } from "./wmo.js?v=4876d2fb0e";
 
 const DATE_RE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 const LOCAL_MINUTE_RE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])T([01]\d|2[0-3]):[0-5]\d$/;

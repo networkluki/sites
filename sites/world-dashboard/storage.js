@@ -3,7 +3,7 @@
 // back is untrusted: it is validated against allowlists, patterns and bounds, and anything
 // unusable is dropped (the caller backs up the original before it is overwritten).
 
-import { isValidTimeZone } from "./time.js";
+import { isValidTimeZone } from "./time.js?v=4876d2fb0e";
 
 export const NS = "sites.world-dashboard";
 export const KEYS = Object.freeze({
