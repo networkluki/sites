@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="Turn source code into generative art, and draw spider-web patterns – deterministic, exportable as PNG and SVG, in Swedish and English.">
+  <meta name="color-scheme" content="light dark">
+  <title>Code to art</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=f291e9a2d1">
+  <script type="module" src="app.js?v=f291e9a2d1"></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+  <header class="site-header">
+    <a class="back" href="../../">&larr; <span data-i18n="back">Dashboard</span></a>
+    <div class="lang" role="group" aria-label="Language" data-i18n-label="langGroup">
+      <button type="button" data-lang="sv" lang="sv" aria-pressed="false">Svenska</button>
+      <button type="button" data-lang="en" lang="en" aria-pressed="true">English</button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <header class="intro">
+      <p class="kicker" data-i18n="kicker">Generative art workshop</p>
+      <h1 data-i18n="title">Code to art</h1>
+      <p class="lead" data-i18n="lead">Paste some code and watch it turn into a picture, or spin a spider web and pluck its threads.</p>
+      <noscript><p class="notice">This page needs JavaScript to draw. / Sidan behöver JavaScript för att rita.</p></noscript>
+    </header>
+
+    <div class="tabs" role="tablist" aria-label="Workshops" data-i18n-label="tabsLabel">
+      <button type="button" role="tab" id="tab-code" aria-controls="panel-code" aria-selected="true" data-view="code">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>
+        <span data-i18n="tabCode">Code to art</span>
+      </button>
+      <button type="button" role="tab" id="tab-web" aria-controls="panel-web" aria-selected="false" tabindex="-1" data-view="web">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1"/><path d="M12 6.5 15.9 8.1 17.5 12 15.9 15.9 12 17.5 8.1 15.9 6.5 12 8.1 8.1Z"/></svg>
+        <span data-i18n="tabWeb">Spider webs</span>
+      </button>
+    </div>
+
+    <div class="notice" id="link-notice" role="status" hidden>
+      <p id="link-notice-text"></p>
+      <button type="button" class="btn small" id="link-notice-action" hidden></button>
+    </div>
+
+    <!-- Code to art ------------------------------------------------------------------------- -->
+    <section class="panel" id="panel-code" role="tabpanel" aria-labelledby="tab-code">
+      <div class="stage-col">
+        <figure class="stage">
+          <div class="canvas-wrap" id="art-wrap">
+            <canvas id="art-canvas" role="img" aria-label="Artwork" aria-describedby="art-desc" width="300" height="300"></canvas>
+          </div>
+          <figcaption class="desc" id="art-desc"></figcaption>
+        </figure>
+        <div class="actions">
+          <button type="button" class="btn primary" id="art-png">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"/></svg>
+            <span data-i18n="exportPng">Download PNG</span>
+          </button>
+          <button type="button" class="btn" id="art-svg">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"/></svg>
+            <span data-i18n="exportSvg">Download SVG</span>
+          </button>
+          <button type="button" class="btn" id="art-link">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
+            <span data-i18n="copyLink">Copy link</span>
+          </button>
+        </div>
+        <p class="status" id="art-status" role="status"></p>
+        <div class="share" id="art-share" hidden>
+          <label for="art-share-url" data-i18n="shareLabel">Share link</label>
+          <input id="art-share-url" type="text" readonly spellcheck="false">
+        </div>
+        <section class="legend-box" aria-labelledby="legend-title">
+          <h2 class="sub" id="legend-title" data-i18n="legendTitle">Token kinds</h2>
+          <ul class="legend" id="legend"></ul>
+        </section>
+      </div>
+
+      <div class="controls">
+        <div class="field">
+          <div class="field-head">
+            <label for="code" data-i18n="codeLabel">Your code</label>
+            <span class="count" id="code-count"></span>
+          </div>
+          <textarea id="code" rows="12" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off" aria-describedby="code-help code-limit"></textarea>
+          <p class="hint" id="code-help" data-i18n="codeHelp"></p>
+          <p class="warn" id="code-limit" role="status" hidden></p>
+        </div>
+        <div class="row">
+          <div class="field grow">
+            <label for="syntax" data-i18n="syntaxLabel">Language</label>
+            <select id="syntax"></select>
+            <p class="hint" id="detected" aria-live="polite"></p>
+          </div>
+          <button type="button" class="btn" id="clear-code" data-i18n="clear">Clear</button>
+        </div>
+        <fieldset class="group">
+          <legend data-i18n="samplesLegend">Samples</legend>
+          <div class="chips" id="sample-list"></div>
+          <div class="inline-status" id="sample-status" role="status">
+            <span id="sample-status-text"></span>
+            <button type="button" class="btn small" id="undo" hidden data-i18n="undo">Undo</button>
+          </div>
+        </fieldset>
+        <fieldset class="group">
+          <legend data-i18n="styleLegend">Style</legend>
+          <div class="chips" id="style-list"></div>
+          <p class="hint" id="style-hint"></p>
+        </fieldset>
+        <fieldset class="group">
+          <legend data-i18n="paletteLegend">Palette</legend>
+          <div class="chips swatches" id="palette-list"></div>
+        </fieldset>
+        <fieldset class="group">
+          <legend data-i18n="sizeLegend">Size</legend>
+          <div class="chips" id="size-list"></div>
+        </fieldset>
+        <div class="row seed-row">
+          <p class="seed"><span data-i18n="variationLabel">Variation</span> <output id="variation-out">0</output></p>
+          <button type="button" class="btn" id="variation-btn" data-i18n="randomVariation">Randomise variation</button>
+        </div>
+        <div class="fingerprint">
+          <p class="seed"><span data-i18n="fingerprint">Fingerprint</span> <code id="fp"></code></p>
+          <p class="hint" data-i18n="fingerprintHelp"></p>
+        </div>
+        <div class="privacy">
+          <label class="check"><input type="checkbox" id="remember" aria-describedby="remember-help"> <span data-i18n="rememberLabel">Remember my code in this browser</span></label>
+          <p class="hint" id="remember-help" data-i18n="rememberHelp"></p>
+          <p class="status" id="remember-status" role="status"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Spider webs ------------------------------------------------------------------------- -->
+    <section class="panel" id="panel-web" role="tabpanel" aria-labelledby="tab-web" hidden>
+      <div class="stage-col">
+        <figure class="stage">
+          <div class="canvas-wrap" id="web-wrap">
+            <canvas id="web-canvas" class="web-canvas" tabindex="0" role="img" aria-label="Spider web" aria-describedby="web-desc web-keys" width="300" height="300" data-animating="false"></canvas>
+          </div>
+          <figcaption class="desc" id="web-desc"></figcaption>
+        </figure>
+        <div class="actions">
+          <button type="button" class="btn primary" id="pluck">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12c3-6 6 6 9 0s6 6 9 0"/></svg>
+            <span data-i18n="pluck">Pluck a thread</span>
+          </button>
+          <button type="button" class="btn" id="random-web">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="9" cy="15" r="1.2"/></svg>
+            <span data-i18n="randomWeb">New random web</span>
+          </button>
+          <label class="check toggle"><input type="checkbox" id="wind"> <span data-i18n="wind">Wind</span></label>
+        </div>
+        <p class="status" id="web-status" role="status"></p>
+        <p class="hint" id="web-keys" data-i18n="webKeys"></p>
+        <p class="hint motion" id="motion-note" hidden data-i18n="reducedMotion"></p>
+        <div class="actions">
+          <button type="button" class="btn" id="web-png">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"/></svg>
+            <span data-i18n="exportPng">Download PNG</span>
+          </button>
+          <button type="button" class="btn" id="web-svg">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"/></svg>
+            <span data-i18n="exportSvg">Download SVG</span>
+          </button>
+          <button type="button" class="btn" id="web-link">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
+            <span data-i18n="copyLink">Copy link</span>
+          </button>
+        </div>
+        <div class="share" id="web-share" hidden>
+          <label for="web-share-url" data-i18n="shareLabel">Share link</label>
+          <input id="web-share-url" type="text" readonly spellcheck="false">
+        </div>
+      </div>
+
+      <div class="controls">
+        <fieldset class="group">
+          <legend data-i18n="webTypeLegend">Kind of web</legend>
+          <div class="chips" id="type-list"></div>
+          <p class="hint" id="type-hint"></p>
+        </fieldset>
+        <div class="sliders" id="sliders"></div>
+        <fieldset class="group">
+          <legend data-i18n="themeLegend">Colours</legend>
+          <div class="chips swatches" id="theme-list"></div>
+        </fieldset>
+        <fieldset class="group">
+          <legend data-i18n="sizeLegend">Size</legend>
+          <div class="chips" id="wsize-list"></div>
+        </fieldset>
+        <div class="row seed-row">
+          <p class="seed"><span data-i18n="seedLabel">Seed</span> <output id="seed-out"></output></p>
+          <button type="button" class="btn" id="reset-web" data-i18n="resetWeb">Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="about" aria-labelledby="about-title">
+      <h2 id="about-title" data-i18n="aboutTitle">How it works</h2>
+      <div class="about-grid">
+        <article>
+          <h3 data-i18n="aboutSafeTitle">Never run, never sent</h3>
+          <p data-i18n="aboutSafe"></p>
+        </article>
+        <article>
+          <h3 data-i18n="aboutSeedTitle">Same input, same picture</h3>
+          <p data-i18n="aboutSeed"></p>
+        </article>
+        <article>
+          <h3 data-i18n="aboutWebTitle">Parts of an orb web</h3>
+          <p data-i18n="aboutWeb"></p>
+        </article>
+        <article>
+          <h3 data-i18n="aboutKeysTitle">Keyboard</h3>
+          <p data-i18n="aboutKeys"></p>
+        </article>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
