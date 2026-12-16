@@ -227,11 +227,25 @@ async function gotoAndSettle(page, url) {
   return response;
 }
 
+// Keeps the smoke test off the real network. Some pages call public APIs as soon as they
+// load (world-dashboard: news, weather, rates, crypto); reaching them from a test would make
+// CI depend on third parties and their rate limits, and send them traffic on every run.
+// Every request to another origin than the local test server is therefore answered here
+// with an empty JSON object (CORS allowed), so such a page shows its own "no data" state.
+async function isolate(context, origin) {
+  await context.route(
+    (url) => url.origin !== origin,
+    (route) =>
+      route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: "{}" }),
+  );
+}
+
 async function visit(browser, origin, target) {
   const problems = [];
 
   // Desktop: load errors, the dashboard's card count and the wide layout.
   const desktop = await browser.newContext({ viewport: DESKTOP });
+  await isolate(desktop, origin);
   let stopDesktop = () => {};
   try {
     const page = await desktop.newPage();
@@ -252,6 +266,7 @@ async function visit(browser, origin, target) {
 
   // Touch phone, upright and then turned sideways.
   const phone = await browser.newContext({ viewport: PHONE, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
+  await isolate(phone, origin);
   let stopPhone = () => {};
   try {
     const page = await phone.newPage();

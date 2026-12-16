@@ -12,11 +12,7 @@ export const EN = {
   customise: "Customise",
   nowbarLabel: "Now",
 
-  liveTitle: "Turn on live data?",
-  liveText:
-    "News, weather, exchange rates and crypto prices come straight from Wikipedia, Open-Meteo, Frankfurter (ECB rates) and CoinGecko. Your browser contacts them directly, so they see your IP address; nothing passes through this site. The clocks work without it.",
   liveOn: "Turn on live data",
-  liveMore: "What is sent where",
   offline: "You are offline. The clocks keep running, and the data refreshes when you are back online.",
 
   timeTitle: "Time and date",

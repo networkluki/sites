@@ -12,11 +12,7 @@ export const SV = {
   customise: "Anpassa",
   nowbarLabel: "Just nu",
 
-  liveTitle: "Slå på livedata?",
-  liveText:
-    "Nyheter, väder, växelkurser och kryptopriser hämtas direkt från Wikipedia, Open-Meteo, Frankfurter (ECB:s kurser) och CoinGecko. Din webbläsare kontaktar dem själv, så de ser din IP-adress; inget går via den här sajten. Klockorna fungerar ändå.",
   liveOn: "Slå på livedata",
-  liveMore: "Vad skickas vart",
   offline: "Du är offline. Klockorna går som vanligt, och datan uppdateras när du är online igen.",
 
   timeTitle: "Tid och datum",

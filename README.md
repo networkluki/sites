@@ -120,7 +120,7 @@ characters, not starting or ending with `-`.
 | ------------ | -------------------------------------------------------------------------------------------------------------- |
 | `make check` | Validates every `site.json`; checks that each HTML file has a doctype, `lang`, charset, viewport and title; resolves every local `href`, `src`, `srcset` and CSS `url()`/`@import`; fails if `manifest.json` is out of date. |
 | `make unit`  | Unit tests for `scripts/sites.py`.                                                                             |
-| `make smoke` | Loads the dashboard and every site in headless Chromium, as a 1280×800 desktop and as a touch phone (320×640, then 844×390); fails on console errors, uncaught exceptions, failed requests, HTTP errors, sideways scrolling and touch targets under 24 px. |
+| `make smoke` | Loads the dashboard and every site in headless Chromium, as a 1280×800 desktop and as a touch phone (320×640, then 844×390); fails on console errors, uncaught exceptions, failed requests, HTTP errors, sideways scrolling and touch targets under 24 px. It never uses the real network: requests to other origins get an empty JSON answer, so pages that call public APIs on load show their own no-data state. |
 | `make e2e`   | Runs each site's own tests in `sites/<slug>/tests/*.spec.mjs` with Playwright Test, against the dev server on port 8123 (`E2E_PORT` to change). |
 | `make test`  | All of the above.                                                                                              |
 

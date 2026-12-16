@@ -955,7 +955,6 @@ const RENDER = { news: renderNews, weather: renderWeather, rates: renderRates, c
 function setLive(on) {
   state.live = on;
   write("local", KEYS.live, on ? "on" : "off");
-  $("live-banner").hidden = on;
   if (!on) for (const feed of Object.values(feeds)) feed.controller?.abort();
   if (on) for (const feed of Object.values(feeds)) if (feed.status === "loading") feed.status = feed.data ? "ok" : "idle";
   renderAllWidgets();
@@ -968,7 +967,6 @@ function turnLiveOn() {
   $("main").focus({ preventScroll: true });
 }
 
-$("live-on").addEventListener("click", turnLiveOn);
 
 function setOnline(online) {
   state.online = online;
@@ -1418,7 +1416,6 @@ function start() {
   loadApiKey();
   loadCaches();
   applyStaticText();
-  $("live-banner").hidden = state.live;
   $("offline").hidden = state.online;
   $("fx-amount").value = state.convert.amount;
   for (const name of WIDGETS) feeds[name].requestKey ??= SOURCES[name].key();
