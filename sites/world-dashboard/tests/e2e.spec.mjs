@@ -64,6 +64,21 @@ test("first visit: data loads at once, without a question, and the clocks run", 
   expect(count(calls)).toBeGreaterThan(0);
 });
 
+test("the page loads its own files once each, all with the current version token", async ({ page, mock }) => {
+  const { computeToken } = await import("./version.mjs");
+  const token = computeToken();
+  const own = [];
+  page.on("request", (req) => {
+    const url = new URL(req.url());
+    if (url.pathname.startsWith(PAGE) && /\.(js|css)$/.test(url.pathname)) own.push(url.pathname.slice(PAGE.length) + url.search);
+  });
+  await mock();
+  await open(page);
+  expect(own.length).toBeGreaterThanOrEqual(12);
+  expect(own.filter((u) => !u.endsWith(`?v=${token}`))).toEqual([]);
+  expect(new Set(own).size).toBe(own.length);
+});
+
 test("clock, date, ISO week and day of the year across New Year", async ({ page, mock }) => {
   await mock();
   await open(page, { time: new Date("2026-12-31T22:59:50Z"), pauseAt: new Date("2026-12-31T22:59:58Z") });

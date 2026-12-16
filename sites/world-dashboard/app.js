@@ -2,11 +2,11 @@
 // Fetched strings are only ever written with textContent or as attribute values; links
 // come from validate.js, which accepts https only.
 
-import { ApiError, cryptoUrl, fetchJson, geocodingUrl, newsUrl, normalizeQuery, quoteUrl, ratesUrl, weatherUrl } from "./api.js";
-import * as F from "./format.js";
-import { basePerUnit, convert, unitsPerBase } from "./fx.js";
-import { UI, pickLang } from "./i18n.js";
-import { icon } from "./icons.js";
+import { ApiError, cryptoUrl, fetchJson, geocodingUrl, newsUrl, normalizeQuery, quoteUrl, ratesUrl, weatherUrl } from "./api.js?v=4876d2fb0e";
+import * as F from "./format.js?v=4876d2fb0e";
+import { basePerUnit, convert, unitsPerBase } from "./fx.js?v=4876d2fb0e";
+import { UI, pickLang } from "./i18n.js?v=4876d2fb0e";
+import { icon } from "./icons.js?v=4876d2fb0e";
 import {
   COINS,
   ECB_CURRENCIES,
@@ -27,10 +27,10 @@ import {
   sameCity,
   serializeCache,
   serializeSettings,
-} from "./storage.js";
-import { dateKey, describeNow, formatOffsetDiff, formatUtcOffset, isDaytimeHour, localTimeZone, monthWeeks, msToNextSecond, utcDatePath, worldClock } from "./time.js";
-import { MAX_NEWS, validateCrypto, validateGeocoding, validateNews, validateQuote, validateRates, validateWeather } from "./validate.js";
-import { describeWeather, iconKind } from "./wmo.js";
+} from "./storage.js?v=4876d2fb0e";
+import { dateKey, describeNow, formatOffsetDiff, formatUtcOffset, isDaytimeHour, localTimeZone, monthWeeks, msToNextSecond, utcDatePath, worldClock } from "./time.js?v=4876d2fb0e";
+import { MAX_NEWS, validateCrypto, validateGeocoding, validateNews, validateQuote, validateRates, validateWeather } from "./validate.js?v=4876d2fb0e";
+import { describeWeather, iconKind } from "./wmo.js?v=4876d2fb0e";
 
 const $ = (id) => document.getElementById(id);
 const MIN = 60_000;

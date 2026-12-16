@@ -3,7 +3,7 @@
 // No request carries cookies or a referrer; only the stock request carries a key, in a
 // header, and only to Finnhub.
 
-import { utcDatePath } from "./time.js";
+import { utcDatePath } from "./time.js?v=4876d2fb0e";
 
 export const HOSTS = Object.freeze({
   forecast: "https://api.open-meteo.com",
