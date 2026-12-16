@@ -45,6 +45,22 @@
       "created": "2026-12-13"
     },
     {
+      "slug": "code-art",
+      "path": "sites/code-art/",
+      "title": "Code to art",
+      "description": "Turn source code into generative art, and draw spider-web patterns – deterministic, exportable as PNG and SVG, in Swedish and English.",
+      "status": "done",
+      "tags": [
+        "art",
+        "generative",
+        "code",
+        "canvas",
+        "svg",
+        "bilingual"
+      ],
+      "created": "2026-12-16"
+    },
+    {
       "slug": "color-type-pairings",
       "path": "sites/color-type-pairings/",
       "title": "Rainbow colour & type pairings",
