@@ -183,6 +183,22 @@
       "created": "2026-12-12"
     },
     {
+      "slug": "internet-size",
+      "path": "sites/internet-size/",
+      "title": "How big is the Internet?",
+      "description": "The Internet's size in 3D: data, traffic, users, websites, cables, data centres and addresses, with explanations in Swedish and English.",
+      "status": "done",
+      "tags": [
+        "3d",
+        "internet",
+        "data",
+        "visualisation",
+        "explainer",
+        "bilingual"
+      ],
+      "created": "2026-12-16"
+    },
+    {
       "slug": "landing-page",
       "path": "sites/landing-page/",
       "title": "Landing page",

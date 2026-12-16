@@ -164,9 +164,13 @@ async function main() {
   if (last) {
     app.openProject(last);
     ctx.snapshot("Opened").catch(() => {});
-  } else {
+  } else if (window.top === window) {
     ctx.projects.open({ tab: "new" });
   }
+  // Inside a frame (the dashboard's live preview) the start dialog is not opened: a modal
+  // dialog moves focus without a user action, which Chrome blocks with a console error and
+  // which would pull keyboard focus out of the embedding page. The empty canvas offers
+  // "Choose or create a project" instead.
   document.documentElement.dataset.ready = "true";
 }
 

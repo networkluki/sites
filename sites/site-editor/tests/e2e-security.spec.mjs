@@ -237,3 +237,36 @@ test.describe("isolation and robustness", () => {
 });
 
 export { SITE };
+
+test("embedded like the dashboard preview, a first run opens no dialog and takes no focus", async ({ page }) => {
+  // The dashboard shows each site in <iframe sandbox="allow-scripts allow-same-origin">.
+  // A modal dialog there tries to move focus without a user action, which Chrome blocks
+  // with a console error ("focus-without-user-activation") and which would pull keyboard
+  // focus out of the dashboard. The empty canvas offers the same choice instead.
+  await mockCdn(page);
+  const errors = watchErrors(page);
+  const host = `${EDITOR}__embed-host.html`;
+  await page.route(`**${host}`, (route) => route.fulfill({
+    status: 200,
+    contentType: "text/html",
+    body: `<!doctype html><title>host</title><button id="host-button">Host</button>
+      <iframe src="./" title="Preview" width="1280" height="800" tabindex="-1" aria-hidden="true"
+        sandbox="allow-scripts allow-same-origin"></iframe>`,
+  }));
+  await page.goto(host);
+  await page.locator("#host-button").focus();
+  const frame = page.frameLocator("iframe");
+  await expect(frame.locator("html[data-ready]")).toHaveCount(1);
+  await expect(frame.locator("#dialog")).not.toBeVisible();
+  await expect(frame.getByRole("button", { name: "Choose or create a project" })).toBeVisible();
+  // Give a late dialog or focus call time to show up before checking.
+  await page.waitForTimeout(500);
+  await expect(page.locator("#host-button")).toBeFocused();
+  expect(errors).toEqual([]);
+
+  // As a page of its own, a first run still opens the start dialog with the name field focused.
+  await page.goto(EDITOR);
+  await page.waitForSelector("html[data-ready]");
+  await expect(page.locator("#dialog")).toBeVisible();
+  await expect(page.locator("#new-name")).toBeFocused();
+});

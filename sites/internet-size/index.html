@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="The Internet's size in 3D: data, traffic, users, websites, cables, data centres and addresses, with explanations in Swedish and English.">
+  <meta name="color-scheme" content="light dark">
+  <title>How big is the Internet?</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+  <header class="topbar">
+    <a class="back" href="../../">&larr; <span data-i18n="back">Dashboard</span></a>
+    <div class="lang" role="group" data-i18n-label="langGroup" aria-label="Language">
+      <button type="button" data-lang="sv" lang="sv" aria-pressed="false">Svenska</button>
+      <button type="button" data-lang="en" lang="en" aria-pressed="true">English</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero ------------------------------------------------------------------------ -->
+    <section class="hero" id="top" aria-labelledby="page-title">
+      <p class="kicker" data-i18n="kicker">Data, traffic, people and cables</p>
+      <h1 id="page-title" data-i18n="title">How big is the Internet?</h1>
+      <div class="lead prose" data-text="lead"></div>
+      <ul class="headline" id="headline" aria-label="Key figures" data-i18n-label="headlineLabel"></ul>
+      <p class="note" data-i18n="labelHelp"></p>
+      <noscript><p class="notice">This page needs JavaScript. / Sidan behöver JavaScript.</p></noscript>
+    </section>
+
+    <nav class="toc" aria-labelledby="toc-title">
+      <h2 id="toc-title" data-i18n="tocTitle">Contents</h2>
+      <ol>
+        <li><a href="#live" data-i18n="navLive">Right now</a></li>
+        <li><a href="#answer" data-i18n="navAnswer">No single answer</a></li>
+        <li><a href="#scale" data-i18n="navScale">From a byte to a year</a></li>
+        <li><a href="#globe" data-i18n="navGlobe">The Internet on a globe</a></li>
+        <li><a href="#journey" data-i18n="navJourney">A packet's journey</a></li>
+        <li><a href="#latency" data-i18n="navLatency">Latency calculator</a></li>
+        <li><a href="#dns" data-i18n="navDns">DNS step by step</a></li>
+        <li><a href="#growth" data-i18n="navGrowth">Growth over time</a></li>
+        <li><a href="#inside" data-i18n="navInside">Cables and data centres</a></li>
+        <li><a href="#routing" data-i18n="navRouting">Routing and BGP</a></li>
+        <li><a href="#addresses" data-i18n="navAddresses">IPv4 and IPv6</a></li>
+        <li><a href="#download" data-i18n="navDownload">How long would it take?</a></li>
+        <li><a href="#compare" data-i18n="navCompare">Compare sizes</a></li>
+        <li><a href="#explain" data-i18n="navExplain">Explanations</a></li>
+        <li><a href="#glossary" data-i18n="navGlossary">Glossary</a></li>
+        <li><a href="#quiz" data-i18n="navQuiz">Quiz</a></li>
+        <li><a href="#sources" data-i18n="navSources">Sources and method</a></li>
+      </ol>
+    </nav>
+
+    <!-- Live counters ---------------------------------------------------------------- -->
+    <section class="section" id="live" aria-labelledby="live-title">
+      <h2 id="live-title" data-i18n="liveTitle">While you read this page</h2>
+      <div class="prose" data-text="liveIntro"></div>
+      <ul class="counters" id="counters"></ul>
+      <p class="note" data-i18n="liveNote"></p>
+      <div class="fact-row" data-facts="googleSearches decix2025 mobileTraffic"></div>
+    </section>
+
+    <!-- No single answer -------------------------------------------------------------- -->
+    <section class="section" id="answer" aria-labelledby="answer-title">
+      <h2 id="answer-title" data-i18n="answerTitle">Why there is no single answer</h2>
+      <div class="prose" data-text="answerIntro"></div>
+      <ul class="cards" id="answer-cards"></ul>
+    </section>
+
+    <!-- Scale explorer ------------------------------------------------------------------ -->
+    <section class="section" id="scale" aria-labelledby="scale-title">
+      <h2 id="scale-title" data-i18n="scaleTitle">From one byte to a year of data</h2>
+      <div class="prose" data-text="scaleIntro"></div>
+      <div class="split">
+        <div class="viewer" id="scale-viewer" data-state="loading">
+          <canvas id="scale-canvas" class="viewer-canvas" role="img" data-i18n-label="scaleCanvasLabel" aria-label="3D ladder of data sizes"></canvas>
+          <p class="viewer-status" id="scale-status" role="status" data-i18n="loading">Loading 3D view …</p>
+          <div class="fallback" id="scale-fallback" hidden>
+            <h3 data-i18n="fallbackTitle">The 3D view needs WebGL</h3>
+            <p data-i18n="fallbackText"></p>
+          </div>
+        </div>
+        <div class="side">
+          <div class="stepper" role="group" data-i18n-label="scaleStepper" aria-label="Scale steps">
+            <button type="button" id="scale-prev" data-i18n="prevStep">Smaller</button>
+            <output id="scale-count" aria-live="off"></output>
+            <button type="button" id="scale-next" data-i18n="nextStep">Bigger</button>
+          </div>
+          <div class="detail" id="scale-detail" aria-live="polite" aria-atomic="true">
+            <h3 id="scale-name"></h3>
+            <p class="big" id="scale-size"></p>
+            <p class="muted" id="scale-iec"></p>
+            <p id="scale-basis" class="tagline"></p>
+            <p id="scale-desc"></p>
+            <dl class="analogies" id="scale-analogies"></dl>
+          </div>
+        </div>
+      </div>
+      <p class="hint" data-i18n="scaleKeys"></p>
+      <h3 data-i18n="scaleListTitle">All steps</h3>
+      <ol class="step-list" id="scale-list"></ol>
+      <details class="assumptions">
+        <summary data-i18n="assumptionsTitle">Assumptions behind the analogies</summary>
+        <ul id="assumptions-list"></ul>
+        <div class="fact-row" data-facts="earthRadius moonDistance au blurayCapacity blurayThickness smsBytes"></div>
+      </details>
+    </section>
+
+    <!-- Globe ----------------------------------------------------------------------------- -->
+    <section class="section" id="globe" aria-labelledby="globe-title">
+      <h2 id="globe-title" data-i18n="globeTitle">The Internet on a globe</h2>
+      <div class="prose" data-text="globeIntro"></div>
+      <div class="split">
+        <div class="viewer" id="globe-viewer" data-state="loading">
+          <canvas id="globe-canvas" class="viewer-canvas" role="img" tabindex="0" data-i18n-label="globeCanvasLabel" aria-label="3D globe"></canvas>
+          <p class="viewer-status" id="globe-status" role="status" data-i18n="loading">Loading 3D view …</p>
+          <div class="fallback" id="globe-fallback" hidden>
+            <h3 data-i18n="fallbackTitle">The 3D view needs WebGL</h3>
+            <p data-i18n="fallbackText"></p>
+          </div>
+        </div>
+        <div class="side">
+          <fieldset class="layers">
+            <legend data-i18n="layersTitle">Show on the globe</legend>
+            <label class="check"><input type="checkbox" id="layer-cables" checked> <span class="swatch sw-cable" aria-hidden="true"></span> <span data-i18n="layerCables">Example cable routes (illustrative)</span></label>
+            <label class="check"><input type="checkbox" id="layer-pulses" checked> <span class="swatch sw-pulse" aria-hidden="true"></span> <span data-i18n="layerPulses">Traffic pulses (illustrative)</span></label>
+            <label class="check"><input type="checkbox" id="layer-ixps" checked> <span class="swatch sw-ixp" aria-hidden="true"></span> <span data-i18n="layerIxps">Internet exchange points (examples)</span></label>
+            <label class="check"><input type="checkbox" id="layer-dcs" checked> <span class="swatch sw-dc" aria-hidden="true"></span> <span data-i18n="layerDcs">Data-centre hubs (examples)</span></label>
+            <label class="check"><input type="checkbox" id="layer-users" checked> <span class="swatch sw-users" aria-hidden="true"></span> <span data-i18n="layerUsers">Share of people online, by region</span></label>
+          </fieldset>
+          <label class="check"><input type="checkbox" id="globe-spin" checked> <span data-i18n="spinLabel">Rotate slowly</span></label>
+          <p class="hint" data-i18n="globeHelp"></p>
+          <p class="note" data-i18n="globeNote"></p>
+        </div>
+      </div>
+      <details class="alt" open>
+        <summary data-i18n="globeTableTitle">Table: people online by region (ITU, 2026)</summary>
+        <div class="table-wrap">
+          <table id="regions-table">
+            <thead><tr><th scope="col" data-i18n="colRegion">Region</th><th scope="col" data-i18n="colOnline">Share online</th><th scope="col" data-i18n="colSource">Source</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </details>
+      <details class="alt">
+        <summary data-i18n="globeMarkersTitle">List: places marked on the globe</summary>
+        <ul class="markers" id="markers-list"></ul>
+      </details>
+    </section>
+
+    <!-- Packet journey --------------------------------------------------------------- -->
+    <section class="section" id="journey" aria-labelledby="journey-title">
+      <h2 id="journey-title" data-i18n="journeyTitle">A packet's journey</h2>
+      <div class="prose" data-text="journeyIntro"></div>
+      <div class="form-row">
+        <div class="field">
+          <label for="journey-from" data-i18n="fromLabel">From</label>
+          <select id="journey-from"></select>
+        </div>
+        <div class="field">
+          <label for="journey-to" data-i18n="toLabel">To</label>
+          <select id="journey-to"></select>
+        </div>
+        <div class="field grow">
+          <label for="journey-stretch"><span data-i18n="stretchLabel">Route stretch</span> <output id="journey-stretch-value" for="journey-stretch"></output></label>
+          <input type="range" id="journey-stretch" min="1" max="3" step="0.1" value="1.5">
+        </div>
+      </div>
+      <p class="note" data-i18n="stretchNote"></p>
+      <div class="split">
+        <div class="viewer" id="journey-viewer" data-state="loading">
+          <canvas id="journey-canvas" class="viewer-canvas" role="img" data-i18n-label="journeyCanvasLabel" aria-label="3D globe with the packet's path"></canvas>
+          <p class="viewer-status" id="journey-status" role="status" data-i18n="loading">Loading 3D view …</p>
+          <div class="fallback" id="journey-fallback" hidden>
+            <h3 data-i18n="fallbackTitle">The 3D view needs WebGL</h3>
+            <p data-i18n="fallbackText"></p>
+          </div>
+        </div>
+        <div class="side">
+          <div class="stepper" role="group" data-i18n-label="journeyStepper" aria-label="Hops">
+            <button type="button" id="journey-prev" data-i18n="prevHop">Previous hop</button>
+            <button type="button" id="journey-play" aria-pressed="false" data-i18n="play">Play</button>
+            <button type="button" id="journey-next" data-i18n="nextHop">Next hop</button>
+          </div>
+          <div class="detail" aria-live="polite" aria-atomic="true">
+            <h3 id="journey-hop-name"></h3>
+            <p id="journey-hop-text"></p>
+          </div>
+          <dl class="totals" id="journey-totals"></dl>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="journey-table">
+          <caption data-i18n="journeyTableCaption">Latency budget for one round trip</caption>
+          <thead><tr><th scope="col" data-i18n="colHop">Hop</th><th scope="col" data-i18n="colTime">Time</th><th scope="col" data-i18n="colBasis">Basis</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="formula" id="journey-formula"></p>
+      <div class="fact-row" data-facts="lightVacuum fibreIndex earthRadius"></div>
+    </section>
+
+    <!-- Latency calculator --------------------------------------------------------------- -->
+    <section class="section" id="latency" aria-labelledby="latency-title">
+      <h2 id="latency-title" data-i18n="latencyTitle">Latency calculator</h2>
+      <div class="prose" data-text="latencyIntro"></div>
+      <form id="latency-form" class="calc" novalidate>
+        <fieldset class="segmented">
+          <legend data-i18n="latencyMode">Choose points by</legend>
+          <label class="check"><input type="radio" name="latency-mode" value="cities" checked> <span data-i18n="modeCities">City</span></label>
+          <label class="check"><input type="radio" name="latency-mode" value="coords"> <span data-i18n="modeCoords">Latitude and longitude</span></label>
+        </fieldset>
+        <div class="form-row" id="latency-cities">
+          <div class="field"><label for="latency-a" data-i18n="pointA">Point A</label><select id="latency-a"></select></div>
+          <div class="field"><label for="latency-b" data-i18n="pointB">Point B</label><select id="latency-b"></select></div>
+        </div>
+        <div class="form-row" id="latency-coords" hidden>
+          <div class="field"><label for="lat-a"><span data-i18n="latA">Latitude A</span></label><input id="lat-a" inputmode="decimal" autocomplete="off" value="59.33" aria-describedby="coords-hint"></div>
+          <div class="field"><label for="lon-a"><span data-i18n="lonA">Longitude A</span></label><input id="lon-a" inputmode="decimal" autocomplete="off" value="18.07" aria-describedby="coords-hint"></div>
+          <div class="field"><label for="lat-b"><span data-i18n="latB">Latitude B</span></label><input id="lat-b" inputmode="decimal" autocomplete="off" value="35.68" aria-describedby="coords-hint"></div>
+          <div class="field"><label for="lon-b"><span data-i18n="lonB">Longitude B</span></label><input id="lon-b" inputmode="decimal" autocomplete="off" value="139.69" aria-describedby="coords-hint"></div>
+          <p class="hint full" id="coords-hint" data-i18n="coordsHint"></p>
+        </div>
+        <p class="error" id="latency-error" role="alert" hidden></p>
+        <dl class="results" id="latency-results"></dl>
+      </form>
+      <p class="formula" id="latency-formula"></p>
+      <div class="fact-row" data-facts="lightVacuum fibreIndex earthRadius"></div>
+    </section>
+
+    <!-- DNS -------------------------------------------------------------------------------- -->
+    <section class="section" id="dns" aria-labelledby="dns-title">
+      <h2 id="dns-title" data-i18n="dnsTitle">How a name becomes an address (DNS)</h2>
+      <div class="prose" data-text="dnsIntro"></div>
+      <fieldset class="segmented">
+        <legend data-i18n="dnsScenario">Situation</legend>
+        <label class="check"><input type="radio" name="dns-scenario" value="cold" checked> <span data-i18n="dnsCold">First lookup (nothing cached)</span></label>
+        <label class="check"><input type="radio" name="dns-scenario" value="warm"> <span data-i18n="dnsWarm">Again within the TTL</span></label>
+        <label class="check"><input type="radio" name="dns-scenario" value="expired"> <span data-i18n="dnsExpired">After the answer's TTL ran out</span></label>
+      </fieldset>
+      <div class="dns-wrap">
+        <svg id="dns-diagram" class="dns-diagram" viewBox="0 0 640 300" role="img" aria-labelledby="dns-diagram-title"><title id="dns-diagram-title">DNS</title></svg>
+      </div>
+      <div class="stepper" role="group" data-i18n-label="dnsStepper" aria-label="DNS steps">
+        <button type="button" id="dns-prev" data-i18n="prevStepShort">Back</button>
+        <output id="dns-count"></output>
+        <button type="button" id="dns-next" data-i18n="nextStepShort">Next</button>
+        <button type="button" id="dns-play" aria-pressed="false" data-i18n="play">Play</button>
+      </div>
+      <p class="dns-step" id="dns-text" aria-live="polite"></p>
+      <ol class="dns-list" id="dns-list"></ol>
+      <div class="prose" data-text="dnsCache"></div>
+      <div class="fact-row" data-facts="rootIdentities rootOperators"></div>
+      <p class="section-sources" data-sources="rfc1034 root-servers rfc5737"></p>
+    </section>
+
+    <!-- Growth --------------------------------------------------------------------------------- -->
+    <section class="section" id="growth" aria-labelledby="growth-title">
+      <h2 id="growth-title" data-i18n="growthTitle">Growth over time</h2>
+      <div class="prose" data-text="growthIntro"></div>
+      <fieldset class="segmented" id="growth-series">
+        <legend data-i18n="growthSeries">Series</legend>
+      </fieldset>
+      <div class="field">
+        <label for="growth-year"><span data-i18n="growthYear">Up to year</span> <output id="growth-year-value" for="growth-year"></output></label>
+        <input type="range" id="growth-year" min="2014" max="2026" step="1" value="2026">
+      </div>
+      <figure class="chart">
+        <svg id="growth-chart" viewBox="0 0 640 300" role="img" aria-labelledby="growth-chart-title"><title id="growth-chart-title"></title></svg>
+        <figcaption id="growth-caption"></figcaption>
+      </figure>
+      <p class="readout" id="growth-readout" aria-live="polite"></p>
+      <details class="alt">
+        <summary data-i18n="growthTableTitle">Table of the values</summary>
+        <div class="table-wrap">
+          <table id="growth-table">
+            <thead><tr><th scope="col" data-i18n="colYear">Year</th><th scope="col" data-i18n="colValue">Value</th><th scope="col" data-i18n="colSource">Source</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <!-- Inside cables and data centres ----------------------------------------------- -->
+    <section class="section" id="inside" aria-labelledby="inside-title">
+      <h2 id="inside-title" data-i18n="insideTitle">Inside a cable and a data centre</h2>
+      <div class="tabs" role="tablist" data-i18n-label="insideTabs" aria-label="Choose a view">
+        <button type="button" role="tab" id="tab-cable" aria-controls="cable" aria-selected="true" data-i18n="tabCable">Submarine cable</button>
+        <button type="button" role="tab" id="tab-datacentre" aria-controls="datacentre" aria-selected="false" tabindex="-1" data-i18n="tabDatacentre">Data centre</button>
+      </div>
+      <div class="split">
+        <div class="viewer" id="inside-viewer" data-state="loading">
+          <canvas id="inside-canvas" class="viewer-canvas" role="img" tabindex="0" data-i18n-label="cableCanvasLabel" aria-label="3D cross-section"></canvas>
+          <p class="viewer-status" id="inside-status" role="status" data-i18n="loading">Loading 3D view …</p>
+          <div class="fallback" id="inside-fallback" hidden>
+            <h3 data-i18n="fallbackTitle">The 3D view needs WebGL</h3>
+            <p data-i18n="fallbackText"></p>
+          </div>
+        </div>
+        <div class="side">
+          <div role="tabpanel" id="cable" aria-labelledby="tab-cable" tabindex="0">
+            <div class="prose" data-text="cableIntro"></div>
+            <label class="check"><input type="checkbox" id="cable-armour"> <span data-i18n="armourLabel">Show the extra armour used near the shore</span></label>
+            <ol class="layers-list" id="cable-layers"></ol>
+          </div>
+          <div role="tabpanel" id="datacentre" aria-labelledby="tab-datacentre" tabindex="0" hidden>
+            <div class="prose" data-text="dcIntro"></div>
+            <ol class="layers-list" id="dc-parts"></ol>
+          </div>
+        </div>
+      </div>
+      <p class="note" data-i18n="insideNote"></p>
+      <p class="section-sources" data-sources="dcd-cable apnic-cables ieee-cables google-dunant iso-pue"></p>
+      <div class="fact-row" id="cable-facts"></div>
+      <div class="pue" id="pue-block" hidden>
+        <h3 data-i18n="pueTitle">PUE: how much energy goes to the computers?</h3>
+        <div class="prose" data-text="pueText"></div>
+        <form class="calc" id="pue-form" novalidate>
+          <div class="form-row">
+            <div class="field">
+              <label for="pue-it"><span data-i18n="pueIt">IT load (kW)</span></label>
+              <input id="pue-it" inputmode="decimal" autocomplete="off" value="1000">
+            </div>
+            <div class="field grow">
+              <label for="pue-value"><span data-i18n="pueValue">PUE</span> <output id="pue-value-out" for="pue-value"></output></label>
+              <input type="range" id="pue-value" min="1" max="2.5" step="0.01" value="1.52">
+            </div>
+          </div>
+          <p class="error" id="pue-error" role="alert" hidden></p>
+          <dl class="results" id="pue-results"></dl>
+        </form>
+        <div class="fact-row" id="energy-facts"></div>
+      </div>
+    </section>
+
+    <!-- Routing -------------------------------------------------------------------------------- -->
+    <section class="section" id="routing" aria-labelledby="routing-title">
+      <h2 id="routing-title" data-i18n="routingTitle">Routing and BGP</h2>
+      <div class="prose" data-text="routingIntro"></div>
+      <div class="fact-row" id="routing-facts"></div>
+      <h3 data-i18n="routeDemoTitle">Try it: route around a broken link</h3>
+      <div class="prose" data-text="routeDemoIntro"></div>
+      <div class="route-wrap">
+        <svg id="route-svg" class="route-svg" viewBox="0 0 600 320" role="img" aria-labelledby="route-svg-title"><title id="route-svg-title"></title></svg>
+        <p class="route-legend" id="route-legend"></p>
+      </div>
+      <fieldset class="links-toggle">
+        <legend data-i18n="routeLinks">Links (press to break or repair)</legend>
+        <div class="link-buttons" id="route-links"></div>
+      </fieldset>
+      <p class="readout" id="route-readout" aria-live="polite"></p>
+      <button type="button" id="route-reset" data-i18n="routeReset">Repair all links</button>
+      <p class="note" data-i18n="routeNote"></p>
+      <p class="section-sources" data-sources="rfc4271 huston-bgp apnic-weekly"></p>
+    </section>
+
+    <!-- Addresses ------------------------------------------------------------------------------ -->
+    <section class="section" id="addresses" aria-labelledby="addresses-title">
+      <h2 id="addresses-title" data-i18n="addressesTitle">IPv4 and IPv6: how many addresses?</h2>
+      <div class="prose" data-text="addressesIntro"></div>
+      <div class="ip-compare" id="ip-compare"></div>
+      <h3 data-i18n="countTitle">Count them, one per second</h3>
+      <form class="calc" id="count-form" novalidate>
+        <div class="form-row">
+          <div class="field">
+            <label for="count-rate" data-i18n="countRate">Addresses per second</label>
+            <input id="count-rate" inputmode="numeric" autocomplete="off" value="1">
+          </div>
+        </div>
+        <p class="error" id="count-error" role="alert" hidden></p>
+        <dl class="results" id="count-results"></dl>
+      </form>
+      <dl class="analogies" id="ip-analogies"></dl>
+      <div class="fact-row" data-facts="universeAge earthRadius"></div>
+    </section>
+
+    <!-- Download ---------------------------------------------------------------------------------- -->
+    <section class="section" id="download" aria-labelledby="download-title">
+      <h2 id="download-title" data-i18n="downloadTitle">How long would it take to download?</h2>
+      <div class="prose" data-text="downloadIntro"></div>
+      <form class="calc" id="download-form" novalidate>
+        <div class="form-row">
+          <div class="field">
+            <label for="download-what" data-i18n="downloadWhat">What</label>
+            <select id="download-what"></select>
+          </div>
+          <div class="field" id="download-custom-field" hidden>
+            <label for="download-custom" data-i18n="customSize">Your size (for example 5 GB)</label>
+            <input id="download-custom" autocomplete="off" value="5 GB" aria-describedby="size-hint">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="download-speed" data-i18n="speed">Connection speed</label>
+            <input id="download-speed" inputmode="decimal" autocomplete="off" value="100">
+          </div>
+          <div class="field">
+            <label for="download-unit" data-i18n="speedUnit">Unit</label>
+            <select id="download-unit"></select>
+          </div>
+        </div>
+        <p class="hint" id="size-hint" data-i18n="sizeHint"></p>
+        <p class="error" id="download-error" role="alert" hidden></p>
+        <dl class="results" id="download-results"></dl>
+      </form>
+      <div class="fact-row" data-facts="decixPeak universeAge"></div>
+    </section>
+
+    <!-- Compare ---------------------------------------------------------------------------------- -->
+    <section class="section" id="compare" aria-labelledby="compare-title">
+      <h2 id="compare-title" data-i18n="compareTitle">Compare any two sizes</h2>
+      <div class="prose" data-text="compareIntro"></div>
+      <form class="calc" id="compare-form" novalidate>
+        <div class="form-row">
+          <div class="field">
+            <label for="compare-a" data-i18n="compareA">First</label>
+            <select id="compare-a"></select>
+            <input id="compare-a-custom" class="custom-size" autocomplete="off" value="1 TB" hidden data-i18n-label="customSizeA" aria-label="Your first size">
+          </div>
+          <div class="field">
+            <label for="compare-b" data-i18n="compareB">Second</label>
+            <select id="compare-b"></select>
+            <input id="compare-b-custom" class="custom-size" autocomplete="off" value="1 PB" hidden data-i18n-label="customSizeB" aria-label="Your second size">
+          </div>
+        </div>
+        <p class="error" id="compare-error" role="alert" hidden></p>
+        <p class="big" id="compare-ratio" aria-live="polite"></p>
+        <div class="compare-cols" id="compare-cols"></div>
+      </form>
+    </section>
+
+    <!-- Explanations ------------------------------------------------------------------------------- -->
+    <section class="section" id="explain" aria-labelledby="explain-title">
+      <h2 id="explain-title" data-i18n="explainTitle">Explanations</h2>
+      <div class="articles" id="explain-articles"></div>
+      <h3 data-i18n="prefixTitle">Byte prefixes: decimal (SI) and binary (IEC)</h3>
+      <div class="prose" data-text="prefixIntro"></div>
+      <div class="table-wrap">
+        <table id="prefix-table">
+          <thead><tr><th scope="col" data-i18n="colSi">SI (×1000)</th><th scope="col" data-i18n="colIec">IEC (×1024)</th><th scope="col" data-i18n="colDiff">Binary is bigger by</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="fact-row" data-facts="siQuetta iecKibi"></div>
+    </section>
+
+    <!-- Glossary ------------------------------------------------------------------------------------- -->
+    <section class="section" id="glossary" aria-labelledby="glossary-title">
+      <h2 id="glossary-title" data-i18n="glossaryTitle">Glossary</h2>
+      <dl class="glossary" id="glossary-list"></dl>
+    </section>
+
+    <!-- Quiz ------------------------------------------------------------------------------------------ -->
+    <section class="section" id="quiz" aria-labelledby="quiz-title">
+      <h2 id="quiz-title" data-i18n="quizTitle">Quiz</h2>
+      <div class="prose" data-text="quizIntro"></div>
+      <form id="quiz-form" novalidate>
+        <ol class="quiz-list" id="quiz-list"></ol>
+      </form>
+      <p class="readout" id="quiz-score" aria-live="polite"></p>
+      <button type="button" id="quiz-reset" data-i18n="quizReset">Start over</button>
+    </section>
+
+    <!-- Sources -------------------------------------------------------------------------------------- -->
+    <section class="section" id="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title" data-i18n="sourcesTitle">Sources and method</h2>
+      <div class="prose" data-text="method"></div>
+      <h3 data-i18n="factsTableTitle">Every figure on this page</h3>
+      <div class="table-wrap">
+        <table id="facts-table">
+          <thead><tr><th scope="col" data-i18n="colWhat">What</th><th scope="col" data-i18n="colValue">Value</th><th scope="col" data-i18n="colYear">Year</th><th scope="col" data-i18n="colKind">Kind</th><th scope="col" data-i18n="colSource">Source</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <h3 data-i18n="sourceListTitle">Source list</h3>
+      <ol class="source-list" id="source-list"></ol>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p data-i18n="footer"></p>
+  </footer>
+</body>
+</html>
