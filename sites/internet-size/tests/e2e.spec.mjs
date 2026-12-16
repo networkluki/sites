@@ -455,6 +455,25 @@ test.describe("page in English", () => {
     expect(problems).toEqual([]);
   });
 
+  test("a page kept in the back-forward cache keeps its 3D views", async ({ page }) => {
+    // A real restore cannot be driven here (Chromium under automation reports
+    // "BackForwardCacheDisabledForDelegate"), so the test sends what the browser sends when it
+    // stores and restores the page: pagehide and pageshow with persisted: true.
+    const problems = watchConsole(page);
+    await ready(page);
+    const frames = () => page.locator("#globe-canvas").evaluate((c) => Number(c.dataset.frames || 0));
+    await page.locator("#globe-canvas").scrollIntoViewIfNeeded();
+    await expect(page.locator("#globe-canvas")).toHaveAttribute("data-paused", "false");
+    await page.evaluate(() => {
+      window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true }));
+      window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+    });
+    for (const id of VIEWERS) await expect(page.locator(`#${id}-canvas`)).not.toHaveAttribute("data-disposed", "true");
+    const restored = await frames();
+    await expect.poll(frames).toBeGreaterThan(restored + 3);
+    expect(problems).toEqual([]);
+  });
+
   test("rendering pauses off-screen and when the tab is hidden; teardown frees WebGL", async ({ page }) => {
     const problems = watchConsole(page);
     await ready(page);

@@ -1346,7 +1346,11 @@ function start() {
     state.scenes.inside?.setReduced(e.matches);
     if (!e.matches) state.scenes.globe?.setSpin($("globe-spin").checked);
   });
-  window.addEventListener("pagehide", disposeScenes);
+  // A page stored in the back-forward cache (persisted) comes back as it was, 3D views
+  // included, and nothing would recreate them; only a page that is really unloaded frees WebGL.
+  window.addEventListener("pagehide", (event) => {
+    if (!event.persisted) disposeScenes();
+  });
   const widths = new Map();
   let resizeFrame = 0;
   const svgResize = new ResizeObserver((entries) => {
