@@ -51,17 +51,17 @@ async function openSettings(page) {
 
 // --- First visit, clocks and language ------------------------------------------------------------
 
-test("first visit: live data is off, nothing leaves the page and the clocks run", async ({ page, mock }) => {
+test("first visit: data loads at once, without a question, and the clocks run", async ({ page, mock }) => {
   const calls = await mock();
   await open(page);
-  await expect(page.locator("#live-banner")).toBeVisible();
-  for (const name of ["news", "weather", "rates", "crypto", "stocks"]) await waitFor(page, name, "off");
-  await expect(card(page, "news").locator("[data-msg]")).toContainText("Live data is off.");
+  for (const name of ["news", "weather", "rates", "crypto"]) await waitFor(page, name);
+  await expect(page.getByRole("button", { name: "Turn on live data" })).toHaveCount(0);
+  expect(await storage(page, "localStorage", `${NS}.live`)).toBeNull();
   await expect(page.locator("#t-time")).toHaveText(/^13:05:\d\d$/);
   await expect(page.locator("#clock-list > li")).toHaveCount(10);
   await page.clock.runFor(5000);
   await expect(page.locator("#t-time")).toHaveText(/^13:05:1\d$/);
-  expect(count(calls)).toBe(0);
+  expect(count(calls)).toBeGreaterThan(0);
 });
 
 test("clock, date, ISO week and day of the year across New Year", async ({ page, mock }) => {
@@ -200,19 +200,16 @@ test.describe("with a Swedish browser", () => {
     await mock();
     await open(page);
     await expect(page.locator("html")).toHaveAttribute("lang", "sv");
-    await expect(page.locator("#live-banner h2")).toHaveText("Slå på livedata?");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Världsöversikt");
   });
 });
 
 // --- Live data --------------------------------------------------------------------------------------
 
-test("turning live data on loads every widget with one request each", async ({ page, mock }) => {
+test("a first visit loads every widget with one request each", async ({ page, mock }) => {
   const calls = await mock();
   await open(page);
-  await page.locator("#live-on").click();
-  await expect(page.locator("#live-banner")).toBeHidden();
   for (const name of ["news", "weather", "rates", "crypto"]) await waitFor(page, name);
-  expect(await storage(page, "localStorage", `${NS}.live`)).toBe("on");
 
   await quiet(page);
   expect(calls.news).toHaveLength(1);
@@ -263,12 +260,20 @@ test("turning live data off stops all requests", async ({ page, mock }) => {
   expect(await storage(page, "localStorage", `${NS}.live`)).toBe("off");
   await waitFor(page, "crypto", "off");
   await expect(page.locator("#coin-list > li")).toHaveCount(0);
-  await expect(page.locator("#live-banner")).toBeVisible();
+  await expect(card(page, "news").locator("[data-msg]")).toContainText("Live data is off.");
   const before = count(calls);
   await page.clock.fastForward(61 * MIN);
   await page.clock.runFor(2000);
   await quiet(page);
   expect(count(calls)).toBe(before);
+  // The choice is kept: a new visit stays off until the reader turns it on again.
+  await page.reload();
+  await waitFor(page, "crypto", "off");
+  await quiet(page);
+  expect(count(calls)).toBe(before);
+  await card(page, "crypto").getByRole("button", { name: "Turn on live data" }).click();
+  await waitFor(page, "crypto");
+  expect(await storage(page, "localStorage", `${NS}.live`)).toBe("on");
 });
 
 // --- News -------------------------------------------------------------------------------------------

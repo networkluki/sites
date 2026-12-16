@@ -362,32 +362,6 @@ main:focus {
   max-inline-size: 75ch;
 }
 
-.banner {
-  margin: 0 0 1rem;
-  padding: 1rem 1.15rem;
-  border: 1px solid var(--accent);
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: var(--shadow);
-}
-
-.banner h2 {
-  margin: 0 0 0.35rem;
-  font-size: 1.15rem;
-}
-
-.banner p {
-  margin: 0 0 0.75rem;
-  max-inline-size: 75ch;
-}
-
-.banner-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 0.75rem;
-  align-items: center;
-}
-
 .button-link {
   background: transparent;
   color: var(--accent);

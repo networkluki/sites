@@ -250,9 +250,9 @@ export function addUnique(list, item, max, same = (a, b) => a === b) {
 
 // --- Other stored values ------------------------------------------------------------------
 
-/** Live data is on only after the person turned it on ("on"). */
+/** Live data loads at once; only an explicit "off" (set under Customise) turns it off. */
 export function parseLive(raw) {
-  return raw === "on";
+  return raw !== "off";
 }
 
 /**

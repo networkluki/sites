@@ -653,8 +653,9 @@ test.describe("stored settings", () => {
   });
 
   test("live-data choice and cached answers", () => {
-    expect(parseLive("on")).toBe(true);
-    for (const v of ["off", "true", "1", null, undefined]) expect(parseLive(v)).toBe(false);
+    // Live data loads at once; only an explicit "off" from the Customise panel turns it off.
+    expect(parseLive("off")).toBe(false);
+    for (const v of ["on", null, undefined, "", "OFF", "false", "0"]) expect(parseLive(v)).toBe(true);
     const now = Date.UTC(2026, 11, 16, 12);
     const text = serializeCache("crypto|SEK|bitcoin", { bitcoin: { sek: 1 } }, now - 1000);
     expect(parseCache(text, now)).toEqual({ savedAt: now - 1000, key: "crypto|SEK|bitcoin", body: { bitcoin: { sek: 1 } } });
