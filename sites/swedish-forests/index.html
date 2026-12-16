@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="Sweden&#x27;s forests in numbers, maps and stories – tree species, forest regions, owners, carbon, threats, history and recent forest news – in Swedish and English.">
+  <meta name="color-scheme" content="light dark">
+  <title>Sweden&#x27;s forests</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+  <header class="topbar">
+    <a class="back" href="../../">&larr; <span data-i18n="back">Dashboard</span></a>
+    <div class="lang" role="group" aria-label="Language" data-i18n-label="langGroup">
+      <button type="button" data-lang="sv" lang="sv" aria-pressed="false">Svenska</button>
+      <button type="button" data-lang="en" lang="en" aria-pressed="true">English</button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <!-- Hero ------------------------------------------------------------------------------ -->
+    <section class="hero" id="top" aria-labelledby="page-title">
+      <div class="wrap">
+        <p class="kicker" data-i18n="kicker">Forest, facts and news</p>
+        <h1 id="page-title" data-i18n="title">Sweden's forests</h1>
+        <div class="lead prose" data-text="lead"></div>
+        <noscript><p class="notice">This page needs JavaScript for the map and charts. / Sidan behöver JavaScript för kartan och diagrammen.</p></noscript>
+        <h2 class="visually-hidden" id="key-title" data-i18n="keyFigures">Key figures</h2>
+        <ul class="headline" id="headline" aria-labelledby="key-title"></ul>
+        <p class="note" data-i18n="labelHelp"></p>
+        <aside class="callout" aria-labelledby="def-title">
+          <h2 id="def-title" class="callout-title" data-i18n="defTitle">Why 58, 68 or 69 per cent?</h2>
+          <div class="prose" data-text="defText"></div>
+          <p class="note" data-i18n="treesNote"></p>
+          <p class="section-sources" data-sources="slu-all-land slu-productive scb-landuse-2020"></p>
+        </aside>
+      </div>
+    </section>
+
+    <nav class="toc" id="contents" aria-labelledby="toc-title">
+      <div class="wrap">
+        <h2 id="toc-title" data-i18n="tocTitle">Contents</h2>
+        <ol>
+          <li><a href="#map" data-i18n="nav.map">Forest by county</a></li>
+          <li><a href="#zones" data-i18n="nav.zones">Forest regions</a></li>
+          <li><a href="#species" data-i18n="nav.species">Tree species</a></li>
+          <li><a href="#growth" data-i18n="nav.growth">Growth and felling</a></li>
+          <li><a href="#economy" data-i18n="nav.economy">Owners and economy</a></li>
+          <li><a href="#carbon" data-i18n="nav.carbon">Carbon and climate</a></li>
+          <li><a href="#nature" data-i18n="nav.nature">Biodiversity</a></li>
+          <li><a href="#threats" data-i18n="nav.threats">Threats and events</a></li>
+          <li><a href="#history" data-i18n="nav.history">History</a></li>
+          <li><a href="#access" data-i18n="nav.access">Allemansrätten</a></li>
+          <li><a href="#news" data-i18n="nav.news">News</a></li>
+          <li><a href="#sources" data-i18n="nav.sources">Sources and method</a></li>
+        </ol>
+      </div>
+    </nav>
+
+    <!-- Map ------------------------------------------------------------------------------- -->
+    <section class="section" id="map" aria-labelledby="map-title">
+      <div class="wrap">
+        <h2 id="map-title" data-i18n="mapTitle">Forest by county</h2>
+        <div class="prose" data-text="mapIntro"></div>
+
+        <div class="map-layout">
+          <div class="map-col">
+            <div class="map-controls">
+              <fieldset class="segmented" id="metric-group">
+                <legend data-i18n="metricLabel">Colour by</legend>
+                <label><input type="radio" name="metric" value="share" checked> <span data-i18n="metrics.share">Forest share</span></label>
+                <label><input type="radio" name="metric" value="forest"> <span data-i18n="metrics.forest">Forest area</span></label>
+                <label><input type="radio" name="metric" value="productiveShare"> <span data-i18n="metrics.productiveShare">Productive share</span></label>
+              </fieldset>
+              <label class="check"><input type="checkbox" id="zones-toggle"> <span data-i18n="zonesToggle">Show vegetation zones (approximate)</span></label>
+            </div>
+            <div class="map-frame" id="map-frame" data-state="loading">
+              <p class="map-status" id="map-status" role="status" data-i18n="mapLoading">Loading the map …</p>
+            </div>
+            <p class="note" id="map-hint" data-i18n="mapHint"></p>
+            <ul class="legend" id="legend" aria-label="Legend" data-i18n-label="legendTitle"></ul>
+            <p class="note zones-note" id="zones-note" hidden data-i18n="zonesNote"></p>
+          </div>
+
+          <div class="detail-col">
+            <div class="field">
+              <label for="county-select" data-i18n="countySelect">County</label>
+              <select id="county-select"></select>
+            </div>
+            <div class="county-detail" id="county-detail" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <div class="table-head">
+          <h3 id="table-title" data-i18n="tableTitle">All counties</h3>
+          <div class="field field-inline">
+            <label for="county-sort" data-i18n="sortLabel">Sort by</label>
+            <select id="county-sort">
+              <option value="code" data-i18n="sorts.code">County code</option>
+              <option value="share" data-i18n="sorts.share">Forest share</option>
+              <option value="forest" data-i18n="sorts.forest">Forest area</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="county-table" aria-labelledby="table-title">
+            <caption data-i18n="tableCaption"></caption>
+            <thead>
+              <tr>
+                <th scope="col" data-i18n="cols.county">County</th>
+                <th scope="col" class="num" data-i18n="cols.forest">Forest land</th>
+                <th scope="col" class="num" data-i18n="cols.share">Share of land</th>
+                <th scope="col" class="num col-wide" data-i18n="cols.productive">Productive</th>
+                <th scope="col" class="num col-wide" data-i18n="cols.land">Land area</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+            <tfoot></tfoot>
+          </table>
+        </div>
+        <p class="note" data-i18n="countySource"></p>
+        <p class="section-sources" data-sources="scb-landuse-2020 scb-marken natural-earth"></p>
+      </div>
+    </section>
+
+    <!-- Zones ----------------------------------------------------------------------------- -->
+    <section class="section" id="zones" aria-labelledby="zones-title">
+      <div class="wrap">
+        <h2 id="zones-title" data-i18n="zonesTitle">Forest regions and vegetation zones</h2>
+        <div class="prose" data-text="zonesIntro"></div>
+        <ol class="zone-list" id="zone-list"></ol>
+        <button type="button" class="button" id="zones-show" data-i18n="zonesShow">Show the zones on the map</button>
+        <p class="section-sources" data-sources="sks-zones skogskunskap-south"></p>
+      </div>
+    </section>
+
+    <!-- Species --------------------------------------------------------------------------- -->
+    <section class="section" id="species" aria-labelledby="species-title">
+      <div class="wrap">
+        <h2 id="species-title" data-i18n="speciesTitle">Tree species</h2>
+        <div class="prose" data-text="speciesIntro"></div>
+        <figure class="chart">
+          <figcaption id="share-title" data-i18n="shareChartTitle">Share of the total standing volume</figcaption>
+          <ul class="bars" id="share-chart" aria-labelledby="share-title"></ul>
+          <p class="note" data-i18n="shareChartNote"></p>
+        </figure>
+        <div class="species-layout">
+          <div class="species-picker" id="species-picker" role="group" aria-label="Choose a species" data-i18n-label="speciesPick"></div>
+          <article class="species-detail" id="species-detail" aria-live="polite"></article>
+        </div>
+        <p class="note" data-i18n="speciesNote"></p>
+        <p class="section-sources" data-sources="skogskunskap-volume skogskunskap-species skogsdata-2026"></p>
+      </div>
+    </section>
+
+    <!-- Growth and felling ---------------------------------------------------------------- -->
+    <section class="section" id="growth" aria-labelledby="growth-title">
+      <div class="wrap">
+        <h2 id="growth-title" data-i18n="growthTitle">Growth and felling</h2>
+        <div class="prose" data-text="growthIntro"></div>
+        <div class="two-col">
+          <figure class="chart">
+            <figcaption id="balance-title" data-i18n="balanceTitle">Growth and harvest per year</figcaption>
+            <ul class="bars" id="balance-chart" aria-labelledby="balance-title"></ul>
+            <p class="note" id="balance-rest"></p>
+          </figure>
+          <figure class="chart">
+            <figcaption id="felling-title" data-i18n="fellingTitle">Gross felling per year</figcaption>
+            <ul class="bars" id="felling-chart" aria-labelledby="felling-title"></ul>
+          </figure>
+        </div>
+        <p class="note" data-i18n="unitM3sk"></p>
+        <p class="section-sources" data-sources="slu-productive-sv slu-felling sks-felling-2025 sks-forecast-2026"></p>
+      </div>
+    </section>
+
+    <!-- Economy --------------------------------------------------------------------------- -->
+    <section class="section" id="economy" aria-labelledby="economy-title">
+      <div class="wrap">
+        <h2 id="economy-title" data-i18n="economyTitle">Owners and the forest economy</h2>
+        <div class="prose" data-text="economyIntro"></div>
+        <h3 id="owners-title" data-i18n="ownersTitle">Who owns the productive forest land (2023)</h3>
+        <div class="stack" id="owners-bar" aria-hidden="true"></div>
+        <ul class="stack-legend" id="owners-list" aria-labelledby="owners-title"></ul>
+        <p class="note" data-i18n="ownersNote"></p>
+        <h3 data-i18n="exportsTitle">Exports</h3>
+        <div class="prose" data-text="exportsText"></div>
+        <div class="fact-row" data-facts="privateOwners sveaskogShare exports2024 exportShare exports2025"></div>
+        <p class="section-sources" data-sources="sks-owners sks-structure sveaskog-2020 skogsind-2025 iag-export-2026"></p>
+      </div>
+    </section>
+
+    <!-- Carbon ---------------------------------------------------------------------------- -->
+    <section class="section" id="carbon" aria-labelledby="carbon-title">
+      <div class="wrap">
+        <h2 id="carbon-title" data-i18n="carbonTitle">Carbon and climate</h2>
+        <div class="prose" data-text="carbonIntro"></div>
+        <div class="fact-row" data-facts="lulucf2024 treeSink2024 treeSink2020"></div>
+        <h3 data-i18n="debateTitle">The debate in brief</h3>
+        <ul class="debate prose" data-list="debate"></ul>
+        <p class="section-sources" data-sources="nv-ghg-2025 slu-soil-carbon slu-forest-climate gov-climate-benefit"></p>
+      </div>
+    </section>
+
+    <!-- Nature ---------------------------------------------------------------------------- -->
+    <section class="section" id="nature" aria-labelledby="nature-title">
+      <div class="wrap">
+        <h2 id="nature-title" data-i18n="natureTitle">Biodiversity and protection</h2>
+        <div class="prose" data-text="natureIntro"></div>
+        <div class="fact-row" data-facts="protectedProductive protectedProductiveHa protectedForest voluntarySetAside certified redListed threatened redListedForest redListedForestry"></div>
+        <p class="section-sources" data-sources="scb-protected-2025 sks-voluntary-2025 redlist-2025"></p>
+      </div>
+    </section>
+
+    <!-- Threats --------------------------------------------------------------------------- -->
+    <section class="section" id="threats" aria-labelledby="threats-title">
+      <div class="wrap">
+        <h2 id="threats-title" data-i18n="threatsTitle">Threats and events</h2>
+        <h3 id="beetle-title" data-i18n="beetleTitle">Spruce killed by the spruce bark beetle per year</h3>
+        <div class="prose" data-text="beetleIntro"></div>
+        <figure class="chart beetle">
+          <div class="beetle-frame" id="beetle-frame"></div>
+          <div class="year-buttons" id="beetle-years" role="group" aria-label="Year" data-i18n-label="beetleYears"></div>
+          <p class="readout" id="beetle-readout" aria-live="polite"></p>
+          <p class="note" data-i18n="beetleNote"></p>
+        </figure>
+        <details class="table-details">
+          <summary data-i18n="beetleTable">The same figures as a table</summary>
+          <div class="table-wrap">
+            <table id="beetle-table">
+              <thead><tr><th scope="col" data-i18n="colYear">Year</th><th scope="col" data-i18n="colValue">Spruce killed</th><th scope="col" data-i18n="colSource">Source</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </details>
+        <div class="fact-row" data-facts="beetleTotal"></div>
+        <h3 data-i18n="eventsTitle">Storms, fires and browsing</h3>
+        <ul class="cards" id="events"></ul>
+        <p class="section-sources" data-sources="beetle-2019 beetle-2021 beetle-2022 beetle-2024 sks-damage-2025 smhi-gudrun msb-2014 sou-2019-7 redlist-news"></p>
+      </div>
+    </section>
+
+    <!-- History --------------------------------------------------------------------------- -->
+    <section class="section" id="history" aria-labelledby="history-title">
+      <div class="wrap">
+        <h2 id="history-title" data-i18n="historyTitle">History</h2>
+        <ol class="timeline" id="timeline"></ol>
+      </div>
+    </section>
+
+    <!-- Allemansrätten -------------------------------------------------------------------- -->
+    <section class="section" id="access" aria-labelledby="access-title">
+      <div class="wrap">
+        <h2 id="access-title" data-i18n="accessTitle">Allemansrätten</h2>
+        <div class="prose" data-text="accessIntro"></div>
+        <div class="two-col">
+          <div class="rule rule-do">
+            <h3 data-i18n="accessDoTitle">You may</h3>
+            <ul data-list="accessDo"></ul>
+          </div>
+          <div class="rule rule-dont">
+            <h3 data-i18n="accessDontTitle">You may not</h3>
+            <ul data-list="accessDont"></ul>
+          </div>
+        </div>
+        <p class="note" data-i18n="accessNote"></p>
+        <p class="section-sources" data-sources="nv-access-faq nv-access-sv nv-access-en nv-protected-areas"></p>
+      </div>
+    </section>
+
+    <!-- News ------------------------------------------------------------------------------ -->
+    <section class="section" id="news" aria-labelledby="news-title">
+      <div class="wrap">
+        <h2 id="news-title" data-i18n="newsTitle">News</h2>
+        <div class="prose" data-text="newsIntro"></div>
+        <p class="updated" id="news-updated"></p>
+        <ol class="news-list" id="news-list"></ol>
+        <h3 data-i18n="newsroomsTitle">Latest news from the official newsrooms</h3>
+        <ul class="newsrooms" id="newsrooms"></ul>
+        <p class="note" data-i18n="newsNoLive"></p>
+      </div>
+    </section>
+
+    <!-- Sources --------------------------------------------------------------------------- -->
+    <section class="section" id="sources" aria-labelledby="sources-title">
+      <div class="wrap">
+        <h2 id="sources-title" data-i18n="sourcesTitle">Sources and method</h2>
+        <div class="prose" data-text="method"></div>
+        <p class="note" data-i18n="mapCredit"></p>
+        <h3 id="facts-title" data-i18n="factsTableTitle">Every figure on this page</h3>
+        <div class="table-wrap">
+          <table id="facts-table" aria-labelledby="facts-title">
+            <thead><tr><th scope="col" data-i18n="colWhat">What</th><th scope="col" data-i18n="colFactValue">Value</th><th scope="col" data-i18n="colWhen">Year</th><th scope="col" data-i18n="colKind">Kind</th><th scope="col" data-i18n="colSource">Source</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <h3 data-i18n="sourceListTitle">Source list</h3>
+        <ol class="source-list" id="source-list"></ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap"><p data-i18n="footer"></p></div>
+  </footer>
+</body>
+</html>
