@@ -1,7 +1,7 @@
 // What the page may keep in this browser, and how it is read back. Pure: the localStorage calls
 // live in app.js, wrapped in try/catch. The visitor's code is stored only after they tick
 // "remember my code"; unticking deletes it. Stored data is untrusted and validated here.
-import { limitInput, MAX_CHARS } from "./tokenizer.js?v=f291e9a2d1";
+import { limitInput, MAX_CHARS } from "./tokenizer.js?v=b61332b924";
 
 export const NS = "sites.code-art";
 export const KEYS = Object.freeze({

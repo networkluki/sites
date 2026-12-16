@@ -2,10 +2,10 @@
 // for the item types), drawn the same way on the canvas and in the SVG export. The scene is a
 // pure function of the analysis (numbers only, no code text), the style, the size and the
 // variation, so the same code and settings always give the same picture.
-import { createRng, mix32, valueNoise } from "./hash.js?v=f291e9a2d1";
-import { TAU, clamp, rayPolygon, rayRect } from "./geom.js?v=f291e9a2d1";
-import { SIZES } from "./palettes.js?v=f291e9a2d1";
-import { KINDS } from "./tokenizer.js?v=f291e9a2d1";
+import { createRng, mix32, valueNoise } from "./hash.js?v=b61332b924";
+import { TAU, clamp, rayPolygon, rayRect } from "./geom.js?v=b61332b924";
+import { SIZES } from "./palettes.js?v=b61332b924";
+import { KINDS } from "./tokenizer.js?v=b61332b924";
 
 export const STYLES = Object.freeze(["web", "weave", "stars", "helix", "flow", "circuit"]);
 const SALT = Object.freeze({ web: 0x1001, weave: 0x2002, stars: 0x3003, helix: 0x4004, flow: 0x5005, circuit: 0x6006 });

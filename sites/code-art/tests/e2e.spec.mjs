@@ -588,6 +588,29 @@ test("with remembered code, a sample link asks before replacing it", async ({ pa
   await expect(page.locator("#link-notice")).toBeHidden();
 });
 
+test("a sample link opened in the same tab never replaces the visitor's own code unasked", async ({ page }) => {
+  await open(page);
+  // Sample code on screen: following a sample link in the same tab shows that sample.
+  await page.evaluate((hash) => {
+    window.location.hash = hash;
+  }, `#fp=${fp(PY)}`);
+  await expect(page.locator("#code")).toHaveValue(PY);
+  await expect(page.locator("#link-notice-text")).toHaveText("This link was made from the Python sample, which is now shown.");
+
+  // Own code on screen: the link only offers the sample, and loading it offers undo.
+  await setCode(page, OWN);
+  await page.evaluate((hash) => {
+    window.location.hash = hash;
+  }, `#style=stars&fp=${fp(JS)}`);
+  await expect(page.getByRole("radio", { name: "Constellation" })).toBeChecked();
+  await expect(page.locator("#link-notice-text")).toContainText(`fingerprint ${fp(JS)}`);
+  await expect(page.locator("#code")).toHaveValue(OWN);
+  await page.getByRole("button", { name: "Show the JavaScript sample" }).click();
+  await expect(page.locator("#code")).toHaveValue(JS);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.locator("#code")).toHaveValue(OWN);
+});
+
 test("the web share link holds every web setting", async ({ page }) => {
   await open(page, { hash: "#view=web&type=sheet&seed=7&turns=12" });
   await page.getByRole("button", { name: "Copy link" }).click();

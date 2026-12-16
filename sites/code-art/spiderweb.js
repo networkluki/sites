@@ -2,9 +2,9 @@
 // (silk threads). The geometry is a pure function of the parameters, the size and the seed, so
 // the same settings always give the same web. physics.js makes the graph wobble; webScene()
 // turns it into a scene for the canvas and the SVG export.
-import { createRng } from "./hash.js?v=f291e9a2d1";
-import { TAU, clamp, lerp, rayPolygon, rayRect, segmentIntersection } from "./geom.js?v=f291e9a2d1";
-import { SIZES } from "./palettes.js?v=f291e9a2d1";
+import { createRng } from "./hash.js?v=b61332b924";
+import { TAU, clamp, lerp, rayPolygon, rayRect, segmentIntersection } from "./geom.js?v=b61332b924";
+import { SIZES } from "./palettes.js?v=b61332b924";
 
 export const WEB_TYPES = Object.freeze(["orb", "sheet", "tangle", "cosmic"]);
 export const EDGE_KINDS = Object.freeze(["anchor", "frame", "radial", "spiral", "hub", "mesh", "filament"]);

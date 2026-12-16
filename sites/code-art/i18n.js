@@ -1,7 +1,7 @@
 // All visible text in English and Swedish. Every key exists in both languages with the same
 // type (checked by the unit tests).
-import { EN } from "./text-en.js?v=f291e9a2d1";
-import { SV } from "./text-sv.js?v=f291e9a2d1";
+import { EN } from "./text-en.js?v=b61332b924";
+import { SV } from "./text-sv.js?v=b61332b924";
 
 export const LANGS = Object.freeze(["sv", "en"]);
 export const DEFAULT_LANG = "en";

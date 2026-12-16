@@ -1,8 +1,8 @@
 // Turns code into the numbers the art is drawn from. The result holds no text from the code:
 // only kinds, lengths, columns, line numbers, counts and hashes of names. So nothing the
 // visitor typed can reach the canvas, the SVG export or the share link.
-import { fnv1a32 } from "./hash.js?v=f291e9a2d1";
-import { K, KINDS, LANGUAGES, detectLanguage, limitInput, lineStarts, tokenize } from "./tokenizer.js?v=f291e9a2d1";
+import { fnv1a32 } from "./hash.js?v=b61332b924";
+import { K, KINDS, LANGUAGES, detectLanguage, limitInput, lineStarts, tokenize } from "./tokenizer.js?v=b61332b924";
 
 /**
  * @param {string} code  any text

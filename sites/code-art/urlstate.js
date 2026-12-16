@@ -3,10 +3,10 @@
 // a numeric range; anything else is ignored and reported, and the default is used (fail
 // closed). The hash never holds code: the art is shared as settings plus "fp", the code's
 // fingerprint (a hash), so a link cannot carry or reveal the code.
-import { STYLES } from "./art.js?v=f291e9a2d1";
-import { PALETTE_NAMES, SIZE_NAMES } from "./palettes.js?v=f291e9a2d1";
-import { MAX_SEED, WEB_PARAMS, WEB_TYPES, defaultWebParams } from "./spiderweb.js?v=f291e9a2d1";
-import { LANGUAGES } from "./tokenizer.js?v=f291e9a2d1";
+import { STYLES } from "./art.js?v=b61332b924";
+import { PALETTE_NAMES, SIZE_NAMES } from "./palettes.js?v=b61332b924";
+import { MAX_SEED, WEB_PARAMS, WEB_TYPES, defaultWebParams } from "./spiderweb.js?v=b61332b924";
+import { LANGUAGES } from "./tokenizer.js?v=b61332b924";
 
 const enumOf = (values, def) => ({ kind: "enum", values, def });
 const intOf = (min, max, def) => ({ kind: "int", min, max, def });

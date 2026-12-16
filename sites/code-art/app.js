@@ -1,21 +1,21 @@
 // Code to art: DOM wiring for the two workshops. The visitor's code goes only into the
 // tokenizer (as text), into the textarea, and, if they tick "remember", into localStorage. It is
 // never evaluated, never inserted as HTML and never sent anywhere (the page makes no requests).
-import { analyze } from "./analyze.js?v=f291e9a2d1";
-import { STYLES, buildArt } from "./art.js?v=f291e9a2d1";
-import { fmt, pct } from "./format.js?v=f291e9a2d1";
-import { segmentDistance } from "./geom.js?v=f291e9a2d1";
-import { fnv1a32, hex8 } from "./hash.js?v=f291e9a2d1";
-import { UI, pickLang } from "./i18n.js?v=f291e9a2d1";
-import { PALETTES, PALETTE_NAMES, SIZES, SIZE_NAMES, defaultPalette } from "./palettes.js?v=f291e9a2d1";
-import { createSim, grab, isSettled, pluckEdge, pluckThread, settle, step } from "./physics.js?v=f291e9a2d1";
-import { drawScene } from "./render.js?v=f291e9a2d1";
-import { DEFAULT_SAMPLE, SAMPLES } from "./samples.js?v=f291e9a2d1";
-import { MAX_SEED, ORB_ONLY, WEB_PARAMS, WEB_TYPES, defaultWebParams, buildWeb, nearestEdge, webScene } from "./spiderweb.js?v=f291e9a2d1";
-import { KEYS, isBackupKey, isRemembered, parseStoredCode, serialiseCode } from "./storage.js?v=f291e9a2d1";
-import { sceneToSvg } from "./svg.js?v=f291e9a2d1";
-import { KINDS, LANGUAGES, MAX_CHARS, limitInput } from "./tokenizer.js?v=f291e9a2d1";
-import { formatHash, parseHash } from "./urlstate.js?v=f291e9a2d1";
+import { analyze } from "./analyze.js?v=b61332b924";
+import { STYLES, buildArt } from "./art.js?v=b61332b924";
+import { fmt, pct } from "./format.js?v=b61332b924";
+import { segmentDistance } from "./geom.js?v=b61332b924";
+import { fnv1a32, hex8 } from "./hash.js?v=b61332b924";
+import { UI, pickLang } from "./i18n.js?v=b61332b924";
+import { PALETTES, PALETTE_NAMES, SIZES, SIZE_NAMES, defaultPalette } from "./palettes.js?v=b61332b924";
+import { createSim, grab, isSettled, pluckEdge, pluckThread, settle, step } from "./physics.js?v=b61332b924";
+import { drawScene } from "./render.js?v=b61332b924";
+import { DEFAULT_SAMPLE, SAMPLES } from "./samples.js?v=b61332b924";
+import { MAX_SEED, ORB_ONLY, WEB_PARAMS, WEB_TYPES, defaultWebParams, buildWeb, nearestEdge, webScene } from "./spiderweb.js?v=b61332b924";
+import { KEYS, isBackupKey, isRemembered, parseStoredCode, serialiseCode } from "./storage.js?v=b61332b924";
+import { sceneToSvg } from "./svg.js?v=b61332b924";
+import { KINDS, LANGUAGES, MAX_CHARS, limitInput } from "./tokenizer.js?v=b61332b924";
+import { formatHash, parseHash } from "./urlstate.js?v=b61332b924";
 
 const $ = (id) => document.getElementById(id);
 const VISIBLE_KINDS = KINDS.slice(0, 6);
@@ -347,14 +347,19 @@ function applyHash(values, given) {
   if (has("view")) state.view = values.view;
 }
 
-function noticeFor(parsed, rememberedCode) {
+/** True when the code is the visitor's own: not empty and not one of the samples. */
+const isOwnCode = (code) => typeof code === "string" && code !== "" && !SAMPLES.some((s) => s.code === code);
+
+// A link made from a sample shows that sample, unless that would replace the visitor's own code:
+// then the notice offers a button instead (and loading the sample from there offers undo).
+function noticeFor(parsed) {
   const parts = [];
   let action = null;
   const fp = parsed.given.includes("fp") ? parsed.values.fp : null;
   if (fp && fp !== hex8(fnv1a32(limitInput(state.code).text))) {
     const match = SAMPLES.find((s) => hex8(fnv1a32(s.code)) === fp);
     const name = match ? T().languages[match.id] : "";
-    if (match && !rememberedCode) {
+    if (match && !isOwnCode(state.code)) {
       setCode(match.code);
       state.art.syntax = parsed.given.includes("syntax") ? state.art.syntax : "auto";
       parts.push(["fpSample", name]);
@@ -371,7 +376,7 @@ window.addEventListener("hashchange", () => {
   const parsed = parseHash(window.location.hash);
   if (!parsed.given.length && !parsed.invalid.length) return; // a plain fragment such as #main
   applyHash(parsed.values, parsed.given);
-  state.notice = noticeFor(parsed, false);
+  state.notice = noticeFor(parsed);
   renderNotice();
   buildLists();
   $("syntax").value = state.art.syntax;
@@ -506,7 +511,7 @@ $("syntax").addEventListener("change", (event) => {
 });
 
 function offerUndo(previous) {
-  const own = previous && !SAMPLES.some((s) => s.code === previous);
+  const own = isOwnCode(previous);
   state.undoCode = own ? previous : null;
   $("undo").hidden = !own;
 }
@@ -1047,7 +1052,7 @@ function start() {
 
   const remembered = loadRemembered();
   setCode(remembered ?? SAMPLES.find((s) => s.id === DEFAULT_SAMPLE).code);
-  state.notice = noticeFor(parsed, remembered !== null);
+  state.notice = noticeFor(parsed);
 
   applyStaticText();
   buildSliders();

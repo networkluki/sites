@@ -12,7 +12,7 @@
 //   S  segments    { seg: [x1, y1, x2, y2, ...], s, w, a }
 //   CS circles     { c: [x, y, r, ...], f, fa, s, w, a }
 // s / f are colour keys for stroke / fill (or null), w is the stroke width, a / fa opacities.
-import { COLOR_KEYS } from "./palettes.js?v=f291e9a2d1";
+import { COLOR_KEYS } from "./palettes.js?v=b61332b924";
 
 const KEYS = new Set(COLOR_KEYS);
 const HEX = /^#[0-9a-f]{6}$/;
