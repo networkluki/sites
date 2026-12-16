@@ -183,6 +183,21 @@
       "created": "2026-12-12"
     },
     {
+      "slug": "internet-docs",
+      "path": "sites/internet-docs/",
+      "title": "Network documentation: how the Internet works",
+      "description": "Everything about how the Internet works – basics, ISPs, routing, P2P, Steam networking, cybersecurity and IT security – in Swedish and English.",
+      "status": "done",
+      "tags": [
+        "docs",
+        "internet",
+        "networking",
+        "security",
+        "bilingual"
+      ],
+      "created": "2026-12-16"
+    },
+    {
       "slug": "internet-size",
       "path": "sites/internet-size/",
       "title": "How big is the Internet?",
