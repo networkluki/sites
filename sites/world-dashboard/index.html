@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; connect-src https://sv.wikipedia.org https://en.wikipedia.org https://api.open-meteo.com https://geocoding-api.open-meteo.com https://api.frankfurter.dev https://api.coingecko.com https://finnhub.io">
+  <meta name="description" content="Time, date, week, world clocks, news, weather, exchange rates, stocks and crypto in one responsive dashboard, in Swedish and English.">
+  <meta name="color-scheme" content="light dark">
+  <title>World dashboard</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+  <header class="site-header">
+    <a class="back" href="../../">&larr; <span data-i18n="back">Dashboard</span></a>
+    <div class="lang" role="group" aria-label="Language" data-i18n-label="langGroup">
+      <button type="button" data-lang="sv" lang="sv" aria-pressed="false">Svenska</button>
+      <button type="button" data-lang="en" lang="en" aria-pressed="true">English</button>
+    </div>
+  </header>
+
+  <div class="nowbar" id="nowbar">
+    <p class="nowbar-text" aria-hidden="true">
+      <span class="nowbar-time" id="bar-time">--:--:--</span>
+      <span class="nowbar-date" id="bar-date"></span>
+      <span class="nowbar-week" id="bar-week"></span>
+    </p>
+    <button type="button" class="settings-btn" id="open-settings" aria-haspopup="dialog" aria-controls="settings">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+      <span data-i18n="customise">Customise</span>
+    </button>
+  </div>
+
+  <main id="main" tabindex="-1">
+    <header class="intro">
+      <h1 data-i18n="title">World dashboard</h1>
+      <p class="lead" data-i18n="lead">Time, date and week, clocks around the world, news, weather, exchange rates, crypto and stocks on one page.</p>
+    </header>
+
+    <section class="banner" id="live-banner" aria-labelledby="live-title" hidden>
+      <h2 id="live-title" data-i18n="liveTitle">Turn on live data?</h2>
+      <p data-i18n="liveText"></p>
+      <div class="banner-actions">
+        <button type="button" class="primary" id="live-on" data-i18n="liveOn">Turn on live data</button>
+        <a class="button-link" href="#about" data-i18n="liveMore">What is sent where</a>
+      </div>
+    </section>
+
+    <p class="notice" id="offline" role="status" hidden data-i18n="offline"></p>
+    <p class="notice" id="storage-notice" role="status" hidden></p>
+
+    <div class="grid">
+      <section class="card card-time" id="w-time" aria-labelledby="time-title">
+        <h2 id="time-title" class="card-title" data-i18n="timeTitle">Time and date</h2>
+        <p class="big-time"><time id="t-time">--:--:--</time></p>
+        <p class="big-date" id="t-date"></p>
+        <dl class="facts">
+          <div class="fact-week"><dt data-i18n="week">Week</dt><dd id="t-week"></dd></div>
+          <div><dt data-i18n="dayOfYear">Day of the year</dt><dd id="t-doy"></dd></div>
+          <div class="fact-zone"><dt data-i18n="timeZone">Time zone</dt><dd id="t-zone"></dd></div>
+        </dl>
+        <table class="month" id="month">
+          <caption id="month-caption"></caption>
+          <thead><tr id="month-head"></tr></thead>
+          <tbody id="month-body"></tbody>
+        </table>
+      </section>
+
+      <section class="card card-clocks" id="w-clocks" aria-labelledby="clocks-title">
+        <h2 id="clocks-title" class="card-title" data-i18n="clocksTitle">World clocks</h2>
+        <ul class="clock-list" id="clock-list"></ul>
+        <p class="card-note" data-i18n="clocksNote"></p>
+      </section>
+
+      <section class="card widget card-news" id="w-news" data-widget="news" aria-labelledby="news-title">
+        <div class="card-head">
+          <h2 id="news-title" class="card-title" data-i18n="newsTitle">News from the world</h2>
+          <button type="button" class="refresh" data-refresh="news" data-i18n="refresh">Refresh</button>
+        </div>
+        <p class="meta" data-meta></p>
+        <div class="msg" data-msg role="status"></div>
+        <p class="sub" id="news-source"></p>
+        <ol class="news-list" id="news-list"></ol>
+        <p class="source"><a href="https://www.mediawiki.org/wiki/Wikifeeds_API">Wikipedia</a> · <span data-i18n="newsAttribution"></span> <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p>
+      </section>
+
+      <section class="card widget card-weather" id="w-weather" data-widget="weather" aria-labelledby="weather-title">
+        <div class="card-head">
+          <h2 id="weather-title" class="card-title" data-i18n="weatherTitle">Weather</h2>
+          <button type="button" class="refresh" data-refresh="weather" data-i18n="refresh">Refresh</button>
+        </div>
+        <p class="meta" data-meta></p>
+        <div class="msg" data-msg role="status"></div>
+        <ul class="weather-list" id="weather-list"></ul>
+        <p class="source"><a href="https://open-meteo.com/">Open-Meteo.com</a> · <span data-i18n="weatherAttribution"></span> <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+      </section>
+
+      <section class="card widget card-rates" id="w-rates" data-widget="rates" aria-labelledby="rates-title">
+        <div class="card-head">
+          <h2 id="rates-title" class="card-title" data-i18n="ratesTitle">Exchange rates</h2>
+          <button type="button" class="refresh" data-refresh="rates" data-i18n="refresh">Refresh</button>
+        </div>
+        <p class="meta" data-meta></p>
+        <div class="msg" data-msg role="status"></div>
+        <form class="converter" id="converter" novalidate>
+          <div class="field field-amount">
+            <label for="fx-amount" data-i18n="amount">Amount</label>
+            <input id="fx-amount" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="30" value="100" aria-describedby="fx-error">
+          </div>
+          <div class="field field-from">
+            <label for="fx-from" data-i18n="from">From</label>
+            <select id="fx-from"></select>
+          </div>
+          <button type="button" class="swap" id="fx-swap" aria-label="Swap currencies" data-i18n-label="swap">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/></svg>
+          </button>
+          <div class="field field-to">
+            <label for="fx-to" data-i18n="to">To</label>
+            <select id="fx-to"></select>
+          </div>
+          <output class="fx-result" id="fx-result" for="fx-amount fx-from fx-to" aria-live="polite"></output>
+          <p class="field-error" id="fx-error" hidden></p>
+        </form>
+        <ul class="rows rate-list" id="rate-list"></ul>
+        <p class="sub" id="rates-date"></p>
+        <p class="source"><span data-i18n="ratesAttribution"></span> <a href="https://frankfurter.dev/">frankfurter.dev</a> · <a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html">ECB</a></p>
+      </section>
+
+      <section class="card widget card-crypto" id="w-crypto" data-widget="crypto" aria-labelledby="crypto-title">
+        <div class="card-head">
+          <h2 id="crypto-title" class="card-title" data-i18n="cryptoTitle">Cryptocurrencies</h2>
+          <button type="button" class="refresh" data-refresh="crypto" data-i18n="refresh">Refresh</button>
+        </div>
+        <p class="meta" data-meta></p>
+        <div class="msg" data-msg role="status"></div>
+        <ul class="rows coin-list" id="coin-list"></ul>
+        <p class="sub" id="crypto-note"></p>
+        <p class="source"><a href="https://www.coingecko.com/">CoinGecko</a> · <span data-i18n="cryptoAttribution"></span></p>
+      </section>
+
+      <section class="card widget card-stocks" id="w-stocks" data-widget="stocks" aria-labelledby="stocks-title">
+        <div class="card-head">
+          <h2 id="stocks-title" class="card-title" data-i18n="stocksTitle">Stocks</h2>
+          <button type="button" class="refresh" data-refresh="stocks" data-i18n="refresh">Refresh</button>
+        </div>
+        <p class="meta" data-meta></p>
+        <div class="msg" data-msg role="status"></div>
+        <div class="key-box" id="key-box">
+          <p class="key-intro" id="key-intro" data-i18n="stocksNeedKey"></p>
+          <form class="key-form" id="key-form" novalidate>
+            <label for="key-input" data-i18n="keyLabel">Finnhub API key</label>
+            <div class="key-row">
+              <input id="key-input" type="password" autocomplete="off" spellcheck="false" maxlength="128" aria-describedby="key-hint key-error">
+              <button type="submit" class="primary" data-i18n="keySave">Use key</button>
+            </div>
+            <label class="check" for="key-remember"><input type="checkbox" id="key-remember"> <span data-i18n="keyRemember">Remember the key on this device</span></label>
+            <p class="hint" id="key-hint" data-i18n="keyRememberHint"></p>
+            <p class="field-error" id="key-error" hidden></p>
+          </form>
+          <div class="key-status" id="key-status" hidden>
+            <p id="key-where"></p>
+            <button type="button" id="key-remove" data-i18n="keyRemove">Remove key</button>
+          </div>
+          <p class="hint" data-i18n="keyPrivacy"></p>
+        </div>
+        <ul class="rows stock-list" id="stock-list"></ul>
+        <p class="sub" id="stocks-note" data-i18n="stockCurrencyNote"></p>
+        <p class="source"><a href="https://finnhub.io/docs/api/quote">Finnhub</a> · <span data-i18n="stocksAttribution"></span></p>
+      </section>
+    </div>
+
+    <section class="about" id="about" aria-labelledby="about-title" tabindex="-1">
+      <div data-lang-block="en">
+        <h2 id="about-title">About the data and your privacy</h2>
+        <p>Your browser fetches everything straight from the services below; nothing passes through this site, and only the services named see your requests (and so your IP address). Live data is off until you turn it on. Each widget refreshes on its own schedule, pauses while the tab is hidden and catches up when you come back.</p>
+        <h3>Time, date and world clocks</h3>
+        <p>Worked out in your browser from its clock and time-zone database. Weeks follow ISO 8601: they start on Monday, and week 1 is the week with the year's first Thursday. Nothing is sent anywhere.</p>
+        <h3>News</h3>
+        <p>The news list from Wikipedia's featured-content feed (<a href="https://www.mediawiki.org/wiki/Wikifeeds_API">Wikifeeds API</a>), asked of sv.wikipedia.org in Swedish and en.wikipedia.org in English, every 30 minutes. Wikipedia editors write these summaries; they are not a news agency. Text is available under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+        <h3>Weather and place search</h3>
+        <p>The coordinates of your cities go to the <a href="https://open-meteo.com/en/docs">Open-Meteo forecast API</a> in one request every 15 minutes; when you search for a city, the text you type goes to Open-Meteo's geocoding API. Open-Meteo is free for non-commercial use without a key; its <a href="https://open-meteo.com/en/terms">terms</a> allow fewer than 10,000 calls a day. <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+        <h3>Exchange rates</h3>
+        <p>The base currency goes to <a href="https://frankfurter.dev/">Frankfurter</a>, which serves the European Central Bank's euro foreign exchange reference rates. The ECB publishes them once per working day, around 16:00 CET, for information only; the page asks every hour. Currencies the ECB does not publish cannot be chosen.</p>
+        <h3>Cryptocurrencies</h3>
+        <p>The coins and the base currency go to <a href="https://docs.coingecko.com/docs/keyless-public-api">CoinGecko's public API</a> without a key. CoinGecko's documentation gives about 5 calls a minute for keyless use, shared by everyone on the same IP address, so the page asks at most every 5 minutes (a manual refresh waits at least a minute) and keeps the last answer with its age. Data provided by <a href="https://www.coingecko.com/">CoinGecko</a>.</p>
+        <h3>Stocks</h3>
+        <p>Only with your own free <a href="https://finnhub.io/">Finnhub</a> key: one request per ticker symbol every 5 minutes, with the key in a request header, to finnhub.io only. Finnhub's own terms apply to your key.</p>
+        <h3>What is stored in this browser</h3>
+        <p>Your language, settings, the live-data choice and the last answer from each service are kept in localStorage under keys starting with "sites.world-dashboard.". The Finnhub key is kept in sessionStorage (until you close the tab) unless you ask the page to remember it.</p>
+      </div>
+      <div data-lang-block="sv" lang="sv" hidden>
+        <h2>Om datan och din integritet</h2>
+        <p>Webbläsaren hämtar allt direkt från tjänsterna nedan; inget går via den här sajten, och bara de tjänster som nämns ser dina anrop (och därmed din IP-adress). Livedata är avstängd tills du slår på den. Varje ruta uppdateras i egen takt, pausar när fliken är dold och kommer i fatt när du är tillbaka.</p>
+        <h3>Tid, datum och världsklockor</h3>
+        <p>Räknas ut i webbläsaren från dess klocka och tidszonsdatabas. Veckorna följer ISO 8601: de börjar på måndag, och vecka 1 är veckan med årets första torsdag. Inget skickas någonstans.</p>
+        <h3>Nyheter</h3>
+        <p>Nyhetslistan i Wikipedias flöde med utvalt innehåll (<a href="https://www.mediawiki.org/wiki/Wikifeeds_API">Wikifeeds API</a>), från sv.wikipedia.org på svenska och en.wikipedia.org på engelska, var 30:e minut. Wikipedias skribenter skriver sammanfattningarna; de är ingen nyhetsbyrå. Texten finns under <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.sv">CC BY-SA 4.0</a>.</p>
+        <h3>Väder och platssökning</h3>
+        <p>Koordinaterna för dina städer skickas till <a href="https://open-meteo.com/en/docs">Open-Meteos prognos-API</a> i ett anrop var 15:e minut; när du söker en stad skickas det du skriver till Open-Meteos API för ortnamn. Open-Meteo är gratis för icke-kommersiellt bruk utan nyckel; enligt <a href="https://open-meteo.com/en/terms">villkoren</a> får man göra färre än 10 000 anrop per dygn. <a href="https://open-meteo.com/">Väderdata från Open-Meteo.com</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.sv">CC BY 4.0</a>.</p>
+        <h3>Växelkurser</h3>
+        <p>Basvalutan skickas till <a href="https://frankfurter.dev/">Frankfurter</a>, som lämnar ut Europeiska centralbankens referenskurser för euro. ECB publicerar dem en gång per bankdag, runt 16.00 CET, som information; sidan frågar varje timme. Valutor som ECB inte publicerar går inte att välja.</p>
+        <h3>Kryptovalutor</h3>
+        <p>Mynten och basvalutan skickas till <a href="https://docs.coingecko.com/docs/keyless-public-api">CoinGeckos öppna API</a> utan nyckel. Enligt CoinGeckos dokumentation klarar det ungefär 5 anrop i minuten utan nyckel, delat mellan alla på samma IP-adress, så sidan frågar högst var 5:e minut (en manuell uppdatering väntar minst en minut) och behåller senaste svaret med dess ålder. Data från <a href="https://www.coingecko.com/">CoinGecko</a>.</p>
+        <h3>Aktier</h3>
+        <p>Bara med en egen gratis nyckel från <a href="https://finnhub.io/">Finnhub</a>: ett anrop per kortnamn var 5:e minut, med nyckeln i ett anropshuvud, bara till finnhub.io. Finnhubs egna villkor gäller för din nyckel.</p>
+        <h3>Vad som sparas i webbläsaren</h3>
+        <p>Språk, inställningar, valet om livedata och senaste svaret från varje tjänst sparas i localStorage under nycklar som börjar med "sites.world-dashboard.". Finnhub-nyckeln sparas i sessionStorage (tills du stänger fliken) om du inte ber sidan komma ihåg den.</p>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="settings" id="settings" aria-labelledby="settings-title">
+    <div class="settings-head">
+      <h2 id="settings-title" data-i18n="settingsTitle">Customise the dashboard</h2>
+      <button type="button" class="close" id="settings-close" data-i18n="done">Done</button>
+    </div>
+    <p class="visually-hidden" id="settings-status" role="status" aria-live="polite"></p>
+    <div class="settings-body">
+      <section class="set" aria-labelledby="set-cities-title">
+        <h3 id="set-cities-title" data-i18n="citiesTitle">Cities</h3>
+        <p class="hint" id="cities-hint"></p>
+        <form class="search" id="city-form" role="search" novalidate>
+          <label for="city-input" data-i18n="citySearch">Find a city</label>
+          <div class="inline-row">
+            <input id="city-input" type="search" autocomplete="off" spellcheck="false" maxlength="80" aria-describedby="city-hint city-msg">
+            <button type="submit" data-i18n="search">Search</button>
+          </div>
+          <p class="hint" id="city-hint" data-i18n="citySearchHint"></p>
+          <p class="field-error" id="city-msg" role="status"></p>
+          <ul class="results" id="city-results"></ul>
+        </form>
+        <ol class="edit-list" id="city-list"></ol>
+      </section>
+
+      <section class="set" aria-labelledby="set-cur-title">
+        <h3 id="set-cur-title" data-i18n="currenciesTitle">Currencies</h3>
+        <p class="hint" id="currencies-hint"></p>
+        <div class="field">
+          <label for="base-select" data-i18n="baseLabel">Base currency</label>
+          <select id="base-select"></select>
+        </div>
+        <form class="add-form" id="currency-form" novalidate>
+          <label for="currency-select" data-i18n="addCurrency">Add a currency</label>
+          <div class="inline-row">
+            <select id="currency-select"></select>
+            <button type="submit" data-i18n="add">Add</button>
+          </div>
+          <p class="field-error" id="currency-msg" role="status"></p>
+        </form>
+        <ol class="edit-list" id="currency-list"></ol>
+      </section>
+
+      <section class="set" aria-labelledby="set-coins-title">
+        <h3 id="set-coins-title" data-i18n="coinsTitle">Cryptocurrencies</h3>
+        <p class="hint" id="coins-hint"></p>
+        <form class="add-form" id="coin-form" novalidate>
+          <label for="coin-select" data-i18n="addCoin">Add a coin</label>
+          <div class="inline-row">
+            <select id="coin-select"></select>
+            <button type="submit" data-i18n="add">Add</button>
+          </div>
+        </form>
+        <form class="add-form" id="coin-custom-form" novalidate>
+          <label for="coin-custom" data-i18n="customCoin">Or type a CoinGecko coin id</label>
+          <div class="inline-row">
+            <input id="coin-custom" type="text" autocomplete="off" spellcheck="false" maxlength="64" aria-describedby="coin-custom-hint coin-msg">
+            <button type="submit" data-i18n="add">Add</button>
+          </div>
+          <p class="hint" id="coin-custom-hint" data-i18n="customCoinHint"></p>
+          <p class="field-error" id="coin-msg" role="status"></p>
+        </form>
+        <ol class="edit-list" id="coin-edit-list"></ol>
+      </section>
+
+      <section class="set" aria-labelledby="set-stocks-title">
+        <h3 id="set-stocks-title" data-i18n="stocksSettingsTitle">Stocks</h3>
+        <p class="hint" id="stocks-hint"></p>
+        <form class="add-form" id="stock-form" novalidate>
+          <label for="stock-input" data-i18n="addStock">Add a ticker symbol</label>
+          <div class="inline-row">
+            <input id="stock-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="15" aria-describedby="stock-msg">
+            <button type="submit" data-i18n="add">Add</button>
+          </div>
+          <p class="field-error" id="stock-msg" role="status"></p>
+        </form>
+        <ol class="edit-list" id="stock-edit-list"></ol>
+      </section>
+
+      <section class="set" aria-labelledby="set-units-title">
+        <h3 id="set-units-title" data-i18n="unitsTitle">Units</h3>
+        <fieldset class="segmented">
+          <legend data-i18n="tempLabel">Temperature</legend>
+          <label><input type="radio" name="temp" value="c"> °C</label>
+          <label><input type="radio" name="temp" value="f"> °F</label>
+        </fieldset>
+        <fieldset class="segmented">
+          <legend data-i18n="windLabel">Wind speed</legend>
+          <label><input type="radio" name="wind" value="kmh"> km/h</label>
+          <label><input type="radio" name="wind" value="ms"> m/s</label>
+          <label><input type="radio" name="wind" value="mph"> mph</label>
+        </fieldset>
+      </section>
+
+      <section class="set" aria-labelledby="set-widgets-title">
+        <h3 id="set-widgets-title" data-i18n="widgetsTitle">Widgets</h3>
+        <div class="checks" id="widget-checks"></div>
+      </section>
+
+      <section class="set" aria-labelledby="set-live-title">
+        <h3 id="set-live-title" data-i18n="liveSettingsTitle">Live data</h3>
+        <label class="check" for="live-toggle"><input type="checkbox" id="live-toggle"> <span data-i18n="liveToggle">Fetch live data from the providers</span></label>
+      </section>
+
+      <section class="set" aria-labelledby="set-reset-title">
+        <h3 id="set-reset-title" data-i18n="resetTitle">Start over</h3>
+        <button type="button" id="reset" data-i18n="reset">Reset to defaults</button>
+        <div class="confirm" id="reset-confirm" hidden>
+          <p data-i18n="resetConfirm"></p>
+          <div class="inline-row">
+            <button type="button" class="danger" id="reset-yes" data-i18n="resetYes">Yes, reset</button>
+            <button type="button" id="reset-no" data-i18n="resetNo">Cancel</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </dialog>
+</body>
+</html>
