@@ -2,11 +2,11 @@
 // The hash is untrusted: every key is checked against an allowlist and every value against a
 // list of allowed values, a set of allowed values or a numeric range. Anything else is ignored
 // and reported, and the current value is kept (fail closed). Pure, no DOM.
-import { CATEGORIES } from "./effects.js?v=1838b64ad6";
-import { CLOSE_KM } from "./geo.js?v=1838b64ad6";
-import { IMPACTOR_KINDS, LIMITS } from "./physics.js?v=1838b64ad6";
-import { PLACE_IDS } from "./places.js?v=1838b64ad6";
-import { SCENARIO_IDS } from "./scenarios.js?v=1838b64ad6";
+import { CATEGORIES } from "./effects.js?v=97cab7d1bb";
+import { CLOSE_KM } from "./geo.js?v=97cab7d1bb";
+import { IMPACTOR_KINDS, LIMITS } from "./physics.js?v=97cab7d1bb";
+import { PLACE_IDS } from "./places.js?v=97cab7d1bb";
+import { SCENARIO_IDS } from "./scenarios.js?v=97cab7d1bb";
 
 const enumOf = (values) => ({ kind: "enum", values });
 const numOf = (min, max, decimals) => ({ kind: "num", min, max, decimals });

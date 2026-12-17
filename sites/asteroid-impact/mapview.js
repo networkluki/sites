@@ -3,10 +3,10 @@
 // a probe marker, plus the animation. The base map is drawn once into an offscreen canvas and
 // reused; rings and the animation are drawn on top. Canvas pixels are capped at 2 per CSS pixel.
 // Nothing is drawn while the tab is hidden.
-import { frameAt, timeline } from "./anim.js?v=1838b64ad6";
-import { NORDIC_BOX, PROJECTIONS, clampedRing, closeProjection, densify, destination, distance, fillRings, geodesicCircle, inBox, inRings, normLon, R_EARTH } from "./geo.js?v=1838b64ad6";
-import { CITIES, SWEDISH_CRATERS } from "./places.js?v=1838b64ad6";
-import { CAT_DASH, ZONE_CAT, levelColour, litRings, mixHex, niceLength, placeLabels, strength } from "./rings.js?v=1838b64ad6";
+import { frameAt, timeline } from "./anim.js?v=97cab7d1bb";
+import { NORDIC_BOX, PROJECTIONS, clampedRing, closeProjection, densify, destination, distance, fillRings, geodesicCircle, inBox, inRings, normLon, R_EARTH } from "./geo.js?v=97cab7d1bb";
+import { CITIES, SWEDISH_CRATERS } from "./places.js?v=97cab7d1bb";
+import { CAT_DASH, ZONE_CAT, levelColour, litRings, mixHex, niceLength, placeLabels, strength } from "./rings.js?v=97cab7d1bb";
 
 const MAX_DPR = 2;
 const HALF_EARTH = Math.PI * R_EARTH;

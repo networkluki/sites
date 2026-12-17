@@ -1,25 +1,25 @@
 // Asteroid impact: DOM wiring. The model lives in physics.js and effects.js; this file reads the
 // controls, keeps the state, renders the results and talks to the map. All text comes from
 // text-sv.js / text-en.js and is inserted with textContent (never as HTML).
-import { renderCrater, renderEntry } from "./diagrams.js?v=1838b64ad6";
-import { CATEGORIES, LEVEL_DEFS, ZONES, capArea, effectsAt, largestZone, levelThreshold, quakeBand, ringLevels, severity, sortLevels, zoneRadii } from "./effects.js?v=1838b64ad6";
-import * as F from "./format.js?v=1838b64ad6";
-import { NORDIC_BOX, countWithin, distance, inBox, inRings, normLon } from "./geo.js?v=1838b64ad6";
-import { UI, pickLang } from "./i18n.js?v=1838b64ad6";
-import { REFERENCES, ladderRows } from "./ladder.js?v=1838b64ad6";
-import { parseCounties, parseNordic, parseWorld } from "./mapdata.js?v=1838b64ad6";
-import { createMap } from "./mapview.js?v=1838b64ad6";
-import { C, IMPACTORS, IMPACTOR_KINDS, LIMITS, computeImpact, strength } from "./physics.js?v=1838b64ad6";
-import { CITIES, SWEDISH_CRATERS, WATERS, WORLD, placeById } from "./places.js?v=1838b64ad6";
-import { CAT_DASH, drawnLevels, fitKm, levelColour, zoomStep } from "./rings.js?v=1838b64ad6";
-import { SCENARIOS, scenarioById } from "./scenarios.js?v=1838b64ad6";
-import { SOURCES } from "./sources.js?v=1838b64ad6";
-import { MAX_DISTANCE_KM, TARGET_CHOICES, formatHash, parseHash } from "./urlstate.js?v=1838b64ad6";
+import { renderCrater, renderEntry } from "./diagrams.js?v=97cab7d1bb";
+import { CATEGORIES, LEVEL_DEFS, ZONES, capArea, effectsAt, largestZone, levelThreshold, quakeBand, ringLevels, severity, sortLevels, zoneRadii } from "./effects.js?v=97cab7d1bb";
+import * as F from "./format.js?v=97cab7d1bb";
+import { NORDIC_BOX, countWithin, distance, inBox, inRings, normLon } from "./geo.js?v=97cab7d1bb";
+import { UI, pickLang } from "./i18n.js?v=97cab7d1bb";
+import { REFERENCES, ladderRows } from "./ladder.js?v=97cab7d1bb";
+import { parseCounties, parseNordic, parseWorld } from "./mapdata.js?v=97cab7d1bb";
+import { createMap } from "./mapview.js?v=97cab7d1bb";
+import { C, IMPACTORS, IMPACTOR_KINDS, LIMITS, computeImpact, strength } from "./physics.js?v=97cab7d1bb";
+import { CITIES, SWEDISH_CRATERS, WATERS, WORLD, placeById } from "./places.js?v=97cab7d1bb";
+import { CAT_DASH, drawnLevels, fitKm, levelColour, zoomStep } from "./rings.js?v=97cab7d1bb";
+import { SCENARIOS, scenarioById } from "./scenarios.js?v=97cab7d1bb";
+import { SOURCES } from "./sources.js?v=97cab7d1bb";
+import { MAX_DISTANCE_KM, TARGET_CHOICES, formatHash, parseHash } from "./urlstate.js?v=97cab7d1bb";
 
 const $ = (id) => document.getElementById(id);
 const LANG_KEY = "sites.asteroid-impact.lang";
 const FETCH_TIMEOUT_MS = 8000;
-const DATA_FILES = { nordic: "./nordic.json?v=1838b64ad6", world: "./world.json?v=1838b64ad6", counties: "./sweden-counties.json?v=1838b64ad6" };
+const DATA_FILES = { nordic: "./nordic.json?v=97cab7d1bb", world: "./world.json?v=97cab7d1bb", counties: "./sweden-counties.json?v=97cab7d1bb" };
 // Zones bigger than this do not fit the Nordic map; the map then switches to the world view.
 const NORDIC_MAX_ZONE = 900e3;
 // Rings all smaller than this (m) are hard to see on the Nordic or world map; "Switch
@@ -1175,6 +1175,16 @@ function applyHash(hash) {
     state.depthNote = "custom";
   }
   if (values.r !== undefined) state.distanceKm = values.r;
+  // A link leaves out the view options that are at their defaults (see hashValues), so an option
+  // missing from a link means its default, not whatever an earlier link in this tab set. An option
+  // that is present but invalid keeps the current value, as every other key does.
+  if (Object.keys(values).length) {
+    const absent = (key) => values[key] === undefined && !invalid.includes(key);
+    if (absent("map")) state.mapChoice = "auto";
+    if (absent("z")) state.closeKm = null;
+    if (absent("rings")) state.ringMode = "main";
+    if (absent("cats")) for (const c of CATEGORIES) state.cats[c] = true;
+  }
   if (values.map) state.mapChoice = values.map;
   if (values.z !== undefined) state.closeKm = values.z;
   if (values.rings) state.ringMode = values.rings;

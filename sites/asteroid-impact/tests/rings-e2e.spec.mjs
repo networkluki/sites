@@ -233,6 +233,38 @@ test("the animation lights up the rings its fronts have reached; with reduced mo
   await expect(map).toHaveAttribute("data-anim", /paused|done/);
 });
 
+test("a link without view options shows their defaults, whatever the previous link set", async ({ page }) => {
+  const map = page.locator("#map");
+  const zoomOf = async () => Number(await map.getAttribute("data-zoom"));
+  // Categories: blast only, then a link with "all levels" and no categories means all of them.
+  await open(page, { hash: `${KM1}&rings=all&cats=blast` });
+  await expect(page.locator("#cat-heat")).not.toBeChecked();
+  await page.goto(`${PAGE}${KM1}&rings=all`);
+  for (const cat of ["crater", "heat", "blast", "quake", "ejecta"]) await expect(page.locator(`#cat-${cat}`), cat).toBeChecked();
+  // Ring detail: a link without "rings" is the main zones.
+  await page.goto(`${PAGE}${KM1}&map=nordic`);
+  await expect(page.locator("#rings-main")).toHaveAttribute("aria-pressed", "true");
+  // Map: a link without "map" switches automatically again.
+  await page.goto(`${PAGE}${KM1}`);
+  await expect(page.locator("#map-auto")).toBeChecked();
+  // Zoom: a close-up link without "z" fits the rings, the same as opening it fresh.
+  await page.goto(`${PAGE}${KM1}&map=close&z=1`);
+  await expect(map).toHaveAttribute("data-zoom", "1");
+  // The view is already the close-up, so wait for the zoom itself to change.
+  await page.goto(`${PAGE}${KM1}&map=close`);
+  await expect.poll(zoomOf).not.toBe(1);
+  const followed = await zoomOf();
+  await page.reload();
+  await expect(map).toHaveAttribute("data-view", "close");
+  await expect.poll(zoomOf).toBe(followed);
+  // A value that is present but invalid still keeps the current one (and is reported).
+  await page.goto(`${PAGE}${KM1}&rings=all&cats=blast`);
+  await page.goto(`${PAGE}${KM1}&rings=all&cats=lava`);
+  await expect(page.locator("#notice-text")).toContainText("cats");
+  await expect(page.locator("#cat-heat")).not.toBeChecked();
+  await expect(page.locator("#cat-blast")).toBeChecked();
+});
+
 test("old share links still load; the new link keys are checked", async ({ page }) => {
   // A link made by version 1: the six main zones on the world map, every value used.
   await open(page, { hash: "#type=iron&d=40&rho=8000&v=20&a=45&lat=35.03&lon=-111.02&t=sedimentary&r=250&map=world" });

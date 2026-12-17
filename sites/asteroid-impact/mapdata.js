@@ -1,7 +1,7 @@
 // Checks the map data files at load (structure, coordinate ranges, size). Returns clean data or
 // null; the page works without maps (presets and latitude/longitude fields) if a file is bad.
 // Pure, no DOM.
-import { NORDIC_BOX } from "./geo.js?v=1838b64ad6";
+import { NORDIC_BOX } from "./geo.js?v=97cab7d1bb";
 
 export const MAX_POINTS = 40000;
 export const NORDIC_CODES = Object.freeze(["SE", "NO", "FI", "DK", "EE", "LV", "LT", "RU", "PL", "DE", "BY", "NL"]);

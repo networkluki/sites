@@ -1,7 +1,7 @@
 // The energy ladder: this impact's energy among reference events, on a logarithmic scale. Only
 // energies with a published source are listed; where the sources give a range, the range is kept.
 // Energies in megatons of TNT (1 Mt = 4.184 × 10¹⁵ J). Pure, no DOM.
-import { C } from "./physics.js?v=1838b64ad6";
+import { C } from "./physics.js?v=97cab7d1bb";
 
 /**
  * Reference events, by energy:

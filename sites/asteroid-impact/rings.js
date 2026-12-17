@@ -1,8 +1,8 @@
 // How the damage rings look and where their labels go: colour scales and dash patterns per
 // category, which rings are drawn, label placement without overlaps, which rings the animation has
 // reached, the close-up's zoom steps and the scale bar. Pure, no DOM.
-import { CATEGORIES, LEVEL_DEFS } from "./effects.js?v=1838b64ad6";
-import { CLOSE_KM } from "./geo.js?v=1838b64ad6";
+import { CATEGORIES, LEVEL_DEFS } from "./effects.js?v=97cab7d1bb";
+import { CLOSE_KM } from "./geo.js?v=97cab7d1bb";
 
 /**
  * One dash pattern per category (CSS px), so the rings can be told apart without colour:
