@@ -351,8 +351,12 @@ test.describe("how we test", () => {
       "npm ci --no-audit --no-fund",
       "npx playwright install --with-deps chromium",
       "npm run smoke",
-      "npm run e2e",
+      "npm ci --no-audit --no-fund",
+      "npx playwright install --with-deps chromium",
+      'npm run e2e -- --shard="$SHARD/$SHARDS"',
     ]);
+    await expect(page.locator("#ci-card .jobs > li > strong")).toHaveText(["Unit tests and static checks", "Smoke test", "End-to-end tests (1/3, 2/3, 3/3)"]);
+    await expect(page.locator("#ci-card")).toContainText("one per shard");
     await expect(page.locator("#ci-card")).toContainText("2 workers");
     await expect(page.locator("#lessons h4")).toHaveText([
       "A test must fail without the code it protects",

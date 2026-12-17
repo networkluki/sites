@@ -306,8 +306,13 @@ test.describe("the page matches the repository", () => {
   test("every CI command is a run step of the workflow, in order", () => {
     const steps = [...workflow.matchAll(/^\s*(?:- )?run: (.+)$/gm)].map((m) => m[1].trim());
     expect(CI.jobs.flatMap((job) => job.commands)).toEqual(steps);
-    for (const job of CI.jobs) expect(workflow).toContain(`name: ${job.name}`);
-    expect(workflow).toMatch(/smoke:\n\s+name: Browser tests\n\s+needs: check/);
+    for (const job of CI.jobs) expect(workflow).toContain(`name: ${job.workflowName ?? job.name}`);
+    expect(workflow).toMatch(/smoke:\n\s+name: Smoke test\n\s+needs: check/);
+    expect(workflow).toMatch(/e2e:\n\s+name: End-to-end tests \(\$\{\{ matrix\.shard \}\}\/3\)\n\s+needs: check/);
+    // The page says three shards: the matrix, SHARDS and the job name must agree.
+    expect(workflow).toMatch(/shard: \[1, 2, 3\]/);
+    expect(workflow).toContain("SHARD: ${{ matrix.shard }}");
+    expect(workflow).toContain("SHARDS: 3");
     expect(workflow).toMatch(/push:\n\s+branches: \[main\]/);
     expect(workflow).toContain("pull_request:");
     expect(workflow).toContain("workflow_dispatch:");

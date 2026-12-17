@@ -72,6 +72,7 @@ export function initTesting() {
       h("li", {}, [
         h("strong", { text: job.name }),
         job.needs ? h("span", { className: "muted", text: ` (after “${job.needs}”)` }) : null,
+        job.note ? h("p", { className: "muted", text: job.note }) : null,
         h("ul", { className: "commands" }, job.commands.map(commandRow)),
       ]))),
     h("p", { text: CI.workers }),
