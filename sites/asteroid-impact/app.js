@@ -1,25 +1,31 @@
 // Asteroid impact: DOM wiring. The model lives in physics.js and effects.js; this file reads the
 // controls, keeps the state, renders the results and talks to the map. All text comes from
 // text-sv.js / text-en.js and is inserted with textContent (never as HTML).
-import { renderCrater, renderEntry } from "./diagrams.js?v=7b6a7d53ef";
-import { ZONES, effectsAt, largestZone, severity, zoneRadii } from "./effects.js?v=7b6a7d53ef";
-import * as F from "./format.js?v=7b6a7d53ef";
-import { NORDIC_BOX, distance, inBox, inRings, normLon } from "./geo.js?v=7b6a7d53ef";
-import { UI, pickLang } from "./i18n.js?v=7b6a7d53ef";
-import { parseCounties, parseNordic, parseWorld } from "./mapdata.js?v=7b6a7d53ef";
-import { ZONE_DASH, createMap } from "./mapview.js?v=7b6a7d53ef";
-import { C, IMPACTORS, IMPACTOR_KINDS, LIMITS, computeImpact, ejectaThickness, strength } from "./physics.js?v=7b6a7d53ef";
-import { CITIES, SWEDISH_CRATERS, WATERS, WORLD, placeById } from "./places.js?v=7b6a7d53ef";
-import { SCENARIOS, scenarioById } from "./scenarios.js?v=7b6a7d53ef";
-import { SOURCES } from "./sources.js?v=7b6a7d53ef";
-import { MAX_DISTANCE_KM, TARGET_CHOICES, formatHash, parseHash } from "./urlstate.js?v=7b6a7d53ef";
+import { renderCrater, renderEntry } from "./diagrams.js?v=97cab7d1bb";
+import { CATEGORIES, LEVEL_DEFS, ZONES, capArea, effectsAt, largestZone, levelThreshold, quakeBand, ringLevels, severity, sortLevels, zoneRadii } from "./effects.js?v=97cab7d1bb";
+import * as F from "./format.js?v=97cab7d1bb";
+import { NORDIC_BOX, countWithin, distance, inBox, inRings, normLon } from "./geo.js?v=97cab7d1bb";
+import { UI, pickLang } from "./i18n.js?v=97cab7d1bb";
+import { REFERENCES, ladderRows } from "./ladder.js?v=97cab7d1bb";
+import { parseCounties, parseNordic, parseWorld } from "./mapdata.js?v=97cab7d1bb";
+import { createMap } from "./mapview.js?v=97cab7d1bb";
+import { C, IMPACTORS, IMPACTOR_KINDS, LIMITS, computeImpact, strength } from "./physics.js?v=97cab7d1bb";
+import { CITIES, SWEDISH_CRATERS, WATERS, WORLD, placeById } from "./places.js?v=97cab7d1bb";
+import { CAT_DASH, drawnLevels, fitKm, levelColour, zoomStep } from "./rings.js?v=97cab7d1bb";
+import { SCENARIOS, scenarioById } from "./scenarios.js?v=97cab7d1bb";
+import { SOURCES } from "./sources.js?v=97cab7d1bb";
+import { MAX_DISTANCE_KM, TARGET_CHOICES, formatHash, parseHash } from "./urlstate.js?v=97cab7d1bb";
 
 const $ = (id) => document.getElementById(id);
 const LANG_KEY = "sites.asteroid-impact.lang";
 const FETCH_TIMEOUT_MS = 8000;
-const DATA_FILES = { nordic: "./nordic.json?v=7b6a7d53ef", world: "./world.json?v=7b6a7d53ef", counties: "./sweden-counties.json?v=7b6a7d53ef" };
+const DATA_FILES = { nordic: "./nordic.json?v=97cab7d1bb", world: "./world.json?v=97cab7d1bb", counties: "./sweden-counties.json?v=97cab7d1bb" };
 // Zones bigger than this do not fit the Nordic map; the map then switches to the world view.
 const NORDIC_MAX_ZONE = 900e3;
+// Rings all smaller than this (m) are hard to see on the Nordic or world map; "Switch
+// automatically" then opens the close-up.
+const CLOSE_AUTO_MAX = 25e3;
+const SVG_NS = "http://www.w3.org/2000/svg";
 
 // --- Storage (every call may throw in a locked-down browser) --------------------------------------
 
@@ -76,6 +82,14 @@ const state = {
   distanceKm: 100,
   mapChoice: "auto",
   layers: { crater: true, fireball: true, burns: true, collapse: true, windows: true, shaking: true, ring: true, craters: true, cities: true },
+  ringMode: "main", // "main": the six main zones; "all": every damage level
+  cats: Object.fromEntries(CATEGORIES.map((c) => [c, true])),
+  levelOff: new Set(), // levels switched off one by one in "All levels"
+  levels: [], // every damage level for the current result (effects.js ringLevels)
+  closeKm: null, // the close-up's zoom chosen by the visitor or the link; null: fit the rings
+  clickMode: "move", // what a click on the map does: "move" the impact or "probe" the effects
+  probe: null, // [lon, lat] of the marked point
+  highlight: null, // the ring highlighted from the legend
   surface: null,
   result: null,
   zones: null,
@@ -148,6 +162,14 @@ const map = createMap({
     clearScenario();
     commit({ keepView: true });
   },
+  onNudgeTo: ([lon, lat]) => {
+    setPoint(lat, lon, null);
+    state.targetChoice = "auto";
+    clearScenario();
+    commit({ keepView: true });
+  },
+  onProbe: (pt) => setProbe(pt),
+  onZoom: (dir) => zoomBy(dir),
   onNudge: (dLon, dLat) => {
     const lat = Math.max(-90, Math.min(90, Math.round((state.lat + dLat) * 100) / 100));
     const lon = Math.round(normLon(state.lon + dLon) * 100) / 100;
@@ -166,11 +188,64 @@ function setPoint(lat, lon, placeId) {
   state.surface = surfaceAt(state.lon, state.lat, placeId);
 }
 
+/** The levels drawn in "All levels". */
+const shownLevels = () => drawnLevels(state.levels, state.cats, state.levelOff);
+
+/** The largest ring on the map (m) in the current ring detail. */
+function largestVisible() {
+  if (!state.zones) return 0;
+  if (state.ringMode === "all") return Math.max(0, ...shownLevels().map((l) => l.radius));
+  return largestZone(visibleZones(state.zones));
+}
+
 function chooseView() {
   if (state.mapChoice !== "auto") return state.mapChoice;
+  const largest = largestVisible();
+  if (largest > 0 && largest < CLOSE_AUTO_MAX) return "close";
   const inside = inBox([state.lon, state.lat], NORDIC_BOX);
   if (!inside) return "world";
-  return state.zones && largestZone(visibleZones(state.zones)) > NORDIC_MAX_ZONE ? "world" : "nordic";
+  return largest > NORDIC_MAX_ZONE ? "world" : "nordic";
+}
+
+/** Sets the map's view; the close-up is centred on the impact, at the chosen zoom or fitted. */
+function applyView() {
+  const view = chooseView();
+  if (view !== "close") {
+    map.setView(view);
+    return;
+  }
+  const radiusKm = state.mapChoice === "close" && state.closeKm ? state.closeKm : fitKm(largestVisible());
+  map.setView("close", { centre: [state.lon, state.lat], radiusKm });
+}
+
+/** Zooms the close-up in (1) or out (−1) round its current centre. */
+function zoomBy(dir) {
+  const current = map.view === "close" ? map.close : { centre: [state.lon, state.lat], radiusKm: fitKm(largestVisible()) };
+  state.closeKm = zoomStep(current.radiusKm, dir);
+  state.mapChoice = "close";
+  state.touched = true;
+  map.setView("close", { centre: current.centre, radiusKm: state.closeKm });
+  writeUrl();
+  render();
+}
+
+/** Opens the close-up centred on the impact, zoomed so that the rings on the map fit. */
+function fitRings() {
+  state.closeKm = fitKm(largestVisible());
+  state.mapChoice = "close";
+  state.touched = true;
+  map.setView("close", { centre: [state.lon, state.lat], radiusKm: state.closeKm });
+  writeUrl();
+  render();
+}
+
+/** Marks a point and shows the effects there; the distance tool follows it. */
+function setProbe(pt) {
+  state.probe = [normLon(pt[0]), Math.max(-90, Math.min(90, pt[1]))];
+  const km = distance([state.lon, state.lat], state.probe) / 1000;
+  state.distanceKm = Math.min(MAX_DISTANCE_KM, Math.max(1, Math.round(km * 10) / 10));
+  state.touched = true;
+  commit({ keepView: true });
 }
 
 function visibleZones(z) {
@@ -189,12 +264,13 @@ function commit({ keepView = false, writeHash = true } = {}) {
   try {
     state.result = computeImpact(currentInput());
     state.zones = zoneRadii(state.result);
+    state.levels = ringLevels(state.result);
     state.inputError = null;
   } catch {
     // Out-of-range input never reaches the model through the controls; keep the last result.
     state.inputError = ["inputRange"];
   }
-  if (!keepView) map.setView(chooseView());
+  if (!keepView) applyView();
   map.reset();
   if (writeHash && state.touched) writeUrl();
   render();
@@ -208,13 +284,31 @@ function render() {
   renderResults();
   renderZones();
   renderLegend();
+  renderLevels();
+  renderLevelTable();
+  renderLadder();
   renderCities();
   renderDistance();
+  renderProbe();
   renderDiagrams();
   renderMapPanel();
   renderNotice();
   renderShare();
-  map.update({ point: [state.lon, state.lat], zones: state.zones, layers: state.layers, ring: state.distanceKm * 1000, result: state.result });
+  map.update({
+    point: [state.lon, state.lat],
+    zones: state.zones,
+    layers: state.layers,
+    ring: state.distanceKm * 1000,
+    result: state.result,
+    mode: state.ringMode,
+    levels: state.ringMode === "all" ? shownLevels() : [],
+    labels: mapLabels(),
+    scales: catScales(),
+    clickMode: state.clickMode,
+    probe: state.probe,
+    lengthText: (m) => F.length(m, state.lang),
+  });
+  map.setHighlight(state.highlight);
 }
 
 function renderStatic() {
@@ -505,8 +599,8 @@ function renderResults() {
   // Ejecta.
   const ejectaLines = [];
   if (r.crater) {
-    const one = ejectaExtent(r, 1);
-    const cm = ejectaExtent(r, 0.01);
+    const one = levelRadius("ejecta-e1m");
+    const cm = levelRadius("ejecta-e1cm");
     if (r.surfaceEnergy / C.JPerMt < 200) ejectaLines.push(t.ejectaBlocked);
     ejectaLines.push(t.ejectaText(one > 0 ? len(one) : null, cm > 0 ? len(cm) : null));
   } else ejectaLines.push(t.noEjecta);
@@ -516,15 +610,8 @@ function renderResults() {
   $("cards").replaceChildren(...cards);
 }
 
-/** Distance from the crater centre out to which the ejecta are at least `thickness` m thick. */
-function ejectaExtent(r, thickness) {
-  const c = r.crater;
-  const rim = c.diameter / 2;
-  let reach = Math.cbrt(c.transient ** 4 / (112 * thickness));
-  if (r.surfaceEnergy / C.JPerMt < 200) reach = Math.min(reach, 0.002 * Math.cbrt(r.surfaceEnergy));
-  reach = Math.min(reach, Math.PI * C.RE);
-  return reach > rim && ejectaThickness(c.transient, reach) >= thickness * 0.999 ? reach : 0;
-}
+/** Radius (m) of a damage level for the current result; 0 where it does not occur. */
+const levelRadius = (id) => state.levels.find((l) => l.id === id)?.radius ?? 0;
 
 function renderZones() {
   const t = T();
@@ -543,6 +630,27 @@ function renderZones() {
   list.replaceChildren(...items);
 }
 
+/** Pointing at or focusing `row` highlights ring `id` on the map (and dims the others). */
+function highlightFrom(row, id) {
+  const on = () => {
+    state.highlight = id;
+    map.setHighlight(id);
+  };
+  const off = () => {
+    if (state.highlight !== id) return;
+    state.highlight = null;
+    map.setHighlight(null);
+  };
+  row.addEventListener("pointerenter", on);
+  row.addEventListener("pointerleave", () => {
+    if (!row.contains(document.activeElement)) off();
+  });
+  row.addEventListener("focusin", on);
+  row.addEventListener("focusout", (ev) => {
+    if (!row.contains(ev.relatedTarget)) off();
+  });
+}
+
 function renderLegend() {
   const t = T();
   const list = $("legend");
@@ -554,7 +662,9 @@ function renderLegend() {
         state.layers[key] = input.checked;
         commit({ keepView: true, writeHash: false });
       });
-      list.append(el("li", {}, [el("label", { className: "check", for: `layer-${key}` }, [input, el("span", { className: `swatch ${ZONES.includes(key) ? `z-${key}` : `l-${key}`}`, "aria-hidden": "true" }), el("span", { className: "layer-name" })])]));
+      const row = el("li", { className: ZONES.includes(key) ? "zone-item" : null, "data-legend": key }, [el("label", { className: "check", for: `layer-${key}` }, [input, el("span", { className: `swatch ${ZONES.includes(key) ? `z-${key}` : `l-${key}`}`, "aria-hidden": "true" }), el("span", { className: "layer-name" })])]);
+      if (ZONES.includes(key)) highlightFrom(row, key);
+      list.append(row);
     }
   }
   for (const input of list.querySelectorAll("input[data-layer]")) {
@@ -562,6 +672,240 @@ function renderLegend() {
     input.checked = state.layers[key];
     setText(input.parentElement.querySelector(".layer-name"), t.layerNames[key]);
   }
+  for (const row of list.querySelectorAll(".zone-item")) row.hidden = state.ringMode !== "main";
+  for (const b of document.querySelectorAll("button[data-rings]")) b.setAttribute("aria-pressed", String(b.dataset.rings === state.ringMode));
+  setText($("rings-help"), state.ringMode === "all" ? t.ringAllHelp : t.ringMainHelp);
+}
+
+// Damage levels ----------------------------------------------------------------------------------------
+
+/**
+ * Each category's colour scale { weak, strong } from the page's CSS (light or dark scheme). Read
+ * once per colour scheme: reading computed styles after every change would force the browser to
+ * recalculate styles on each slider step.
+ */
+let scaleCache = null;
+function catScales() {
+  if (scaleCache) return scaleCache;
+  const cs = getComputedStyle($("map"));
+  const get = (name) => cs.getPropertyValue(name).trim();
+  scaleCache = Object.fromEntries(CATEGORIES.map((c) => [c, { weak: get(`--cat-${c}-weak`), strong: get(`--cat-${c}-strong`) }]));
+  return scaleCache;
+}
+
+/** "VII–VIII" for an earthquake level. */
+function bandText(def) {
+  const b = quakeBand(def);
+  return b ? `${roman(b[0])}–${roman(b[1])}` : "";
+}
+
+/** What happens at a level, as a sentence. */
+function levelName(def) {
+  const t = T();
+  // Described by the band's lower end, but never as intensity I ("not felt") for a band that is felt.
+  if (def.cat === "quake") return t.quakeLevel(bandText(def), t.mercalliShort[Math.max(2, quakeBand(def)[0])]);
+  if (def.cat === "ejecta") return t.ejectaLevel(F.length(def.value, state.lang));
+  return t.levelNames[def.id];
+}
+
+/** A level's short label for the map. */
+function levelShort(def) {
+  const t = T();
+  if (def.cat === "quake") return t.quakeShort(bandText(def));
+  if (def.cat === "ejecta") return t.ejectaShort(F.length(def.value, state.lang));
+  return t.levelShort[def.id];
+}
+
+/** Label text for every ring the map may draw. */
+function mapLabels() {
+  const t = T();
+  if (state.ringMode === "main") {
+    const cavity = state.result && !state.result.crater && state.result.water;
+    return Object.fromEntries(ZONES.map((k) => [k, k === "crater" && cavity ? t.zoneNames.cavity : t.layerNames[k]]));
+  }
+  return Object.fromEntries(state.levels.map((l) => [l.id, levelShort(l)]));
+}
+
+/** A small line in a level's colour and its category's dash pattern (SVG, no markup strings). */
+function swatch(cat, colour) {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("class", "lv-swatch");
+  svg.setAttribute("viewBox", "0 0 30 14");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+  const line = document.createElementNS(SVG_NS, "line");
+  const dash = CAT_DASH[cat].length ? CAT_DASH[cat].join(" ") : "none";
+  for (const [k, v] of Object.entries({ x1: 1, y1: 7, x2: 29, y2: 7, stroke: colour, "stroke-width": 3, "stroke-dasharray": dash })) line.setAttribute(k, String(v));
+  svg.append(line);
+  return svg;
+}
+
+/** The "All levels" legend: a group per category with its own switch, a row per level. */
+function renderLevels() {
+  const t = T();
+  const box = $("levels");
+  box.hidden = state.ringMode !== "all";
+  if (!box.childElementCount) {
+    for (const cat of CATEGORIES) {
+      const input = el("input", { type: "checkbox", id: `cat-${cat}`, "data-cat": cat });
+      input.addEventListener("change", () => {
+        state.cats[cat] = input.checked;
+        state.touched = true;
+        commit({ keepView: true });
+      });
+      const list = el("ul", { className: "legend" });
+      for (const def of LEVEL_DEFS.filter((d) => d.cat === cat)) {
+        const cb = el("input", { type: "checkbox", id: `lv-${def.id}`, "data-level": def.id });
+        cb.addEventListener("change", () => {
+          if (cb.checked) state.levelOff.delete(def.id);
+          else state.levelOff.add(def.id);
+          commit({ keepView: true, writeHash: false });
+        });
+        const label = el("label", { className: "check", for: `lv-${def.id}` }, [cb, el("span", { className: "lv-sw" }), el("span", { className: "lv-text" }, [el("span", { className: "lv-name" }), el("span", { className: "lv-radius" })])]);
+        const row = el("li", { className: "level-row", "data-level": def.id }, [label]);
+        highlightFrom(row, def.id);
+        list.append(row);
+      }
+      box.append(el("fieldset", { "data-cat": cat }, [el("legend", {}, [el("label", { className: "check", for: `cat-${cat}` }, [input, el("span", { className: "cat-name" })])]), list]));
+    }
+  }
+  if (box.hidden) return;
+  const scales = catScales();
+  for (const fs of box.querySelectorAll("fieldset")) {
+    const cat = fs.dataset.cat;
+    fs.classList.toggle("off", !state.cats[cat]);
+    $(`cat-${cat}`).checked = state.cats[cat];
+    setText(fs.querySelector(".cat-name"), t.catNames[cat]);
+  }
+  for (const level of state.levels) {
+    const row = box.querySelector(`li[data-level="${level.id}"]`);
+    if (!row) continue;
+    const cb = row.querySelector("input");
+    const ok = level.status === "ok";
+    cb.checked = ok && !state.levelOff.has(level.id);
+    cb.disabled = !ok || !state.cats[level.cat];
+    row.dataset.status = level.status;
+    setText(row.querySelector(".lv-name"), levelName(level));
+    setText(row.querySelector(".lv-radius"), ok ? t.radius(F.length(level.radius, state.lang)) : t.levelNone(t.levelReasons[level.reason]));
+    row.querySelector(".lv-sw").replaceChildren(swatch(level.cat, levelColour(level, scales[level.cat])));
+  }
+}
+
+function thresholdText(level) {
+  const t = T();
+  const L = state.lang;
+  switch (level.kind) {
+    case "jm2":
+      return state.result.fireball ? F.exposure(levelThreshold(state.result, level), L) : "–";
+    case "pa":
+      return F.pressure(level.value, L);
+    case "wind":
+      return t.thresholdWind(F.speed(level.value, L), F.pressure(level.pa, L));
+    case "meff":
+      return t.thresholdMeff(F.fmt(level.value, L, 0));
+    case "m":
+      return t.thresholdThick(F.length(level.value, L));
+    default:
+      return "–";
+  }
+}
+
+function arrivalText(level) {
+  if (level.arrival === null) return "–";
+  const d = F.duration(level.arrival, state.lang, unitWords());
+  return level.arrivalKind === "heat" ? T().arrivalHeat(d) : d;
+}
+
+/** The full table of damage levels, smallest ring first; levels that do not occur last. */
+function renderLevelTable() {
+  const t = T();
+  const L = state.lang;
+  $("level-head").replaceChildren(...t.levelsColumns.map((c) => el("th", { scope: "col", text: c })));
+  const body = $("level-body");
+  if (!state.result) {
+    body.replaceChildren();
+    return;
+  }
+  const scales = catScales();
+  const point = [state.lon, state.lat];
+  body.replaceChildren(
+    ...sortLevels(state.levels).map((level) => {
+      const ok = level.status === "ok";
+      let what = levelName(level);
+      if (!ok) what += ` – ${t.levelNone(t.levelReasons[level.reason])}`;
+      else if (level.cut) what += ` (${t.levelCut[level.cut]})`;
+      return el("tr", { "data-level": level.id, "data-status": level.status }, [
+        el("td", {}, [el("span", { className: "lv-cat" }, [swatch(level.cat, levelColour(level, scales[level.cat])), t.catNames[level.cat]])]),
+        el("th", { scope: "row", text: what }),
+        el("td", { text: thresholdText(level) }),
+        el("td", { text: ok ? F.length(level.radius, L) : "–" }),
+        el("td", { text: ok ? F.area(capArea(level.radius), L) : "–" }),
+        el("td", { text: arrivalText(level) }),
+        el("td", { text: ok ? t.citiesInside(countWithin(point, level.radius, CITIES), CITIES.length) : "–" }),
+      ]);
+    }),
+  );
+  $("levels-sources").replaceChildren(renderSources(["collins2005", "impactEarthCode", "glasstone1977"]));
+}
+
+/** An energy range in TNT, in the unit of its upper end. */
+function tntRange(low, high) {
+  if (low === high) return tnt(low);
+  const t = T();
+  const L = state.lang;
+  if (high < 1) return t.tntUnits.kt(`${F.sig(low * 1e3, L, 2)}–${F.sig(high * 1e3, L, 2)}`);
+  return t.tntUnits.mt(`${F.sig(low, L, 2)}–${F.sig(high, L, 2)}`);
+}
+
+/** The energy ladder: this impact among reference events, with the values as text. */
+function renderLadder() {
+  const t = T();
+  const list = $("ladder");
+  if (!state.result) {
+    list.replaceChildren();
+    return;
+  }
+  list.replaceChildren(
+    ...ladderRows(state.result.energyMt).map((row) => {
+      const mine = row.id === "this";
+      const bar = el("span", { className: "l-bar" });
+      bar.style.setProperty("--from", String(row.from));
+      bar.style.setProperty("--to", String(row.to));
+      const note = mine ? "" : t.ladderNotes[row.id];
+      return el("li", { className: mine ? "l-this" : null, "data-ladder": row.id }, [
+        el("span", { className: "l-text" }, [el("span", { className: "l-name", text: mine ? t.ladderThis : t.ladderNames[row.id] }), `: ${tntRange(row.low, row.high)}`, note ? el("span", { className: "l-note", text: ` (${note})` }) : null]),
+        el("span", { className: "l-track", "aria-hidden": "true" }, [bar]),
+      ]);
+    }),
+  );
+  $("ladder-axis").replaceChildren(...t.ladderAxis.map((x) => el("span", { text: x })));
+  $("ladder-sources").replaceChildren(renderSources([...new Set(REFERENCES.flatMap((x) => x.sources))]));
+}
+
+/** The marked point: where it is, everything the model gives there and the rings it lies inside. */
+function renderProbe() {
+  const t = T();
+  const L = state.lang;
+  const box = $("probe");
+  box.hidden = !(state.clickMode === "probe" || state.probe);
+  if (box.hidden) return;
+  const has = Boolean(state.probe && state.result);
+  for (const node of [$("probe-effects"), $("probe-inside"), box.querySelector(".probe-sub")]) node.hidden = !has;
+  $("probe-remove").hidden = !state.probe;
+  if (!has) {
+    setText($("probe-where"), t.probeHelp);
+    return;
+  }
+  const d = distance([state.lon, state.lat], state.probe);
+  const e = effectsAt(state.result, d);
+  setText($("probe-where"), t.probeWhere(F.latLon(state.probe[1], state.probe[0], L, t.hemi), F.km(d, L)));
+  $("probe-effects").replaceChildren(...effectRows(e).flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })]));
+  const inside = state.levels.filter((l) => l.status === "ok" && l.radius > d);
+  const items = CATEGORIES.flatMap((cat) => {
+    const here = inside.filter((l) => l.cat === cat).sort((a, b) => a.rank - b.rank);
+    return here.length ? [el("li", { "data-cat": cat }, [el("strong", { text: `${t.catNames[cat]}: ` }), here.map((l) => levelName(l)).join("; ")])] : [];
+  });
+  $("probe-inside").replaceChildren(...(items.length ? items : [el("li", { text: t.probeOutside })]));
 }
 
 // Effects at a distance --------------------------------------------------------------------------------
@@ -644,6 +988,12 @@ function renderDistance() {
     return;
   }
   const e = effectsAt(state.result, state.distanceKm * 1000);
+  list.replaceChildren(...effectRows(e).flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })]));
+}
+
+/** [label, text] for everything the model gives at one place (heat, earthquake, blast, ejecta). */
+function effectRows(e) {
+  const t = T();
   const rows = [
     [t.distLight, e.insideCrater ? t.insideCrater : e.insideCavity ? t.insideCavity : heatText(e)],
     [t.distQuake, quakeText(e)],
@@ -652,7 +1002,7 @@ function renderDistance() {
   ];
   if (e.blast && e.blast.damage.length > 1) rows.push([t.distDamage, e.blast.damage.map((k) => t.blastDamage[k]).join("; ")]);
   if (e.seismic && e.seismic.mercalli) rows.push([t.distShaking, t.mercalliLong[e.seismic.mercalli[0]]]);
-  list.replaceChildren(...rows.flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })]));
+  return rows;
 }
 
 function renderDiagrams() {
@@ -661,7 +1011,12 @@ function renderDiagrams() {
   if (!r) return;
   const L = state.lang;
   const km = (m) => (m >= 1000 ? `${F.sig(m / 1000, L, 3)} km` : `${F.sig(m, L, 3)} m`);
-  const width = (id) => $(id).parentElement.clientWidth || 600;
+  // Widths come from the ResizeObserver below; reading them here, right after the page was
+  // changed, would force a layout of the whole page on every slider step.
+  const width = (id) => {
+    if (!diagramWidths.has(id)) diagramWidths.set(id, $(id).parentElement.clientWidth);
+    return diagramWidths.get(id) || 600;
+  };
   renderEntry($("entry-svg"), r, { altitude: t.diagAltitude, distance: (x) => t.diagDistance(x), breakup: t.diagBreakup, burst: t.diagBurst, ground: t.diagGround, km }, width("entry-svg"));
   setText($("entry-cap"), t.entryCaption);
   const crater = r.crater;
@@ -673,15 +1028,21 @@ function renderDiagrams() {
 }
 
 // The diagrams are drawn at their real width so their text keeps its size; redraw on resize.
-let diagramWidth = 0;
+const diagramWidths = new Map();
 if ("ResizeObserver" in window) {
-  new ResizeObserver((entries) => {
-    const w = Math.round(entries[0].contentRect.width);
-    if (w && w !== diagramWidth) {
-      diagramWidth = w;
-      renderDiagrams();
+  const observer = new ResizeObserver((entries) => {
+    let changed = false;
+    for (const entry of entries) {
+      const id = entry.target.querySelector("svg").id;
+      const w = Math.round(entry.contentRect.width);
+      if (w && w !== diagramWidths.get(id)) {
+        diagramWidths.set(id, w);
+        changed = true;
+      }
     }
-  }).observe(document.querySelector(".diag-grid"));
+    if (changed) renderDiagrams();
+  });
+  for (const id of ["entry-svg", "crater-svg"]) observer.observe($(id).parentElement);
 }
 
 // Map panel and animation -----------------------------------------------------------------------------
@@ -689,14 +1050,25 @@ if ("ResizeObserver" in window) {
 function renderMapPanel() {
   const t = T();
   const view = map.view;
-  for (const b of document.querySelectorAll("[data-view]")) b.setAttribute("aria-pressed", String(b.dataset.view === view));
+  for (const b of document.querySelectorAll("button[data-view]")) b.setAttribute("aria-pressed", String(b.dataset.view === view));
   $("map-auto").checked = state.mapChoice === "auto";
   const where = placeName(state.placeId) ?? F.latLon(state.lat, state.lon, state.lang, t.hemi);
   $("map").setAttribute("aria-label", t.mapLabel(t.viewNames[view], where));
   let msg = "";
   if (state.data.status === "failed") msg = t.mapUnavailable;
-  else if (!map.contains([state.lon, state.lat])) msg = t.mapOutside;
+  else if (!map.contains([state.lon, state.lat])) msg = view === "close" ? t.closeOutside : t.mapOutside;
   setText($("map-msg"), msg);
+  const close = view === "close";
+  $("zoom-bar").hidden = !close;
+  $("close-note").hidden = !close;
+  if (close) {
+    setText($("zoom-state"), t.zoomState(F.length(map.close.radiusKm * 1000, state.lang)));
+    setText($("close-note"), t.closeSnap);
+  }
+  for (const b of document.querySelectorAll("button[data-click]")) b.setAttribute("aria-pressed", String(b.dataset.click === state.clickMode));
+  const radii = state.ringMode === "all" ? shownLevels().map((l) => l.radius) : state.zones ? ZONES.filter((k) => state.layers[k] && state.zones[k] > 0).map((k) => state.zones[k]) : [];
+  const len = (m) => F.length(m, state.lang);
+  setText($("ring-note"), radii.length ? t.ringsDrawn(radii.length, len(Math.min(...radii)), len(Math.max(...radii))) : t.ringsNone);
   const play = $("play");
   play.disabled = map.reducedMotion || !state.result;
   setText($("anim-note"), map.reducedMotion ? t.animReduced : t.animNote);
@@ -749,6 +1121,9 @@ function hashValues() {
     w: effectiveTarget() === "water" ? state.waterDepth : null,
     r: state.distanceKm,
     map: state.mapChoice === "auto" ? null : state.mapChoice,
+    z: state.mapChoice === "close" ? state.closeKm : null,
+    rings: state.ringMode === "all" ? "all" : null,
+    cats: state.ringMode === "all" && CATEGORIES.some((c) => !state.cats[c]) ? CATEGORIES.filter((c) => state.cats[c]) : null,
   });
 }
 
@@ -800,7 +1175,20 @@ function applyHash(hash) {
     state.depthNote = "custom";
   }
   if (values.r !== undefined) state.distanceKm = values.r;
+  // A link leaves out the view options that are at their defaults (see hashValues), so an option
+  // missing from a link means its default, not whatever an earlier link in this tab set. An option
+  // that is present but invalid keeps the current value, as every other key does.
+  if (Object.keys(values).length) {
+    const absent = (key) => values[key] === undefined && !invalid.includes(key);
+    if (absent("map")) state.mapChoice = "auto";
+    if (absent("z")) state.closeKm = null;
+    if (absent("rings")) state.ringMode = "main";
+    if (absent("cats")) for (const c of CATEGORIES) state.cats[c] = true;
+  }
   if (values.map) state.mapChoice = values.map;
+  if (values.z !== undefined) state.closeKm = values.z;
+  if (values.rings) state.ringMode = values.rings;
+  if (values.cats) for (const c of CATEGORIES) state.cats[c] = values.cats.includes(c);
   const changedScenario = ["type", "d", "rho", "v", "a", "lat", "lon", "p", "t", "w"].some((k) => values[k] !== undefined && !values.s);
   if (changedScenario) state.scenario = null;
   state.notice = invalid.length ? ["hashInvalid", invalid] : null;
@@ -950,19 +1338,48 @@ function wire() {
     state.touched = true;
     commit({ keepView: true });
   });
-  for (const b of document.querySelectorAll("[data-view]")) {
+  for (const b of document.querySelectorAll("button[data-view]")) {
     b.addEventListener("click", () => {
       state.mapChoice = b.dataset.view;
       state.touched = true;
-      map.setView(b.dataset.view);
+      applyView();
       writeUrl();
       render();
     });
   }
   $("map-auto").addEventListener("change", (ev) => {
     state.mapChoice = ev.target.checked ? "auto" : map.view;
+    if (state.mapChoice === "close") state.closeKm = map.close.radiusKm;
     state.touched = true;
     commit();
+  });
+  $("zoom-in").addEventListener("click", () => zoomBy(1));
+  $("zoom-out").addEventListener("click", () => zoomBy(-1));
+  $("zoom-fit").addEventListener("click", () => fitRings());
+  // Ring detail and categories keep the map view: the map above must not change size and move
+  // these controls under the pointer. "Fit rings" or a map tab changes the view.
+  for (const b of document.querySelectorAll("button[data-rings]")) {
+    b.addEventListener("click", () => {
+      state.ringMode = b.dataset.rings;
+      state.highlight = null;
+      state.touched = true;
+      commit({ keepView: true });
+    });
+  }
+  for (const b of document.querySelectorAll("button[data-click]")) {
+    b.addEventListener("click", () => {
+      state.clickMode = b.dataset.click;
+      render();
+    });
+  }
+  $("probe-remove").addEventListener("click", () => {
+    state.probe = null;
+    render();
+    if ($("probe").hidden) $("map").focus();
+  });
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+    scaleCache = null;
+    render();
   });
   $("play").addEventListener("click", () => {
     const s = map.animState;
@@ -1079,6 +1496,9 @@ async function loadData() {
   state.surface = surfaceAt(state.lon, state.lat, state.placeId);
   if (state.data.status === "failed" && !state.notice) state.notice = ["mapLoadFailed"];
   commit({ writeHash: false });
+  // Paint the map with its data now rather than at the next frame, so that once the page says
+  // the maps are ready, they are on screen (a slow device may otherwise show a blank map a while).
+  map.redraw();
   document.documentElement.dataset.maps = state.data.status;
 }
 
@@ -1093,5 +1513,8 @@ loadData();
 
 // Exposed for the browser tests only: read-only snapshots of the current result.
 Object.defineProperty(window, "__impact", {
-  value: Object.freeze({ snapshot: () => JSON.parse(JSON.stringify({ result: state.result, zones: state.zones, view: map.view, lat: state.lat, lon: state.lon })) }),
+  value: Object.freeze({
+    snapshot: () =>
+      JSON.parse(JSON.stringify({ result: state.result, zones: state.zones, view: map.view, lat: state.lat, lon: state.lon, levels: state.levels, ringMode: state.ringMode, close: map.close, probe: state.probe, distanceKm: state.distanceKm })),
+  }),
 });

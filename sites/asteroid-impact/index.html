@@ -8,8 +8,8 @@
   <meta name="color-scheme" content="light dark">
   <title>Asteroid impact</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css?v=7b6a7d53ef">
-  <script type="module" src="app.js?v=7b6a7d53ef"></script>
+  <link rel="stylesheet" href="style.css?v=97cab7d1bb">
+  <script type="module" src="app.js?v=97cab7d1bb"></script>
 </head>
 <body>
   <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
@@ -107,14 +107,39 @@
           <div class="tabs" role="group" aria-label="Map" data-i18n-label="mapViews">
             <button type="button" class="tab" id="view-nordic" data-view="nordic" aria-pressed="true" data-i18n="tabNordic">Nordic map</button>
             <button type="button" class="tab" id="view-world" data-view="world" aria-pressed="false" data-i18n="tabWorld">World map</button>
+            <button type="button" class="tab" id="view-close" data-view="close" aria-pressed="false" data-i18n="tabClose">Close-up</button>
           </div>
           <label class="check"><input type="checkbox" id="map-auto" checked> <span data-i18n="mapAuto">Switch automatically</span></label>
         </div>
-        <div class="map-wrap" id="map-wrap">
-          <canvas id="map" tabindex="0" role="img" aria-describedby="map-help zone-list" width="300" height="400"></canvas>
+        <div class="map-bar">
+          <div class="tabs click-mode" role="group" aria-labelledby="click-label">
+            <span class="group-label" id="click-label" data-i18n="clickGroup">A click on the map</span>
+            <button type="button" class="tab" id="click-move" data-click="move" aria-pressed="true" data-i18n="clickMove">moves the impact</button>
+            <button type="button" class="tab" id="click-probe" data-click="probe" aria-pressed="false" data-i18n="clickProbe">shows the effects there</button>
+          </div>
         </div>
+        <div class="map-wrap" id="map-wrap">
+          <canvas id="map" tabindex="0" role="img" aria-describedby="map-help ring-note zone-list" width="300" height="400"></canvas>
+        </div>
+        <div class="zoom-bar" id="zoom-bar" role="group" aria-label="Zoom" data-i18n-label="zoomGroup" hidden>
+          <button type="button" class="btn" id="zoom-out" aria-label="Zoom out" data-i18n-label="zoomOut">−</button>
+          <button type="button" class="btn" id="zoom-in" aria-label="Zoom in" data-i18n-label="zoomIn">+</button>
+          <button type="button" class="btn" id="zoom-fit" data-i18n="zoomFit">Fit rings</button>
+          <p class="zoom-state" id="zoom-state" aria-live="polite"></p>
+        </div>
+        <p class="help" id="close-note" hidden></p>
         <p class="map-msg" id="map-msg" role="status"></p>
         <p class="help" id="map-help" data-i18n="mapHelp">Click or tap the map to choose where it strikes.</p>
+        <p class="help ring-note" id="ring-note"></p>
+
+        <section class="probe" id="probe" aria-labelledby="probe-title" hidden>
+          <h3 class="sub" id="probe-title" data-i18n="probeTitle">Effects at the marked point</h3>
+          <p class="probe-where" id="probe-where" aria-live="polite"></p>
+          <dl class="effects" id="probe-effects"></dl>
+          <h4 class="probe-sub" data-i18n="probeInside">Inside these rings</h4>
+          <ul class="probe-inside" id="probe-inside"></ul>
+          <button type="button" class="btn small" id="probe-remove" data-i18n="probeRemove">Remove the marker</button>
+        </section>
 
         <div class="anim-bar">
           <button type="button" class="btn primary" id="play" data-i18n="play">Play the impact</button>
@@ -124,7 +149,13 @@
 
         <details class="layers" open>
           <summary data-i18n="layersTitle">Zones and layers</summary>
+          <div class="tabs ring-mode" role="group" aria-label="Ring detail" data-i18n-label="ringDetail">
+            <button type="button" class="tab" id="rings-main" data-rings="main" aria-pressed="true" data-i18n="ringMain">Main zones</button>
+            <button type="button" class="tab" id="rings-all" data-rings="all" aria-pressed="false" data-i18n="ringAll">All levels</button>
+          </div>
+          <p class="help" id="rings-help"></p>
           <ul class="legend" id="legend"></ul>
+          <div class="levels" id="levels" hidden></div>
         </details>
 
         <h3 class="sub" id="zone-title" data-i18n="zonesTitle">Zones on the map</h3>
@@ -166,8 +197,27 @@
         <h2 id="res-title" data-i18n="resultsTitle">What happens</h2>
         <p class="summary" id="summary"></p>
         <div class="cards" id="cards"></div>
+        <section class="ladder-wrap" aria-labelledby="ladder-title">
+          <h3 id="ladder-title" data-i18n="ladderTitle">Energy compared</h3>
+          <p class="help" data-i18n="ladderHelp">A logarithmic scale.</p>
+          <ol class="ladder" id="ladder"></ol>
+          <div class="ladder-axis" id="ladder-axis" aria-hidden="true"></div>
+          <div id="ladder-sources"></div>
+        </section>
       </section>
     </div>
+
+    <section class="panel wide damage" aria-labelledby="levels-title">
+      <h2 id="levels-title" data-i18n="levelsTitle">Damage levels</h2>
+      <p class="help" data-i18n="levelsHelp">Every level the model gives.</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="levels-title">
+        <table id="level-table">
+          <thead><tr id="level-head"></tr></thead>
+          <tbody id="level-body"></tbody>
+        </table>
+      </div>
+      <div id="levels-sources"></div>
+    </section>
 
     <section class="panel wide cities" aria-labelledby="cities-title">
       <h2 id="cities-title" data-i18n="citiesTitle">Effects in Swedish cities</h2>

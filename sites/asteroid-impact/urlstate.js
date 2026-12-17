@@ -1,16 +1,22 @@
 // The scenario in the URL hash, e.g. "#type=stony&d=60&rho=3000&v=17&a=45&lat=59.35&lon=18.1".
 // The hash is untrusted: every key is checked against an allowlist and every value against a
-// list of allowed values or a numeric range. Anything else is ignored and reported, and the
-// current value is kept (fail closed). Pure, no DOM.
-import { IMPACTOR_KINDS, LIMITS } from "./physics.js?v=7b6a7d53ef";
-import { PLACE_IDS } from "./places.js?v=7b6a7d53ef";
-import { SCENARIO_IDS } from "./scenarios.js?v=7b6a7d53ef";
+// list of allowed values, a set of allowed values or a numeric range. Anything else is ignored
+// and reported, and the current value is kept (fail closed). Pure, no DOM.
+import { CATEGORIES } from "./effects.js?v=97cab7d1bb";
+import { CLOSE_KM } from "./geo.js?v=97cab7d1bb";
+import { IMPACTOR_KINDS, LIMITS } from "./physics.js?v=97cab7d1bb";
+import { PLACE_IDS } from "./places.js?v=97cab7d1bb";
+import { SCENARIO_IDS } from "./scenarios.js?v=97cab7d1bb";
 
 const enumOf = (values) => ({ kind: "enum", values });
 const numOf = (min, max, decimals) => ({ kind: "num", min, max, decimals });
+// A set of allowed values written as "a.b.c" (each at most once, kept in the allowed order), or
+// "none" for the empty set.
+const setOf = (values) => ({ kind: "set", values });
 
 export const TARGET_CHOICES = Object.freeze(["auto", "crystalline", "sedimentary", "water"]);
-export const MAP_CHOICES = Object.freeze(["auto", "nordic", "world"]);
+export const MAP_CHOICES = Object.freeze(["auto", "nordic", "world", "close"]);
+export const RING_MODES = Object.freeze(["main", "all"]);
 export const MAX_DISTANCE_KM = 20015;
 
 export const SPEC = Object.freeze({
@@ -27,6 +33,10 @@ export const SPEC = Object.freeze({
   w: numOf(LIMITS.waterDepth.min, LIMITS.waterDepth.max, 0),
   r: numOf(1, MAX_DISTANCE_KM, 1),
   map: enumOf(MAP_CHOICES),
+  // Added in version 2 (after the original keys, so older links read and write as before):
+  z: numOf(CLOSE_KM.min, CLOSE_KM.max, 2), // close-up: km from the centre to the edge
+  rings: enumOf(RING_MODES), // ring detail: the main zones or all levels
+  cats: setOf(CATEGORIES), // ring categories shown in "All levels"
 });
 export const KEYS = Object.freeze(Object.keys(SPEC));
 export const MAX_HASH = 600;
@@ -39,6 +49,12 @@ export function parseValue(key, raw) {
   const spec = Object.hasOwn(SPEC, key) ? SPEC[key] : null;
   if (!spec || typeof raw !== "string") return { ok: false };
   if (spec.kind === "enum") return spec.values.includes(raw) ? { ok: true, value: raw } : { ok: false };
+  if (spec.kind === "set") {
+    if (raw === "none") return { ok: true, value: [] };
+    const parts = raw.split(".");
+    if (parts.some((x) => !spec.values.includes(x)) || new Set(parts).size !== parts.length) return { ok: false };
+    return { ok: true, value: spec.values.filter((x) => parts.includes(x)) };
+  }
   if (!NUM.test(raw)) return { ok: false };
   const v = Number(raw);
   if (!Number.isFinite(v) || v < spec.min || v > spec.max) return { ok: false };
@@ -82,9 +98,12 @@ export function formatHash(values) {
     const v = values[key];
     if (v === null || v === undefined) continue;
     const spec = SPEC[key];
-    const raw = spec.kind === "num" ? String(Math.round(v * 10 ** spec.decimals) / 10 ** spec.decimals) : String(v);
+    let raw = String(v);
+    if (spec.kind === "num") raw = String(Math.round(v * 10 ** spec.decimals) / 10 ** spec.decimals);
+    else if (spec.kind === "set") raw = Array.isArray(v) ? (v.length ? v.join(".") : "none") : "";
     const check = parseValue(key, raw);
-    if (check.ok) params.set(key, String(check.value));
+    if (!check.ok) continue;
+    params.set(key, spec.kind === "set" ? (check.value.length ? check.value.join(".") : "none") : String(check.value));
   }
   const s = params.toString();
   return s ? `#${s}` : "";

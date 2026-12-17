@@ -171,6 +171,26 @@ export const SOURCES = Object.freeze({
     text: "SGU (Geological Survey of Sweden): Bedrock – geological data",
     url: "https://www.sgu.se/en/products/geological-data/berggrund--geologisk-data/",
   },
+  glasstone1977: {
+    text: "Glasstone & Dolan (1977): The Effects of Nuclear Weapons, 3rd ed. US Department of Defense and Energy Research and Development Administration (tree blow-down by wind speed, p. 225; quoted by Collins et al. 2005, p. 831)",
+    url: null,
+  },
+  brown2013: {
+    text: "Brown et al. (2013): A 500-kiloton airburst over Chelyabinsk and an enhanced hazard from small impactors. Nature 503, 238–241",
+    url: "https://doi.org/10.1038/nature12741",
+  },
+  morgan2022: {
+    text: "Morgan, Bralower, Brugger & Wünnemann (2022): The Chicxulub impact and its environmental consequences. Nature Reviews Earth & Environment 3, 338–354 (impact energy about 10²³ J)",
+    url: "https://doi.org/10.1038/s43017-022-00283-y",
+  },
+  usgsStHelens: {
+    text: "USGS Fact Sheet 036-00 (2000): Mount St. Helens – From the 1980 Eruption to 2000 (24 megatons of thermal energy, 7 of them in the blast)",
+    url: "https://pubs.usgs.gov/fs/2000/fs036-00/",
+  },
+  ahfTsar: {
+    text: "Atomic Heritage Foundation / National Museum of Nuclear Science & History: Tsar Bomba (50 megatons by Soviet data; US estimates of 55–60 megatons at the time)",
+    url: "https://ahf.nuclearmuseum.org/ahf/history/tsar-bomba/",
+  },
   naturalEarth: {
     text: "Natural Earth: free vector map data (public domain)",
     url: "https://www.naturalearthdata.com/",
