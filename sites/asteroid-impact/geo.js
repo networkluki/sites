@@ -26,15 +26,29 @@ export function distance([lon1, lat1], [lon2, lat2]) {
   return 2 * R_EARTH * Math.asin(Math.min(1, Math.sqrt(a)));
 }
 
-/** The point reached by travelling `dist` m from [lon, lat] on the initial bearing (° from north). */
+/**
+ * The point reached by travelling `dist` m from [lon, lat] on the initial bearing (° from north).
+ * Computed with unit vectors: the start point P, the local north N and east E, and
+ * Q = P cos d + (N cos b + E sin b) sin d. Unlike the usual trigonometric formula this stays exact
+ * at the poles, where that formula divides 0 by 0. N and E come from the meridian `lon`, as at any
+ * point nearby: from the North Pole bearing 0 leads down the meridian lon + 180°, from the South
+ * Pole down the meridian lon.
+ */
 export function destination([lon, lat], bearing, dist) {
   const d = dist / R_EARTH;
   const b = bearing * RAD;
-  const p1 = lat * RAD;
-  const sinP2 = Math.sin(p1) * Math.cos(d) + Math.cos(p1) * Math.sin(d) * Math.cos(b);
-  const p2 = Math.asin(Math.max(-1, Math.min(1, sinP2)));
-  const l2 = lon * RAD + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(p1), Math.cos(d) - Math.sin(p1) * sinP2);
-  return [normLon(l2 * DEG), p2 * DEG];
+  const l = lon * RAD;
+  const p = lat * RAD;
+  const cosP = Math.cos(p);
+  const sinP = Math.sin(p);
+  const cosL = Math.cos(l);
+  const sinL = Math.sin(l);
+  const n = Math.cos(b) * Math.sin(d);
+  const e = Math.sin(b) * Math.sin(d);
+  const x = cosP * cosL * Math.cos(d) - sinP * cosL * n - sinL * e;
+  const y = cosP * sinL * Math.cos(d) - sinP * sinL * n + cosL * e;
+  const z = sinP * Math.cos(d) + cosP * n;
+  return [normLon(Math.atan2(y, x) * DEG), Math.atan2(z, Math.hypot(x, y)) * DEG];
 }
 
 /** The point on the opposite side of the Earth. */

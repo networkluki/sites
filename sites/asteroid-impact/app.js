@@ -1,23 +1,23 @@
 // Asteroid impact: DOM wiring. The model lives in physics.js and effects.js; this file reads the
 // controls, keeps the state, renders the results and talks to the map. All text comes from
 // text-sv.js / text-en.js and is inserted with textContent (never as HTML).
-import { renderCrater, renderEntry } from "./diagrams.js?v=57c282d527";
-import { ZONES, effectsAt, largestZone, severity, zoneRadii } from "./effects.js?v=57c282d527";
-import * as F from "./format.js?v=57c282d527";
-import { NORDIC_BOX, distance, inBox, inRings, normLon } from "./geo.js?v=57c282d527";
-import { UI, pickLang } from "./i18n.js?v=57c282d527";
-import { parseCounties, parseNordic, parseWorld } from "./mapdata.js?v=57c282d527";
-import { ZONE_DASH, createMap } from "./mapview.js?v=57c282d527";
-import { C, IMPACTORS, IMPACTOR_KINDS, LIMITS, computeImpact, ejectaThickness, strength } from "./physics.js?v=57c282d527";
-import { CITIES, SWEDISH_CRATERS, WATERS, WORLD, placeById } from "./places.js?v=57c282d527";
-import { SCENARIOS, scenarioById } from "./scenarios.js?v=57c282d527";
-import { SOURCES } from "./sources.js?v=57c282d527";
-import { MAX_DISTANCE_KM, TARGET_CHOICES, formatHash, parseHash } from "./urlstate.js?v=57c282d527";
+import { renderCrater, renderEntry } from "./diagrams.js?v=7b6a7d53ef";
+import { ZONES, effectsAt, largestZone, severity, zoneRadii } from "./effects.js?v=7b6a7d53ef";
+import * as F from "./format.js?v=7b6a7d53ef";
+import { NORDIC_BOX, distance, inBox, inRings, normLon } from "./geo.js?v=7b6a7d53ef";
+import { UI, pickLang } from "./i18n.js?v=7b6a7d53ef";
+import { parseCounties, parseNordic, parseWorld } from "./mapdata.js?v=7b6a7d53ef";
+import { ZONE_DASH, createMap } from "./mapview.js?v=7b6a7d53ef";
+import { C, IMPACTORS, IMPACTOR_KINDS, LIMITS, computeImpact, ejectaThickness, strength } from "./physics.js?v=7b6a7d53ef";
+import { CITIES, SWEDISH_CRATERS, WATERS, WORLD, placeById } from "./places.js?v=7b6a7d53ef";
+import { SCENARIOS, scenarioById } from "./scenarios.js?v=7b6a7d53ef";
+import { SOURCES } from "./sources.js?v=7b6a7d53ef";
+import { MAX_DISTANCE_KM, TARGET_CHOICES, formatHash, parseHash } from "./urlstate.js?v=7b6a7d53ef";
 
 const $ = (id) => document.getElementById(id);
 const LANG_KEY = "sites.asteroid-impact.lang";
 const FETCH_TIMEOUT_MS = 8000;
-const DATA_FILES = { nordic: "./nordic.json?v=57c282d527", world: "./world.json?v=57c282d527", counties: "./sweden-counties.json?v=57c282d527" };
+const DATA_FILES = { nordic: "./nordic.json?v=7b6a7d53ef", world: "./world.json?v=7b6a7d53ef", counties: "./sweden-counties.json?v=7b6a7d53ef" };
 // Zones bigger than this do not fit the Nordic map; the map then switches to the world view.
 const NORDIC_MAX_ZONE = 900e3;
 

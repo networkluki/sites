@@ -218,6 +218,25 @@ test("the share link holds every setting and opens the same impact", async ({ pa
   await expect(other.locator('[data-scenario="lockne"]')).toHaveAttribute("aria-pressed", "true");
 });
 
+test("unticking the cities and impact-structure layers removes their markers from the map", async ({ page }) => {
+  await open(page);
+  await expect(page.locator("#map")).toHaveAttribute("data-view", "nordic");
+  await page.locator("#map").scrollIntoViewIfNeeded();
+  const box = await page.locator("#map").boundingBox();
+  const at = (lon, lat) => [((lon - 3) / 30) * box.width, ((71.5 - lat) / 18.5) * box.height];
+  // Kiruna's dot and the Siljan triangle, both far outside the default zones round Stockholm.
+  const [kx, ky] = at(20.22, 67.85);
+  const [sx, sy] = at(14.87, 61.03);
+  const kiruna = await pixelAt(page, kx, ky);
+  const siljan = await pixelAt(page, sx, sy + 1);
+  for (const [layer, x, y, shown] of [["cities", kx, ky, kiruna], ["craters", sx, sy + 1, siljan]]) {
+    await page.locator(`#layer-${layer}`).uncheck();
+    await expect.poll(() => pixelAt(page, x, y), `${layer} hidden`).not.toEqual(shown);
+    await page.locator(`#layer-${layer}`).check();
+    await expect.poll(() => pixelAt(page, x, y), `${layer} shown again`).toEqual(shown);
+  }
+});
+
 test("a preset city is land even where the simplified coastline puts it in the sea", async ({ page }) => {
   await open(page);
   // Stockholm is the default place; the maps load after the first render.

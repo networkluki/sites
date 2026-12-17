@@ -14,7 +14,7 @@ import {
   thermalExposure,
   thermalThreshold,
   windSpeed,
-} from "./physics.js?v=57c282d527";
+} from "./physics.js?v=7b6a7d53ef";
 
 /** The zones drawn on the map, innermost first, with what defines each. */
 export const ZONES = Object.freeze(["crater", "fireball", "burns", "collapse", "windows", "shaking"]);

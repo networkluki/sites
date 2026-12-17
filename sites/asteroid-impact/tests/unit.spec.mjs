@@ -468,6 +468,33 @@ test.describe("geometry on the sphere", () => {
     expect(Math.max(...lons)).toBeGreaterThan(180);
   });
 
+  test("from exactly a pole every bearing leads down its own meridian, and the circle is a full cap", () => {
+    const r = 1000e3;
+    const deg = (r / 6.371e6) * (180 / Math.PI);
+    for (const [lon, lat] of [[0, 90], [18.1, 90], [0, -90], [-170, -90]]) {
+      for (const b of [0, 45, 90, 135, 180, 270]) {
+        const [l2, p2] = destination([lon, lat], b, r);
+        near(p2, lat > 0 ? 90 - deg : -90 + deg, 1e-9, `lat of ${lat} at ${b}°`);
+        // North Pole: bearing 0 points down the meridian lon + 180°. South Pole: down lon.
+        const expected = lat > 0 ? lon + 180 - b : lon + b;
+        expect(Math.abs(normLon(l2 - expected)), `lon from ${lon},${lat} at ${b}°`).toBeLessThan(1e-9);
+      }
+      const circle = geodesicCircle([lon, lat], r);
+      expect(circle.kind).toBe("inside");
+      expect(circle.pole).toBe(lat > 0 ? 1 : -1);
+      const pts = circle.ring.slice(0, -3);
+      const lons = pts.map((q) => q[0]);
+      near(Math.max(...lons) - Math.min(...lons), 360, 1e-9, `longitudes round ${lat}`);
+      for (const [l, q] of pts) near(distance([lon, lat], [normLon(l), q]), r, 1e-9, `radius round ${lat}`);
+    }
+    // Wider than a hemisphere from the South Pole: the outside of a cap round the North Pole.
+    const wide = geodesicCircle([0, -90], 15000e3);
+    expect(wide.kind).toBe("outside");
+    expect(wide.pole).toBe(1);
+    const lons = wide.ring.slice(0, -3).map((q) => q[0]);
+    near(Math.max(...lons) - Math.min(...lons), 360, 1e-9, "outside cap");
+  });
+
   test("a circle round the North Pole encloses the pole when filled", () => {
     const c = geodesicCircle([10, 85], 1000e3);
     expect(c.pole).toBe(1);

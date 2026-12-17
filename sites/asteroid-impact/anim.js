@@ -1,7 +1,7 @@
 // Timeline of the impact animation: the entry streak, a soft flash, then rings that grow at the
 // real speeds of the earthquake waves, the ejecta and the air blast, shown faster than real time
 // by a fixed factor (the clock shows the real time). Pure, no DOM.
-import { C, ejectaArrival } from "./physics.js?v=57c282d527";
+import { C, ejectaArrival } from "./physics.js?v=7b6a7d53ef";
 
 export const ENTRY_SECONDS = 0.9;
 export const FLASH_SECONDS = 0.6;

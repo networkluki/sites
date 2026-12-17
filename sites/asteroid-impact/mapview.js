@@ -2,9 +2,9 @@
 // cities, Sweden's impact structures and the impact point, plus the animation. The base map is
 // drawn once into an offscreen canvas and reused; zones and the animation are drawn on top.
 // Canvas pixels are capped at 2 per CSS pixel. Nothing is drawn while the tab is hidden.
-import { frameAt, timeline } from "./anim.js?v=57c282d527";
-import { PROJECTIONS, distance, geodesicCircle, normLon } from "./geo.js?v=57c282d527";
-import { CITIES, SWEDISH_CRATERS } from "./places.js?v=57c282d527";
+import { frameAt, timeline } from "./anim.js?v=7b6a7d53ef";
+import { PROJECTIONS, distance, geodesicCircle, normLon } from "./geo.js?v=7b6a7d53ef";
+import { CITIES, SWEDISH_CRATERS } from "./places.js?v=7b6a7d53ef";
 
 const MAX_DPR = 2;
 export const ZONE_ORDER = Object.freeze(["shaking", "windows", "collapse", "burns", "fireball", "crater"]);
@@ -520,7 +520,9 @@ export function createMap({ canvas, wrap, onPick, onNudge, onAnim }) {
     /** point [lon, lat], zones (radii), layers, ring (m), result (for the animation). */
     update(next) {
       const layersChanged = next.layers && (next.layers.cities !== model.layers.cities || next.layers.craters !== model.layers.craters);
-      model = { ...model, ...next };
+      // Keep a copy of the layers: the caller changes its object in place, and comparing against
+      // that same object next time would never see a change.
+      model = { ...model, ...next, layers: next.layers ? { ...next.layers } : model.layers };
       if (layersChanged) baseDirty = true;
       fit();
       buildZones();

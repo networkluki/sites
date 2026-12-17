@@ -2,9 +2,9 @@
 // The hash is untrusted: every key is checked against an allowlist and every value against a
 // list of allowed values or a numeric range. Anything else is ignored and reported, and the
 // current value is kept (fail closed). Pure, no DOM.
-import { IMPACTOR_KINDS, LIMITS } from "./physics.js?v=57c282d527";
-import { PLACE_IDS } from "./places.js?v=57c282d527";
-import { SCENARIO_IDS } from "./scenarios.js?v=57c282d527";
+import { IMPACTOR_KINDS, LIMITS } from "./physics.js?v=7b6a7d53ef";
+import { PLACE_IDS } from "./places.js?v=7b6a7d53ef";
+import { SCENARIO_IDS } from "./scenarios.js?v=7b6a7d53ef";
 
 const enumOf = (values) => ({ kind: "enum", values });
 const numOf = (min, max, decimals) => ({ kind: "num", min, max, decimals });
