@@ -70,6 +70,13 @@ export function km(m, lang) {
   return `${fmt(m / 1000, lang, m < 10000 ? 1 : 0)} km`;
 }
 
+/** An area in m², as m² below 0.01 km² and km² above (large areas end in zeros). */
+export function area(m2, lang) {
+  if (!ok(m2)) return DASH;
+  if (Math.abs(m2) < 1e4) return `${sig(m2, lang, 2)} m²`;
+  return `${sig(m2 / 1e6, lang, 3)} km²`;
+}
+
 /** Pressure in Pa as Pa, kPa or MPa. */
 export function pressure(pa, lang) {
   if (!ok(pa)) return DASH;

@@ -147,3 +147,195 @@ export const PROJECTIONS = Object.freeze({
   nordic: equirect(NORDIC_BOX, Math.cos(NORDIC_LAT0 * RAD)),
   world: equirect([-180, 180, -90, 90], 1),
 });
+
+// --- Close-up view: azimuthal equidistant projection ---------------------------------------------
+//
+// The close-up map is centred on a point C. Every point is drawn at its true great-circle distance
+// from C, in its true direction (north up at C). Geodesic circles round C become exact circles, the
+// scale bar is exact along any line through C, and nothing special happens at the poles or the
+// antimeridian. Plane coordinates are in metres: x east, y north.
+
+const unit = ([lon, lat]) => {
+  const l = lon * RAD;
+  const p = lat * RAD;
+  return [Math.cos(p) * Math.cos(l), Math.cos(p) * Math.sin(l), Math.sin(p)];
+};
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+
+/** Local north and east unit vectors at [lon, lat], from the meridian `lon` (as in destination). */
+function frame([lon, lat]) {
+  const l = lon * RAD;
+  const p = lat * RAD;
+  return {
+    north: [-Math.sin(p) * Math.cos(l), -Math.sin(p) * Math.sin(l), Math.cos(p)],
+    east: [-Math.sin(l), Math.cos(l), 0],
+  };
+}
+
+/** [x, y] in metres of the point `p` on the close-up plane centred on `centre`. */
+export function aeqdForward(centre, p) {
+  const c = unit(centre);
+  const q = unit(p);
+  const { north, east } = frame(centre);
+  const n = dot(q, north);
+  const e = dot(q, east);
+  const s = Math.hypot(n, e); // sin of the angular distance
+  const d = Math.atan2(s, dot(q, c)); // angular distance, 0…π
+  if (s < 1e-15) return d < 1 ? [0, 0] : [0, -HALF]; // the centre itself, or its antipode
+  return [(R_EARTH * d * e) / s, (R_EARTH * d * n) / s];
+}
+
+/** The point [lon, lat] at plane position [x, y] (m) of the close-up centred on `centre`. */
+export function aeqdInverse(centre, [x, y]) {
+  const d = Math.min(HALF, Math.hypot(x, y));
+  if (d === 0) return [normLon(centre[0]), centre[1]];
+  return destination(centre, Math.atan2(x, y) * DEG, d);
+}
+
+/** Initial bearing in degrees (0–360, clockwise from north) from `a` to `b`. */
+export function bearing(a, b) {
+  const [x, y] = aeqdForward(a, b);
+  return (Math.atan2(x, y) * DEG + 360) % 360;
+}
+
+/** The close-up's zoom: the distance in km from the centre to the nearest edge of the map. */
+export const CLOSE_KM = Object.freeze({ min: 0.05, max: 3000 });
+
+/**
+ * The close-up projection: a square map round `centre` reaching `radiusKm` from the centre to each
+ * edge. Same interface as PROJECTIONS: forward([lon, lat]) → [u, v] with u, v from 0 to 1 inside
+ * the map, inverse([u, v]) → [lon, lat]; plus plane([lon, lat]) → [x, y] in m and `half` (m).
+ */
+export function closeProjection(centre, radiusKm) {
+  const half = Math.min(CLOSE_KM.max, Math.max(CLOSE_KM.min, radiusKm)) * 1000;
+  const c = Object.freeze([normLon(centre[0]), Math.max(-90, Math.min(90, centre[1]))]);
+  return Object.freeze({
+    kind: "close",
+    centre: c,
+    half,
+    aspect: 1,
+    plane: (p) => aeqdForward(c, p),
+    forward: (p) => {
+      const [x, y] = aeqdForward(c, p);
+      return [0.5 + x / (2 * half), 0.5 - y / (2 * half)];
+    },
+    inverse: ([u, v]) => aeqdInverse(c, [(u - 0.5) * 2 * half, (0.5 - v) * 2 * half]),
+  });
+}
+
+/** Adds points so that neighbours in a ring of [lon, lat] are at most `maxDeg` apart. */
+export function densify(ring, maxDeg = 1) {
+  const out = [];
+  for (let i = 0; i < ring.length; i += 1) {
+    const b = ring[i];
+    if (i) {
+      const a = ring[i - 1];
+      const n = Math.ceil(Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])) / maxDeg);
+      for (let k = 1; k < n; k += 1) out.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]);
+    }
+    out.push(b);
+  }
+  return out;
+}
+
+const FAR = HALF / 2; // 90° of arc: beyond this, two neighbours never pass close to the centre
+
+/**
+ * A closed ring of [lon, lat] projected onto the close-up plane (m), ready to draw. Everything
+ * farther than `cut` m from the centre is pulled onto the circle of radius `cut` along its own
+ * direction (each straight piece outside the circle becomes an arc of it), and pieces that cross the
+ * circle are cut exactly where they cross. So no line from the far side of the Earth crosses the
+ * map, and with `cut` beyond the corners of the map this does not change which parts of the map lie
+ * inside the ring (see fillRings). Neighbours that are both more than 90° away are joined along the
+ * circle: their straight line on the plane would be meaningless near the antipode.
+ */
+export function clampedRing(ring, plane, cut, stepDeg = 10) {
+  const pts = ring.map(plane);
+  const out = [];
+  const step = stepDeg * RAD;
+  const arc = (a0, a1) => {
+    let delta = a1 - a0;
+    while (delta > Math.PI) delta -= 2 * Math.PI;
+    while (delta < -Math.PI) delta += 2 * Math.PI;
+    const n = Math.ceil(Math.abs(delta) / step);
+    for (let i = 1; i <= n; i += 1) {
+      const b = a0 + (delta * i) / n;
+      out.push([cut * Math.cos(b), cut * Math.sin(b)]);
+    }
+  };
+  const angle = ([x, y]) => Math.atan2(y, x);
+  const onCircle = (p) => {
+    const a = angle(p);
+    return [cut * Math.cos(a), cut * Math.sin(a)];
+  };
+  const len = ([x, y]) => Math.hypot(x, y);
+  if (!pts.length) return out;
+  out.push(len(pts[0]) <= cut ? pts[0] : onCircle(pts[0]));
+  for (let i = 1; i < pts.length; i += 1) {
+    const A = pts[i - 1];
+    const B = pts[i];
+    const la = len(A);
+    const lb = len(B);
+    if (la > FAR && lb > FAR) {
+      arc(angle(A), angle(B));
+      continue;
+    }
+    if (la <= cut && lb <= cut) {
+      out.push(B);
+      continue;
+    }
+    // Where |A + t (B − A)| = cut, for t in [0, 1].
+    const dx = B[0] - A[0];
+    const dy = B[1] - A[1];
+    const qa = dx * dx + dy * dy;
+    const qb = 2 * (A[0] * dx + A[1] * dy);
+    const qc = la * la - cut * cut;
+    const disc = qb * qb - 4 * qa * qc;
+    const hits = [];
+    if (qa > 0 && disc > 0) {
+      const sq = Math.sqrt(disc);
+      for (const t of [(-qb - sq) / (2 * qa), (-qb + sq) / (2 * qa)]) if (t > 0 && t < 1) hits.push([A[0] + t * dx, A[1] + t * dy]);
+    }
+    if (la <= cut) {
+      // Leaves the circle: straight to the crossing, then along the circle.
+      const h = hits[hits.length - 1] ?? onCircle(B);
+      out.push(h);
+      arc(angle(h), angle(B));
+    } else if (lb <= cut) {
+      // Enters the circle: along the circle to the crossing, then straight.
+      const h = hits[0] ?? onCircle(A);
+      arc(angle(A), angle(h));
+      out.push(B);
+    } else if (hits.length === 2) {
+      // Passes through the circle.
+      arc(angle(A), angle(hits[0]));
+      out.push(hits[1]);
+      arc(angle(hits[1]), angle(B));
+    } else {
+      arc(angle(A), angle(B));
+    }
+  }
+  return out;
+}
+
+/**
+ * Prepares rings for an even-odd fill on the close-up plane. A ring that holds the far side of the
+ * Earth (the antipode of the centre) is drawn round the centre, so its inside on the plane is the
+ * opposite of its inside on the Earth. Each ring is therefore checked at the centre: if the plane
+ * and the Earth disagree there, `invert` is true and the caller adds a rectangle round the whole
+ * map, which flips the even-odd fill. `containsCentre(ring)` says whether the ring holds the centre
+ * on the Earth. Returns [{ points, invert }].
+ */
+export function fillRings(rings, plane, cut, containsCentre) {
+  return rings.map((ring) => {
+    const points = clampedRing(ring, plane, cut);
+    return { points, invert: inRings([0, 0], [points]) !== containsCentre(ring) };
+  });
+}
+
+/** How many of `points` ([lon, lat] or objects with lon, lat) lie less than `radius` m from `centre`. */
+export function countWithin(centre, radius, points) {
+  let n = 0;
+  for (const p of points) if (distance(centre, Array.isArray(p) ? p : [p.lon, p.lat]) < radius) n += 1;
+  return n;
+}
