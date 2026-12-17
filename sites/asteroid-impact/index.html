@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="Choose an asteroid or comet, where it strikes in Sweden or anywhere on Earth, and see the crater, fireball, blast, earthquake and tsunami – a physics model in Swedish and English.">
+  <meta name="color-scheme" content="light dark">
+  <title>Asteroid impact</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=57c282d527">
+  <script type="module" src="app.js?v=57c282d527"></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+  <header class="site-header">
+    <a class="back" href="../../">&larr; <span data-i18n="back">Dashboard</span></a>
+    <div class="lang" role="group" aria-label="Language" data-i18n-label="langGroup">
+      <button type="button" data-lang="sv" lang="sv" aria-pressed="false">Svenska</button>
+      <button type="button" data-lang="en" lang="en" aria-pressed="true">English</button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <header class="intro">
+      <p class="kicker" data-i18n="kicker">Impact simulator</p>
+      <h1 data-i18n="title">What if an asteroid hit Sweden?</h1>
+      <p class="lead" data-i18n="lead">Choose an asteroid or a comet and where it strikes.</p>
+      <p class="caveat" data-i18n="caveat">A simplified physics model of averages – not a prediction.</p>
+      <noscript><p class="notice">This page needs JavaScript. / Sidan behöver JavaScript.</p></noscript>
+    </header>
+
+    <div class="notice" id="notice" role="status" hidden>
+      <p id="notice-text"></p>
+      <button type="button" class="btn small" id="notice-close" data-i18n="close">Close</button>
+    </div>
+
+    <div class="tool">
+      <section class="panel scenarios" aria-labelledby="sc-title">
+        <h2 id="sc-title" data-i18n="scenariosTitle">Real and imagined impacts</h2>
+        <p class="help" data-i18n="scenariosHelp">One click sets everything.</p>
+        <div class="chips" id="scenario-list"></div>
+        <div class="scenario-note" id="scenario-note" hidden></div>
+      </section>
+
+      <section class="panel impactor" aria-labelledby="imp-title">
+        <h2 id="imp-title" data-i18n="impactorTitle">The asteroid or comet</h2>
+        <fieldset class="types">
+          <legend data-i18n="typeLegend">Type</legend>
+          <div class="type-grid" id="type-grid"></div>
+        </fieldset>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="d-num" data-i18n="diameterLabel">Diameter</label>
+            <output id="d-out" for="d-num d-range"></output>
+          </div>
+          <div class="field-row">
+            <input type="range" id="d-range" min="0" max="1000" step="1" aria-describedby="d-help" data-i18n-label="diameterSlider">
+            <span class="num"><input type="number" id="d-num" min="1" max="20000" step="any" inputmode="decimal" aria-describedby="d-help"><span class="unit">m</span></span>
+          </div>
+          <p class="help" id="d-help" data-i18n="diameterHelp">From 1 m to 20 km.</p>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="rho-num" data-i18n="densityLabel">Density</label>
+            <output id="rho-out" for="rho-num rho-range"></output>
+          </div>
+          <div class="field-row">
+            <input type="range" id="rho-range" min="500" max="8000" step="50" aria-describedby="rho-help" data-i18n-label="densitySlider">
+            <span class="num"><input type="number" id="rho-num" min="500" max="8000" step="1" inputmode="numeric" aria-describedby="rho-help"><span class="unit">kg/m³</span></span>
+          </div>
+          <p class="help" id="rho-help"></p>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="v-num" data-i18n="speedLabel">Entry speed</label>
+            <output id="v-out" for="v-num v-range"></output>
+          </div>
+          <div class="field-row">
+            <input type="range" id="v-range" min="11.2" max="72" step="0.1" aria-describedby="v-help" data-i18n-label="speedSlider">
+            <span class="num"><input type="number" id="v-num" min="11.2" max="72" step="any" inputmode="decimal" aria-describedby="v-help"><span class="unit">km/s</span></span>
+          </div>
+          <p class="help" id="v-help" data-i18n="speedHelp">At least 11.2 km/s, at most about 72 km/s.</p>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="a-num" data-i18n="angleLabel">Entry angle</label>
+            <output id="a-out" for="a-num a-range"></output>
+          </div>
+          <div class="field-row">
+            <input type="range" id="a-range" min="5" max="90" step="1" aria-describedby="a-help" data-i18n-label="angleSlider">
+            <span class="num"><input type="number" id="a-num" min="5" max="90" step="any" inputmode="decimal" aria-describedby="a-help"><span class="unit">°</span></span>
+          </div>
+          <p class="help" id="a-help" data-i18n="angleHelp">45° is the most likely angle.</p>
+        </div>
+        <p class="field-error" id="input-error" role="alert" hidden></p>
+      </section>
+
+      <section class="panel map-panel" aria-labelledby="map-title">
+        <h2 id="map-title" data-i18n="mapTitle">Where it strikes</h2>
+        <div class="map-bar">
+          <div class="tabs" role="group" aria-label="Map" data-i18n-label="mapViews">
+            <button type="button" class="tab" id="view-nordic" data-view="nordic" aria-pressed="true" data-i18n="tabNordic">Nordic map</button>
+            <button type="button" class="tab" id="view-world" data-view="world" aria-pressed="false" data-i18n="tabWorld">World map</button>
+          </div>
+          <label class="check"><input type="checkbox" id="map-auto" checked> <span data-i18n="mapAuto">Switch automatically</span></label>
+        </div>
+        <div class="map-wrap" id="map-wrap">
+          <canvas id="map" tabindex="0" role="img" aria-describedby="map-help zone-list" width="300" height="400"></canvas>
+        </div>
+        <p class="map-msg" id="map-msg" role="status"></p>
+        <p class="help" id="map-help" data-i18n="mapHelp">Click or tap the map to choose where it strikes.</p>
+
+        <div class="anim-bar">
+          <button type="button" class="btn primary" id="play" data-i18n="play">Play the impact</button>
+          <p class="clock" id="clock" aria-live="off"><span data-i18n="clockLabel">Time after impact</span>: <strong id="clock-time">0 s</strong></p>
+        </div>
+        <p class="help" id="anim-note" data-i18n="animNote">Rings show the earthquake and the air blast.</p>
+
+        <details class="layers" open>
+          <summary data-i18n="layersTitle">Zones and layers</summary>
+          <ul class="legend" id="legend"></ul>
+        </details>
+
+        <h3 class="sub" id="zone-title" data-i18n="zonesTitle">Zones on the map</h3>
+        <ul class="zone-list" id="zone-list"></ul>
+      </section>
+
+      <section class="panel place" aria-labelledby="place-title">
+        <h2 id="place-title" data-i18n="placeTitle">Place and ground</h2>
+        <div class="field">
+          <label for="preset" data-i18n="presetLabel">Choose a place</label>
+          <select id="preset"></select>
+        </div>
+        <div class="coords">
+          <div class="field">
+            <label for="lat" data-i18n="latLabel">Latitude</label>
+            <span class="num"><input type="number" id="lat" min="-90" max="90" step="0.01" inputmode="decimal" aria-describedby="coords-help"><span class="unit">°</span></span>
+          </div>
+          <div class="field">
+            <label for="lon" data-i18n="lonLabel">Longitude</label>
+            <span class="num"><input type="number" id="lon" min="-180" max="180" step="0.01" inputmode="decimal" aria-describedby="coords-help"><span class="unit">°</span></span>
+          </div>
+        </div>
+        <p class="help" id="coords-help" data-i18n="coordsHelp">Degrees: north and east are positive.</p>
+        <p class="surface" id="surface" role="status"></p>
+        <div class="field">
+          <label for="target" data-i18n="targetLabel">Ground</label>
+          <select id="target"></select>
+        </div>
+        <div class="field" id="depth-field">
+          <div class="field-head">
+            <label for="depth" data-i18n="depthLabel">Water depth</label>
+          </div>
+          <span class="num"><input type="number" id="depth" min="1" max="11000" step="1" inputmode="numeric" aria-describedby="depth-help"><span class="unit">m</span></span>
+          <p class="help" id="depth-help"></p>
+        </div>
+      </section>
+
+      <section class="panel results" aria-labelledby="res-title">
+        <h2 id="res-title" data-i18n="resultsTitle">What happens</h2>
+        <p class="summary" id="summary"></p>
+        <div class="cards" id="cards"></div>
+      </section>
+    </div>
+
+    <section class="panel wide cities" aria-labelledby="cities-title">
+      <h2 id="cities-title" data-i18n="citiesTitle">Effects in Swedish cities</h2>
+      <p class="help" data-i18n="citiesHelp">Distances along the Earth's surface from the impact point.</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="cities-title">
+        <table id="city-table">
+          <thead><tr id="city-head"></tr></thead>
+          <tbody id="city-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel wide distance" aria-labelledby="dist-title">
+      <h2 id="dist-title" data-i18n="distanceTitle">At any distance</h2>
+      <div class="field">
+        <div class="field-head">
+          <label for="r-num" data-i18n="distanceLabel">Distance from the impact</label>
+        </div>
+        <div class="field-row">
+          <input type="range" id="r-range" min="0" max="1000" step="1" data-i18n-label="distanceSlider">
+          <span class="num"><input type="number" id="r-num" min="1" max="20015" step="any" inputmode="decimal"><span class="unit">km</span></span>
+        </div>
+      </div>
+      <dl class="effects" id="dist-effects"></dl>
+    </section>
+
+    <section class="panel wide diagrams" aria-labelledby="diag-title">
+      <h2 id="diag-title" data-i18n="diagramsTitle">Entry path and crater</h2>
+      <div class="diag-grid">
+        <figure>
+          <svg id="entry-svg" class="diagram" role="img" aria-labelledby="entry-cap"></svg>
+          <figcaption id="entry-cap"></figcaption>
+        </figure>
+        <figure id="crater-fig">
+          <svg id="crater-svg" class="diagram" role="img" aria-labelledby="crater-cap"></svg>
+          <figcaption id="crater-cap"></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="panel wide share" aria-labelledby="share-title">
+      <h2 id="share-title" data-i18n="shareTitle">Share this impact</h2>
+      <p class="help" data-i18n="shareHelp">The link holds every setting.</p>
+      <button type="button" class="btn" id="copy-link" data-i18n="copyLink">Copy link</button>
+      <p class="status" id="share-status" role="status"></p>
+      <div class="share-box" id="share-box" hidden>
+        <label for="share-url" data-i18n="shareLabel">Link</label>
+        <input id="share-url" type="text" readonly spellcheck="false">
+      </div>
+    </section>
+
+    <section class="learn" aria-labelledby="learn-title">
+      <h2 id="learn-title" data-i18n="learnTitle">Learn more</h2>
+      <div id="learn"></div>
+    </section>
+
+    <section class="panel wide about" aria-labelledby="about-title">
+      <h2 id="about-title" data-i18n="aboutTitle">About the model</h2>
+      <div id="about"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p data-i18n="footer">Map data: Natural Earth (public domain).</p>
+  </footer>
+</body>
+</html>
