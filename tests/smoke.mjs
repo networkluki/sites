@@ -10,6 +10,9 @@
 // at least 24 x 24 CSS px (WCAG 2.2, 2.5.8). Links inside running text and
 // disabled or hidden controls are exempt; a checkbox or radio counts its label.
 //
+// The dashboard is checked this way with its live previews switched off, and its
+// previews are checked on their own (see visitPreviews).
+//
 // Usage:
 //   node tests/smoke.mjs              dashboard + all sites
 //   node tests/smoke.mjs SLUG [...]   only the given sites
@@ -30,6 +33,10 @@ const PHONE = { width: 320, height: 640 };
 const PHONE_LANDSCAPE = { width: 844, height: 390 };
 const MIN_TARGET_PX = 24;
 const MAX_SMALL_TARGETS_REPORTED = 5;
+const PREVIEWS_KEY = "sites.dashboard.previews";
+// The dashboard's sandbox for previews: scripts and storage, but no popups, dialogs,
+// form submission or top-level navigation. A change here should be a deliberate one.
+const PREVIEW_SANDBOX = "allow-scripts allow-same-origin";
 const TYPES = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
@@ -102,7 +109,12 @@ async function loadTargets(slugs) {
 
   const selected = slugs.length ? sites.filter((s) => slugs.includes(s.slug)) : sites;
   const targets = selected.map((s) => ({ name: s.slug, url: `/${s.path}` }));
-  if (!slugs.length) targets.unshift({ name: "dashboard", url: "/", expectCards: sites.length });
+  if (!slugs.length) {
+    targets.unshift(
+      { name: "dashboard", url: "/", expectCards: sites.length, previewsOff: true },
+      { name: "dashboard previews", url: "/", expectCards: sites.length, previews: true },
+    );
+  }
   return targets;
 }
 
@@ -174,24 +186,40 @@ async function checkLayout(page, label, checkTargets, problems) {
 }
 
 // Records problems until the returned stop() is called. Call it once the checks are done:
-// closing the context aborts requests still in flight (the dashboard's live previews keep
-// loading nested frames), and an abort the test itself causes is not a problem of the page.
-function watch(page, prefix, problems) {
+// closing the context aborts requests still in flight, and an abort the test itself causes
+// is not a problem of the page. The filters limit what counts (all of it by default):
+//   fromScript(url)  console errors and uncaught exceptions, by the URL of their script
+//   failed(req)      requests that failed
+//   status(res)      responses with an HTTP error status
+function watch(page, prefix, problems, { fromScript = () => true, failed = () => true, status = () => true } = {}) {
   let stopped = false;
   const add = (problem) => {
     if (!stopped) problems.push(`${prefix}${problem}`);
   };
   page.on("console", (msg) => {
-    if (msg.type() === "error") add(`console error: ${msg.text()}`);
+    if (msg.type() === "error" && fromScript(msg.location().url)) add(`console error: ${msg.text()}`);
   });
-  page.on("pageerror", (error) => add(`uncaught exception: ${error.message}`));
-  page.on("requestfailed", (req) => add(`request failed: ${req.url()} (${req.failure()?.errorText ?? "unknown"})`));
+  page.on("pageerror", (error) => {
+    const url = (error.stack ?? "").match(/https?:\/\/[^\s)]+/)?.[0] ?? "";
+    if (fromScript(url)) add(`uncaught exception: ${error.message}`);
+  });
+  page.on("requestfailed", (req) => {
+    if (failed(req)) add(`request failed: ${req.url()} (${req.failure()?.errorText ?? "unknown"})`);
+  });
   page.on("response", (res) => {
-    if (res.status() >= 400) add(`HTTP ${res.status()}: ${res.url()}`);
+    if (res.status() >= 400 && status(res)) add(`HTTP ${res.status()}: ${res.url()}`);
   });
   return () => {
     stopped = true;
   };
+}
+
+// Sets localStorage before the page's own scripts run (top frame only).
+async function seedStorage(context, items) {
+  await context.addInitScript((entries) => {
+    if (window.top !== window) return;
+    for (const [key, value] of entries) window.localStorage.setItem(key, value);
+  }, Object.entries(items));
 }
 
 // Loads a page and waits until no request from any of its frames has been in flight for
@@ -200,16 +228,18 @@ function watch(page, prefix, problems) {
 // for frames with nothing in flight (no open request in Playwright's request events or in
 // Chromium's network events), in Chrome 153 and 158 alike. Counting requests here keeps
 // the same rule - everything finished, then a quiet network - without that stall.
-async function gotoAndSettle(page, url) {
+// `counts(req)` limits the requests waited for (all of them by default).
+async function gotoAndSettle(page, url, counts = () => true) {
   const deadline = Date.now() + NAV_TIMEOUT_MS;
   const inflight = new Set();
   let lastActivity = Date.now();
   page.on("request", (req) => {
+    if (!counts(req)) return;
     inflight.add(req);
     lastActivity = Date.now();
   });
   const done = (req) => {
-    inflight.delete(req);
+    if (!inflight.delete(req)) return;
     lastActivity = Date.now();
   };
   page.on("requestfinished", done);
@@ -241,11 +271,14 @@ async function isolate(context, origin) {
 }
 
 async function visit(browser, origin, target) {
+  if (target.previews) return visitPreviews(browser, origin, target);
   const problems = [];
+  const storage = target.previewsOff ? { [PREVIEWS_KEY]: "off" } : null;
 
   // Desktop: load errors, the dashboard's card count and the wide layout.
   const desktop = await browser.newContext({ viewport: DESKTOP });
   await isolate(desktop, origin);
+  if (storage) await seedStorage(desktop, storage);
   let stopDesktop = () => {};
   try {
     const page = await desktop.newPage();
@@ -255,6 +288,14 @@ async function visit(browser, origin, target) {
     if (target.expectCards !== undefined) {
       const cards = await page.locator("[data-site-card]").count();
       if (cards !== target.expectCards) problems.push(`dashboard shows ${cards} card(s), manifest has ${target.expectCards}`);
+    }
+    if (target.previewsOff) {
+      // Switched off, the dashboard loads no site at all: a placeholder in every card.
+      const frames = await page.locator("iframe").count();
+      const placeholders = await page.locator("[data-site-card] .placeholder").count();
+      if (frames || placeholders !== target.expectCards) {
+        problems.push(`previews off: ${frames} iframe(s) and ${placeholders} placeholder(s) for ${target.expectCards} card(s)`);
+      }
     }
     await checkLayout(page, `${DESKTOP.width}x${DESKTOP.height}`, false, problems);
   } catch (error) {
@@ -267,6 +308,7 @@ async function visit(browser, origin, target) {
   // Touch phone, upright and then turned sideways.
   const phone = await browser.newContext({ viewport: PHONE, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
   await isolate(phone, origin);
+  if (storage) await seedStorage(phone, storage);
   let stopPhone = () => {};
   try {
     const page = await phone.newPage();
@@ -280,6 +322,124 @@ async function visit(browser, origin, target) {
   } finally {
     stopPhone();
     await phone.close();
+  }
+  return problems;
+}
+
+// Waits until one of the previews has finished loading its own page; returns its URL, or
+// null after NAV_TIMEOUT_MS. The first to finish is enough to show that previews work.
+async function firstLoadedPreview(page, urls) {
+  const deadline = Date.now() + NAV_TIMEOUT_MS;
+  while (Date.now() < deadline) {
+    for (const frame of page.mainFrame().childFrames()) {
+      if (!urls.has(frame.url())) continue;
+      const state = await frame.evaluate(() => document.readyState).catch(() => null);
+      if (state === "complete") return frame.url();
+    }
+    await page.waitForTimeout(100);
+  }
+  return null;
+}
+
+// Reads every card's preview: its iframes and the page the card links to.
+function readPreviews(key) {
+  const cards = [...document.querySelectorAll("[data-site-card]")].map((card) => {
+    const frames = card.querySelectorAll("iframe");
+    const frame = frames[0];
+    return {
+      slug: card.dataset.siteCard,
+      frames: frames.length,
+      placeholders: card.querySelectorAll(".placeholder").length,
+      src: frame?.getAttribute("src") ?? null,
+      href: card.querySelector(".preview-link")?.getAttribute("href") ?? null,
+      sandbox: frame?.getAttribute("sandbox") ?? null,
+      loading: frame?.getAttribute("loading") ?? null,
+    };
+  });
+  return { cards, stored: window.localStorage.getItem(key) };
+}
+
+// The dashboard's live previews, checked on their own. Each preview is a whole site in an
+// iframe, and every site has its own check above. Waiting here until all previews had
+// finished loading made the result depend on the speed of the machine: the dashboard starts
+// most of the sites at once, and on a slow CI runner they were not all done in 15 s. This
+// check covers what the dashboard does with its previews:
+//   - the switch turns previews on (a real click while the page is idle) and the choice is
+//     remembered;
+//   - every card then holds exactly one lazy-loading iframe of its own site, with the
+//     sandbox above;
+//   - one preview, the first to finish, really loads its site (HTTP errors count for all);
+//   - no errors from the dashboard's own scripts and requests while the previews load;
+//   - no sideways scrolling with the previews at the desktop and both phone widths;
+//   - the switch turns them off again: a placeholder in every card, remembered.
+// Errors inside a preview are the site's own and are left to its own check.
+async function visitPreviews(browser, origin, target) {
+  const problems = [];
+  const context = await browser.newContext({ viewport: DESKTOP });
+  await isolate(context, origin);
+  await seedStorage(context, { [PREVIEWS_KEY]: "off" });
+  let stop = () => {};
+  try {
+    const page = await context.newPage();
+    const main = page.mainFrame();
+    const frameOf = (req) => {
+      try {
+        return req.frame();
+      } catch {
+        return null;
+      }
+    };
+    const isPreviewDocument = (req) => req.isNavigationRequest() && frameOf(req)?.parentFrame() === main;
+    const fromDashboard = (url) => !url.startsWith(`${origin}/sites/`) || url.startsWith(`${origin}/sites/manifest.json`);
+    stop = watch(page, "previews: ", problems, {
+      fromScript: fromDashboard,
+      // Loads inside previews are aborted when the switch removes them; only the
+      // dashboard's own requests count as failed.
+      failed: (req) => frameOf(req) === main,
+      status: (res) => frameOf(res.request()) === main || isPreviewDocument(res.request()),
+    });
+    await gotoAndSettle(page, origin + target.url, (req) => frameOf(req) === main);
+    const toggle = page.locator("#previews");
+    await toggle.check();
+
+    const on = await page.evaluate(readPreviews, PREVIEWS_KEY);
+    if (on.stored !== "on") problems.push(`previews: switched on, stored "${on.stored}"`);
+    if (on.cards.length !== target.expectCards) problems.push(`previews: ${on.cards.length} card(s), manifest has ${target.expectCards}`);
+    for (const card of on.cards) {
+      if (card.frames !== 1) {
+        problems.push(`previews: card ${card.slug} has ${card.frames} iframe(s)`);
+        continue;
+      }
+      if (card.src !== card.href) problems.push(`previews: card ${card.slug} shows ${card.src}, links to ${card.href}`);
+      if (card.sandbox !== PREVIEW_SANDBOX) problems.push(`previews: card ${card.slug} sandbox is "${card.sandbox}"`);
+      if (card.loading !== "lazy") problems.push(`previews: card ${card.slug} is not lazy-loaded`);
+    }
+
+    const urls = new Set(on.cards.filter((c) => c.src).map((c) => new URL(c.src, `${origin}/`).href));
+    if (!(await firstLoadedPreview(page, urls))) problems.push(`previews: none finished loading within ${NAV_TIMEOUT_MS} ms`);
+
+    await checkLayout(page, `previews ${DESKTOP.width}x${DESKTOP.height}`, false, problems);
+    for (const size of [PHONE, PHONE_LANDSCAPE]) {
+      await page.setViewportSize(size);
+      await checkLayout(page, `previews ${size.width}x${size.height}`, false, problems);
+    }
+    await page.setViewportSize(DESKTOP);
+
+    // The previews keep the page's main thread busy (they share it with the dashboard), so a
+    // real click could wait long for the page to settle; the click event goes straight to the
+    // switch instead. The real click is the one above.
+    await toggle.dispatchEvent("click");
+    const off = await page.evaluate(readPreviews, PREVIEWS_KEY);
+    const offFrames = off.cards.reduce((n, c) => n + c.frames, 0);
+    const offPlaceholders = off.cards.reduce((n, c) => n + c.placeholders, 0);
+    if (offFrames || offPlaceholders !== on.cards.length || off.stored !== "off") {
+      problems.push(`previews: switched off, ${offFrames} iframe(s), ${offPlaceholders} placeholder(s), stored "${off.stored}"`);
+    }
+  } catch (error) {
+    problems.push(`previews: ${error.message.split("\n")[0]}`);
+  } finally {
+    stop();
+    await context.close();
   }
   return problems;
 }
