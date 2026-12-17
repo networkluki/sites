@@ -131,7 +131,10 @@ python3 scripts/sites.py check --strict
 ```
 
 CI (`.github/workflows/sites.yml`) runs the unit tests, `check`, the smoke
-test and the per-site tests on every pull request and on pushes to `main`.
+test and the per-site tests on every pull request and on pushes to `main`. The
+smoke test and the per-site tests run in parallel jobs, the per-site tests split
+into three shards (`npx playwright test --shard=N/3`), so each job stays well
+inside its time limit as sites are added.
 
 ## Dev server
 

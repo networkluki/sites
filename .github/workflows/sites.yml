@@ -28,10 +28,10 @@ jobs:
         run: python3 scripts/sites.py check
 
   smoke:
-    name: Browser tests
+    name: Smoke test
     needs: check
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -43,5 +43,31 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
       - run: npm run smoke
+
+  # The per-site tests run in parallel shards: as one job they took 9-13 minutes depending on
+  # the runner and outgrew the job's time limit. Raise the shard count, not the limit, as the
+  # suite grows (keep SHARDS and the matrix in step).
+  e2e:
+    name: End-to-end tests (${{ matrix.shard }}/3)
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    env:
+      SHARD: ${{ matrix.shard }}
+      SHARDS: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
       - name: Per-site end-to-end tests
-        run: npm run e2e
+        run: npm run e2e -- --shard="$SHARD/$SHARDS"

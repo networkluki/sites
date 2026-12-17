@@ -46,19 +46,28 @@ export const LAYERS = Object.freeze([
   },
 ].map((layer) => Object.freeze({ ...layer, commands: Object.freeze([...layer.commands]) })));
 
-// What the CI workflow runs, step by step, in its two jobs.
+// What the CI workflow runs, step by step. After the first job, the smoke test and the three
+// end-to-end shards run in parallel. `workflowName` is the job's name as written in the
+// workflow, where it differs from the name shown here.
 export const CI = Object.freeze({
   file: ".github/workflows/sites.yml",
   triggers: "pull requests, pushes to main, and manual runs (workflow_dispatch)",
   jobs: Object.freeze([
     Object.freeze({ name: "Unit tests and static checks", commands: Object.freeze(["python3 -m unittest discover -s tests", "python3 scripts/sites.py check"]) }),
     Object.freeze({
-      name: "Browser tests",
+      name: "Smoke test",
       needs: "Unit tests and static checks",
-      commands: Object.freeze(["npm ci --no-audit --no-fund", "npx playwright install --with-deps chromium", "npm run smoke", "npm run e2e"]),
+      commands: Object.freeze(["npm ci --no-audit --no-fund", "npx playwright install --with-deps chromium", "npm run smoke"]),
+    }),
+    Object.freeze({
+      name: "End-to-end tests (1/3, 2/3, 3/3)",
+      workflowName: "End-to-end tests (${{ matrix.shard }}/3)",
+      needs: "Unit tests and static checks",
+      note: "Three jobs side by side, one per shard: SHARD is 1, 2 or 3 and SHARDS is 3, so each job runs a third of the tests. Together they took 9-13 minutes as one job, which outgrew its time limit.",
+      commands: Object.freeze(["npm ci --no-audit --no-fund", "npx playwright install --with-deps chromium", 'npm run e2e -- --shard="$SHARD/$SHARDS"']),
     }),
   ]),
-  workers: "playwright.config.mjs sets no workers, so Playwright uses its default of half the logical CPU cores; on the CI runner that gives 2 workers, as the test log shows. forbidOnly is on in CI, retries are 0, and the reporter is the GitHub one plus a list.",
+  workers: "playwright.config.mjs sets no workers, so Playwright uses its default of half the logical CPU cores; on the CI runner that gives 2 workers in each job, as the test log shows. forbidOnly is on in CI, retries are 0, and the reporter is the GitHub one plus a list.",
 });
 
 export const MAKE_TEST = Object.freeze({ command: "make test", runs: "unit, check, smoke and e2e, in that order" });
