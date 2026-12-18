@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Komprimeringslabbet</title>
+<meta name="description" content="Se hur Huffman-kodning och LZ77 packar en text steg för steg, hur entropi sätter gränsen och jämför med webbläsarens egen gzip.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">Komprimeringslabbet</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+<section class="card">
+  <h1 data-t="h1">Komprimeringslabbet</h1>
+  <p class="muted" data-t="lead">Zip, gzip och PNG använder två gamla knep tillsammans. LZ77 ersätter upprepningar med en hänvisning bakåt, och Huffman ger vanliga tecken korta koder. Skriv en text och se båda arbeta.</p>
+  <div class="row"><label for="ex" data-t="exL">Exempel</label><select id="ex"></select></div>
+  <label class="sr" for="txt" data-t="txtL">Text</label>
+  <textarea id="txt" rows="5" spellcheck="false"></textarea>
+</section>
+<section class="card">
+  <h2 data-t="sumH">Hur mycket mindre blir den?</h2>
+  <div class="bars" id="bars"></div>
+  <p class="muted small" id="entropy"></p>
+</section>
+<div class="grid2">
+  <section class="card">
+    <h2 data-t="hufH">Huffman: korta koder för vanliga tecken</h2>
+    <p class="muted small" data-t="hufLead">Tecknen sorteras efter hur ofta de förekommer. De två ovanligaste slås ihop tills ett träd återstår. Vänster gren är 0 och höger gren är 1.</p>
+    <div class="treewrap"><svg id="tree" role="img" data-ta="treeA"></svg></div>
+    <div class="tablewrap"><table class="codes" id="codes"></table></div>
+    <h3 data-t="bitsH">Början av den kodade texten</h3>
+    <p class="bits" id="bits"></p>
+  </section>
+  <section class="card">
+    <h2 data-t="lzH">LZ77: hänvisa bakåt till upprepningar</h2>
+    <p class="muted small" data-t="lzLead">Gå igenom texten. Finns samma bit text redan tidigare skrivs bara ”gå tillbaka X steg och kopiera Y tecken”.</p>
+    <div class="row"><button type="button" id="lzPrev" data-ta="prevA">◀</button><input type="range" id="lzStep" min="0" value="0" aria-label="Steg" data-ta="stepA"><button type="button" id="lzNext" data-ta="nextA">▶</button><span class="muted small" id="lzInfo"></span></div>
+    <p class="lztext" id="lzText"></p>
+    <ol class="tokens" id="tokens"></ol>
+  </section>
+</div>
+<section class="card small muted">
+  <h2 data-t="howH">Bra att veta</h2>
+  <p data-t="how1">Entropin är den teoretiska gränsen för hur få bitar per tecken som behövs om varje tecken kodas för sig. LZ77 kan gå under gränsen eftersom det utnyttjar upprepningar av hela ord.</p>
+  <p data-t="how2">Helt slumpmässiga byte går inte att komprimera: det finns inga mönster att utnyttja. Slumptecknen i exemplet krymper bara för att de använder några få olika tecken i stället för alla 256. Redan komprimerade filer, som JPEG och MP4, blir därför inte mindre i en zip-fil.</p>
+  <p data-t="how3">Gzip-storleken mäts med webbläsarens inbyggda CompressionStream och innehåller cirka 18 byte rubrik. Huffman-siffran räknar inte med kodtabellen, som också måste sparas. LZ77 räknas som 9 bitar per tecken och 18 bitar per hänvisning.</p>
+</section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

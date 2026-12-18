@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paketresan i 3D</title>
+<meta name="description" content="Follow a data packet in 3D from your computer to a server, with explanations at each stop.">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><h1 class="k-title" data-t="h">Paketresan i 3D</h1><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main layout">
+  <section class="card stage">
+    <canvas id="cv" aria-label="3D"></canvas>
+    <div class="hud row">
+      <label><span data-t="dest">Mål</span> <select id="dest"></select></label>
+      <button id="prev" type="button" data-ta="prevA">◀</button>
+      <button id="play" type="button" class="primary"></button>
+      <button id="next" type="button" data-ta="nextA">▶</button>
+      <span class="muted small" id="ms"></span>
+    </div>
+  </section>
+  <aside class="card info">
+    <p class="muted small" id="stepNo"></p>
+    <h2 id="stepH"></h2>
+    <p id="stepP"></p>
+    <h3 class="small muted" data-t="pkt">Paketet just nu</h3>
+    <div class="pkt" id="pkt"></div>
+    <p class="muted small" data-t="tip">Dra i 3D-vyn för att vrida. Tryck på en nod för att hoppa dit.</p>
+  </aside>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

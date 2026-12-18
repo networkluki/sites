@@ -1,0 +1,7 @@
+.tabs{margin-bottom:1rem}.tabs button[aria-selected=true]{background:var(--ac);color:var(--on-ac);border-color:var(--ac);font-weight:700}
+.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:1rem;align-items:start}
+#cv{width:100%;height:min(60vh,520px);display:block;background:#05080f;border-radius:10px;touch-action:none}
+.readout{margin:.6rem 0 0;font-variant-numeric:tabular-nums;font-weight:600}
+.side{display:grid;gap:.7rem}.side label{display:grid;gap:3px;font-size:13px;color:var(--mu)}.side label.row{display:flex;color:var(--tx)}
+section.small{margin-top:1rem}
+@media(max-width:860px){.layout{grid-template-columns:1fr}#cv{height:50vh}}

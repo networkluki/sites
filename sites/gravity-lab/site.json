@@ -1,0 +1,11 @@
+{
+  "title": "Gravity Lab",
+  "description": "Build your own solar systems: drag to launch planets, add stars and see whether the orbits hold – presets for binary stars, the figure-eight and chaos (SV/EN).",
+  "status": "wip",
+  "tags": [
+    "space",
+    "physics",
+    "simulation"
+  ],
+  "created": "2026-12-16"
+}

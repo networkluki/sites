@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Krypterad fildelning</title>
+<meta name="description" content="Kryptera filer och meddelanden med ett lösenord (AES-256-GCM) direkt i webbläsaren och dela dem var som helst. Bara den som har lösenordet kan öppna dem.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">Krypterad fildelning</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+<section class="card">
+  <h1 data-t="h1">Krypterad fildelning</h1>
+  <p class="muted" data-t="lead">Lås en fil eller ett meddelande med ett lösenord, direkt i webbläsaren. Den låsta filen kan du skicka på vilket sätt som helst: e-post, chatt eller USB-minne. Bara den som har lösenordet kan öppna den, och ingen server är inblandad.</p>
+  <div class="tabs" role="tablist"><button type="button" role="tab" id="tabE" aria-selected="true" data-t="tabE">Lås</button><button type="button" role="tab" id="tabD" aria-selected="false" data-t="tabD">Öppna</button></div>
+</section>
+<section class="card" id="encP">
+  <div class="mode row"><label class="chk"><input type="radio" name="what" value="file" checked> <span data-t="wFile">En fil</span></label><label class="chk"><input type="radio" name="what" value="text"> <span data-t="wText">Ett meddelande</span></label></div>
+  <div id="eFileBox"><label class="filebtn"><input type="file" id="eFile"><span data-t="pickFile">Välj fil</span></label> <span class="muted small" id="eFileName"></span></div>
+  <div id="eTextBox" hidden><label class="sr" for="eText" data-t="wText">Ett meddelande</label><textarea id="eText" rows="5" data-tp="textP" placeholder="Skriv ditt hemliga meddelande här"></textarea></div>
+  <label class="pw"><span data-t="pw">Lösenord</span><span class="row"><input id="ePw" type="text" autocomplete="off" spellcheck="false"><button type="button" id="gen" data-t="gen">Skapa ett starkt</button></span></label>
+  <div class="meter" aria-hidden="true"><span id="pwBar"></span></div><p class="small" id="pwInfo"></p>
+  <button type="button" class="primary" id="encBtn" data-t="enc">Lås</button>
+  <div class="out" id="eOut" aria-live="polite"></div>
+</section>
+<section class="card" id="decP" hidden>
+  <div id="dFileBox"><label class="filebtn"><input type="file" id="dFile" accept=".nqe,application/octet-stream"><span data-t="pickLocked">Välj låst fil (.nqe)</span></label> <span class="muted small" id="dFileName"></span></div>
+  <label class="pw"><span data-t="orText">… eller klistra in ett låst meddelande</span><textarea id="dText" rows="3" spellcheck="false" placeholder="nqe1.…"></textarea></label>
+  <label class="pw"><span data-t="pw">Lösenord</span><input id="dPw" type="password" autocomplete="off"></label>
+  <button type="button" class="primary" id="decBtn" data-t="dec">Öppna</button>
+  <div class="out" id="dOut" aria-live="polite"></div>
+</section>
+<section class="card small muted">
+  <h2 data-t="howH">Så fungerar det</h2>
+  <p data-t="how1">Lösenordet görs om till en nyckel med PBKDF2-SHA256 och 600 000 varv. Det gör det långsamt att gissa lösenord. Innehållet låses med AES-256-GCM, som också märker om filen har ändrats. Filnamnet och filtypen krypteras tillsammans med innehållet. Allt görs med webbläsarens inbyggda Web Crypto.</p>
+  <p data-t="how2">Skicka lösenordet på ett annat sätt än filen, till exempel muntligt eller via sms om filen går med e-post. Glömmer du lösenordet går filen inte att öppna, inte ens för oss.</p>
+  <p data-t="how3">Länkar för meddelanden innehåller det låsta meddelandet efter #. Den delen skickas aldrig till servern när länken öppnas. Själva lösenordet finns aldrig i länken.</p>
+</section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

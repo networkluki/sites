@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://api.scb.se; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hur många heter som du?</title>
+<meta name="description" content="Sök ett förnamn eller efternamn och se hur många i Sverige som heter så, hur populärt namnet varit bland nyfödda sedan 1998 och medelåldern för dem som bär det. Data från SCB.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">Hur många heter som du?</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+<section class="card">
+  <h1 data-t="h1">Hur många heter som du?</h1>
+  <p class="muted" data-t="lead">Skriv ett förnamn, ett efternamn eller båda. Sidan frågar SCB hur många i Sverige som har namnet, hur populärt det har varit bland nyfödda och hur gamla de som heter så är i snitt.</p>
+  <form id="f" class="row">
+    <label class="sr" for="first" data-t="firstL">Förnamn</label><input id="first" data-tp="firstP" placeholder="Förnamn, t.ex. Anna" autocomplete="off" maxlength="40">
+    <label class="sr" for="last" data-t="lastL">Efternamn</label><input id="last" data-tp="lastP" placeholder="Efternamn (valfritt)" autocomplete="off" maxlength="40">
+    <button class="primary" data-t="go">Visa</button>
+  </form>
+  <div class="chips" id="ex"></div>
+  <p class="status small" id="status" aria-live="polite"></p>
+</section>
+<div id="out" hidden>
+  <section class="card hero" id="heroCard"><div id="hero"></div></section>
+  <div class="grid2">
+    <section class="card" id="trendCard"><h2 id="trendH"></h2><p class="muted small" data-t="trendLead">Antal personer med namnet som tilltalsnamn, 1999–2020.</p><div class="chart" id="trend"></div><div class="legend" id="trendLg"></div></section>
+    <section class="card" id="babyCard"><h2 id="babyH"></h2><p class="muted small" data-t="babyLead">Antal nyfödda som fick namnet som tilltalsnamn, 1998–2022.</p><div class="chart" id="baby"></div><div class="legend" id="babyLg"></div></section>
+  </div>
+</div>
+<section class="card small muted">
+  <h2 data-t="howH">Om siffrorna</h2>
+  <p data-t="how1">Källa: SCB, namnstatistik via SCB:s öppna API. Tilltalsnamn är det förnamn man kallas. SCB visar bara namn med minst 10 bärare, och för nyfödda visas inte år med mycket få barn. De här tabellerna uppdateras inte längre av SCB, så de senaste åren är 2020 (alla som bor i Sverige) och 2022 (nyfödda).</p>
+</section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

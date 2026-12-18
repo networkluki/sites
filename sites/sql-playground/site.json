@@ -1,0 +1,11 @@
+{
+  "title": "SQL-lekplatsen",
+  "description": "Lär dig SQL med riktig SQLite i webbläsaren och riktiga data om Sveriges kommuner, län och riksdagsvalet. Uppgifter från enkla urval till fönsterfunktioner rättas automatiskt.",
+  "status": "wip",
+  "tags": [
+    "data",
+    "l-r",
+    "kod"
+  ],
+  "created": "2026-12-18"
+}

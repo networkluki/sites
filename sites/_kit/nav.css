@@ -1,0 +1,5 @@
+/* The "back to all sites" pill for pages without a header of their own. It is in the HTML, so it works without JavaScript. */
+.k-hub{position:fixed;left:10px;bottom:10px;z-index:2147483000;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:#070b14;color:#e8edf7;border:1px solid #2a3a58;text-decoration:none;font-size:18px;box-shadow:0 4px 14px #0006;opacity:.8}
+.k-hub:hover,.k-hub:focus-visible{opacity:1}
+.k-hub:focus-visible{outline:2px solid #5ab0ff;outline-offset:2px}
+@media print{.k-hub{display:none}}

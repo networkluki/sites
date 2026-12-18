@@ -1,0 +1,21 @@
+body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:#2a2118;background:#fffaf2}
+.bar{display:flex;gap:.6rem;align-items:center;padding:.55rem .9rem;background:#c2410c;color:#fff}
+.bar.safe{background:#2f7a4f}
+.bar span{font-size:13px;opacity:.95;margin-left:auto}
+main{padding:.9rem}
+h1{font-size:1.15rem;margin:0 0 .6rem}
+form{display:flex;gap:.4rem;flex-wrap:wrap;margin:.4rem 0}
+input,textarea{font:inherit;padding:.4rem .55rem;border:1px solid #c9b9a6;border-radius:7px;background:#fff;color:#2a2118;min-width:0;flex:1}
+textarea{width:100%;min-height:3.2em}
+button{font:inherit;padding:.4rem .8rem;border:0;border-radius:7px;background:#c2410c;color:#fff;font-weight:600;cursor:pointer}
+.safe+main button,html[data-safe] button{background:#2f7a4f}
+.out{margin-top:.7rem;padding:.6rem .75rem;background:#fff;border:1px solid #eadccb;border-radius:9px;min-height:1.5em;word-break:break-word}
+.out img{max-width:100%}
+ul.gb{list-style:none;padding:0;margin:.6rem 0 0}
+ul.gb li{background:#fff;border:1px solid #eadccb;border-radius:9px;padding:.45rem .65rem;margin:.35rem 0;word-break:break-word}
+.addr{display:flex;align-items:center;gap:.3rem;background:#f1e8dc;border-radius:8px;padding:.3rem .5rem;font:13px ui-monospace,monospace;margin-bottom:.7rem}
+.addr span{white-space:nowrap;color:#6b5a48}
+.addr input{font:13px ui-monospace,monospace;padding:.25rem .4rem}
+label{display:block;font-weight:600;margin:.3rem 0}
+.muted{color:#6b5a48;font-size:13px}
+a{color:#b33a12}

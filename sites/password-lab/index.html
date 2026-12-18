@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lösenordslabbet</title>
+<meta name="description" content="Password strength, crack time and salted hashing, computed locally.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><h1 class="k-title" data-t="h">Lösenordslabbet</h1><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+  <p class="muted small" data-t="local">Allt räknas ut lokalt i din webbläsare – inget skickas någonstans. Skriv ändå inte in ett lösenord du faktiskt använder.</p>
+  <section class="card">
+    <label for="pw"><h2 data-t="test">Testa ett lösenord</h2></label>
+    <div class="row pwrow"><input id="pw" type="password" autocomplete="off" spellcheck="false" data-tp="ph"><button type="button" id="show" data-t="show">Visa</button></div>
+    <div class="meter"><div id="bar"></div></div>
+    <p id="verdict" class="verdict"></p>
+    <div class="stats" id="stats"></div>
+    <ul id="tips" class="tips"></ul>
+  </section>
+  <div class="grid2">
+    <section class="card"><h2 data-t="crackH">Hur lång tid att knäcka?</h2><table class="tbl"><tbody id="crack"></tbody></table><p class="muted small" data-t="crackNote">Uppskattning av värsta fall: angriparen vet hur lösenordet är uppbyggt (teckentyper, vanliga ord). Verkliga tider varierar.</p></section>
+    <section class="card"><h2 data-t="genH">Skapa ett starkt lösenord</h2>
+      <div class="row"><button type="button" class="primary" id="genPass" data-t="genPass">Lösenfras</button><button type="button" id="genRand" data-t="genRand">Slumptecken</button></div>
+      <p class="gen" id="gen" aria-live="polite"></p>
+      <p class="muted small" data-t="genNote">Skapas med crypto.getRandomValues. Lösenfraser med 5+ slumpade ord är både starka och lätta att komma ihåg.</p></section>
+  </div>
+  <section class="card"><h2 data-t="hashH">Så sparas lösenord: hash och salt</h2>
+    <p data-t="hashIntro">En bra tjänst sparar aldrig ditt lösenord, bara en hash. Utan salt får två personer med samma lösenord samma hash – och en angripare kan använda färdiga tabeller. Med salt blir varje hash unik.</p>
+    <div class="row"><label><span data-t="pwLbl">Lösenord</span> <input id="hpw" value="sommar2024"></label><button type="button" id="resalt" data-t="resalt">Nytt salt</button><label><span data-t="iter">PBKDF2-iterationer</span> <select id="iters"><option>1000</option><option selected>100000</option><option>600000</option></select></label></div>
+    <dl class="hashes" id="hashes"></dl>
+  </section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

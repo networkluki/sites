@@ -1,0 +1,17 @@
+.ctl .row{margin:.25rem 0}
+.tog{display:inline-flex;align-items:center;gap:.3rem;font-size:14px}
+#shift{flex:1 1 180px}
+#shiftV{font-variant-numeric:tabular-nums;color:var(--ac);min-width:4.5rem}
+#find{flex:1 1 200px}
+#play[aria-pressed=true]{border-color:var(--ac);color:var(--ac)}
+.small{font-size:13px}.muted{color:var(--mu)}
+.skywrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:1rem;align-items:start}
+.skycard{display:flex;flex-direction:column;align-items:center}
+#sky{display:block;touch-action:none;cursor:crosshair}
+.hint{margin:.5rem 0 0;text-align:center}
+.side h2{margin:0 0 .2rem}
+.info{min-height:4.5rem;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln);margin:.6rem 0;padding:.4rem 0}
+.info h3{margin:.2rem 0;font-size:1.05rem}.info p{margin:.15rem 0;font-size:14px}
+.vis{list-style:none;padding:0;margin:0;display:grid;gap:.3rem;font-size:14px}
+.vis li.down{color:var(--mu)}
+@media(max-width:900px){.skywrap{grid-template-columns:1fr}}

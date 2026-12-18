@@ -1,0 +1,11 @@
+{
+  "title": "Mars weather",
+  "description": "Weather on Mars from NASA's Curiosity rover, compared with Stockholm",
+  "status": "wip",
+  "tags": [
+    "space",
+    "api",
+    "sv-en"
+  ],
+  "created": "2026-12-16"
+}

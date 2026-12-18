@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Internetkartan</title>
+<meta name="description" content="Skriv en IP-adress, domän eller ett företag och se vilket nätverk (AS) som äger den, dess grannar och vägarna genom internet.">
+<meta name="theme-color" content="#070b14">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://stat.ripe.net https://cloudflare-dns.com; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">Internetkartan</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+<section class="card">
+  <h1 data-t="h1">Vem äger den här delen av internet?</h1>
+  <p class="muted" data-t="lead">Internet består av drygt 75 000 nätverk (autonoma system, AS) som berättar för varandra vilka adresser de når med protokollet BGP. Sök på en IP-adress, en domän, ett AS-nummer eller ett företag.</p>
+  <form id="f" class="row" role="search">
+    <label class="sr" for="q" data-t="qL">Sök</label>
+    <input id="q" type="search" data-tp="qP" placeholder="t.ex. svt.se, 8.8.8.8, AS1653 eller spotify" autocomplete="off" spellcheck="false" maxlength="100">
+    <button class="primary" data-t="go">Visa</button>
+  </form>
+  <div class="chips" id="ex"></div>
+  <ul class="sugg" id="sugg" hidden></ul>
+</section>
+<p class="status" id="status" aria-live="polite"></p>
+<div id="out" hidden>
+  <section class="card">
+    <h2 id="asTitle"></h2>
+    <dl class="facts" id="facts"></dl>
+  </section>
+  <section class="card">
+    <h2 data-t="pathsH">Vägar genom internet</h2>
+    <p class="muted small" data-t="pathsLead">Så ser andra nätverk vägen hit, enligt RIPE:s mätpunkter (RIS) runt om i världen. Varje ruta är ett nätverk. Vägen läses från vänster (mätpunkten) till höger (målet).</p>
+    <div class="row"><label for="rrc" data-t="rrcL">Mätpunkt</label><select id="rrc"></select></div>
+    <div class="graphwrap"><svg id="graph" role="img" data-ta="graphA"></svg></div>
+    <ol class="paths" id="paths"></ol>
+  </section>
+  <div class="grid2">
+    <section class="card"><h2 data-t="upH">Uppströms (leverantörer och partner)</h2><ol class="nb" id="up"></ol></section>
+    <section class="card"><h2 data-t="downH">Nedströms (kunder)</h2><ol class="nb" id="down"></ol></section>
+  </div>
+  <section class="card"><h2 data-t="pfxH">Annonserade adressblock</h2><p class="muted small" id="pfxInfo"></p><div class="pfx" id="pfx"></div></section>
+</div>
+<section class="card small muted">
+  <h2 data-t="howH">Så fungerar det</h2>
+  <p data-t="how1">Varje nätverk har ett AS-nummer och annonserar sina adressblock (prefix) till grannarna. Grannarna skickar annonseringen vidare och lägger till sitt eget nummer. Därför visar AS-vägen hela kedjan av nätverk som trafiken passerar.</p>
+  <p data-t="how2">Källa: RIPEstat (RIPE NCC). Domäner slås upp med DNS-over-HTTPS via Cloudflare. Sökningarna går direkt från din webbläsare.</p>
+</section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

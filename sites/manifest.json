@@ -32,6 +32,19 @@
       "created": "2026-12-17"
     },
     {
+      "slug": "aurora-forecast",
+      "path": "sites/aurora-forecast/",
+      "title": "Aurora forecast",
+      "description": "Northern lights Kp index and forecast from NOAA for Swedish cities",
+      "status": "wip",
+      "tags": [
+        "science",
+        "api",
+        "sv-en"
+      ],
+      "created": "2026-12-16"
+    },
+    {
       "slug": "backrooms",
       "path": "sites/backrooms/",
       "title": "Backrooms labyrinth",
@@ -46,6 +59,85 @@
       "created": "2026-12-12"
     },
     {
+      "slug": "bg-remover",
+      "path": "sites/bg-remover/",
+      "title": "Bakgrundsborttagaren",
+      "description": "Ta bort bakgrunden från ett foto med en AI-modell som körs i webbläsaren. Bilden laddas aldrig upp. Välj ny bakgrund och spara som PNG.",
+      "status": "wip",
+      "tags": [
+        "ai",
+        "bild",
+        "verktyg"
+      ],
+      "created": "2026-12-18"
+    },
+    {
+      "slug": "bgp-map",
+      "path": "sites/bgp-map/",
+      "title": "Internet map (BGP)",
+      "description": "Type an IP address, domain or company and see which network (AS) owns it, its neighbours and the paths through the internet seen from RIPE RIS collectors.",
+      "status": "wip",
+      "tags": [
+        "network",
+        "bgp",
+        "internet",
+        "api"
+      ],
+      "created": "2026-12-17"
+    },
+    {
+      "slug": "black-hole-sim",
+      "path": "sites/black-hole-sim/",
+      "title": "Black Hole vs Solar System",
+      "description": "Interactive simulation: a black hole appears and pulls in the Sun, Earth, the Moon or the whole solar system – pick which objects exist, or unleash it on the whole galaxy.",
+      "status": "wip",
+      "tags": [
+        "space",
+        "simulation",
+        "physics"
+      ],
+      "created": "2026-12-15"
+    },
+    {
+      "slug": "browser-fingerprint",
+      "path": "sites/browser-fingerprint/",
+      "title": "Vad avslöjar din webbläsare?",
+      "description": "Se vilket fingeravtryck din webbläsare lämnar – skärm, typsnitt, tidszon, grafikkort, canvas och ljud – och ungefär hur unikt det är. Allt räknas ut lokalt och inget skickas.",
+      "status": "wip",
+      "tags": [
+        "integritet",
+        "s-kerhet",
+        "webb"
+      ],
+      "created": "2026-12-18"
+    },
+    {
+      "slug": "budget-planner",
+      "path": "sites/budget-planner/",
+      "title": "Budget planner",
+      "description": "Simple household budget with charts and CSV export – data stays in your browser",
+      "status": "wip",
+      "tags": [
+        "tool",
+        "finance",
+        "sv-en"
+      ],
+      "created": "2026-12-16"
+    },
+    {
+      "slug": "camera-detect",
+      "path": "sites/camera-detect/",
+      "title": "Vad ser kameran?",
+      "description": "Objektigenkänning live från webbkameran eller en bild med en AI-modell (YOLOS) som körs lokalt i webbläsaren. Inget skickas iväg.",
+      "status": "wip",
+      "tags": [
+        "ai",
+        "kamera",
+        "integritet"
+      ],
+      "created": "2026-12-17"
+    },
+    {
       "slug": "car-3d",
       "path": "sites/car-3d/",
       "title": "3D car model",
@@ -58,6 +150,72 @@
         "modeling"
       ],
       "created": "2026-12-13"
+    },
+    {
+      "slug": "chess-trainer",
+      "path": "sites/chess-trainer/",
+      "title": "Chess trainer",
+      "description": "Play chess against a simple computer, solve puzzles and get your moves explained",
+      "status": "wip",
+      "tags": [
+        "game",
+        "learning",
+        "sv-en"
+      ],
+      "created": "2026-12-16"
+    },
+    {
+      "slug": "cipher-escape",
+      "path": "sites/cipher-escape/",
+      "title": "Cipher escape",
+      "description": "Escape room: crack five codes to get out",
+      "status": "wip",
+      "tags": [
+        "security",
+        "game",
+        "crypto",
+        "sv-en"
+      ],
+      "created": "2026-12-16"
+    },
+    {
+      "slug": "city-builder-mini",
+      "path": "sites/city-builder-mini/",
+      "title": "Mini city",
+      "description": "Build a small city with power, water and roads and watch it grow",
+      "status": "wip",
+      "tags": [
+        "game",
+        "sim",
+        "sv-en"
+      ],
+      "created": "2026-12-16"
+    },
+    {
+      "slug": "clauder",
+      "path": "sites/clauder/",
+      "title": "Clauder",
+      "description": "A search engine built in JavaScript: searches Wikipedia, open sources and these sites, with instant answers, suggestions and shortcuts. Own project, no tracking.",
+      "status": "wip",
+      "tags": [
+        "tools",
+        "search",
+        "api"
+      ],
+      "created": "2026-12-16"
+    },
+    {
+      "slug": "climate-data",
+      "path": "sites/climate-data/",
+      "title": "Climate data",
+      "description": "Temperature and CO₂ over time with real data, compared between cities",
+      "status": "wip",
+      "tags": [
+        "science",
+        "api",
+        "sv-en"
+      ],
+      "created": "2026-12-16"
     },
     {
       "slug": "code-art",
@@ -105,6 +263,45 @@
       "created": "2026-12-13"
     },
     {
+      "slug": "color-vision",
+      "path": "sites/color-vision/",
+      "title": "Så ser andra färgerna",
+      "description": "Se en bild, kameran eller en färgpalett som personer med olika typer av färgseende ser dem. Paletten kontrolleras så att färger som går ihop och för låg kontrast varnas.",
+      "status": "wip",
+      "tags": [
+        "tillg-nglighet",
+        "design",
+        "verktyg"
+      ],
+      "created": "2026-12-18"
+    },
+    {
+      "slug": "compression-lab",
+      "path": "sites/compression-lab/",
+      "title": "Komprimeringslabbet",
+      "description": "Se hur Huffman-kodning och LZ77 packar en text steg för steg, hur entropi sätter gränsen och jämför med webbläsarens egen gzip.",
+      "status": "wip",
+      "tags": [
+        "l-ra",
+        "dator",
+        "data"
+      ],
+      "created": "2026-12-17"
+    },
+    {
+      "slug": "cpu-sim",
+      "path": "sites/cpu-sim/",
+      "title": "Bygg en dator",
+      "description": "En liten 8-bitars processor i webbläsaren: skriv assembler, stega igenom programmet och se register, minne, flaggor och en pixelskärm ändras instruktion för instruktion.",
+      "status": "wip",
+      "tags": [
+        "l-ra",
+        "dator",
+        "programmering"
+      ],
+      "created": "2026-12-17"
+    },
+    {
       "slug": "crypto-diagram",
       "path": "sites/crypto-diagram/",
       "title": "How cryptocurrency works – diagram",
@@ -119,6 +316,32 @@
       "created": "2026-12-13"
     },
     {
+      "slug": "crypto-visualizer",
+      "path": "sites/crypto-visualizer/",
+      "title": "Crypto visualizer",
+      "description": "Step-by-step Caesar, Vigenère, XOR, AES and toy RSA",
+      "status": "wip",
+      "tags": [
+        "security",
+        "crypto",
+        "sv-en"
+      ],
+      "created": "2026-12-16"
+    },
+    {
+      "slug": "ctf-beginner",
+      "path": "sites/ctf-beginner/",
+      "title": "CTF for Beginners",
+      "description": "12 small capture-the-flag puzzles for beginners: Base64, Caesar, ROT13, hex, binary, Morse, log analysis and more – with built-in decoding tools, points and a local leaderboard (SV/EN).",
+      "status": "wip",
+      "tags": [
+        "security",
+        "ctf",
+        "game"
+      ],
+      "created": "2026-12-16"
+    },
+    {
       "slug": "cybersecurity-report",
       "path": "sites/cybersecurity-report/",
       "title": "Cybersecurity research report (example)",
@@ -131,6 +354,58 @@
         "research"
       ],
       "created": "2026-12-13"
+    },
+    {
+      "slug": "data-explorer",
+      "path": "sites/data-explorer/",
+      "title": "Datautforskaren",
+      "description": "Släpp in en CSV-fil och få statistik, fördelningar och diagram direkt. Filen läses bara i din webbläsare och skickas ingenstans.",
+      "status": "wip",
+      "tags": [
+        "data",
+        "verktyg",
+        "diagram"
+      ],
+      "created": "2026-12-18"
+    },
+    {
+      "slug": "dev-tools",
+      "path": "sites/dev-tools/",
+      "title": "Developer Toolbox",
+      "description": "Developer tools on one page: JSON formatter, regex tester, colour converter with contrast check, QR code generator, cron explainer, UUIDs and timestamps – all running locally (SV/EN).",
+      "status": "wip",
+      "tags": [
+        "tools",
+        "dev",
+        "utility"
+      ],
+      "created": "2026-12-16"
+    },
+    {
+      "slug": "devsec-hub",
+      "path": "sites/devsec-hub/",
+      "title": "DevSec Hub",
+      "description": "Full-stack style web app for developers and cybersecurity: mock REST API, vulnerability tracker, JWT/hash/encoding tools and a header checker.",
+      "status": "wip",
+      "tags": [
+        "app",
+        "security",
+        "dev"
+      ],
+      "created": "2026-12-14"
+    },
+    {
+      "slug": "digit-draw",
+      "path": "sites/digit-draw/",
+      "title": "Rita en siffra",
+      "description": "Rita en siffra och se ett litet neuralt nät gissa vilken det är. Träna ditt eget nät i webbläsaren och se vad det lär sig.",
+      "status": "wip",
+      "tags": [
+        "ai",
+        "l-r",
+        "kul"
+      ],
+      "created": "2026-12-18"
     },
     {
       "slug": "digital-world",
@@ -175,6 +450,164 @@
       "created": "2026-12-13"
     },
     {
+      "slug": "dns-explorer",
+      "path": "sites/dns-explorer/",
+      "title": "DNS explorer",
+      "description": "Animated DNS resolution plus real lookups over DNS-over-HTTPS",
+      "status": "wip",
+      "tags": [
+        "network",
+        "dns",
+        "api",
+        "sv-en"
+      ],
+      "created": "2026-12-16"
+    },
+    {
+      "slug": "earthquake-map",
+      "path": "sites/earthquake-map/",
+      "title": "Earthquake map",
+      "description": "Live earthquakes from USGS on a 3D globe and list",
+      "status": "wip",
+      "tags": [
+        "science",
+        "api",
+        "3d",
+        "sv-en"
+      ],
+      "created": "2026-12-16"
+    },
+    {
+      "slug": "elpris",
+      "path": "sites/elpris/",
+      "title": "Electricity Prices Sweden",
+      "description": "Today's and tomorrow's electricity spot prices in Sweden per price area (SE1–SE4), hour by hour, with the cheapest hours highlighted (SV/EN).",
+      "status": "wip",
+      "tags": [
+        "energy",
+        "sweden",
+        "live"
+      ],
+      "created": "2026-12-16"
+    },
+    {
+      "slug": "evolution-sim",
+      "path": "sites/evolution-sim/",
+      "title": "Evolution simulator",
+      "description": "Creatures that evolve with a genetic algorithm: watch natural selection change speed, size and senses generation by generation.",
+      "status": "wip",
+      "tags": [
+        "simulation",
+        "biology",
+        "science"
+      ],
+      "created": "2026-12-17"
+    },
+    {
+      "slug": "exif-cleaner",
+      "path": "sites/exif-cleaner/",
+      "title": "Bildtvätten",
+      "description": "Visa dold metadata i bilder – GPS-position, kamera, datum och serienummer – och ta bort den utan att bilden förlorar kvalitet. Allt sker i webbläsaren.",
+      "status": "wip",
+      "tags": [
+        "integritet",
+        "verktyg",
+        "bild"
+      ],
+      "created": "2026-12-18"
+    },
+    {
+      "slug": "exoplanet-explorer",
+      "path": "sites/exoplanet-explorer/",
+      "title": "Exoplanet explorer",
+      "description": "Real exoplanets from NASA's archive: size, distance and the habitable zone",
+      "status": "wip",
+      "tags": [
+        "space",
+        "science",
+        "sv-en"
+      ],
+      "created": "2026-12-16"
+    },
+    {
+      "slug": "firewall-game",
+      "path": "sites/firewall-game/",
+      "title": "Firewall game",
+      "description": "Write firewall rules to let good traffic through and stop attacks",
+      "status": "wip",
+      "tags": [
+        "security",
+        "game",
+        "sv-en"
+      ],
+      "created": "2026-12-16"
+    },
+    {
+      "slug": "fourier-draw",
+      "path": "sites/fourier-draw/",
+      "title": "Fourier-ritaren",
+      "description": "Rita en figur och se snurrande cirklar rita om den. Varje sluten kurva kan byggas av cirklar som roterar i olika takt, och fler cirklar ger en noggrannare bild.",
+      "status": "wip",
+      "tags": [
+        "matte",
+        "l-r",
+        "kul"
+      ],
+      "created": "2026-12-18"
+    },
+    {
+      "slug": "fractal-zoom",
+      "path": "sites/fractal-zoom/",
+      "title": "Fraktalzoomen",
+      "description": "Zooma in i Mandelbrotmängden och Juliamängder nästan hur långt som helst. Varje bildpunkt räknas ut i din webbläsare, fördelat på flera trådar.",
+      "status": "wip",
+      "tags": [
+        "matte",
+        "grafik",
+        "kul"
+      ],
+      "created": "2026-12-18"
+    },
+    {
+      "slug": "game-of-life",
+      "path": "sites/game-of-life/",
+      "title": "Game of Life",
+      "description": "Cellular automata: Conway's Game of Life, other rules and Langton's ant, with patterns",
+      "status": "wip",
+      "tags": [
+        "science",
+        "sim",
+        "sv-en"
+      ],
+      "created": "2026-12-16"
+    },
+    {
+      "slug": "geo-quiz-map",
+      "path": "sites/geo-quiz-map/",
+      "title": "Geo quiz",
+      "description": "Click the right place on the map: countries, world cities and Swedish cities",
+      "status": "wip",
+      "tags": [
+        "game",
+        "geography",
+        "sv-en"
+      ],
+      "created": "2026-12-16"
+    },
+    {
+      "slug": "git-inside",
+      "path": "sites/git-inside/",
+      "title": "Git inifrån",
+      "description": "Gör commits, brancher och merge i ett riktigt litet Git i webbläsaren och se hur allt sparas som objekt med SHA-1-nycklar – samma som i git.",
+      "status": "wip",
+      "tags": [
+        "l-ra",
+        "programmering",
+        "verktyg"
+      ],
+      "created": "2026-12-17"
+    },
+    {
       "slug": "github-test-page",
       "path": "sites/github-test-page/",
       "title": "GitHub test page",
@@ -187,6 +620,58 @@
         "dashboard"
       ],
       "created": "2026-12-13"
+    },
+    {
+      "slug": "gravity-lab",
+      "path": "sites/gravity-lab/",
+      "title": "Gravity Lab",
+      "description": "Build your own solar systems: drag to launch planets, add stars and see whether the orbits hold – presets for binary stars, the figure-eight and chaos (SV/EN).",
+      "status": "wip",
+      "tags": [
+        "space",
+        "physics",
+        "simulation"
+      ],
+      "created": "2026-12-16"
+    },
+    {
+      "slug": "guess-country",
+      "path": "sites/guess-country/",
+      "title": "Guess the Country",
+      "description": "Geography quiz: guess the country from its flag, the capital from the country or the country from the capital – with difficulty levels, streaks and a high score (SV/EN).",
+      "status": "wip",
+      "tags": [
+        "game",
+        "quiz",
+        "geography"
+      ],
+      "created": "2026-12-16"
+    },
+    {
+      "slug": "habit-tracker",
+      "path": "sites/habit-tracker/",
+      "title": "Habit tracker",
+      "description": "Track habits with a GitHub-style calendar, streaks and stats",
+      "status": "wip",
+      "tags": [
+        "tool",
+        "productivity",
+        "sv-en"
+      ],
+      "created": "2026-12-16"
+    },
+    {
+      "slug": "hacker-terminal",
+      "path": "sites/hacker-terminal/",
+      "title": "Hacker Terminal",
+      "description": "A text adventure in a fake terminal: solve missions with commands like ls, cd, cat, grep, decode, scan and ssh – all fictional, nothing real is hacked (SV/EN).",
+      "status": "wip",
+      "tags": [
+        "game",
+        "terminal",
+        "security"
+      ],
+      "created": "2026-12-16"
     },
     {
       "slug": "hello-world",
@@ -213,6 +698,19 @@
         "accessibility"
       ],
       "created": "2026-12-13"
+    },
+    {
+      "slug": "http-inspector",
+      "path": "sites/http-inspector/",
+      "title": "HTTP inspector",
+      "description": "Step through an HTTP request: headers, status codes, cookies, CORS and security headers explained",
+      "status": "wip",
+      "tags": [
+        "security",
+        "network",
+        "sv-en"
+      ],
+      "created": "2026-12-16"
     },
     {
       "slug": "image-gallery",
@@ -258,6 +756,58 @@
         "bilingual"
       ],
       "created": "2026-12-16"
+    },
+    {
+      "slug": "iss-tracker",
+      "path": "sites/iss-tracker/",
+      "title": "ISS Live Tracker",
+      "description": "Where is the International Space Station right now? Live position on a rotatable 3D globe, the coming orbit, speed and altitude, and when it passes near your city (SV/EN).",
+      "status": "wip",
+      "tags": [
+        "space",
+        "live",
+        "3d"
+      ],
+      "created": "2026-12-16"
+    },
+    {
+      "slug": "jpeg-inside",
+      "path": "sites/jpeg-inside/",
+      "title": "JPEG inifrån",
+      "description": "Dela en bild i 8×8-block, se frekvenserna efter DCT och hur kvalitetsreglaget kastar bort detaljer som ögat ändå inte ser.",
+      "status": "wip",
+      "tags": [
+        "l-ra",
+        "bild",
+        "dator"
+      ],
+      "created": "2026-12-17"
+    },
+    {
+      "slug": "jwt-decoder",
+      "path": "sites/jwt-decoder/",
+      "title": "JWT decoder",
+      "description": "Decode and explain JWTs locally, with warnings for weak tokens",
+      "status": "wip",
+      "tags": [
+        "security",
+        "tool",
+        "sv-en"
+      ],
+      "created": "2026-12-16"
+    },
+    {
+      "slug": "kommun-jamfor",
+      "path": "sites/kommun-jamfor/",
+      "title": "Kommunjämföraren",
+      "description": "Karta över Sveriges 290 kommuner: folkmängd, tillväxt, ålder, inkomst, utbildning och kommunalskatt från SCB. Jämför två kommuner sida vid sida.",
+      "status": "wip",
+      "tags": [
+        "samh-lle",
+        "data",
+        "karta"
+      ],
+      "created": "2026-12-17"
     },
     {
       "slug": "landing-page",
@@ -321,6 +871,98 @@
       "created": "2026-12-18"
     },
     {
+      "slug": "life-numbers",
+      "path": "sites/life-numbers/",
+      "title": "Livet i siffror",
+      "description": "Din ålder på andra planeter, ungefär hur många hjärtslag, andetag och timmar sömn du har hunnit med, och när du fyller jämnt i dagar, timmar och sekunder.",
+      "status": "wip",
+      "tags": [
+        "kul",
+        "rymd",
+        "matte"
+      ],
+      "created": "2026-12-17"
+    },
+    {
+      "slug": "light-optics",
+      "path": "sites/light-optics/",
+      "title": "Light and optics",
+      "description": "Drag lenses, mirrors and prisms and watch light rays bend",
+      "status": "wip",
+      "tags": [
+        "science",
+        "sim",
+        "sv-en"
+      ],
+      "created": "2026-12-16"
+    },
+    {
+      "slug": "local-speech",
+      "path": "sites/local-speech/",
+      "title": "Tal till text lokalt",
+      "description": "Taligenkänning med Whisper som körs helt i webbläsaren: ljudet lämnar aldrig datorn. Välj svensk KB-Whisper eller flerspråkig Whisper, spela in eller välj en ljudfil.",
+      "status": "wip",
+      "tags": [
+        "ai",
+        "verktyg",
+        "integritet"
+      ],
+      "created": "2026-12-17"
+    },
+    {
+      "slug": "log-detective",
+      "path": "sites/log-detective/",
+      "title": "Log detective",
+      "description": "Find the attacker in fictional server logs with filters and a timeline",
+      "status": "wip",
+      "tags": [
+        "security",
+        "game",
+        "sv-en"
+      ],
+      "created": "2026-12-16"
+    },
+    {
+      "slug": "logic-gates",
+      "path": "sites/logic-gates/",
+      "title": "Logic gates",
+      "description": "Drag-and-drop logic circuit builder with live simulation",
+      "status": "wip",
+      "tags": [
+        "electronics",
+        "sim",
+        "sv-en"
+      ],
+      "created": "2026-12-16"
+    },
+    {
+      "slug": "mail-detective",
+      "path": "sites/mail-detective/",
+      "title": "Mail detective",
+      "description": "Paste the headers of an e-mail and see the route it took, SPF, DKIM and DMARC results checked live over DNS, and signs of a forged sender.",
+      "status": "wip",
+      "tags": [
+        "security",
+        "email",
+        "dns",
+        "phishing"
+      ],
+      "created": "2026-12-17"
+    },
+    {
+      "slug": "mail-security",
+      "path": "sites/mail-security/",
+      "title": "E-postsäkerhetskollen",
+      "description": "Skriv en domän och se hur väl den skyddar sig mot förfalskade mejl: SPF, DMARC, DKIM, MTA-STS, TLS-rapporter och DNSSEC, med betyg och förslag på rättningar.",
+      "status": "wip",
+      "tags": [
+        "s-kerhet",
+        "n-tverk",
+        "verktyg"
+      ],
+      "created": "2026-12-18"
+    },
+    {
       "slug": "markdown-editor",
       "path": "sites/markdown-editor/",
       "title": "Markdown editor",
@@ -335,6 +977,33 @@
       "created": "2026-12-12"
     },
     {
+      "slug": "mcp-lab",
+      "path": "sites/mcp-lab/",
+      "title": "MCP lab",
+      "description": "See how AI assistants talk to tools: step through the Model Context Protocol (JSON-RPC) between a client and a server in your browser, or connect to a real remote MCP server.",
+      "status": "wip",
+      "tags": [
+        "ai",
+        "mcp",
+        "tools",
+        "learning"
+      ],
+      "created": "2026-12-17"
+    },
+    {
+      "slug": "memory-cards",
+      "path": "sites/memory-cards/",
+      "title": "IT memory",
+      "description": "Memory with IT terms and explanations in three difficulty levels",
+      "status": "wip",
+      "tags": [
+        "game",
+        "learning",
+        "sv-en"
+      ],
+      "created": "2026-12-16"
+    },
+    {
       "slug": "mobile-app-design",
       "path": "sites/mobile-app-design/",
       "title": "Mobile app design",
@@ -346,6 +1015,123 @@
         "prototype"
       ],
       "created": "2026-12-13"
+    },
+    {
+      "slug": "music-sequencer",
+      "path": "sites/music-sequencer/",
+      "title": "Beat lab",
+      "description": "Drum machine and synth in the browser – save and share beats via link",
+      "status": "wip",
+      "tags": [
+        "music",
+        "audio",
+        "sv-en"
+      ],
+      "created": "2026-12-16"
+    },
+    {
+      "slug": "name-stats",
+      "path": "sites/name-stats/",
+      "title": "Hur många heter som du?",
+      "description": "Sök ett förnamn eller efternamn och se hur många i Sverige som heter så, hur populärt namnet varit bland nyfödda sedan 1998 och medelåldern för dem som bär det. Data från SCB.",
+      "status": "wip",
+      "tags": [
+        "sverige",
+        "data",
+        "kul"
+      ],
+      "created": "2026-12-18"
+    },
+    {
+      "slug": "net-control-plane",
+      "path": "sites/net-control-plane/",
+      "title": "Network Control Plane Admin",
+      "description": "Interactive admin dashboard for an example network control plane: topology, live traffic, devices, policies, alerts and audit log.",
+      "status": "wip",
+      "tags": [
+        "dashboard",
+        "network",
+        "admin"
+      ],
+      "created": "2026-12-14"
+    },
+    {
+      "slug": "network-lab",
+      "path": "sites/network-lab/",
+      "title": "Network Lab",
+      "description": "Drag out PCs, switches and routers, give them IP addresses and test whether a ping gets through – a playful exercise in subnets, gateways and routing (SV/EN).",
+      "status": "wip",
+      "tags": [
+        "network",
+        "simulator",
+        "learning"
+      ],
+      "created": "2026-12-16"
+    },
+    {
+      "slug": "networkluki",
+      "path": "sites/networkluki/",
+      "title": "networkluki",
+      "description": "Hacker-style profile page: green on black.",
+      "status": "wip",
+      "tags": [
+        "profile",
+        "terminal"
+      ],
+      "created": "2026-12-14"
+    },
+    {
+      "slug": "networkluki-site",
+      "path": "sites/networkluki-site/",
+      "title": "networkluki — Who I am",
+      "description": "Fullscreen landing page with a space slideshow: self-taught developer focused on Linux, backend systems, automation and defensive security.",
+      "status": "wip",
+      "tags": [
+        "profile",
+        "slideshow"
+      ],
+      "created": "2026-12-18"
+    },
+    {
+      "slug": "networkluki-terminal",
+      "path": "sites/networkluki-terminal/",
+      "title": "networkluki terminal",
+      "description": "Interactive, simulated terminal: practise Linux/Unix, Windows CMD and PowerShell commands safely in the browser, with man pages that show the same task in every shell.",
+      "status": "wip",
+      "tags": [
+        "terminal",
+        "learning",
+        "linux"
+      ],
+      "created": "2026-12-18"
+    },
+    {
+      "slug": "neural-playground",
+      "path": "sites/neural-playground/",
+      "title": "Neural playground",
+      "description": "Train a small neural network in the browser and watch it learn to separate points",
+      "status": "wip",
+      "tags": [
+        "science",
+        "ai",
+        "sim",
+        "sv-en"
+      ],
+      "created": "2026-12-16"
+    },
+    {
+      "slug": "next-word",
+      "path": "sites/next-word/",
+      "title": "How does an AI pick the next word?",
+      "description": "A small language model trained in your browser on free books or your own text: see the probabilities of the next word and how temperature, top-k and top-p change the choice.",
+      "status": "wip",
+      "tags": [
+        "ai",
+        "language",
+        "learning",
+        "statistics"
+      ],
+      "created": "2026-12-17"
     },
     {
       "slug": "notes-snippets",
@@ -379,6 +1165,59 @@
       "created": "2026-12-12"
     },
     {
+      "slug": "osint-checklist",
+      "path": "sites/osint-checklist/",
+      "title": "OSINT checklist",
+      "description": "Interactive checklist to protect your digital footprint, with score and saved progress",
+      "status": "wip",
+      "tags": [
+        "security",
+        "privacy",
+        "sv-en"
+      ],
+      "created": "2026-12-16"
+    },
+    {
+      "slug": "p2p-battleship",
+      "path": "sites/p2p-battleship/",
+      "title": "Battleship peer-to-peer",
+      "description": "Play battleship directly between two devices without a server (WebRTC), set up with a link – and learn how NAT and STUN let computers find each other.",
+      "status": "wip",
+      "tags": [
+        "game",
+        "network",
+        "webrtc",
+        "p2p"
+      ],
+      "created": "2026-12-17"
+    },
+    {
+      "slug": "packet-journey",
+      "path": "sites/packet-journey/",
+      "title": "Packet Journey 3D",
+      "description": "Follow a data packet in 3D from your computer through router, ISP, IXP and undersea cable to a server – with explanations at each stop (SV/EN).",
+      "status": "wip",
+      "tags": [
+        "3d",
+        "network",
+        "explainer"
+      ],
+      "created": "2026-12-16"
+    },
+    {
+      "slug": "password-lab",
+      "path": "sites/password-lab/",
+      "title": "Password lab",
+      "description": "Password strength, crack-time estimates and how hashing with salt works – all computed locally",
+      "status": "wip",
+      "tags": [
+        "security",
+        "crypto",
+        "sv-en"
+      ],
+      "created": "2026-12-16"
+    },
+    {
       "slug": "password-strength",
       "path": "sites/password-strength/",
       "title": "Password strength",
@@ -390,6 +1229,188 @@
         "passwords"
       ],
       "created": "2026-12-12"
+    },
+    {
+      "slug": "pendulum-chaos",
+      "path": "sites/pendulum-chaos/",
+      "title": "Pendulum chaos",
+      "description": "Double pendulums and chaos theory – tiny differences, completely different futures",
+      "status": "wip",
+      "tags": [
+        "science",
+        "sim",
+        "sv-en"
+      ],
+      "created": "2026-12-16"
+    },
+    {
+      "slug": "periodic-table",
+      "path": "sites/periodic-table/",
+      "title": "Periodic table",
+      "description": "Interactive periodic table with properties, search, electron shells and an atom model",
+      "status": "wip",
+      "tags": [
+        "science",
+        "learning",
+        "sv-en"
+      ],
+      "created": "2026-12-16"
+    },
+    {
+      "slug": "phantom-jam",
+      "path": "sites/phantom-jam/",
+      "title": "Fantomköer",
+      "description": "Se hur köer uppstår ur ingenting när bilar kör i ring, varför de vandrar bakåt och hur jämnare körning eller en självkörande bil kan lösa upp dem.",
+      "status": "wip",
+      "tags": [
+        "fysik",
+        "simulering",
+        "l-r"
+      ],
+      "created": "2026-12-18"
+    },
+    {
+      "slug": "phishing-quiz",
+      "path": "sites/phishing-quiz/",
+      "title": "Phishing Quiz",
+      "description": "Spot the scam: 10 made-up emails and texts – decide if each is phishing or legitimate, inspect the real link addresses and learn the red flags (SV/EN).",
+      "status": "wip",
+      "tags": [
+        "security",
+        "quiz",
+        "learning"
+      ],
+      "created": "2026-12-16"
+    },
+    {
+      "slug": "pixel-art",
+      "path": "sites/pixel-art/",
+      "title": "Pixel art",
+      "description": "Pixel art editor with animation frames and export to PNG and GIF",
+      "status": "wip",
+      "tags": [
+        "tool",
+        "design",
+        "sv-en"
+      ],
+      "created": "2026-12-16"
+    },
+    {
+      "slug": "planet-weather",
+      "path": "sites/planet-weather/",
+      "title": "Mars weather",
+      "description": "Weather on Mars from NASA's Curiosity rover, compared with Stockholm",
+      "status": "wip",
+      "tags": [
+        "space",
+        "api",
+        "sv-en"
+      ],
+      "created": "2026-12-16"
+    },
+    {
+      "slug": "pomodoro-focus",
+      "path": "sites/pomodoro-focus/",
+      "title": "Focus timer",
+      "description": "Pomodoro focus timer with task list, statistics and sounds",
+      "status": "wip",
+      "tags": [
+        "tool",
+        "productivity",
+        "sv-en"
+      ],
+      "created": "2026-12-16"
+    },
+    {
+      "slug": "population-pyramid",
+      "path": "sites/population-pyramid/",
+      "title": "Befolkningspyramiden",
+      "description": "Sveriges befolkning efter ålder och kön år för år från 1860 till 2025, och SCB:s framskrivning till 2070. Välj även ett län eller en kommun.",
+      "status": "wip",
+      "tags": [
+        "sverige",
+        "data",
+        "diagram"
+      ],
+      "created": "2026-12-18"
+    },
+    {
+      "slug": "price-then",
+      "path": "sites/price-then/",
+      "title": "Vad kostade det förr?",
+      "description": "Räkna om pengar mellan två år med konsumentprisindex från SCB, från 1914 till i dag. Se hur kronans värde har förändrats och när inflationen var som högst.",
+      "status": "wip",
+      "tags": [
+        "sverige",
+        "data",
+        "ekonomi"
+      ],
+      "created": "2026-12-18"
+    },
+    {
+      "slug": "qr-share",
+      "path": "sites/qr-share/",
+      "title": "QR share",
+      "description": "Share text, links, Wi-Fi passwords or contact cards via QR – entirely local",
+      "status": "wip",
+      "tags": [
+        "tool",
+        "security",
+        "sv-en"
+      ],
+      "created": "2026-12-16"
+    },
+    {
+      "slug": "quantum-lab",
+      "path": "sites/quantum-lab/",
+      "title": "Kvantdatorn",
+      "description": "Dra kvantgrindar på upp till fyra qubits och se sannolikheter, faser och Bloch-sfären ändras. Prova superposition, sammanflätning och Grovers sökning.",
+      "status": "wip",
+      "tags": [
+        "l-ra",
+        "fysik",
+        "dator"
+      ],
+      "created": "2026-12-17"
+    },
+    {
+      "slug": "readability",
+      "path": "sites/readability/",
+      "title": "Läsbarhetskollen",
+      "description": "Räkna ut LIX och OVIX för en svensk eller engelsk text, se långa meningar och långa ord markerade och få klarspråkstips.",
+      "status": "wip",
+      "tags": [
+        "tillg-nglighet",
+        "spr-k",
+        "verktyg"
+      ],
+      "created": "2026-12-18"
+    },
+    {
+      "slug": "recipe-scaler",
+      "path": "sites/recipe-scaler/",
+      "title": "Recipe scaler",
+      "description": "Recipe collection that scales amounts for more people and builds a shopping list",
+      "status": "wip",
+      "tags": [
+        "tool",
+        "food",
+        "sv-en"
+      ],
+      "created": "2026-12-16"
+    },
+    {
+      "slug": "regex-inside",
+      "path": "sites/regex-inside/",
+      "title": "Regex inifrån",
+      "description": "Se ett reguljärt uttryck förklarat bit för bit och som en automat, följ matchningen steg för steg och se varför vissa uttryck kan låsa en server.",
+      "status": "wip",
+      "tags": [
+        "kod",
+        "l-r",
+        "s-kerhet"
+      ],
+      "created": "2026-12-18"
     },
     {
       "slug": "resume",
@@ -406,6 +1427,85 @@
       "created": "2026-12-13"
     },
     {
+      "slug": "retro-arcade",
+      "path": "sites/retro-arcade/",
+      "title": "Retro arcade",
+      "description": "Two small original games – snake variant and asteroid shooter – with highscores",
+      "status": "wip",
+      "tags": [
+        "game",
+        "canvas",
+        "sv-en"
+      ],
+      "created": "2026-12-16"
+    },
+    {
+      "slug": "riksdagskollen",
+      "path": "sites/riksdagskollen/",
+      "title": "Riksdagskollen",
+      "description": "Hur röstar partierna i riksdagen? Vilka partier röstar lika, vad beslutades senast och hur ofta är ledamöterna på plats? Öppna data direkt från riksdagen.",
+      "status": "wip",
+      "tags": [
+        "samh-lle",
+        "data",
+        "politik"
+      ],
+      "created": "2026-12-17"
+    },
+    {
+      "slug": "satellite-tracker",
+      "path": "sites/satellite-tracker/",
+      "title": "Satellite tracker",
+      "description": "Thousands of satellites on a 3D globe, computed with SGP4 in the browser from CelesTrak data – including Starlink trains and when the ISS is visible over your town.",
+      "status": "wip",
+      "tags": [
+        "space",
+        "3d",
+        "three-js",
+        "api"
+      ],
+      "created": "2026-12-17"
+    },
+    {
+      "slug": "scale-universe",
+      "path": "sites/scale-universe/",
+      "title": "From Atom to Universe",
+      "description": "Zoom through 42 powers of ten – from a proton to the observable universe – with comparisons and facts at every scale (SV/EN).",
+      "status": "wip",
+      "tags": [
+        "space",
+        "science",
+        "scale"
+      ],
+      "created": "2026-12-16"
+    },
+    {
+      "slug": "screen-reader-sim",
+      "path": "sites/screen-reader-sim/",
+      "title": "Skärmläsarsimulatorn",
+      "description": "Klistra in HTML och se och hör hur en skärmläsare tolkar sidan: uppläsning, rubriker, landmärken, länkar och tabbordning, med problem markerade.",
+      "status": "wip",
+      "tags": [
+        "tillg-nglighet",
+        "webb",
+        "l-r"
+      ],
+      "created": "2026-12-18"
+    },
+    {
+      "slug": "secure-share",
+      "path": "sites/secure-share/",
+      "title": "Krypterad fildelning",
+      "description": "Kryptera filer och meddelanden med ett lösenord (AES-256-GCM) direkt i webbläsaren och dela dem var som helst. Bara den som har lösenordet kan öppna dem.",
+      "status": "wip",
+      "tags": [
+        "integritet",
+        "s-kerhet",
+        "verktyg"
+      ],
+      "created": "2026-12-18"
+    },
+    {
       "slug": "site-editor",
       "path": "sites/site-editor/",
       "title": "Site editor",
@@ -419,6 +1519,32 @@
         "builder"
       ],
       "created": "2026-12-14"
+    },
+    {
+      "slug": "site-health",
+      "path": "sites/site-health/",
+      "title": "Sajtens hälsopanel",
+      "description": "Hälsokoll för hela nqu97.github.io: senaste ändringarna, om varje sida svarar, svarstider och ett säkerhetsbetyg per sida med förslag på förbättringar.",
+      "status": "wip",
+      "tags": [
+        "verktyg",
+        "s-kerhet",
+        "webb"
+      ],
+      "created": "2026-12-17"
+    },
+    {
+      "slug": "smhi-now",
+      "path": "sites/smhi-now/",
+      "title": "Sverige just nu",
+      "description": "Temperatur, vind, byvind, nederbörd, luftfuktighet och lufttryck från SMHI:s mätstationer den senaste timmen, på en karta över Sverige.",
+      "status": "wip",
+      "tags": [
+        "v-der",
+        "data",
+        "karta"
+      ],
+      "created": "2026-12-18"
     },
     {
       "slug": "snippet-writer",
@@ -451,6 +1577,19 @@
       "created": "2026-12-13"
     },
     {
+      "slug": "sorting-visualizer",
+      "path": "sites/sorting-visualizer/",
+      "title": "Sorting visualizer",
+      "description": "Animated sorting algorithms with sound and step-through code",
+      "status": "wip",
+      "tags": [
+        "algorithms",
+        "canvas",
+        "sv-en"
+      ],
+      "created": "2026-12-16"
+    },
+    {
       "slug": "space-flier",
       "path": "sites/space-flier/",
       "title": "Space flier",
@@ -464,6 +1603,19 @@
         "svg"
       ],
       "created": "2026-12-13"
+    },
+    {
+      "slug": "space-launches",
+      "path": "sites/space-launches/",
+      "title": "Space launches",
+      "description": "Countdown to upcoming rocket launches (Launch Library 2)",
+      "status": "wip",
+      "tags": [
+        "space",
+        "api",
+        "sv-en"
+      ],
+      "created": "2026-12-16"
     },
     {
       "slug": "space-slides",
@@ -481,6 +1633,19 @@
       "created": "2026-12-13"
     },
     {
+      "slug": "space-timeline",
+      "path": "sites/space-timeline/",
+      "title": "Rymdens tidslinje",
+      "description": "Rymdutforskningen från de första raketerna till i dag: Sputnik, Gagarin, månlandningarna, rymdstationerna, sonderna till planeterna och Artemis II. Filtrera, sök och följ Sveriges väg ut i rymden.",
+      "status": "wip",
+      "tags": [
+        "rymd",
+        "historia",
+        "sv-en"
+      ],
+      "created": "2026-12-18"
+    },
+    {
       "slug": "space-zoom",
       "path": "sites/space-zoom/",
       "title": "Zoom out to infinity",
@@ -493,6 +1658,58 @@
         "science"
       ],
       "created": "2026-12-12"
+    },
+    {
+      "slug": "sql-playground",
+      "path": "sites/sql-playground/",
+      "title": "SQL-lekplatsen",
+      "description": "Lär dig SQL med riktig SQLite i webbläsaren och riktiga data om Sveriges kommuner, län och riksdagsvalet. Uppgifter från enkla urval till fönsterfunktioner rättas automatiskt.",
+      "status": "wip",
+      "tags": [
+        "data",
+        "l-r",
+        "kod"
+      ],
+      "created": "2026-12-18"
+    },
+    {
+      "slug": "star-sky",
+      "path": "sites/star-sky/",
+      "title": "Night sky now",
+      "description": "A planetarium for your location: stars, constellations, planets and the Moon right now, with a time slider and search.",
+      "status": "wip",
+      "tags": [
+        "space",
+        "astronomy",
+        "canvas"
+      ],
+      "created": "2026-12-17"
+    },
+    {
+      "slug": "start-page",
+      "path": "sites/start-page/",
+      "title": "My Start Page",
+      "description": "A personal start page: greeting and clock, search, bookmarks, to-do list, notes and weather – everything saved in your browser, with themes and backup (SV/EN).",
+      "status": "wip",
+      "tags": [
+        "productivity",
+        "dashboard",
+        "tools"
+      ],
+      "created": "2026-12-16"
+    },
+    {
+      "slug": "subnet-trainer",
+      "path": "sites/subnet-trainer/",
+      "title": "Subnet trainer",
+      "description": "CIDR/subnet quiz with levels, score and a calculator",
+      "status": "wip",
+      "tags": [
+        "network",
+        "quiz",
+        "sv-en"
+      ],
+      "created": "2026-12-16"
     },
     {
       "slug": "swedish-forests",
@@ -525,6 +1742,19 @@
       "created": "2026-12-12"
     },
     {
+      "slug": "tide-and-moon",
+      "path": "sites/tide-and-moon/",
+      "title": "Sun and moon",
+      "description": "Moon phases, sunrise, sunset, day length over the year and spring/neap tides for any city",
+      "status": "wip",
+      "tags": [
+        "space",
+        "science",
+        "sv-en"
+      ],
+      "created": "2026-12-16"
+    },
+    {
       "slug": "titan-explained",
       "path": "sites/titan-explained/",
       "title": "Titan explained",
@@ -538,6 +1768,20 @@
         "i18n"
       ],
       "created": "2026-12-12"
+    },
+    {
+      "slug": "tls-handshake",
+      "path": "sites/tls-handshake/",
+      "title": "TLS 1.3 handshake",
+      "description": "Step through how HTTPS agrees on keys, with real cryptography in your browser: key exchange, key schedule, certificate check, encryption – and a man-in-the-middle attempt.",
+      "status": "wip",
+      "tags": [
+        "security",
+        "crypto",
+        "network",
+        "learning"
+      ],
+      "created": "2026-12-17"
     },
     {
       "slug": "todo-app",
@@ -554,6 +1798,98 @@
       "created": "2026-12-12"
     },
     {
+      "slug": "tokenizer",
+      "path": "sites/tokenizer/",
+      "title": "Tokenizern",
+      "description": "Se hur en språkmodell delar upp text i tokens, jämför GPT-4o, GPT-4, Llama 3, BERT och en äldre Claude-tokenizer och se varför svenska blir fler tokens än engelska.",
+      "status": "wip",
+      "tags": [
+        "ai",
+        "l-ra",
+        "spr-k"
+      ],
+      "created": "2026-12-17"
+    },
+    {
+      "slug": "translator",
+      "path": "sites/translator/",
+      "title": "Översättaren",
+      "description": "Översätt mellan svenska och engelska helt i webbläsaren. Texten skickas ingenstans. Modellerna laddas ner en gång och sparas sedan i webbläsaren.",
+      "status": "wip",
+      "tags": [
+        "ai",
+        "spr-k",
+        "verktyg"
+      ],
+      "created": "2026-12-18"
+    },
+    {
+      "slug": "typing-race",
+      "path": "sites/typing-race/",
+      "title": "Typing race",
+      "description": "Typing practice with WPM and accuracy, IT/security texts in SV/EN",
+      "status": "wip",
+      "tags": [
+        "game",
+        "sv-en"
+      ],
+      "created": "2026-12-16"
+    },
+    {
+      "slug": "unicode-inside",
+      "path": "sites/unicode-inside/",
+      "title": "Unicode inifrån",
+      "description": "Se vad text egentligen består av: tecken, kodpunkter och byte. Hitta osynliga tecken, falska domännamn med tecken som ser likadana ut och text som visas baklänges.",
+      "status": "wip",
+      "tags": [
+        "s-kerhet",
+        "l-r",
+        "verktyg"
+      ],
+      "created": "2026-12-18"
+    },
+    {
+      "slug": "unit-converter",
+      "path": "sites/unit-converter/",
+      "title": "Unit converter",
+      "description": "Convert every kind of unit, including live currency rates from the ECB, with quick search",
+      "status": "wip",
+      "tags": [
+        "tool",
+        "math",
+        "sv-en"
+      ],
+      "created": "2026-12-16"
+    },
+    {
+      "slug": "valet-2026",
+      "path": "sites/valet-2026/",
+      "title": "Valet 2026 på kartan",
+      "description": "Riksdagsvalet 2026 per kommun: största parti, varje partis stöd och förändringen sedan 2022 på en karta över alla 290 kommuner. Slutligt resultat från Valmyndigheten.",
+      "status": "wip",
+      "tags": [
+        "sverige",
+        "data",
+        "karta",
+        "politik"
+      ],
+      "created": "2026-12-18"
+    },
+    {
+      "slug": "wave-lab",
+      "path": "sites/wave-lab/",
+      "title": "Wave lab",
+      "description": "Sound and waves: interference, Doppler effect and a live frequency spectrum from your microphone",
+      "status": "wip",
+      "tags": [
+        "science",
+        "audio",
+        "sim",
+        "sv-en"
+      ],
+      "created": "2026-12-16"
+    },
+    {
       "slug": "weather",
       "path": "sites/weather/",
       "title": "Weather",
@@ -566,6 +1902,58 @@
         "svg"
       ],
       "created": "2026-12-12"
+    },
+    {
+      "slug": "weather-history",
+      "path": "sites/weather-history/",
+      "title": "Sveriges väder förr",
+      "description": "Över 250 år av temperaturmätningar från SMHI: årsmedeltemperatur, klimatrandar, varje månad genom åren och hur dagens datum har varit i Stockholm sedan 1859.",
+      "status": "wip",
+      "tags": [
+        "v-der",
+        "klimat",
+        "data"
+      ],
+      "created": "2026-12-18"
+    },
+    {
+      "slug": "wifi-explainer",
+      "path": "sites/wifi-explainer/",
+      "title": "Wi-Fi explained",
+      "description": "How Wi-Fi works: channels, 2.4 vs 5 GHz, signal strength and WPA2/WPA3 – visualised",
+      "status": "wip",
+      "tags": [
+        "security",
+        "network",
+        "sv-en"
+      ],
+      "created": "2026-12-16"
+    },
+    {
+      "slug": "windows-history",
+      "path": "sites/windows-history/",
+      "title": "Windows History Desktop",
+      "description": "Desktop-style web app (works on any OS) that explores the DOS-based and NT-based Windows versions 1985–2009.",
+      "status": "wip",
+      "tags": [
+        "desktop",
+        "history",
+        "os"
+      ],
+      "created": "2026-12-14"
+    },
+    {
+      "slug": "word-game-sv",
+      "path": "sites/word-game-sv/",
+      "title": "Ordjakten",
+      "description": "Daily Swedish word game – the same five-letter word for everyone each day, with stats",
+      "status": "wip",
+      "tags": [
+        "game",
+        "swedish",
+        "sv-en"
+      ],
+      "created": "2026-12-16"
     },
     {
       "slug": "world-dashboard",
@@ -582,6 +1970,19 @@
         "bilingual"
       ],
       "created": "2026-12-16"
+    },
+    {
+      "slug": "xss-lab",
+      "path": "sites/xss-lab/",
+      "title": "XSS-labbet",
+      "description": "Hitta och täpp till säkerhetshål i en låtsasapp som körs i en avskild sandlåda. Sex nivåer om cross-site scripting med ledtrådar och förklaringar.",
+      "status": "wip",
+      "tags": [
+        "s-kerhet",
+        "l-r",
+        "spel"
+      ],
+      "created": "2026-12-18"
     }
   ]
 }

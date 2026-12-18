@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fokustimern</title>
+<meta name="description" content="Pomodoro focus timer with task list, statistics and sounds.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><h1 class="k-title" data-t="h">Fokustimern</h1><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+  <div class="layout">
+    <section class="card timer k-dark" id="timerC">
+      <div class="row modes" id="modes" role="group"></div>
+      <div class="dial"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="90" class="trk"/><circle cx="100" cy="100" r="90" class="prog" id="prog"/></svg><div class="time" id="time" role="timer" aria-live="off">25:00</div><div class="task muted" id="curTask"></div></div>
+      <div class="row ctrl"><button type="button" class="primary big" id="start" data-t="start">▶ Starta</button><button type="button" id="reset" data-t="reset">↺</button><button type="button" id="skip" data-t="skip">⏭ Hoppa</button></div>
+      <p class="muted small" id="round"></p>
+    </section>
+    <section class="card"><h2 data-t="tasksH">Uppgifter</h2>
+      <form class="row" id="tf"><input id="tn" data-tp="taskPh" autocomplete="off" aria-label="task"><input id="te" type="number" min="1" max="20" value="1" style="width:4.5em" data-ta="estA"><button class="primary" data-t="add">Lägg till</button></form>
+      <ul class="tasks" id="tasks"></ul><p class="small muted" data-t="tasksHint">Klicka på en uppgift för att fokusera på den. 🍅 = beräknade pass.</p></section>
+  </div>
+  <div class="grid2">
+    <section class="card"><h2 data-t="statsH">Statistik</h2><div class="kpis" id="kpis"></div><div class="chart" id="chart"></div></section>
+    <section class="card"><h2 data-t="setH">Inställningar</h2><div class="sets">
+      <label><span data-t="focusL">Fokus (min)</span><input type="number" id="sf" min="1" max="120"></label><label><span data-t="shortL">Kort paus (min)</span><input type="number" id="ss" min="1" max="60"></label><label><span data-t="longL">Lång paus (min)</span><input type="number" id="sl" min="1" max="90"></label><label><span data-t="everyL">Lång paus efter</span><input type="number" id="se" min="2" max="10"></label>
+      <label><span data-t="soundL">Ljud</span><select id="snd"><option value="bell" data-t="bell">Klocka</option><option value="beep" data-t="beep">Pip</option><option value="none" data-t="none">Inget</option></select></label><label><span data-t="tickL">Tickande</span><select id="tick"><option value="0" data-t="off">Av</option><option value="1" data-t="on">På</option></select></label>
+      <label class="row"><input type="checkbox" id="auto"> <span data-t="autoL">Starta nästa automatiskt</span></label><label class="row"><input type="checkbox" id="notif"> <span data-t="notifL">Aviseringar</span></label></div></section>
+  </div>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

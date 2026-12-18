@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://api.open-meteo.com; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Min startsida</title>
+<meta name="description" content="A personal start page with search, bookmarks, to-dos, notes and weather, saved in your browser.">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">Min startsida</span>
+  <select id="theme" data-ta="themeA"></select>
+  <div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main sp">
+  <section class="hello">
+    <div class="clock" id="clock"></div>
+    <h1 id="greet"></h1>
+    <form class="search" id="search"><select id="engine" aria-label="Sökmotor" data-ta="engineA"><option value="ddg">DuckDuckGo</option><option value="g">Google</option><option value="wiki">Wikipedia</option></select><input id="q" type="search" data-tp="searchP" data-ta="searchP" autocomplete="off"><button class="primary" data-t="go">Sök</button></form>
+  </section>
+  <section class="card"><div class="head"><h2 data-t="bm">Bokmärken</h2><button id="bmAdd" type="button">＋</button></div>
+    <form id="bmForm" class="row" hidden><input id="bmName" data-tp="nameP" maxlength="30" required><input id="bmUrl" type="url" placeholder="https://…" required><button class="primary" data-t="save">Spara</button></form>
+    <div class="bms" id="bms"></div></section>
+  <div class="grid2">
+    <section class="card"><div class="head"><h2 data-t="todo">Att göra</h2><span class="muted small" id="todoN"></span></div>
+      <form id="todoForm" class="row"><input id="todoIn" data-tp="todoP" data-ta="todoP" maxlength="120"><button class="primary">＋</button></form>
+      <ul class="todos" id="todos"></ul><button id="clearDone" type="button" class="small" data-t="clearDone">Rensa klara</button></section>
+    <section class="card"><div class="head"><h2 data-t="notes">Anteckningar</h2><span class="muted small" id="saved"></span></div>
+      <textarea id="notes" rows="9" data-tp="notesP" data-ta="notesP"></textarea></section>
+  </div>
+  <div class="grid2">
+    <section class="card"><div class="head"><h2 data-t="wx">Väder</h2><select id="city" aria-label="city"></select></div><div id="wx" class="wx"></div></section>
+    <section class="card"><h2 data-t="backup">Säkerhetskopia</h2><p class="muted small" data-t="backupP">Allt sparas bara i den här webbläsaren. Exportera för att flytta till en annan dator.</p>
+      <div class="row"><button id="exp" type="button" data-t="exp">⬇ Exportera</button><label class="btn"><span data-t="imp">⬆ Importera</span><input id="imp" type="file" accept="application/json" hidden></label><button id="wipe" type="button" data-t="wipe">Rensa allt</button></div></section>
+  </div>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

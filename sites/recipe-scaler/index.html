@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Receptskalaren</title>
+<meta name="description" content="Recipe collection that scales amounts and builds a shopping list.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">Receptskalaren</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+  <div class="layout">
+    <section class="card side"><div class="row"><input id="q" type="search" data-tp="qPh" aria-label="search"><button type="button" id="newR" class="primary" data-t="newR">＋ Nytt</button></div><ul class="list" id="list"></ul>
+      <h2 data-t="shopH">🛒 Inköpslista</h2><ul class="shop" id="shop"></ul><div class="row"><button type="button" id="copyShop" data-t="copyShop">📋 Kopiera</button><button type="button" id="clrShop" data-t="clrShop">Töm</button></div></section>
+    <section class="card main" id="main"></section>
+  </div>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

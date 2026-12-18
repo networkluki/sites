@@ -1,0 +1,11 @@
+{
+  "title": "Packet Journey 3D",
+  "description": "Follow a data packet in 3D from your computer through router, ISP, IXP and undersea cable to a server – with explanations at each stop (SV/EN).",
+  "status": "wip",
+  "tags": [
+    "3d",
+    "network",
+    "explainer"
+  ],
+  "created": "2026-12-16"
+}

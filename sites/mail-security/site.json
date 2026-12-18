@@ -1,0 +1,11 @@
+{
+  "title": "E-postsäkerhetskollen",
+  "description": "Skriv en domän och se hur väl den skyddar sig mot förfalskade mejl: SPF, DMARC, DKIM, MTA-STS, TLS-rapporter och DNSSEC, med betyg och förslag på rättningar.",
+  "status": "wip",
+  "tags": [
+    "s-kerhet",
+    "n-tverk",
+    "verktyg"
+  ],
+  "created": "2026-12-18"
+}

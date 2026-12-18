@@ -1,0 +1,12 @@
+{
+  "title": "Battleship peer-to-peer",
+  "description": "Play battleship directly between two devices without a server (WebRTC), set up with a link – and learn how NAT and STUN let computers find each other.",
+  "status": "wip",
+  "tags": [
+    "game",
+    "network",
+    "webrtc",
+    "p2p"
+  ],
+  "created": "2026-12-17"
+}

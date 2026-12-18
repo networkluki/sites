@@ -1,0 +1,29 @@
+.small{font-size:13.5px}.muted{color:var(--mu)}
+#ownText{width:100%;margin:.6rem 0}
+.h2like{display:block;font-weight:700;font-size:1.1rem;margin-bottom:.5rem}
+.text{font:1.12rem/1.8 Georgia,"Times New Roman",serif;background:var(--well);border:1px solid var(--ln);border-radius:12px;padding:.9rem 1.1rem;min-height:5.5rem;margin-bottom:.7rem}
+.text mark{background:none;color:#7dd3fc;border-bottom:2px solid color-mix(in srgb,#7dd3fc 45%,transparent)}
+.text mark.new{background:color-mix(in srgb,#7dd3fc 22%,transparent);border-radius:4px}
+html[data-theme=light] .text mark{color:#0369a1;border-bottom-color:#0369a155}
+#prompt{flex:1 1 240px}
+.ctrls{margin-top:.6rem}
+.sliders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem 1.2rem;margin-top:.9rem}
+.sliders label{display:grid;grid-template-columns:1fr auto;gap:.2rem;font-size:14px}
+.sliders input{grid-column:1/-1;width:100%}
+.sliders output{font-variant-numeric:tabular-nums;color:var(--ac);font-weight:700}
+.dist{list-style:none;margin:.4rem 0 0;padding:0;display:grid;gap:.3rem}
+.dist li{display:grid;grid-template-columns:minmax(5rem,9rem) 1fr minmax(8.5rem,auto);gap:.6rem;align-items:center;font-size:14px;padding:.1rem .3rem;border-radius:6px}
+.dist .w{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dist .bars{position:relative;height:18px}
+.dist .bars i{position:absolute;left:0;border-radius:4px}
+.dist i.b0{top:0;height:18px;background:color-mix(in srgb,var(--mu) 35%,transparent)}
+.dist i.b1{top:5px;height:8px;background:var(--ac)}
+.dist .pct{font-variant-numeric:tabular-nums;color:var(--mu);font-size:12.5px;text-align:right}
+.dist li.cut{opacity:.45}
+.dist li.cut .w{text-decoration:line-through}
+.dist li.pick{background:color-mix(in srgb,#fbbf24 18%,transparent);outline:1px solid #fbbf24}
+.legend i{display:inline-block;width:1.2rem;height:.6rem;border-radius:3px;vertical-align:middle;margin-left:.6rem}
+.legend i.b0{background:color-mix(in srgb,var(--mu) 35%,transparent)}.legend i.b1{background:var(--ac)}.legend i.b2{background:#fbbf24}
+.gloss{display:grid;gap:.25rem;margin:0}.gloss dt{font-weight:700}.gloss dd{margin:0 0 .4rem;color:var(--mu)}
+#real p{line-height:1.6}
+@media(max-width:640px){.sliders{grid-template-columns:1fr}.dist li{grid-template-columns:5.5rem 1fr 6.5rem}}

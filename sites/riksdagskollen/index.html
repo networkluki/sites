@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Riksdagskollen</title>
+<meta name="description" content="Hur röstar partierna i riksdagen? Vilka partier röstar lika, vad beslutades senast och hur ofta är ledamöterna på plats? Öppna data direkt från riksdagen.">
+<meta name="theme-color" content="#070b14">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://data.riksdagen.se; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">Riksdagskollen</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+<section class="card">
+  <h1 data-t="h1">Hur röstar riksdagen?</h1>
+  <p class="muted" data-t="lead">Varje gång riksdagen röstar sparas varje ledamots röst i riksdagens öppna data. Här räknas rösterna ihop: hur partierna röstar, vilka partier som brukar rösta lika, vad som beslutades senast och hur ofta ledamöterna är på plats.</p>
+  <div class="row"><label for="rm" data-t="rmL">Riksmöte</label><select id="rm"></select><span class="muted small" id="rmInfo"></span></div>
+  <p class="note small" id="rmNote" hidden></p>
+</section>
+<p class="status" id="status" aria-live="polite"></p>
+
+<section class="card">
+  <h2 data-t="partiesH">Partiernas röster</h2>
+  <p class="muted small" data-t="partiesLead">Hur partiets ledamöter röstade sammanlagt under riksmötet. ”Vinnande sida” visar hur ofta partiets linje var densamma som utfallet.</p>
+  <div class="legend" id="legend"></div>
+  <div class="pbars" id="parties"><p class="muted small" data-t="loadingS">Laddar …</p></div>
+</section>
+
+<section class="card">
+  <h2 data-t="agreeH">Vilka partier röstar lika?</h2>
+  <p class="muted small" data-t="agreeLead">Andel omröstningar där partiernas linjer var desamma (ja, nej eller avstår). Välj ett parti för att se vilka det oftast håller med.</p>
+  <p class="muted small" data-t="agreeWhy">Oppositionspartier röstar ofta på sina egna motförslag och avstår annars i slutomröstningen. Därför blir siffrorna mellan dem ofta lägre än man kanske tror.</p>
+  <label class="chk"><input type="checkbox" id="agreeEx"> <span data-t="agreeEx">Räkna inte med omröstningar där något av partierna avstod</span></label>
+  <div class="hmwrap"><table class="hm" id="hm" data-ta="hmA"><tbody><tr><td class="muted small" data-t="loadingS">Laddar …</td></tr></tbody></table></div>
+  <p class="agreeNote" id="agreeNote" aria-live="polite"></p>
+</section>
+
+<section class="card">
+  <h2 data-t="decH">Senaste besluten</h2>
+  <p class="muted small" data-t="decLead">Betänkanden som riksdagen har röstat om, nyast först. Öppna ett beslut för att se en sammanfattning och hur varje parti röstade.</p>
+  <div class="row"><label class="sr" for="decQ" data-t="decQL">Sök beslut</label><input id="decQ" type="search" data-tp="decQP" placeholder="Sök på ämne, t.ex. skatt, skola eller försvar" autocomplete="off"></div>
+  <ol class="decs" id="decs"><li class="muted small" data-t="loadingS">Laddar …</li></ol>
+  <button type="button" id="decMore" data-t="more" hidden>Visa fler</button>
+</section>
+
+<section class="card">
+  <h2 data-t="mpH">Ledamöternas närvaro</h2>
+  <p class="muted small" data-t="mpLead">Andel av riksmötets omröstningar där ledamoten röstade ja, nej eller avstod.</p>
+  <p class="note small" data-t="mpNote">Frånvaro behöver inte betyda skolk. Ledamöter kvittar (en från varje sida stannar borta så att styrkeförhållandet består), är sjuka, föräldralediga eller på uppdrag. Ersättare som bara suttit en kort tid har få omröstningar.</p>
+  <div class="row filters">
+    <label class="sr" for="mpQ" data-t="mpQL">Sök ledamot</label><input id="mpQ" type="search" data-tp="mpQP" placeholder="Sök namn" autocomplete="off">
+    <label class="sr" for="mpParty" data-t="thParty">Parti</label><select id="mpParty"></select>
+    <label class="sr" for="mpSort" data-t="sortL">Sortering</label><select id="mpSort"></select>
+    <label class="chk"><input type="checkbox" id="mpMin" checked> <span data-t="mpMin">Minst 50 omröstningar</span></label>
+  </div>
+  <div class="tablewrap"><table class="mps">
+    <thead><tr><th scope="col" data-t="thName">Ledamot</th><th scope="col" data-t="thParty">Parti</th><th scope="col" class="num" data-t="thVotes">Omröstningar</th><th scope="col" data-t="thPres">Närvaro</th><th scope="col" class="num x" data-t="ja">Ja</th><th scope="col" class="num x" data-t="nej">Nej</th><th scope="col" class="num x" data-t="av">Avstår</th></tr></thead>
+    <tbody id="mps"><tr><td colspan="7" class="muted small" data-t="loadingS">Laddar …</td></tr></tbody>
+  </table></div>
+  <p class="muted small" id="mpShown"></p>
+  <button type="button" id="mpMore" data-t="more" hidden>Visa fler</button>
+</section>
+
+<section class="card small muted">
+  <h2 data-t="howH">Så fungerar det</h2>
+  <p data-t="how1">Allt hämtas direkt från riksdagens öppna data (data.riksdagen.se) i din webbläsare. Ett partis linje i en omröstning är det som flest av partiets närvarande ledamöter röstade.</p>
+  <p data-t="how2">Ja betyder oftast ja till utskottets förslag och nej oftast ja till en reservation (ett motförslag). Blir det lika avgörs omröstningen genom lottning.</p>
+  <p data-t="how3">Siffrorna är uträkningar som ger en överblick. Läs betänkandet för att förstå vad ett beslut handlar om.</p>
+</section>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Periodiska systemet</title>
+<meta name="description" content="Interactive periodic table with an atom model.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><h1 class="k-title" data-t="h">Periodiska systemet</h1><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+  <section class="card ctl row"><input id="q" type="search" data-tp="qPh" aria-label="search"><label class="row small"><span data-t="colorBy">Färga efter</span> <select id="mode"></select></label><div class="legend" id="legend"></div></section>
+  <div class="tw"><div class="pt" id="pt"></div></div>
+  <section class="card detail" id="detail"></section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="elements.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

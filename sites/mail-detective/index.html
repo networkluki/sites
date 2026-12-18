@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mejldetektiven</title>
+<meta name="description" content="Klistra in rubrikerna från ett mejl och se vägen det tog, SPF, DKIM och DMARC kontrollerade live via DNS, och tecken på förfalskad avsändare.">
+<meta name="theme-color" content="#070b14">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://cloudflare-dns.com; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">Mejldetektiven</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+<section class="card">
+  <h1 data-t="h1">Är mejlet äkta?</h1>
+  <p class="muted" data-t="lead">Varje mejl har dolda rubriker som visar vilka servrar det har passerat och om avsändaren gick att kontrollera. Klistra in rubrikerna (i Gmail: ⋮ → Visa original, i Outlook: Arkiv → Egenskaper → Internetrubriker). Allt analyseras i din webbläsare. Bara DNS-uppslagen går ut på nätet.</p>
+  <label for="raw" class="sr" data-t="rawL">Mejlrubriker</label>
+  <textarea id="raw" rows="10" spellcheck="false" data-tp="rawP" placeholder="Received: from …&#10;From: …&#10;Authentication-Results: …"></textarea>
+  <div class="row">
+    <button type="button" class="primary" id="go" data-t="go">Analysera</button>
+    <button type="button" id="ex1" data-t="ex1">Exempel: äkta</button>
+    <button type="button" id="ex2" data-t="ex2">Exempel: nätfiske</button>
+    <button type="button" id="clear" data-t="clear">Rensa</button>
+  </div>
+</section>
+<div id="out" hidden>
+  <section class="card verdict" id="verdict"></section>
+  <div class="grid2">
+    <section class="card"><h2 data-t="whoH">Avsändare</h2><dl class="kv" id="who"></dl></section>
+    <section class="card"><h2 data-t="authH">Äkthetskontroller</h2><div id="auth"></div></section>
+  </div>
+  <section class="card"><h2 data-t="dnsH">Kontroll i DNS (live)</h2><div id="dns"></div></section>
+  <section class="card"><h2 data-t="routeH">Vägen mejlet tog</h2><ol class="route" id="route"></ol></section>
+  <section class="card"><h2 data-t="signsH">Varningstecken</h2><ul class="signs" id="signs"></ul></section>
+</div>
+<section class="card small muted"><h2 data-t="howH">Ordlista</h2><dl class="gloss" id="gloss"></dl></section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

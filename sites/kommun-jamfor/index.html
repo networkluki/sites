@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kommunjämföraren</title>
+<meta name="description" content="Karta över Sveriges 290 kommuner: folkmängd, tillväxt, ålder, inkomst, utbildning och kommunalskatt från SCB. Jämför två kommuner sida vid sida.">
+<meta name="theme-color" content="#070b14">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.scb.se; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">Kommunjämföraren</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+<section class="card intro">
+  <h1 data-t="h1">Hur ser din kommun ut i siffror?</h1>
+  <p class="muted" data-t="lead">Välj ett mått och se hur det skiljer sig mellan Sveriges 290 kommuner. Klicka på kartan eller sök för att jämföra två kommuner sida vid sida. Siffrorna hämtas direkt från SCB.</p>
+  <div class="metrics" id="metrics" role="group" data-ta="metricA"></div>
+  <p class="status" id="status" aria-live="polite"></p>
+</section>
+<div class="layout">
+  <section class="card mapcard">
+    <div class="maptools">
+      <div class="seg" role="group" data-ta="zoomA">
+        <button type="button" data-zoom="all" data-t="zAll">Hela Sverige</button>
+        <button type="button" data-zoom="01" data-t="zSthlm">Stockholm</button>
+        <button type="button" data-zoom="14" data-t="zVg">Västra Götaland</button>
+        <button type="button" data-zoom="12" data-t="zSkane">Skåne</button>
+      </div>
+      <div class="zbtns"><button type="button" id="zin" data-ta="zIn" aria-label="Zooma in">+</button><button type="button" id="zout" data-ta="zOut" aria-label="Zooma ut">−</button></div>
+    </div>
+    <div class="mapwrap"><svg id="map" role="img" data-ta="mapA"><g id="kom"></g><path id="lan"></path><g id="selG"></g></svg></div>
+    <div class="legend" id="legend"></div>
+    <p class="muted small" data-t="mapHint">Scrolla eller nyp för att zooma och dra för att flytta. Klicka på en kommun för att välja den.</p>
+  </section>
+  <div class="side">
+    <section class="card">
+      <h2 data-t="cmpH">Jämför</h2>
+      <div class="pick">
+        <label class="slot a"><span class="badge a">A</span><span class="sr" data-t="kA">Kommun A</span><input id="qa" list="klist" data-tp="qP" placeholder="Sök kommun" autocomplete="off"></label>
+        <label class="slot b"><span class="badge b">B</span><span class="sr" data-t="kB">Kommun B</span><input id="qb" list="klist" data-tp="qP" placeholder="Sök kommun" autocomplete="off"></label>
+        <datalist id="klist"></datalist>
+      </div>
+      <div class="row small slotrow"><span class="muted" data-t="clickSets">Klick på kartan väljer:</span>
+        <div class="seg" role="group" data-ta="clickSets"><button type="button" data-slot="a" aria-pressed="true">A</button><button type="button" data-slot="b" aria-pressed="false">B</button></div>
+        <button type="button" id="swap" data-t="swap">Byt plats</button>
+      </div>
+      <div class="tablewrap"><table class="cmp" id="cmp"></table></div>
+      <p class="muted small" data-t="rankNote">Plats 1 = högst värde bland de 290 kommunerna.</p>
+    </section>
+    <section class="card">
+      <h2 id="rankH"></h2>
+      <div class="ranks"><div><h3 data-t="top">Högst</h3><ol id="top"></ol></div><div><h3 data-t="bottom">Lägst</h3><ol id="bottom"></ol></div></div>
+      <details class="all"><summary data-t="allH">Alla kommuner i en tabell</summary><div class="tablewrap"><table class="alltab"><thead><tr><th scope="col">#</th><th scope="col" data-t="thK">Kommun</th><th scope="col" class="num" id="thV"></th></tr></thead><tbody id="allBody"></tbody></table></div></details>
+    </section>
+  </div>
+</div>
+<section class="card small muted">
+  <h2 data-t="howH">Om siffrorna</h2>
+  <p data-t="how1">Källa: Statistiska centralbyrån (SCB), via SCB:s öppna API. Siffrorna hämtas från din webbläsare och sparas i en dag så att sidan laddar snabbt nästa gång. Varje mått visar vilket år eller vilken månad det gäller.</p>
+  <p data-t="how2">Kommungränserna kommer från SCB:s digitala gränser (licens CC0). De är förenklade för att visa statistik och passar inte för exakta mätningar.</p>
+  <p data-t="how3">Färgerna delar in kommunerna i sju lika stora grupper (septiler). Befolkningsförändringen visas i stället med fasta gränser runt noll: rött betyder minskning och blått ökning.</p>
+</section>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="map.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

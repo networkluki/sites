@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://api.scb.se; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Befolkningspyramiden</title>
+<meta name="description" content="Sveriges befolkning efter ålder och kön år för år från 1860 till 2025, och SCB:s framskrivning till 2070.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">Befolkningspyramiden</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+<section class="card hero">
+  <h1 data-t="h1">Befolkningspyramiden</h1>
+  <p class="muted" data-t="lead">Hur gammal är Sverige? Pyramiden visar hur många män och kvinnor det finns i varje ålder, år för år från 1860 till 2025, och hur SCB tror att det blir fram till 2070. Spela upp historien eller välj ett län eller en kommun.</p>
+</section>
+<section class="card" aria-labelledby="pH">
+  <h2 id="pH" class="sr" data-t="pH">Pyramiden</h2>
+  <div class="row ctl">
+    <label class="lbl"><span data-t="regL">Område</span> <select id="region"></select></label>
+    <label class="lbl"><span data-t="cmpL">Jämför med</span> <select id="cmp"></select></label>
+    <label class="chk"><input type="checkbox" id="share"> <span data-t="shareL">Visa andelar i procent</span></label>
+  </div>
+  <div class="row yearrow">
+    <button type="button" id="play" data-t="play">▶ Spela</button>
+    <label class="sr" for="year" data-t="yearL">År</label>
+    <input type="range" id="year" min="1860" max="2070" value="2025">
+    <output id="yearOut" for="year" class="yearout">2025</output>
+  </div>
+  <p class="muted small" id="status" aria-live="polite"></p>
+  <div class="cwrap"><canvas id="pyr" width="1100" height="720" role="img"></canvas><div id="tip" class="tip" hidden></div></div>
+  <div class="legend small"><span class="m" data-t="men">Män</span><span class="w" data-t="women">Kvinnor</span><span class="c" id="cmpKey" hidden></span><span class="p" id="projKey" hidden data-t="projKey">Ljusare färg = framskrivning</span></div>
+  <dl class="stats" id="stats"></dl>
+</section>
+<section class="card small" aria-labelledby="lookH">
+  <h2 id="lookH" data-t="lookH">Att titta efter</h2>
+  <ul class="look">
+    <li data-th="l1"></li><li data-th="l2"></li><li data-th="l3"></li><li data-th="l4"></li><li data-th="l5"></li>
+  </ul>
+  <p class="muted" data-t="src">Källa: SCB. Hela landet: folkmängden efter ålder och kön 1860–2025 och befolkningsframskrivningen 2026–2070 (inrikes och utrikes födda tillsammans). Län och kommuner: folkmängden efter region, ålder och kön 1968–2024, som hämtas direkt från SCB när du väljer området. Folkmängden avser den 31 december.</p>
+</section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="pop.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tal till text lokalt</title>
+<meta name="description" content="Taligenkänning med Whisper som körs helt i webbläsaren: ljudet lämnar aldrig datorn. Välj svensk KB-Whisper eller flerspråkig Whisper, spela in eller välj en ljudfil.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">Tal till text lokalt</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+<section class="card">
+  <h1 data-t="h1">Tal till text, helt lokalt</h1>
+  <p class="muted" data-t="lead">Den här sidan gör om tal till text med AI-modellen Whisper direkt i din webbläsare. Ljudet skickas aldrig någonstans. Bara själva modellen laddas ner första gången, och sedan sparas den i webbläsaren.</p>
+  <div class="row opts">
+    <label><span data-t="modelL">Modell</span><select id="model"></select></label>
+    <label><span data-t="langL">Språk</span><select id="lang"><option value="swedish" data-t="sv">svenska</option><option value="english" data-t="en">engelska</option><option value="" data-t="auto">gissa själv</option></select></label>
+  </div>
+  <div class="row acts">
+    <button type="button" class="primary rec" id="rec"><span class="dot" aria-hidden="true"></span><span id="recL" data-t="rec">Spela in</span></button>
+    <label class="filebtn"><input type="file" id="file" accept="audio/*,video/*"><span data-t="file">Välj ljudfil</span></label>
+    <span class="meter" aria-hidden="true"><span id="lvl"></span></span>
+  </div>
+  <div class="prog" id="prog" hidden><div class="pbar"><span id="pfill"></span></div><span class="small muted" id="ptext"></span></div>
+  <p class="status small" id="status" aria-live="polite"></p>
+</section>
+<section class="card">
+  <h2 data-t="outH">Text</h2>
+  <ol class="results" id="results"></ol>
+  <p class="muted small" id="empty" data-t="empty">Inget ännu. Spela in något eller välj en ljudfil.</p>
+</section>
+<section class="card small muted">
+  <h2 data-t="howH">Så fungerar det</h2>
+  <p data-t="how1">Whisper är en öppen AI-modell från OpenAI. KB-Whisper är samma modell vidaretränad på svenska av Kungliga biblioteket (KBLab) och blir mycket bättre på svenska. Modellerna körs med transformers.js och WebAssembly i en separat tråd, så sidan fryser inte.</p>
+  <p data-t="how2">Första gången laddas modellen ner från Hugging Face (41–120 MB) och körmotorn från jsdelivr (21 MB). Sedan finns allt i webbläsarens cache. Mikrofonljudet och dina filer lämnar aldrig datorn.</p>
+  <p data-t="how3">De små modellerna är snabba men gör fler fel än stora tjänster i molnet, särskilt med brus, dialekter och korta ord.</p>
+</section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

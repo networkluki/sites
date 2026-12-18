@@ -1,0 +1,11 @@
+{
+  "title": "Tal till text lokalt",
+  "description": "Taligenkänning med Whisper som körs helt i webbläsaren: ljudet lämnar aldrig datorn. Välj svensk KB-Whisper eller flerspråkig Whisper, spela in eller välj en ljudfil.",
+  "status": "wip",
+  "tags": [
+    "ai",
+    "verktyg",
+    "integritet"
+  ],
+  "created": "2026-12-17"
+}

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rymdens tidslinje</title>
+<meta name="description" content="Rymdutforskningen från de första raketerna till i dag: Sputnik, Gagarin, månlandningarna, rymdstationerna, sonderna och Artemis II.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">Rymdens tidslinje</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+<section class="card hero">
+  <h1 data-t="h1">Rymdens tidslinje</h1>
+  <p class="muted lead" data-t="lead">Från de första raketerna till i dag: alla stora steg ut i rymden, de första gångerna, olyckorna och Sveriges egen väg dit. Filtrera, sök eller hoppa till ett årtionde.</p>
+  <dl class="now" id="now"></dl>
+</section>
+<section class="card filters" aria-labelledby="fH">
+  <h2 id="fH" class="sr" data-t="fH">Filtrera tidslinjen</h2>
+  <div class="frow">
+    <label class="q"><span data-t="qL">Sök</span><input id="q" type="search" autocomplete="off" data-tp="qP" placeholder="t.ex. Mars, Voyager, Sverige"></label>
+    <label class="who"><span data-t="whoL">Land eller aktör</span><select id="who"></select></label>
+  </div>
+  <div class="row cats" id="cats" role="group" aria-labelledby="catL"><span id="catL" class="muted small" data-t="catL">Visa:</span></div>
+  <div class="row opts">
+    <label class="chk"><input type="checkbox" id="onlySe"> <span data-t="seL">Bara Sverige i rymden</span></label>
+    <label class="chk"><input type="checkbox" id="onlyFirst"> <span data-t="firstL">Bara ”för första gången”</span></label>
+    <button type="button" id="reset" data-t="reset">Visa allt</button>
+  </div>
+  <p id="count" class="muted small" aria-live="polite"></p>
+</section>
+<nav class="decades" id="decades" data-ta="decA" aria-label="Hoppa till årtionde"></nav>
+<div id="tl" class="tl"></div>
+<section class="card next" aria-labelledby="nH">
+  <h2 id="nH" data-t="nH">Härnäst</h2>
+  <p class="muted small" data-t="nNote">Planer enligt rymdorganisationerna i december 2026. Datum flyttas ofta.</p>
+  <ul id="next"></ul>
+</section>
+<section class="card about" aria-labelledby="aH">
+  <h2 id="aH" data-t="aH">Om tidslinjen</h2>
+  <p data-t="a1">Tidslinjen tar med de händelser som öppnade nya vägar: första gången något gjordes, stora upptäckter, olyckorna som förändrade rymdfarten och de svenska milstegen. Den kan inte ta med allt – det har skjutits upp tusentals satelliter och hundratals sonder.</p>
+  <p data-t="a2">Datum anges som de brukar anges där händelsen skedde. Händelserna från 2025 och 2026 är kontrollerade mot NASA, ESA, JAXA och nyhetsrapporter. Siffrorna högst upp räknas fram från dagens datum.</p>
+  <p class="muted small" id="upd"></p>
+</section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="data.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ditt digitala fotavtryck</title>
+<meta name="description" content="Interactive checklist to protect your digital footprint, with score and saved progress.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">Ditt digitala fotavtryck</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+  <section class="card hero"><div class="ring" id="ring"></div><div><h1 id="lvl"></h1><p id="sum" class="muted"></p><div class="row"><button type="button" id="reset" data-t="reset">↺ Nollställ</button><button type="button" id="print" data-t="print">🖨 Skriv ut</button><label class="row small"><input type="checkbox" id="hideDone"> <span data-t="hideDone">Dölj klara</span></label></div></div></section>
+  <section class="card"><h2 data-t="searchH">Sök efter dig själv</h2><p class="small muted" data-t="searchIntro">Se vad andra hittar. Sökningarna öppnas i en ny flik – inget sparas här.</p>
+    <form class="row" id="sf"><input id="who" data-tp="whoPh" autocomplete="off" aria-label="name"><input id="city" data-tp="cityPh" autocomplete="off" aria-label="city"></form><div class="row links" id="links"></div></section>
+  <div id="cats"></div>
+  <p class="muted small" data-t="note">Allt sparas bara i din webbläsare. Tipsen är allmänna och ersätter inte juridisk rådgivning.</p>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gravitationslabbet</title>
+<meta name="description" content="Build your own solar systems and see whether the orbits hold.">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><h1 class="k-title" data-t="h">Gravitationslabbet</h1><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main lab">
+  <section class="card stage"><canvas id="cv" aria-label="simulation"></canvas>
+    <div class="zoom"><button type="button" id="zin" aria-label="zoom in">+</button><button type="button" id="zout" aria-label="zoom out">−</button><button type="button" id="zfit" data-ta="fit">⤢</button></div>
+    <p class="hint" id="hint"></p></section>
+  <aside class="side card">
+    <label><span data-t="preset">Scenario</span><select id="preset"></select></label>
+    <fieldset class="modes"><legend data-t="mode">Klick i rymden</legend><div class="row" id="modes"></div></fieldset>
+    <label><span data-t="type">Du skapar</span><select id="type"></select></label>
+    <div class="row"><button type="button" id="belt" data-t="belt">☄️ Asteroidbälte</button><button type="button" id="comet" data-t="cometB">🌠 Komet</button></div>
+    <label><span data-t="speed">Tidsfart</span> <output id="spO"></output><input id="sp" type="range" min="0.1" max="5" step="0.1" value="1"></label>
+    <div class="row"><button id="pause" type="button"></button><button id="clear" type="button" data-t="clear">Töm</button><button id="reset" type="button" data-t="reset">Starta om</button></div>
+    <div class="row checks"><label class="row"><input type="checkbox" id="trails" checked> <span data-t="trails">Banspår</span></label><label class="row"><input type="checkbox" id="labels" checked> <span data-t="labels">Namn</span></label><label class="row"><input type="checkbox" id="vec"> <span data-t="vec">Hastighetspilar</span></label></div>
+    <div id="info" class="info" hidden></div>
+    <div id="stats" class="stats"></div>
+    <div class="small muted" data-th="help"></div>
+  </aside>
+  <section class="card advC"><h2 data-t="advH">Avancerat</h2><div id="adv"></div></section>
+  <section class="card facts">
+    <h2 data-t="calcH">Verkliga avstånd – kalkylator</h2>
+    <div class="row"><select id="fa" aria-label="from"></select><span>↔</span><select id="fb" aria-label="to"></select><select id="fwhen" aria-label="when"></select></div>
+    <div class="calc" id="calc"></div>
+    <p class="muted small" data-t="calcNote">Avstånd mellan planeter ändras hela tiden eftersom de går runt solen. ”Närmast” och ”längst bort” räknas med medelavstånd till solen (cirkelbanor). I simuleringen ovan är avstånden kraftigt förminskade så att allt får plats.</p>
+    <h2 data-t="tableH">Fakta om solsystemet</h2>
+    <div class="tw"><table class="tbl" id="ftable"></table></div>
+  </section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

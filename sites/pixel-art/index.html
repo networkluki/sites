@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixelkonst</title>
+<meta name="description" content="Pixel art editor with animation and PNG/GIF export.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><h1 class="k-title" data-t="h">Pixelkonst</h1><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+  <section class="card ctl row"><div class="row" id="tools" role="group"></div><label class="row small"><span data-t="size">Storlek</span> <select id="size"><option>16</option><option selected>32</option><option>48</option><option>64</option></select></label><label class="row small"><input type="checkbox" id="mirror"> <span data-t="mirror">Spegla</span></label><label class="row small"><input type="checkbox" id="grid" checked> <span data-t="gridL">Rutnät</span></label><label class="row small"><input type="checkbox" id="onion" checked> <span data-t="onion">Lökskal</span></label><button type="button" id="undo" data-t="undo">↶</button><button type="button" id="redo" data-t="redo">↷</button></section>
+  <div class="layout">
+    <section class="card stage"><canvas id="cv" data-ta="h"></canvas></section>
+    <section class="card side">
+      <h2 data-t="colorH">Färg</h2><div class="row"><input type="color" id="col" value="#5ab0ff" aria-label="colour"><span id="hex" class="mono"></span></div><div class="pal" id="pal"></div>
+      <h2 data-t="framesH">Bildrutor</h2><div class="frames" id="frames"></div>
+      <div class="row"><button type="button" id="addF" data-t="addF">＋ Ny</button><button type="button" id="dupF" data-t="dupF">⧉ Kopiera</button><button type="button" id="delF" data-t="delF">🗑</button></div>
+      <div class="row"><canvas id="prev" width="96" height="96" data-ta="prevA"></canvas><label class="small"><span data-t="fps">Bilder/sekund</span> <input type="range" id="fps" min="1" max="20" value="6"> <output id="fpsO">6</output></label></div>
+      <h2 data-t="exportH">Exportera</h2><div class="row"><label class="small"><span data-t="scale">Skala</span> <select id="scale"><option>1</option><option>4</option><option selected>8</option><option>16</option></select></label><button type="button" id="png" data-t="png">⬇ PNG</button><button type="button" id="sheet" data-t="sheet">⬇ Sprite sheet</button><button type="button" id="gif" class="primary" data-t="gif">⬇ GIF</button></div>
+      <button type="button" id="clear" data-t="clear">Töm bildrutan</button></section>
+  </div>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

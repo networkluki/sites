@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>MCP-labbet</title>
+<meta name="description" content="Se hur AI-assistenter pratar med verktyg: stega igenom Model Context Protocol (JSON-RPC) mellan en klient och en server i webbläsaren, eller anslut till en riktig MCP-server.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">MCP-labbet</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main lab">
+  <section class="card intro">
+    <h1 data-t="h1">Så pratar en AI med sina verktyg</h1>
+    <p data-th="lead"></p>
+    <svg class="flow" viewBox="0 0 760 120" role="img" aria-labelledby="flowT">
+      <title id="flowT" data-t="flowA">Flöde: AI-modell, värdapp med MCP-klient, MCP-server, datakällor</title>
+      <g class="box"><rect x="4" y="30" width="130" height="60" rx="12"/><text x="69" y="56" data-t="fAi">AI-modellen</text><text x="69" y="76" class="s" data-t="fAiS">t.ex. Claude</text></g>
+      <g class="box hl"><rect x="190" y="30" width="170" height="60" rx="12"/><text x="275" y="56" data-t="fHost">Värdapp + klient</text><text x="275" y="76" class="s" data-t="fHostS">Claude Desktop, Code …</text></g>
+      <g class="box hl2"><rect x="430" y="30" width="150" height="60" rx="12"/><text x="505" y="56" data-t="fServer">MCP-server</text><text x="505" y="76" class="s" data-t="fServerS">verktyg, resurser</text></g>
+      <g class="box"><rect x="636" y="30" width="120" height="60" rx="12"/><text x="696" y="56" data-t="fData">Data</text><text x="696" y="76" class="s" data-t="fDataS">API:er, filer</text></g>
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="ahp"/></marker></defs>
+      <g class="ar"><path d="M138 60h48" marker-start="url(#ah)" marker-end="url(#ah)"/><path d="M364 60h62" marker-start="url(#ah)" marker-end="url(#ah)"/><path d="M584 60h48" marker-start="url(#ah)" marker-end="url(#ah)"/></g>
+      <text x="394" y="22" class="s mid">JSON-RPC 2.0</text><text x="394" y="110" class="s mid" data-t="fTr">stdio eller HTTP</text>
+    </svg>
+  </section>
+
+  <section class="card">
+    <div class="modes" role="group" data-ta="modeA">
+      <button type="button" class="mode" data-mode="demo" aria-pressed="true" data-t="mDemo">🧪 Demoserver i webbläsaren</button>
+      <button type="button" class="mode" data-mode="remote" aria-pressed="false" data-t="mRemote">🌐 Riktig server (URL)</button>
+    </div>
+    <div class="remote" id="remoteBox" hidden>
+      <label for="url" data-t="urlL">Adress till en MCP-server med Streamable HTTP (som tillåter CORS)</label>
+      <div class="row"><input id="url" type="url" placeholder="https://nqu97-mcp.ditt-namn.workers.dev/mcp" spellcheck="false" autocomplete="off"><input id="key" type="password" data-tp="keyP" placeholder="Nyckel (valfri)" autocomplete="off"></div>
+      <p class="muted small" data-t="urlNote">Anropen går direkt från din webbläsare till servern. Inget sparas.</p>
+    </div>
+    <h2 class="steps-h" data-t="stepsH">Steg för steg</h2>
+    <div class="steps" id="steps">
+      <button type="button" data-step="init"><b>1</b> <span data-t="s1">initialize</span></button>
+      <button type="button" data-step="initialized"><b>2</b> <span data-t="s2">initialized</span></button>
+      <button type="button" data-step="tools"><b>3</b> <span data-t="s3">tools/list</span></button>
+      <button type="button" data-step="call"><b>4</b> <span data-t="s4">tools/call</span></button>
+      <button type="button" data-step="resources"><b>5</b> <span data-t="s5">resources</span></button>
+      <button type="button" data-step="prompts"><b>6</b> <span data-t="s6">prompts</span></button>
+      <button type="button" data-step="errTool" class="warn" data-t="sErr1">⚠️ Okänt verktyg</button>
+      <button type="button" data-step="errArgs" class="warn" data-t="sErr2">⚠️ Fel parametrar</button>
+      <button type="button" data-step="auto" class="primary" data-t="sAuto">▶ Spela upp allt</button>
+      <button type="button" data-step="reset" data-t="sReset">↺ Börja om</button>
+      <button type="button" id="voice" class="voice" aria-pressed="false" hidden><span aria-hidden="true">🎙️</span> <span data-t="voice">Röststyrning</span></button>
+    </div>
+    <p class="small muted" id="voiceHelp" hidden></p>
+    <div class="call" id="callBox">
+      <h3 data-t="callH">Anropa ett verktyg</h3>
+      <div class="row">
+        <label for="tool" class="sr" data-t="toolL">Verktyg</label>
+        <select id="tool"></select>
+        <button type="button" id="send" class="primary" data-t="send">Skicka tools/call</button>
+      </div>
+      <label for="args" class="small muted" data-t="argsL">Argument (JSON)</label>
+      <textarea id="args" rows="3" spellcheck="false"></textarea>
+      <p class="small muted" id="toolDesc"></p>
+    </div>
+  </section>
+
+  <div class="grid2 split">
+    <section class="card logc">
+      <div class="logh"><h2 data-t="logH">Meddelanden</h2><span class="legend"><i class="req"></i><span data-t="lReq">anrop</span> <i class="res"></i><span data-t="lRes">svar</span> <i class="note"></i><span data-t="lNote">notis</span> <i class="err"></i><span data-t="lErr">fel</span></span></div>
+      <div class="lanes" aria-hidden="true"><span data-t="laneC">Klient</span><span data-t="laneS">Server</span></div>
+      <ol class="log" id="log" aria-live="polite"></ol>
+      <p class="muted empty" id="empty" data-t="empty">Inga meddelanden än – börja med steg 1.</p>
+    </section>
+    <section class="card">
+      <h2 data-t="whatH">Vad händer?</h2>
+      <div id="explain" class="explain"></div>
+      <h2 data-t="glossH">Ordlista</h2>
+      <dl class="gloss" id="gloss"></dl>
+    </section>
+  </div>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="../clauder/engine.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

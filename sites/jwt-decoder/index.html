@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JWT-avkodaren</title>
+<meta name="description" content="Decode and explain JSON Web Tokens locally, with security warnings.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><h1 class="k-title" data-t="h">JWT-avkodaren</h1><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+  <p class="muted small" data-t="local">Allt sker lokalt i din webbläsare – token skickas aldrig någonstans. Klistra ändå inte in riktiga token från produktion.</p>
+  <section class="card">
+    <div class="row"><label for="tok"><h2 data-t="tokH">Token</h2></label><span class="grow"></span><button type="button" id="ex1" data-t="ex1">Exempel</button><button type="button" id="ex2" data-t="ex2">Exempel: alg none</button><button type="button" id="ex3" data-t="ex3">Exempel: svag nyckel</button></div>
+    <div class="tokwrap"><textarea id="tok" rows="4" spellcheck="false" autocapitalize="off"></textarea><div class="colored" id="colored" aria-hidden="true"></div></div>
+  </section>
+  <section class="card" id="warnC"><h2 data-t="warnH">Säkerhetskontroll</h2><ul class="warns" id="warns"></ul></section>
+  <div class="grid2">
+    <section class="card"><h2><span class="dotH"></span><span data-t="hdrH">Header</span></h2><pre class="json" id="hdr"></pre><dl class="claims" id="hdrC"></dl></section>
+    <section class="card"><h2><span class="dotP"></span><span data-t="payH">Payload (claims)</span></h2><pre class="json" id="pay"></pre><dl class="claims" id="payC"></dl></section>
+  </div>
+  <section class="card"><h2><span class="dotS"></span><span data-t="sigH">Verifiera signaturen</span></h2>
+    <p class="small muted" data-t="sigIntro">HS256/384/512: skriv den hemliga nyckeln. RS/PS/ES: klistra in den publika nyckeln (PEM eller JWK).</p>
+    <textarea id="key" rows="3" spellcheck="false" data-tp="keyPh" data-ta="keyPh"></textarea>
+    <div class="row"><button type="button" class="primary" id="verify" data-t="verifyB">Verifiera</button><button type="button" id="crack" data-t="crackB">Testa vanliga svaga nycklar</button></div>
+    <p id="vres" aria-live="polite"></p></section>
+  <section class="card"><h2 data-t="makeH">Skapa en egen test-token (HS256)</h2>
+    <div class="grid2"><label class="lbl"><span>Payload (JSON)</span><textarea id="mkPay" rows="6" spellcheck="false"></textarea></label><label class="lbl"><span data-t="secret">Hemlig nyckel</span><input id="mkKey" value="byt-till-en-lång-slumpad-nyckel-minst-32-tecken"><span class="row"><button type="button" class="primary" id="mk" data-t="mkB">Skapa och avkoda</button></span></label></div></section>
+  <section class="card small"><h2 data-t="whatH">Vad är en JWT?</h2><p data-t="what">En JSON Web Token består av tre delar separerade med punkter: header.payload.signatur. Header och payload är bara base64url-kodad JSON – vem som helst kan läsa dem. Signaturen bevisar att innehållet inte ändrats, men bara om servern verifierar den med rätt nyckel och algoritm. Lägg aldrig hemligheter i payloaden.</p></section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

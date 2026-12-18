@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TLS 1.3 steg för steg</title>
+<meta name="description" content="Se hur HTTPS kommer överens om nycklar, med riktig kryptografi i webbläsaren: nyckelutbyte, nyckelschema, certifikatkontroll, kryptering – och ett försök till mellanhandsattack.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">TLS 1.3 steg för steg</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+<section class="card">
+  <h1 data-t="h1">Hur blir en anslutning hemlig?</h1>
+  <p class="muted" data-t="lead">När du besöker en https-sida kommer webbläsaren och servern överens om hemliga nycklar, utan att någon som lyssnar på nätet kan räkna ut dem. Här görs varje steg på riktigt med webbläsarens kryptografi (Web Crypto). Det är samma matematik som TLS 1.3, men meddelandena är förenklade.</p>
+  <div class="row ctrl">
+    <button type="button" class="primary" id="next" data-t="next">Nästa steg ▶</button>
+    <button type="button" id="all" data-t="all">Kör alla</button>
+    <button type="button" id="reset" data-t="reset">↺ Börja om</button>
+    <label class="tog"><input type="checkbox" id="mitm"> <span data-t="mitm">😈 Angripare i mitten</span></label>
+    <label class="tog"><input type="checkbox" id="eve" checked> <span data-t="eve">👂 Visa vad en tjuvlyssnare ser</span></label>
+  </div>
+  <ol class="prog" id="prog"></ol>
+</section>
+<section class="card explain" aria-live="polite"><h2 id="exH"></h2><div id="exB"></div></section>
+<div class="stage">
+  <section class="card side"><h2>💻 <span data-t="client">Klient (webbläsaren)</span></h2><dl class="kv" id="cKv"></dl></section>
+  <section class="card wire"><h2>🌐 <span data-t="wire">Nätverket</span></h2><ol class="msgs" id="msgs"></ol></section>
+  <section class="card side"><h2>🖥️ <span data-t="server">Server (example.se)</span></h2><dl class="kv" id="sKv"></dl></section>
+</div>
+<section class="card" id="eveBox"><h2>👂 <span data-t="eveH">Det här ser en tjuvlyssnare</span></h2><ul class="eve" id="eveL"></ul><p class="muted small" data-t="eveNote">Tjuvlyssnaren ser båda publika nycklarna men inte de privata. Utan en privat nyckel går det inte att räkna ut den gemensamma hemligheten, och därför går trafiken inte att läsa.</p></section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

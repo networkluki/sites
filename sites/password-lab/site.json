@@ -1,0 +1,11 @@
+{
+  "title": "Password lab",
+  "description": "Password strength, crack-time estimates and how hashing with salt works – all computed locally",
+  "status": "wip",
+  "tags": [
+    "security",
+    "crypto",
+    "sv-en"
+  ],
+  "created": "2026-12-16"
+}

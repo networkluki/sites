@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hur väljer en AI nästa ord?</title>
+<meta name="description" content="En liten språkmodell som tränas i webbläsaren på fria böcker eller din egen text: se sannolikheterna för nästa ord och hur temperatur, top-k och top-p ändrar valet.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">Hur väljer en AI nästa ord?</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+<section class="card">
+  <h1 data-t="h1">Hur väljer en AI nästa ord?</h1>
+  <p class="muted" data-t="lead">En språkmodell skriver ett ord (en token) i taget. För varje steg räknar den fram hur sannolikt varje möjligt nästa ord är, och sedan lottas ett av dem. Här tränas en liten modell direkt i din webbläsare genom att räkna vilka ord som brukar följa på varandra.</p>
+  <div class="row">
+    <label for="corpus" data-t="corpusL">Träna på</label>
+    <select id="corpus">
+      <option value="sv-hemsoborna" data-t="cHem">Hemsöborna – August Strindberg (1887)</option>
+      <option value="sv-topelius" data-t="cTop">Sagor – Zacharias Topelius (1847)</option>
+      <option value="en-alice" data-t="cAlice">Alice i Underlandet – Lewis Carroll (engelska)</option>
+      <option value="own" data-t="cOwn">Egen text …</option>
+    </select>
+    <span class="muted small" id="stats"></span>
+  </div>
+  <div id="ownBox" hidden>
+    <textarea id="ownText" rows="5" data-tp="ownP" placeholder="Klistra in en text att träna på (minst några stycken) …"></textarea>
+    <button type="button" id="train" data-t="train">Träna modellen</button>
+  </div>
+</section>
+<section class="card">
+  <label for="prompt" class="h2like" data-t="promptL">Början på texten</label>
+  <div class="text" id="text" aria-live="polite"></div>
+  <div class="row">
+    <input id="prompt" data-tp="promptP" placeholder="Skriv några ord …" autocomplete="off" spellcheck="false">
+    <button type="button" id="setPrompt" data-t="start">Börja här</button>
+  </div>
+  <div class="row ctrls">
+    <button type="button" class="primary" id="step" data-t="step">Nästa ord ▶</button>
+    <button type="button" id="gen" data-t="gen">Skriv 25 ord</button>
+    <button type="button" id="undo" data-t="undo">↶ Ångra</button>
+  </div>
+  <div class="sliders">
+    <label><span data-t="temp">Temperatur</span> <output id="tempV">1.0</output><input type="range" id="temp" min="0" max="2" step="0.05" value="1"></label>
+    <label><span>top-k</span> <output id="kV">20</output><input type="range" id="k" min="1" max="50" step="1" value="20"></label>
+    <label><span>top-p</span> <output id="pV">0.90</output><input type="range" id="p" min="0.05" max="1" step="0.05" value="0.9"></label>
+  </div>
+</section>
+<section class="card">
+  <h2 data-t="distH">Sannolikheter för nästa ord</h2>
+  <p class="muted small" id="ctx"></p>
+  <ol class="dist" id="dist"></ol>
+  <p class="legend small muted"><i class="b0"></i> <span data-t="lgRaw">sannolikhet i träningstexten</span> <i class="b1"></i> <span data-t="lgAdj">efter temperatur, top-k och top-p</span> <i class="b2"></i> <span data-t="lgPick">valt ord</span></p>
+</section>
+<div class="grid2">
+  <section class="card small"><h2 data-t="howH">Så fungerar knapparna</h2><dl class="gloss" id="how"></dl></section>
+  <section class="card small"><h2 data-t="realH">Skillnaden mot en riktig AI</h2><div id="real"></div></section>
+</div>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

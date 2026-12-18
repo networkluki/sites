@@ -1,0 +1,11 @@
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:1rem;align-items:start}
+.side{display:grid;gap:.6rem}.side input{flex:1;min-width:0}.side h2{margin:.6rem 0 0;font-size:1rem}
+.list,.shop{list-style:none;margin:0;padding:0;display:grid;gap:.3rem}.list li{padding:.45rem .6rem;border-radius:8px;cursor:pointer;background:var(--pn2)}.list li.on{outline:2px solid var(--ac)}.list small{color:var(--mu);display:block}
+.shop li{display:flex;gap:.4rem;align-items:center;font-size:14px}.shop li.done span{text-decoration:line-through;color:var(--mu)}
+.main h1{margin:0 0 .2rem}.serv{display:flex;align-items:center;gap:.6rem;margin:.8rem 0;flex-wrap:wrap}.serv b{font-size:1.4rem;min-width:2ch;text-align:center}.serv button{width:2.4rem;justify-content:center}
+.ings{list-style:none;padding:0;margin:.5rem 0;display:grid;gap:.2rem}.ings li{display:grid;grid-template-columns:7rem 1fr;gap:.6rem;padding:.3rem 0;border-bottom:1px dashed var(--ln)}.ings b{text-align:right;font-variant-numeric:tabular-nums}
+.steps{padding-left:1.3rem}.steps li{margin:.4rem 0}
+textarea{width:100%;font-family:ui-monospace,monospace;font-size:13px}
+.edit label{display:grid;gap:3px;font-size:13px;color:var(--mu);margin:.5rem 0}.edit input{width:100%}
+@media(max-width:800px){.layout{grid-template-columns:1fr}}
+@media print{.side,.k-top,.k-float,.noprint{display:none!important}.layout{display:block}}

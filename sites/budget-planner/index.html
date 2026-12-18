@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hushållsbudgeten</title>
+<meta name="description" content="Simple household budget with charts and CSV export.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><h1 class="k-title" data-t="h">Hushållsbudgeten</h1><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+  <section class="card ctl row"><button type="button" id="prev" aria-label="prev">◀</button><h2 id="month"></h2><button type="button" id="next" aria-label="next">▶</button><span class="grow"></span><button type="button" id="copyPrev" data-t="copyPrev">⤵ Kopiera fasta poster från förra månaden</button><button type="button" id="demo" data-t="demo">Exempeldata</button></section>
+  <section class="kpis" id="kpis"></section>
+  <div class="layout">
+    <section class="card"><h2 data-t="addH">Lägg till</h2>
+      <form id="f" class="addf"><div class="row seg" role="group"><label><input type="radio" name="ty" value="out" checked> <span data-t="out">Utgift</span></label><label><input type="radio" name="ty" value="in"> <span data-t="in">Inkomst</span></label></div>
+        <input id="desc" data-tp="descPh" maxlength="60" required aria-label="desc"><input id="amt" type="number" min="0" step="0.01" data-tp="amtPh" required aria-label="amount"><select id="cat" aria-label="category"></select><label class="row small"><input type="checkbox" id="fixed"> <span data-t="fixed">Fast varje månad</span></label><button class="primary" data-t="addB">Lägg till</button></form>
+      <h3 data-t="listH">Poster</h3><div class="tw"><table class="tbl" id="list"></table></div></section>
+    <section class="card"><h2 data-t="catH">Utgifter per kategori</h2><div class="donut"><svg id="donut" viewBox="0 0 42 42" role="img" data-ta="catH"></svg><div id="dTotal" class="dt"></div></div><div id="legend" class="legend"></div>
+      <h3 data-t="limH">Budgettak</h3><div id="limits"></div></section>
+  </div>
+  <section class="card"><h2 data-t="trendH">De senaste 6 månaderna</h2><div class="bars" id="bars"></div></section>
+  <section class="card row"><button type="button" id="csv" data-t="csv">⬇ Exportera CSV</button><label class="btn"><span data-t="imp">⬆ Importera CSV</span><input type="file" id="file" accept=".csv,text/csv" hidden></label><button type="button" id="wipe" data-t="wipe">🗑 Radera allt</button><span class="muted small" data-t="local">All data sparas bara i din webbläsare.</span></section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

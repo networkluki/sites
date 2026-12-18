@@ -1,0 +1,11 @@
+{
+  "title": "JWT decoder",
+  "description": "Decode and explain JWTs locally, with warnings for weak tokens",
+  "status": "wip",
+  "tags": [
+    "security",
+    "tool",
+    "sv-en"
+  ],
+  "created": "2026-12-16"
+}

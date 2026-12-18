@@ -1,0 +1,17 @@
+.hero{display:grid;grid-template-columns:auto 1fr;gap:1.4rem;align-items:center;margin-bottom:1rem}
+.ring{width:130px;height:130px;border-radius:50%;display:grid;place-items:center;font-size:2rem;font-weight:800;position:relative}
+.ring span{font-size:12px;font-weight:500;color:var(--mu);display:block;text-align:center}
+.hero h1{margin:0 0 .2rem}
+section.card+section.card,#cats section{margin-top:1rem}
+.links a{font-size:13px}#sf input{flex:1;min-width:10rem}
+.cat h2{display:flex;justify-content:space-between;gap:.5rem;align-items:center}.cat h2 small{font-size:13px;color:var(--mu);font-weight:500}
+.bar{height:6px;background:var(--well);border-radius:99px;overflow:hidden;margin:.2rem 0 .6rem}.bar i{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .3s}
+.item{border-top:1px solid var(--ln);padding:.6rem 0}
+.item summary{display:flex;gap:.6rem;align-items:center;cursor:pointer;list-style:none}.item summary::-webkit-details-marker{display:none}
+.item .t{flex:1;font-weight:600}.item .imp{font-size:11px;border-radius:99px;padding:.05rem .5rem;background:var(--pn2);color:var(--mu);white-space:nowrap}.imp.h{background:#ff7a8533;color:#ffb0b6}.imp.m{background:#ffb35a26;color:var(--ac2)}
+.item.done .t{color:var(--mu);text-decoration:line-through}.item.na .t{color:var(--mu)}
+.st{display:flex;gap:4px}.st button{padding:.25rem .5rem;font-size:12px}.st button[aria-pressed=true]{background:var(--ac);color:var(--on-ac);border-color:var(--ac);font-weight:700}
+.item .body{padding:.5rem 0 0 0;font-size:14px}.item .body p{margin:.2rem 0}.item .body ol{margin:.3rem 0;padding-left:1.3rem}
+@media(max-width:600px){.hero{grid-template-columns:1fr;justify-items:center;text-align:center}.hero .row{justify-content:center}.item summary{flex-wrap:wrap}}
+@media print{.k-top,.k-langs,#sf,.links,.st,#reset,#print,label{display:none!important}.item .body{display:block}details{open:true}body{background:#fff;color:#000}.card{border:1px solid #ccc;background:#fff}}
+html[data-theme=light] .imp.h{background:#c42c3d1f;color:#b0263a}

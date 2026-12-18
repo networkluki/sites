@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vad avslöjar din webbläsare?</title>
+<meta name="description" content="Se vilket fingeravtryck din webbläsare lämnar – skärm, typsnitt, tidszon, grafikkort, canvas och ljud – och ungefär hur unikt det är. Allt räknas ut lokalt och inget skickas.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">Vad avslöjar din webbläsare?</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+<section class="card">
+  <h1 data-t="h1">Vad avslöjar din webbläsare?</h1>
+  <p class="muted" data-t="lead">Varje webbplats kan läsa av en mängd detaljer om din webbläsare utan att fråga: skärmstorlek, tidszon, språk, grafikkort och vilka typsnitt du har. Tillsammans blir de ett fingeravtryck som kan känna igen dig även om du rensar dina kakor. Den här sidan visar vad som syns. Inget sparas på någon server och inget skickas.</p>
+</section>
+<section class="card hero">
+  <p class="muted small" data-t="idL">Ditt fingeravtryck</p>
+  <p class="fid" id="fid">…</p>
+  <p id="uniq"></p>
+  <div class="meter" aria-hidden="true"><span id="bitsBar"></span></div>
+  <p class="muted small" id="again"></p>
+</section>
+<section class="card">
+  <h2 data-t="listH">Det här ser alla webbplatser</h2>
+  <div class="tablewrap"><table class="fp"><thead><tr><th scope="col" data-t="thWhat">Egenskap</th><th scope="col" data-t="thVal">Ditt värde</th><th scope="col" class="num" data-t="thBits">Ungefärlig unikhet</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <p class="muted small" data-t="bitsNote">”Bitar” är ett mått på hur mycket en egenskap skiljer mellan webbläsare. 1 bit delar alla i två lika stora grupper, och 10 bitar ger ungefär 1 av 1 000. Värdena är grova schabloner baserade på hur vanliga olika värden brukar vara. Det är inte en mätning mot en databas.</p>
+</section>
+<section class="card small">
+  <h2 data-t="tipsH">Så minskar du fingeravtrycket</h2>
+  <ul class="tips">
+    <li data-t="t1">Tor Browser och Mullvad Browser får alla användare att se likadana ut. Det är det säkraste sättet.</li>
+    <li data-t="t2">Firefox har inställningen privacy.resistFingerprinting, och Brave slumpar delar av fingeravtrycket.</li>
+    <li data-t="t3">Ju ovanligare inställningar, typsnitt och tillägg du har, desto lättare är du att känna igen. Ibland är det bättre att vara vanlig.</li>
+    <li data-t="t4">Att rensa kakor hjälper inte mot fingeravtryck, men det hindrar fortfarande den vanligaste spårningen.</li>
+  </ul>
+</section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://cloudflare-dns.com https://dns.google; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DNS-utforskaren</title>
+<meta name="description" content="Animated DNS resolution plus real DNS-over-HTTPS lookups.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><h1 class="k-title" data-t="h">DNS-utforskaren</h1><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+  <section class="card">
+    <h2 data-t="animH">Hur en DNS-uppslagning går till</h2>
+    <div class="row"><input id="aname" value="www.example.se" aria-label="domain" spellcheck="false"><button type="button" class="primary" id="play" data-t="play">▶ Spela upp</button><button type="button" id="next" data-t="step">Nästa steg</button><label class="row small"><input type="checkbox" id="cached"> <span data-t="cached">Finns redan i cachen</span></label></div>
+    <div class="tw"><svg id="svg" viewBox="0 0 760 300" role="img" data-ta="animH"></svg></div>
+    <ol class="stepList" id="steps"></ol>
+  </section>
+  <section class="card">
+    <h2 data-t="liveH">Gör en riktig uppslagning</h2>
+    <form id="f" class="row"><input id="name" value="github.com" spellcheck="false" autocapitalize="off" aria-label="Domännamn" data-ta="nameA"><select id="type" aria-label="Posttyp" data-ta="typeA"></select><button class="primary" data-t="lookup">Slå upp</button><button type="button" id="all" data-t="all">Alla typer</button></form>
+    <p class="muted small" id="meta" aria-live="polite"></p>
+    <div id="res"></div>
+    <p class="muted small" data-t="doh">Frågan skickas krypterat via DNS-over-HTTPS till Cloudflare (1.1.1.1), med Google som reserv.</p>
+  </section>
+  <section class="card"><h2 data-t="typesH">Vanliga posttyper</h2><dl class="types" id="types"></dl></section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

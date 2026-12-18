@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Från atom till universum</title>
+<meta name="description" content="Zoom from a proton to the observable universe with comparisons at every scale.">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><h1 class="k-title" data-t="h">Från atom till universum</h1><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+  <section class="card stage k-dark">
+    <canvas id="cv" aria-label="scale"></canvas>
+    <div class="readout"><div class="pow" id="pow"></div><div class="human" id="human"></div></div>
+    <div class="factbox" id="fact" aria-live="polite"></div>
+  </section>
+  <div class="card ctl">
+    <button id="play" type="button" class="primary"></button>
+    <input id="z" type="range" min="-15.5" max="27" step="0.01" value="0" data-ta="zoomA">
+    <div class="row jumps" id="jumps"></div>
+  </div>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

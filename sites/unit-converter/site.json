@@ -1,0 +1,11 @@
+{
+  "title": "Unit converter",
+  "description": "Convert every kind of unit, including live currency rates from the ECB, with quick search",
+  "status": "wip",
+  "tags": [
+    "tool",
+    "math",
+    "sv-en"
+  ],
+  "created": "2026-12-16"
+}

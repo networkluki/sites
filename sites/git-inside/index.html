@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Git inifrån</title>
+<meta name="description" content="Gör commits, brancher och merge i ett riktigt litet Git i webbläsaren och se hur allt sparas som objekt med SHA-1-nycklar – samma som i git.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">Git inifrån</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+<section class="card">
+  <h1 data-t="h1">Git inifrån</h1>
+  <p class="muted" data-t="lead">Git sparar allt som tre sorters objekt. En blob är innehållet i en fil, ett tree är en mapp och en commit är en ögonblicksbild. Varje objekt får ett namn som är SHA-1 av innehållet. Här är ett litet Git som räknar fram exakt samma nycklar som riktig git.</p>
+  <div class="row"><button type="button" class="primary" id="tour" data-t="tour">Visa mig (kör en guidad tur)</button><button type="button" id="restart" data-t="restart">Börja om</button></div>
+</section>
+<div class="gitgrid">
+  <section class="card">
+    <h2 data-t="wdH">Arbetskatalogen</h2>
+    <div class="files" id="files"></div>
+    <div class="row"><input id="newName" data-tp="newP" placeholder="ny-fil.txt" maxlength="40" aria-label="Filnamn"><button type="button" id="addFile" data-t="addFile">Ny fil</button></div>
+  </section>
+  <section class="card">
+    <h2 data-t="termH">Terminalen</h2>
+    <div class="row quick">
+      <button type="button" data-cmd="git status">status</button>
+      <button type="button" data-cmd="git add .">add .</button>
+      <button type="button" id="qCommit">commit</button>
+      <button type="button" data-cmd="git log">log</button>
+    </div>
+    <div class="term" id="term" aria-live="polite"></div>
+    <form id="cmdF" class="cmd"><span aria-hidden="true">$</span><label class="sr" for="cmd" data-t="cmdL">Kommando</label><input id="cmd" autocomplete="off" spellcheck="false" placeholder="git commit -m &quot;Mitt meddelande&quot;"></form>
+    <p class="muted small" data-t="cmds">Kommandon: git status, add &lt;fil&gt;|., commit -m "…", branch [namn], switch/checkout &lt;branch|id&gt;, merge &lt;branch&gt;, log, cat-file -p &lt;id&gt;, hash-object &lt;fil&gt;</p>
+  </section>
+</div>
+<section class="card">
+  <h2 data-t="graphH">Historiken</h2>
+  <div class="graphwrap"><svg id="graph" role="img" data-ta="graphA"></svg></div>
+</section>
+<section class="card">
+  <h2 data-t="objH">Objektdatabasen (.git/objects)</h2>
+  <p class="muted small" data-t="objLead">Klicka på ett objekt för att se innehållet, precis som git cat-file -p. Lägg märke till att en fil som inte ändras får samma blob i varje commit.</p>
+  <div class="objs"><ul class="olist" id="olist"></ul><div class="oview" id="oview"></div></div>
+</section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

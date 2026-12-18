@@ -1,0 +1,11 @@
+{
+  "title": "Budget planner",
+  "description": "Simple household budget with charts and CSV export – data stays in your browser",
+  "status": "wip",
+  "tags": [
+    "tool",
+    "finance",
+    "sv-en"
+  ],
+  "created": "2026-12-16"
+}

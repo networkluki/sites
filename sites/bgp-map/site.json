@@ -1,0 +1,12 @@
+{
+  "title": "Internet map (BGP)",
+  "description": "Type an IP address, domain or company and see which network (AS) owns it, its neighbours and the paths through the internet seen from RIPE RIS collectors.",
+  "status": "wip",
+  "tags": [
+    "network",
+    "bgp",
+    "internet",
+    "api"
+  ],
+  "created": "2026-12-17"
+}

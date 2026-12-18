@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loggdetektiven</title>
+<meta name="description" content="Find the attacker in fictional server logs.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><h1 class="k-title" data-t="h">Loggdetektiven</h1><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+  <section class="card row top"><div class="row" id="cases" role="group"></div><span class="grow"></span><span id="score" class="score"></span></section>
+  <section class="card brief"><h2 id="caseH"></h2><p id="caseTxt"></p><p class="small muted" data-t="fict">Alla loggar, IP-adresser och namn är påhittade för övningen.</p></section>
+  <div class="layout">
+    <section class="card">
+      <div class="row filt"><input id="q" type="search" data-tp="qPh" aria-label="search"><select id="src" aria-label="source"></select><select id="lvl" aria-label="level"></select><button type="button" id="clr" data-t="clr">Rensa filter</button></div>
+      <canvas id="tl" data-ta="tlA"></canvas>
+      <div class="logs" id="logs" role="log"></div><p class="small muted" id="cnt"></p></section>
+    <section class="card qs"><h2 data-t="qH">Frågor</h2><div id="qs"></div><h3 data-t="topH">Toppadresser</h3><ol class="top" id="top"></ol></section>
+  </div>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

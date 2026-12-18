@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bakgrundsborttagaren</title>
+<meta name="description" content="Ta bort bakgrunden från ett foto med en AI-modell som körs i webbläsaren.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">Bakgrundsborttagaren</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+<section class="card hero">
+  <h1 data-t="h1">Bakgrundsborttagaren</h1>
+  <p class="muted" data-t="lead">Välj ett foto så tar en AI-modell i din webbläsare bort bakgrunden. Bilden laddas aldrig upp. Byt sedan till en ny bakgrund eller spara motivet som en genomskinlig PNG.</p>
+  <div class="drop" id="drop">
+    <label class="filebtn primary"><input type="file" id="file" accept="image/*" data-ta="pick"><span data-t="pick">Välj en bild</span></label>
+    <button type="button" id="camBtn" data-t="cam">📷 Ta en bild</button>
+    <span class="muted" data-t="dropL">… eller dra och släpp den här</span>
+  </div>
+  <div class="camwrap" id="camWrap" hidden><video id="video" playsinline muted></video><div class="row"><button type="button" class="primary" id="snap" data-t="snap">Ta bilden</button><button type="button" id="camClose" data-t="camClose">Avbryt</button></div></div>
+  <div class="prog" id="prog" hidden><div class="bar"><i id="bar"></i></div><span id="progT" class="muted small"></span></div>
+  <p class="muted small" id="status" aria-live="polite"></p>
+  <p class="err" id="err" role="alert" hidden></p>
+</section>
+<section class="card" id="res" aria-labelledby="resH" hidden>
+  <h2 id="resH" data-t="resH">Resultat</h2>
+  <div class="views">
+    <figure><figcaption data-t="before">Före</figcaption><canvas id="orig" role="img" data-ta="origA"></canvas></figure>
+    <figure><figcaption data-t="after">Efter</figcaption><canvas id="out" role="img" data-ta="outA" class="checker"></canvas></figure>
+  </div>
+  <div class="row bgopts" role="group" data-ta="bgA" id="bgSeg">
+    <span class="muted small" data-t="bgL">Bakgrund:</span>
+    <button type="button" data-bg="none" aria-pressed="true" data-t="bgNone">Genomskinlig</button>
+    <button type="button" data-bg="white" aria-pressed="false" data-t="bgWhite">Vit</button>
+    <button type="button" data-bg="black" aria-pressed="false" data-t="bgBlack">Svart</button>
+    <button type="button" data-bg="blur" aria-pressed="false" data-t="bgBlur">Suddig</button>
+    <button type="button" data-bg="mask" aria-pressed="false" data-t="bgMask">Visa masken</button>
+    <label class="lbl"><span data-t="colorL">Egen färg</span> <input type="color" id="color" value="#3a86ff"></label>
+  </div>
+  <div class="row">
+    <label class="lbl"><span data-t="edgeL">Kantskärpa</span> <input type="range" id="edge" min="1" max="6" step="0.5" value="1.5"></label>
+    <button type="button" class="primary" id="dlPng" data-t="dlPng">⬇ Spara PNG</button>
+    <button type="button" id="dlJpg" data-t="dlJpg">⬇ Spara JPG</button>
+  </div>
+</section>
+<section class="card small" aria-labelledby="aboutH">
+  <h2 id="aboutH" data-t="aboutH">Så fungerar det</h2>
+  <div class="cols">
+    <div>
+      <p data-t="a1">Modellen har tränats på hundratusentals bilder där motivet är utmålat. För varje bildpunkt gissar den hur säkert det är att punkten hör till motivet, från 0 till 255. Det blir bildens genomskinlighet, den så kallade masken.</p>
+      <p data-t="a2">Modellen heter ormbg (44 MB, Apache 2.0) och är bäst på människor, men fungerar ofta också på djur och föremål med tydliga kanter. Den laddas ner från Hugging Face första gången och sparas sedan i webbläsaren.</p>
+    </div>
+    <div>
+      <p data-t="a3">Bilden skalas ner till högst 1 024 bildpunkter innan modellen räknar, och masken skalas sedan upp till bildens storlek. Hår, glas och genomskinliga saker är svårast. Kantskärpan gör övergången hårdare eller mjukare.</p>
+      <p data-t="a4">Sidan får inte skicka något, eftersom dess säkerhetsregler bara tillåter anrop till sajten själv. Det enda som laddas ner är modellen och programmet som kör den.</p>
+    </div>
+  </div>
+</section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

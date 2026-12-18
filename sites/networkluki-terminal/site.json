@@ -1,0 +1,11 @@
+{
+  "title": "networkluki terminal",
+  "description": "Interactive, simulated terminal: practise Linux/Unix, Windows CMD and PowerShell commands safely in the browser, with man pages that show the same task in every shell.",
+  "status": "wip",
+  "tags": [
+    "terminal",
+    "learning",
+    "linux"
+  ],
+  "created": "2026-12-18"
+}

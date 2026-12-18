@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://opendata-download-metobs.smhi.se; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sverige just nu</title>
+<meta name="description" content="Temperatur, vind, byvind, nederbörd, luftfuktighet och lufttryck från SMHI:s mätstationer den senaste timmen, på en karta över Sverige.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">Sverige just nu</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+<section class="card">
+  <h1 data-t="h1">Sverige just nu</h1>
+  <p class="muted" data-t="lead">Mätvärden från SMHI:s väderstationer den senaste timmen. Välj vad du vill se, och peka på en station för detaljer.</p>
+  <div class="metrics" id="metrics" role="group" data-ta="metricA"></div>
+  <p class="status small" id="status" aria-live="polite"></p>
+</section>
+<div class="layout">
+  <section class="card mapcard">
+    <div class="maptools"><span class="muted small" id="updated"></span><div class="zb"><button type="button" id="zin" data-ta="zIn" aria-label="Zooma in">+</button><button type="button" id="zout" data-ta="zOut" aria-label="Zooma ut">−</button><button type="button" id="zall" data-t="zAll">Hela Sverige</button></div></div>
+    <div class="mapwrap"><svg id="map" role="img" data-ta="mapA"><path id="kom"></path><path id="lan"></path><g id="dots"></g></svg></div>
+    <div class="legend" id="legend"></div>
+  </section>
+  <div class="side">
+    <section class="card"><h2 data-t="statH">Översikt</h2><div class="stats" id="stats"></div></section>
+    <section class="card"><h2 id="hiH"></h2><ol class="tops" id="hi"></ol><h2 id="loH"></h2><ol class="tops" id="lo"></ol></section>
+  </div>
+</div>
+<section class="card small muted">
+  <h2 data-t="howH">Om datan</h2>
+  <p data-t="how1">Källa: SMHI:s öppna data för meteorologiska observationer (licens CC BY 4.0, SMHI). Värdena är okontrollerade senaste värden och hämtas direkt från din webbläsare var tionde minut. Stationer utan värde den senaste timmen visas inte.</p>
+</section>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="../kommun-jamfor/map.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

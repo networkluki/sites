@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game of Life</title>
+<meta name="description" content="Cellular automata: Conway's Game of Life, other rules and Langton's ant.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><h1 class="k-title" data-t="h">Game of Life</h1><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+  <section class="card ctl row">
+    <div class="row" id="modes" role="group"></div>
+    <label class="row small" id="ruleL"><span data-t="rule">Regel</span> <select id="rule"></select></label>
+    <label class="row small" id="antL" hidden><span data-t="antRule">Myrans regel</span> <select id="antRule"></select></label>
+    <label class="row small" id="patL"><span data-t="pattern">Mönster</span> <select id="pat"></select></label>
+  </section>
+  <div class="layout">
+    <section class="card stage"><canvas id="cv" data-ta="h"></canvas>
+      <div class="row btns"><button type="button" class="primary" id="play" data-t="play">▶ Kör</button><button type="button" id="step" data-t="step">Steg</button><button type="button" id="rand" data-t="rand">🎲 Slumpa</button><button type="button" id="clear" data-t="clear">Töm</button>
+        <label class="row small"><span data-t="speed">Fart</span><input type="range" id="speed" min="1" max="60" value="15"></label><label class="row small"><span data-t="size">Cellstorlek</span><input type="range" id="cell" min="3" max="20" value="8"></label><label class="row small"><input type="checkbox" id="wrap" checked> <span data-t="wrap">Kanter möts</span></label></div>
+      <div class="stats" id="stats"></div><canvas id="pop" data-ta="popA"></canvas></section>
+    <section class="card side"><h2 id="aboutH"></h2><div id="about" class="small"></div></section>
+  </div>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

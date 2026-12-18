@@ -1,0 +1,11 @@
+{
+  "title": "Vad ser kameran?",
+  "description": "Objektigenkänning live från webbkameran eller en bild med en AI-modell (YOLOS) som körs lokalt i webbläsaren. Inget skickas iväg.",
+  "status": "wip",
+  "tags": [
+    "ai",
+    "kamera",
+    "integritet"
+  ],
+  "created": "2026-12-17"
+}

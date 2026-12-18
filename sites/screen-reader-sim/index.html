@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skärmläsarsimulatorn</title>
+<meta name="description" content="Klistra in HTML och se och hör hur en skärmläsare tolkar sidan.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">Skärmläsarsimulatorn</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+<section class="card hero">
+  <h1 data-t="h1">Skärmläsarsimulatorn</h1>
+  <p class="muted" data-t="lead">Blinda och många synsvaga använder en skärmläsare som läser upp webbsidor. Den ser inte färger eller layout, bara koden: rubriker, länktexter, knappar, etiketter och alt-texter. Klistra in HTML och se vad den får fram.</p>
+  <div class="row acts"><span class="muted" data-t="exL">Exempel:</span>
+    <button type="button" data-ex="bad" data-t="exBad">Krånglig kafésida</button>
+    <button type="button" data-ex="good" data-t="exGood">Samma sida, rättad</button>
+    <button type="button" data-ex="form" data-t="exForm">Formulär och tabell</button>
+  </div>
+</section>
+<div class="grid2 io">
+  <section class="card">
+    <h2><label for="src" data-t="srcH">Din HTML</label></h2>
+    <textarea id="src" rows="16" spellcheck="false" autocapitalize="off"></textarea>
+    <p class="muted small" data-t="safe">Koden körs aldrig. Skript tas bort, och sidan visas i en låst ram som inte får köra skript eller skicka formulär.</p>
+  </section>
+  <section class="card">
+    <h2 data-t="prevH">Så ser den ut</h2>
+    <iframe id="prev" sandbox="allow-same-origin" data-ta="prevA" title="Förhandsvisning"></iframe>
+  </section>
+</div>
+<section class="card" aria-labelledby="srH">
+  <h2 id="srH" data-t="srH">Så hör en skärmläsare den</h2>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="row player" id="player">
+    <button type="button" id="prevItem" data-t="prevItem">⏮ Föregående</button>
+    <button type="button" id="play" class="primary" data-t="play">▶ Läs upp</button>
+    <button type="button" id="nextItem" data-t="nextItem">Nästa ⏭</button>
+    <label class="lbl"><span data-t="rateL">Hastighet</span> <input type="range" id="rate" min="0.6" max="2.4" step="0.2" value="1.2"></label>
+    <span class="muted small" id="voiceInfo" aria-live="polite"></span>
+  </div>
+  <p class="muted small keys" data-t="keys">Klicka i listan och använd tangenterna som i en skärmläsare: ↓ ↑ nästa och föregående, H rubrik, K länk, F formulärfält, B knapp, D landmärke. Skift går bakåt. Mellanslag läser upp.</p>
+  <ol id="out" class="out" tabindex="0" data-ta="outA"></ol>
+</section>
+<section class="card small" aria-labelledby="howH">
+  <h2 id="howH" data-t="howH">Om skärmläsare</h2>
+  <div class="cols">
+    <div>
+      <p data-t="how1">De vanligaste skärmläsarna är NVDA och JAWS på Windows, VoiceOver på Mac och iPhone och TalkBack på Android. De läser sidan uppifrån och ned, men de flesta användare hoppar mellan rubriker, landmärken och länkar för att hitta rätt.</p>
+      <p data-t="how2">Därför betyder rätt kod så mycket. En div som ser ut som en knapp går inte att nå med tangentbordet och läses inte som knapp. En länk som heter ”Klicka här” säger ingenting när den läses utan sitt sammanhang.</p>
+    </div>
+    <div>
+      <p data-t="how3">Simulatorn räknar ut roll, namn och tillstånd ungefär som webbläsarens tillgänglighetsträd och läser upp dem med webbläsarens talsyntes. Riktiga skärmläsare säger saker på lite olika sätt och har många fler funktioner, så se det här som en förenkling.</p>
+      <p data-t="how4">Bästa testet är att prova själv: starta NVDA (gratis) eller VoiceOver (Cmd+F5 på Mac) och navigera din sida med tangentbordet.</p>
+    </div>
+  </div>
+</section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

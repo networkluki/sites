@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://sv.wikipedia.org https://en.wikipedia.org https://sv.wikinews.org https://en.wikinews.org https://en.wiktionary.org https://commons.wikimedia.org https://api.openverse.org https://hn.algolia.com https://api.stackexchange.com https://api.github.com https://openlibrary.org https://api.crossref.org https://geocoding-api.open-meteo.com https://api.open-meteo.com https://api.frankfurter.dev; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<title>Clauder</title>
+<meta name="description" content="Clauder – en sökmotor byggd i JavaScript. Söker i Wikipedia, öppna källor och sidorna här, med direktsvar, förslag och genvägar. Eget projekt, ingen spårning.">
+<link rel="search" type="application/opensearchdescription+xml" href="opensearch.xml" title="Clauder">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><h1 class="k-title">Clauder</h1><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="cl home" id="app">
+  <div class="top">
+    <a class="logo" href="./" id="logo" aria-label="Clauder – start">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#818cf8"/></linearGradient></defs><circle cx="27" cy="27" r="17" fill="none" stroke="url(#lg)" stroke-width="7"/><path d="M39.5 39.5 54 54" stroke="url(#lg)" stroke-width="8" stroke-linecap="round"/><circle cx="27" cy="27" r="5" fill="#fbbf24"/></svg>
+      <span>Clauder</span>
+    </a>
+    <form class="sbox" id="form" role="search" autocomplete="off">
+      <label class="sr" for="q" data-t="label">Sök med Clauder</label>
+      <svg class="lens" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="q" name="q" type="search" maxlength="200" spellcheck="false" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sug" data-tp="ph" placeholder="Sök eller skriv en fråga …">
+      <button type="button" class="clear" id="clear" data-ta="clear" aria-label="Rensa" hidden>✕</button>
+      <button type="button" class="mic" id="mic" data-ta="mic" aria-label="Röstsökning" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <button type="submit" class="go" data-ta="search" aria-label="Sök"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+      <ul class="sug" id="sug" role="listbox" data-ta="sugA" aria-label="Förslag" hidden></ul>
+    </form>
+  </div>
+  <p class="tagline" data-t="tagline">Sök i Wikipedia, öppna källor och sidorna här – utan spårning.</p>
+  <div class="chips" id="chips"></div>
+
+  <nav class="tabs" id="tabs" role="tablist" data-ta="tabsA" aria-label="Typ av resultat">
+    <button type="button" role="tab" data-tab="all" data-t="tAll">Allt</button>
+    <button type="button" role="tab" data-tab="images" data-t="tImages">Bilder</button>
+    <button type="button" role="tab" data-tab="news" data-t="tNews">Nyheter</button>
+    <button type="button" role="tab" data-tab="code" data-t="tCode">Kod</button>
+    <button type="button" role="tab" data-tab="books" data-t="tBooks">Böcker</button>
+    <button type="button" role="tab" data-tab="science" data-t="tScience">Forskning</button>
+  </nav>
+  <p class="meta" id="meta" aria-live="polite"></p>
+  <div class="layout">
+    <div class="results" id="results"></div>
+    <aside class="panel" id="panel" data-ta="panelA" aria-label="Fakta"></aside>
+  </div>
+
+  <footer class="foot">
+    <details id="about">
+      <summary data-t="aboutS">Om Clauder</summary>
+      <div class="about" id="aboutBody"></div>
+    </details>
+    <details id="settings">
+      <summary data-t="setS">Inställningar</summary>
+      <div class="set">
+        <label><input type="checkbox" id="optHist"> <span data-t="optHist">Spara sökhistorik i den här webbläsaren</span></label>
+        <button type="button" id="clearHist" data-t="clearHist">Rensa historik</button>
+        <label><input type="checkbox" id="optNew"> <span data-t="optNew">Öppna resultat i ny flik</span></label>
+        <label><input type="checkbox" id="optSem"> <span data-t="optSem">AI-förslag: hitta sidor med liknande betydelse (laddar 90 kB)</span></label>
+        <label id="voiceRow" hidden><span data-t="optVoice">Röstsökning</span>
+          <select id="optVoice"></select></label>
+        <label><span data-t="optWiki">Wikipedia på</span>
+          <select id="optWiki"><option value="auto" data-t="wAuto">samma språk som sidan</option><option value="sv">svenska</option><option value="en">English</option></select></label>
+      </div>
+    </details>
+    <p class="fine" data-t="fine">Clauder är ett eget hobbyprojekt. Sökningar går direkt från din webbläsare till källorna; inget sparas på någon server.</p>
+  </footer>
+</main>
+<dialog class="lb" id="lb"><button type="button" class="lbx" id="lbx" data-ta="close" aria-label="Stäng">✕</button><div id="lbBody"></div></dialog>
+<script src="../_kit/kit.js"></script>
+<script src="engine.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

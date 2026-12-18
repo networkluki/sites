@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sajtens hälsopanel</title>
+<meta name="description" content="Hälsokoll för hela nqu97.github.io: senaste ändringarna, om varje sida svarar, svarstider och ett säkerhetsbetyg per sida med förslag på förbättringar.">
+<meta name="theme-color" content="#070b14">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">Sajtens hälsopanel</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+<section class="card">
+  <h1 data-t="h1">Hur mår sajten?</h1>
+  <p class="muted" data-t="lead">Panelen hämtar varje sida på sajten, mäter svarstiden och granskar koden. Varje sida får ett säkerhetsbetyg med konkreta förslag. Den visar också de senaste ändringarna i koden.</p>
+  <div class="row"><button type="button" class="primary" id="run" data-t="run">Kör kontrollen igen</button><span class="muted small" id="prog" aria-live="polite"></span></div>
+  <div class="pbar" aria-hidden="true"><span id="pfill"></span></div>
+</section>
+<div class="tiles" id="tiles"></div>
+<div class="grid2">
+  <section class="card">
+    <h2 data-t="commitsH">Senaste ändringarna</h2>
+    <ol class="commits" id="commits"><li class="muted small" data-t="loadingS">Laddar …</li></ol>
+  </section>
+  <section class="card">
+    <h2 data-t="gradesH">Sidbetyg</h2>
+    <p class="muted small" data-t="gradesLead">Hur många sidor som fick varje betyg. Betyget bygger på det sidan själv bestämmer över.</p>
+    <div class="dist" id="dist"></div>
+    <h3 data-t="fixH">Vanligaste förbättringarna</h3>
+    <ul class="fixes" id="fixes"></ul>
+  </section>
+</div>
+<section class="card">
+  <h2 data-t="hostH">Värdens säkerhetsrubriker</h2>
+  <p class="muted small" data-t="hostLead">HTTP-rubrikerna sätts av GitHub Pages och är samma för alla sidor. De går inte att ändra själv, därför räknas de inte in i sidbetygen. Kontrollen är densamma som MCP-verktyget security_headers använder.</p>
+  <div id="host"></div>
+</section>
+<section class="card">
+  <h2 data-t="pagesH">Alla sidor</h2>
+  <div class="row filters">
+    <label class="sr" for="q" data-t="qL">Sök sida</label><input id="q" type="search" data-tp="qP" placeholder="Sök sida" autocomplete="off">
+    <label class="sr" for="tag" data-t="tagL">Tagg</label><select id="tag"></select>
+    <label class="sr" for="sort" data-t="sortL">Sortering</label><select id="sort"></select>
+    <label class="chk"><input type="checkbox" id="onlyBad"> <span data-t="onlyBad">Bara sidor med anmärkningar</span></label>
+    <label class="chk"><input type="checkbox" id="chkReadme"> <span data-t="chkReadme">Kontrollera README</span></label>
+  </div>
+  <div class="tablewrap"><table class="pages">
+    <thead><tr><th scope="col" data-t="thPage">Sida</th><th scope="col" data-t="thStatus">Svar</th><th scope="col" class="num" data-t="thTime">Tid</th><th scope="col" class="num x" data-t="thSize">Storlek</th><th scope="col" data-t="thGrade">Betyg</th><th scope="col" class="x" data-t="thExtra">README</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+  <p class="muted small" id="shown"></p>
+</section>
+<section class="card" id="a11yCard">
+  <h2 id="aH">Tillgänglighet och laddtid</h2>
+  <p class="muted small" id="aLead"></p>
+  <div class="row"><button type="button" class="primary" id="aRun">Kör tillgänglighetskollen</button><span class="muted small" id="aProg" aria-live="polite"></span></div>
+  <div class="tiles a11ytiles" id="aTiles"></div>
+  <h3 id="aFixH">Vanligaste problemen</h3><ul class="fixes" id="aFixes"></ul>
+  <div class="tablewrap"><table class="pages a11y"><thead id="aHead"></thead><tbody id="aRows"></tbody></table></div>
+  <p class="muted small" id="aHow"></p>
+</section>
+<section class="card small muted">
+  <h2 data-t="howH">Så fungerar det</h2>
+  <p data-t="how1">Listan över sidor kommer från sites/manifest.json. Varje sida hämtas från samma webbplats som panelen, sex åt gången, och granskas i webbläsaren. De senaste ändringarna kommer från GitHubs öppna API och sparas i tio minuter.</p>
+  <p data-t="how2">Sidbetyget (0–100) ger poäng för CSP i en meta-tagg, inga inline-händelser eller inline-skript, SRI på externa skript, inget okrypterat innehåll, referrer-policy, säkra länkar som öppnar nya flikar samt språk, titel, beskrivning och viewport. Betygsgränserna är desamma som i MCP-verktyget: A+ från 95, A från 80, B från 65, C från 50, D från 35, annars F.</p>
+</section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="a11y.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "title": "Läsbarhetskollen",
+  "description": "Räkna ut LIX och OVIX för en svensk eller engelsk text, se långa meningar och långa ord markerade och få klarspråkstips.",
+  "status": "wip",
+  "tags": [
+    "tillg-nglighet",
+    "spr-k",
+    "verktyg"
+  ],
+  "created": "2026-12-18"
+}

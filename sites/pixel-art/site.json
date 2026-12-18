@@ -1,0 +1,11 @@
+{
+  "title": "Pixel art",
+  "description": "Pixel art editor with animation frames and export to PNG and GIF",
+  "status": "wip",
+  "tags": [
+    "tool",
+    "design",
+    "sv-en"
+  ],
+  "created": "2026-12-16"
+}

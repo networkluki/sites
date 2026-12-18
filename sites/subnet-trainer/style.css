@@ -1,0 +1,11 @@
+section.card+section.card{margin-top:1rem}
+.top{justify-content:space-between}
+#levels button[aria-pressed=true]{background:var(--ac);color:var(--on-ac);border-color:var(--ac);font-weight:700}
+.score{font-weight:700;color:var(--ac2)}
+.q{font-size:1.25rem;margin:1rem 0;line-height:1.5}.q code{font-size:1.35rem;color:var(--ac);font-weight:700}
+#f input{flex:1;min-width:9rem;font-family:ui-monospace,monospace;font-size:1.1rem}
+.fb{margin-top:.8rem}.fb .bin{font-family:ui-monospace,monospace;font-size:13px;overflow-x:auto;white-space:pre;background:var(--well);border-radius:9px;padding:.6rem;margin-top:.5rem}
+.bin .n{color:var(--ac)}.bin .h{color:var(--ac2)}
+#cip{font-family:ui-monospace,monospace;font-size:1.1rem;flex:1}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:.3rem 1rem;margin-top:.8rem}.kv dt{color:var(--mu)}.kv dd{margin:0;font-family:ui-monospace,monospace;word-break:break-all}
+.tw{overflow-x:auto}.tbl{border-collapse:collapse;width:100%;font-size:13.5px}.tbl td,.tbl th{padding:.3rem .5rem;border-bottom:1px solid var(--ln);text-align:left;white-space:nowrap}.tbl th{color:var(--mu);font-weight:500}

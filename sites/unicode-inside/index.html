@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unicode inifrån</title>
+<meta name="description" content="Se vad text egentligen består av och hitta osynliga tecken, falska domännamn och baklänges text.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">Unicode inifrån</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+<section class="card hero">
+  <h1 data-t="h1">Unicode inifrån</h1>
+  <p class="muted" data-t="lead">Ett tecken på skärmen kan vara flera tecken för datorn. Vissa tecken syns inte alls, andra ser exakt ut som bokstäver från ett annat alfabet. Skriv eller klistra in text och se vad den verkligen består av.</p>
+  <label class="sr" for="inp" data-t="inpL">Text att undersöka</label>
+  <textarea id="inp" rows="3" spellcheck="false"></textarea>
+  <div class="row acts"><span class="muted small" data-t="exL">Exempel:</span>
+    <button type="button" data-ex="aa" data-t="exAa">å på två sätt</button>
+    <button type="button" data-ex="family" data-t="exFamily">Emoji-familj</button>
+    <button type="button" data-ex="flag" data-t="exFlag">Flagga och hudton</button>
+    <button type="button" data-ex="zw" data-t="exZw">Osynliga tecken</button>
+    <button type="button" data-ex="homo" data-t="exHomo">Falsk adress</button>
+    <button type="button" data-ex="bidi" data-t="exBidi">Baklänges filnamn</button>
+    <button type="button" data-ex="tags" data-t="exTags">Gömd text</button>
+  </div>
+  <div class="row tools">
+    <button type="button" id="clean" data-t="clean">🧹 Ta bort osynliga tecken</button>
+    <button type="button" id="nfc" data-t="nfc">Normalisera (NFC)</button>
+    <button type="button" id="copy" data-t="copy">📋 Kopiera</button>
+    <span class="muted small" id="toolMsg" aria-live="polite"></span>
+  </div>
+</section>
+<section class="card" aria-labelledby="sumH">
+  <h2 id="sumH" data-t="sumH">Hur långt är det?</h2>
+  <dl id="tiles" class="tiles"></dl>
+  <ul id="alerts" class="alerts" aria-live="polite"></ul>
+</section>
+<section class="card" aria-labelledby="chH">
+  <h2 id="chH" data-t="chH">Tecken för tecken</h2>
+  <p class="muted small" data-t="chLead">Varje ruta är ett tecken så som du ser det (ett grafem). Under det står kodpunkterna det består av, med UTF-8-byte.</p>
+  <div id="glyphs" class="glyphs"></div>
+</section>
+<div class="grid2">
+  <section class="card" aria-labelledby="urlH">
+    <h2 id="urlH" data-t="urlH">Kolla en adress</h2>
+    <p class="muted small" data-t="urlLead">Webbläsaren gör om internationella domännamn till punycode (xn--). Här ser du både den versionen och om adressen blandar alfabet.</p>
+    <div class="row"><label class="sr" for="url" data-t="urlL">Adress</label><input id="url" type="text" spellcheck="false" autocapitalize="off" placeholder="https://exempel.se"></div>
+    <div id="urlOut" class="urlout" aria-live="polite"></div>
+  </section>
+  <section class="card" aria-labelledby="hideH">
+    <h2 id="hideH" data-t="hideH">Gömd text i taggtecken</h2>
+    <p class="muted small" data-t="hideLead">Unicode har osynliga ”taggtecken” som motsvarar vanliga bokstäver. De syns inte, men program och AI-verktyg kan läsa dem. Prova att gömma ett meddelande och se att det hittas ovan.</p>
+    <label class="lbl" for="hVis" data-t="hVis">Synlig text</label><input id="hVis" type="text">
+    <label class="lbl" for="hSec" data-t="hSec">Gömt meddelande (A–Z, siffror, skiljetecken)</label><input id="hSec" type="text">
+    <div class="row"><button type="button" id="hide" data-t="hide">Göm och lägg i rutan ovan</button></div>
+  </section>
+</div>
+<section class="card small" aria-labelledby="aboutH">
+  <h2 id="aboutH" data-t="aboutH">Bra att veta</h2>
+  <div class="cols">
+    <div>
+      <h3 data-t="a1H">Tecken, kodpunkter och byte</h3>
+      <p data-t="a1">Unicode ger varje tecken ett nummer, en kodpunkt, som skrivs U+00E5. När texten sparas blir kodpunkterna byte, oftast i UTF-8 där ett tecken tar 1–4 byte. JavaScript räknar i UTF-16, så .length ger ofta ett annat svar än antalet tecken du ser.</p>
+      <h3 data-t="a2H">Normalisering</h3>
+      <p data-t="a2">”å” kan sparas som en kodpunkt eller som ”a” plus en kombinerande ring. De ser likadana ut men är olika för datorn. Därför bör text normaliseras (oftast till NFC) innan den jämförs, till exempel användarnamn och lösenord.</p>
+    </div>
+    <div>
+      <h3 data-t="a3H">Säkerhetsproblem</h3>
+      <p data-t="a3">Kyrilliska ”а” och latinska ”a” ser likadana ut, så en domän kan se äkta ut men leda någon annanstans. Tecken som vänder textens riktning kan få ”faktura.exe” att se ut som en pdf (det kallas Trojan Source när det görs i källkod). Osynliga tecken kan gömma instruktioner till AI-verktyg.</p>
+      <p data-t="a4">Allt räknas i din webbläsare med dess inbyggda Unicode-stöd. Namn finns bara för de vanligaste specialtecknen.</p>
+    </div>
+  </div>
+</section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

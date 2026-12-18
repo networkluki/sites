@@ -1,0 +1,11 @@
+{
+  "title": "Windows History Desktop",
+  "description": "Desktop-style web app (works on any OS) that explores the DOS-based and NT-based Windows versions 1985–2009.",
+  "status": "wip",
+  "tags": [
+    "desktop",
+    "history",
+    "os"
+  ],
+  "created": "2026-12-14"
+}

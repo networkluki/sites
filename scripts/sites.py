@@ -561,6 +561,9 @@ class DevRequestHandler(SimpleHTTPRequestHandler):
 
     layout: Layout
     quiet = False
+    # Browsers only compile WebAssembly from a response labelled application/wasm; do not
+    # leave that to the platform's MIME table.
+    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".wasm": "application/wasm"}
 
     def log_request(self, code: int | str = "-", size: int | str = "-") -> None:
         if not self.quiet:  # errors still go through log_error

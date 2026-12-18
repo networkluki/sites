@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://archive-api.open-meteo.com https://geocoding-api.open-meteo.com https://gml.noaa.gov; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klimatdata</title>
+<meta name="description" content="Temperature and CO₂ over time with real data.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><h1 class="k-title" data-t="h">Klimatdata</h1><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+  <section class="card ctl row"><form class="row" id="sf"><input id="q" data-tp="qPh" autocomplete="off" aria-label="city"><button class="primary" data-t="add">Lägg till stad</button></form><div class="chips" id="chips"></div><span class="muted small" id="status" aria-live="polite"></span></section>
+  <section class="card"><h2 data-t="stripesH">Värmeränder</h2><div id="stripes"></div><p class="small muted" data-t="stripesTxt">Varje rand är ett år (1950 →). Blå = kallare än medel för perioden, röd = varmare.</p></section>
+  <section class="card"><h2 data-t="annualH">Årsmedeltemperatur</h2><canvas id="annual" data-ta="annualH"></canvas><div class="kpis" id="kpis"></div></section>
+  <div class="grid2">
+    <section class="card"><h2 data-t="monthH">Månader: förr och nu</h2><canvas id="month" data-ta="monthH"></canvas><p class="small muted" data-t="monthTxt">Medeltemperatur per månad 1951–1980 (streckad) jämfört med 1995–2024 (heldragen) för första staden.</p></section>
+    <section class="card"><h2 data-t="co2H">Koldioxid i atmosfären</h2><canvas id="co2" data-ta="co2H"></canvas><p class="small muted" id="co2Txt"></p></section>
+  </div>
+  <p class="muted small" data-t="src">Data: Open-Meteo historiskt väderarkiv (ERA5-återanalys från ECMWF) och NOAA Global Monitoring Laboratory (Mauna Loa).</p>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

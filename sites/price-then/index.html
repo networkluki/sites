@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vad kostade det förr?</title>
+<meta name="description" content="Räkna om pengar mellan två år med konsumentprisindex från SCB, från 1914 till i dag.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">Vad kostade det förr?</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+<section class="card hero">
+  <h1 data-t="h1">Vad kostade det förr?</h1>
+  <p class="muted" data-t="lead">En hundralapp köpte mycket mer förr. Räkna om ett belopp mellan två år med konsumentprisindex (KPI) från SCB, som mäter hur priserna i en vanlig hushållsbudget har förändrats sedan 1914.</p>
+  <form id="calc" class="calc">
+    <label class="lbl"><span data-t="amountL">Belopp i kronor</span><input id="amount" type="text" inputmode="decimal" value="100" autocomplete="off"></label>
+    <label class="lbl"><span data-t="fromL">År</span><select id="from"></select></label>
+    <span class="arrow" aria-hidden="true">→</span>
+    <label class="lbl"><span data-t="toL">Motsvarar år</span><select id="to"></select></label>
+    <button type="button" id="swap" data-ta="swapA">⇄</button>
+  </form>
+  <p id="answer" class="answer" aria-live="polite"></p>
+  <p id="detail" class="muted"></p>
+  <div class="row ex"><span class="muted small" data-t="exL">Exempel:</span>
+    <button type="button" data-ex="100,1950,0" data-t="ex1">En hundralapp 1950</button>
+    <button type="button" data-ex="15000,1985,0" data-t="ex2">Lön på 15 000 kr 1985</button>
+    <button type="button" data-ex="1,1914,0" data-t="ex3">En krona 1914</button>
+    <button type="button" data-ex="1000,0,1980" data-t="ex4">1 000 kr i dag, värde 1980</button>
+  </div>
+</section>
+<section class="card" aria-labelledby="iH">
+  <h2 id="iH" data-t="iH">Prisnivån sedan 1914</h2>
+  <canvas id="idx" width="1100" height="360" role="img"></canvas>
+  <p class="muted small" data-t="iNote">Logaritmisk skala: varje steg uppåt är en tiodubbling. Prickarna visar åren du räknar mellan.</p>
+</section>
+<section class="card" aria-labelledby="fH">
+  <h2 id="fH" data-t="fH">Inflation år för år</h2>
+  <canvas id="infl" width="1100" height="320" role="img"></canvas>
+  <ul class="facts" id="facts"></ul>
+</section>
+<section class="card small" aria-labelledby="aboutH">
+  <h2 id="aboutH" data-t="aboutH">Om beräkningen</h2>
+  <div class="cols">
+    <div>
+      <p data-t="a1">KPI visar hur mycket en genomsnittlig korg av varor och tjänster kostar, jämfört med ett basår. Den här serien har juli 1914 som bas (= 100) och hette från början levnadskostnadsindex. Sidan använder årsmedeltalet av månadsvärdena. För innevarande år används de månader som finns.</p>
+      <p data-t="a2">Omräkningen är belopp × KPI(år 2) / KPI(år 1). Den säger hur mycket mer eller mindre en vanlig hushållskorg kostade, inte vad en viss sak kostade. Bostäder, elektronik och resor har ändrat pris mycket mer eller mindre än genomsnittet, och lönerna har ökat snabbare än priserna.</p>
+    </div>
+    <div>
+      <p><span data-t="a3">Källa: SCB, tabellen ”Konsumentprisindex (KPI)/Levnadskostnadsindex utan direkta skatter och sociala förmåner, juli 1914=100”. Siffrorna hämtades när sidan byggdes och sträcker sig till</span> <span id="lastM"></span>.</p>
+    </div>
+  </div>
+</section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="kpi.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

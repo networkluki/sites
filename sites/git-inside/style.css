@@ -1,0 +1,42 @@
+.k-main{display:grid;gap:1rem}
+.k-main>*{margin:0}
+.gitgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:1rem;align-items:start}
+.files{display:grid;gap:.6rem;margin-bottom:.6rem}
+.file{border:1px solid var(--ln);border-radius:10px;background:var(--pn2);overflow:hidden}
+.fh{display:flex;justify-content:space-between;align-items:center;padding:.35rem .6rem;border-bottom:1px solid var(--ln);font:600 13px ui-monospace,monospace}
+.file textarea{width:100%;border:0;border-radius:0;background:var(--well);font:13px/1.5 ui-monospace,monospace;resize:vertical;padding:.45rem .6rem}
+.linkish{background:none;border:0;padding:0;color:var(--bad);font-size:12.5px;cursor:pointer;min-height:0}
+@media(pointer:coarse){.linkish{min-height:28px;padding:0 .3rem;margin-right:-.3rem}}
+#newName{flex:1}
+.quick button{font:600 13px ui-monospace,monospace;padding:.3rem .7rem}
+.term{background:#05080f;color:#d9e2f2;border:1px solid var(--ln);border-radius:10px;height:320px;overflow:auto;padding:.5rem .7rem;margin:.6rem 0 .4rem;font:12.5px/1.55 ui-monospace,monospace}
+.tl{white-space:pre-wrap;word-break:break-word}
+.tl.in{color:#5ab0ff;margin-top:.35rem}.tl.ok{color:#46e0a0}.tl.bad{color:#ff7a85}.tl.muted{color:#8c99b3}.tl.log{color:#ffb35a}.tl.raw{color:#c9d4e6}
+.cmd{display:flex;align-items:center;gap:.4rem;background:#05080f;border:1px solid var(--ln);border-radius:10px;padding:0 .6rem}
+.cmd span{color:#46e0a0;font:700 14px ui-monospace,monospace}
+.cmd input{flex:1;border:0;background:none;color:#d9e2f2;font:13.5px ui-monospace,monospace;padding:.55rem 0;outline:none}
+.cmd:focus-within{outline:2px solid var(--ac)}
+.graphwrap{overflow-x:auto}
+#graph{display:block}
+#graph path{fill:none;stroke-width:3}
+#graph .lane0{stroke:#5ab0ff;fill:#5ab0ff}#graph .lane1{stroke:#46e0a0;fill:#46e0a0}#graph .lane2{stroke:#ffb35a;fill:#ffb35a}#graph .lane3{stroke:#c084fc;fill:#c084fc}
+#graph path.lane0,#graph path.lane1,#graph path.lane2,#graph path.lane3{fill:none}
+#graph circle.head{stroke:var(--tx);stroke-width:2.5}
+#graph text{fill:var(--tx);font:13px system-ui}
+#graph .id{font-family:ui-monospace,monospace;fill:var(--ac2)}
+#graph .br{font-weight:700;fill:#46e0a0;font-size:12px}#graph .br.hd{fill:#5ab0ff}
+#graph .mu{fill:var(--mu)}
+#graph .cm{cursor:pointer}#graph .cm.sel text{text-decoration:underline}
+.objs{display:grid;grid-template-columns:minmax(220px,320px) minmax(0,1fr);gap:1rem}
+.olist{list-style:none;margin:0;padding:0;display:grid;gap:.3rem;max-height:420px;overflow:auto}
+.ob{width:100%;display:grid;grid-template-columns:4.2rem 4.8rem 1fr;gap:.4rem;align-items:center;text-align:left;padding:.3rem .5rem;font-size:13px}
+.ob small{color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ob.sel{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,var(--pn2))}
+.ty{display:inline-block;font:700 11.5px ui-monospace,monospace;border-radius:5px;padding:.05rem .4rem;text-transform:uppercase;letter-spacing:.04em}
+.ob-blob .ty,.ty.ob-blob{background:#46e0a033;color:#46e0a0}.ob-tree .ty,.ty.ob-tree{background:#ffb35a33;color:#ffb35a}.ob-commit .ty,.ty.ob-commit{background:#5ab0ff33;color:#5ab0ff}
+html[data-theme=light] .ob-blob .ty,html[data-theme=light] .ty.ob-blob{color:#0d8a5f}html[data-theme=light] .ob-tree .ty,html[data-theme=light] .ty.ob-tree{color:#a35400}html[data-theme=light] .ob-commit .ty,html[data-theme=light] .ty.ob-commit{color:#1d6fd6}
+.oview{min-width:0}
+.oview .full{word-break:break-all;font-size:12.5px}
+.cat{background:var(--well);border:1px solid var(--ln);border-radius:10px;padding:.6rem .7rem;font:12.5px/1.6 ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;margin:.4rem 0;max-height:320px;overflow:auto}
+.hl{background:none;border:0;padding:0;min-height:0;color:var(--ac);font:inherit;text-decoration:underline;cursor:pointer}
+@media(max-width:900px){.gitgrid,.objs{grid-template-columns:1fr}}

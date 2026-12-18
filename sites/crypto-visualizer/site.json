@@ -1,0 +1,11 @@
+{
+  "title": "Crypto visualizer",
+  "description": "Step-by-step Caesar, Vigenère, XOR, AES and toy RSA",
+  "status": "wip",
+  "tags": [
+    "security",
+    "crypto",
+    "sv-en"
+  ],
+  "created": "2026-12-16"
+}

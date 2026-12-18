@@ -1,0 +1,11 @@
+{
+  "title": "Vad avslöjar din webbläsare?",
+  "description": "Se vilket fingeravtryck din webbläsare lämnar – skärm, typsnitt, tidszon, grafikkort, canvas och ljud – och ungefär hur unikt det är. Allt räknas ut lokalt och inget skickas.",
+  "status": "wip",
+  "tags": [
+    "integritet",
+    "s-kerhet",
+    "webb"
+  ],
+  "created": "2026-12-18"
+}
