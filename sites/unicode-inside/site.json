@@ -1,7 +1,7 @@
 {
   "title": "Unicode inifrån",
   "description": "Se vad text egentligen består av: tecken, kodpunkter och byte. Hitta osynliga tecken, falska domännamn med tecken som ser likadana ut och text som visas baklänges.",
-  "status": "wip",
+  "status": "done",
   "tags": [
     "s-kerhet",
     "l-r",

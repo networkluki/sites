@@ -1,7 +1,7 @@
 {
   "title": "Sveriges väder förr",
   "description": "Över 250 år av temperaturmätningar från SMHI: årsmedeltemperatur, klimatrandar, varje månad genom åren och hur dagens datum har varit i Stockholm sedan 1859.",
-  "status": "wip",
+  "status": "done",
   "tags": [
     "v-der",
     "klimat",

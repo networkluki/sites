@@ -1,7 +1,7 @@
 {
   "title": "Git inifrån",
   "description": "Gör commits, brancher och merge i ett riktigt litet Git i webbläsaren och se hur allt sparas som objekt med SHA-1-nycklar – samma som i git.",
-  "status": "wip",
+  "status": "done",
   "tags": [
     "l-ra",
     "programmering",

@@ -1,7 +1,7 @@
 {
   "title": "How does an AI pick the next word?",
   "description": "A small language model trained in your browser on free books or your own text: see the probabilities of the next word and how temperature, top-k and top-p change the choice.",
-  "status": "wip",
+  "status": "done",
   "tags": [
     "ai",
     "language",

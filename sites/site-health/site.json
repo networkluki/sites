@@ -1,7 +1,7 @@
 {
   "title": "Sajtens hälsopanel",
   "description": "Hälsokoll för hela nqu97.github.io: senaste ändringarna, om varje sida svarar, svarstider och ett säkerhetsbetyg per sida med förslag på förbättringar.",
-  "status": "wip",
+  "status": "done",
   "tags": [
     "verktyg",
     "s-kerhet",

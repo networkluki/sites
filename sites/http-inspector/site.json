@@ -1,7 +1,7 @@
 {
   "title": "HTTP inspector",
   "description": "Step through an HTTP request: headers, status codes, cookies, CORS and security headers explained",
-  "status": "wip",
+  "status": "done",
   "tags": [
     "security",
     "network",

@@ -1,7 +1,7 @@
 {
   "title": "Periodic table",
   "description": "Interactive periodic table with properties, search, electron shells and an atom model",
-  "status": "wip",
+  "status": "done",
   "tags": [
     "science",
     "learning",

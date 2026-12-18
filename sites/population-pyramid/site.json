@@ -1,7 +1,7 @@
 {
   "title": "Befolkningspyramiden",
   "description": "Sveriges befolkning efter ålder och kön år för år från 1860 till 2025, och SCB:s framskrivning till 2070. Välj även ett län eller en kommun.",
-  "status": "wip",
+  "status": "done",
   "tags": [
     "sverige",
     "data",

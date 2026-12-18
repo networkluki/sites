@@ -1,7 +1,7 @@
 {
   "title": "Hur många heter som du?",
   "description": "Sök ett förnamn eller efternamn och se hur många i Sverige som heter så, hur populärt namnet varit bland nyfödda sedan 1998 och medelåldern för dem som bär det. Data från SCB.",
-  "status": "wip",
+  "status": "done",
   "tags": [
     "sverige",
     "data",

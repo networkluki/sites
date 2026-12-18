@@ -1,7 +1,7 @@
 {
   "title": "Fourier-ritaren",
   "description": "Rita en figur och se snurrande cirklar rita om den. Varje sluten kurva kan byggas av cirklar som roterar i olika takt, och fler cirklar ger en noggrannare bild.",
-  "status": "wip",
+  "status": "done",
   "tags": [
     "matte",
     "l-r",

@@ -1,7 +1,7 @@
 {
   "title": "Fraktalzoomen",
   "description": "Zooma in i Mandelbrotmängden och Juliamängder nästan hur långt som helst. Varje bildpunkt räknas ut i din webbläsare, fördelat på flera trådar.",
-  "status": "wip",
+  "status": "done",
   "tags": [
     "matte",
     "grafik",

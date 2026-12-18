@@ -1,7 +1,7 @@
 {
   "title": "My Start Page",
   "description": "A personal start page: greeting and clock, search, bookmarks, to-do list, notes and weather – everything saved in your browser, with themes and backup (SV/EN).",
-  "status": "wip",
+  "status": "done",
   "tags": [
     "productivity",
     "dashboard",

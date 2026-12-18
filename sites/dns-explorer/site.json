@@ -1,7 +1,7 @@
 {
   "title": "DNS explorer",
   "description": "Animated DNS resolution plus real lookups over DNS-over-HTTPS",
-  "status": "wip",
+  "status": "done",
   "tags": [
     "network",
     "dns",

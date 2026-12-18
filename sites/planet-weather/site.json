@@ -1,7 +1,7 @@
 {
   "title": "Mars weather",
   "description": "Weather on Mars from NASA's Curiosity rover, compared with Stockholm",
-  "status": "wip",
+  "status": "done",
   "tags": [
     "space",
     "api",

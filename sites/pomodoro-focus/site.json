@@ -1,7 +1,7 @@
 {
   "title": "Focus timer",
   "description": "Pomodoro focus timer with task list, statistics and sounds",
-  "status": "wip",
+  "status": "done",
   "tags": [
     "tool",
     "productivity",

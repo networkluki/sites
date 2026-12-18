@@ -1,7 +1,7 @@
 {
   "title": "Satellite tracker",
   "description": "Thousands of satellites on a 3D globe, computed with SGP4 in the browser from CelesTrak data – including Starlink trains and when the ISS is visible over your town.",
-  "status": "wip",
+  "status": "done",
   "tags": [
     "space",
     "3d",

@@ -1,7 +1,7 @@
 {
   "title": "Översättaren",
   "description": "Översätt mellan svenska och engelska helt i webbläsaren. Texten skickas ingenstans. Modellerna laddas ner en gång och sparas sedan i webbläsaren.",
-  "status": "wip",
+  "status": "done",
   "tags": [
     "ai",
     "spr-k",

@@ -1,7 +1,7 @@
 {
   "title": "Tokenizern",
   "description": "Se hur en språkmodell delar upp text i tokens, jämför GPT-4o, GPT-4, Llama 3, BERT och en äldre Claude-tokenizer och se varför svenska blir fler tokens än engelska.",
-  "status": "wip",
+  "status": "done",
   "tags": [
     "ai",
     "l-ra",
