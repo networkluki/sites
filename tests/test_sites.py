@@ -67,6 +67,20 @@ class PublishingTests(unittest.TestCase):
         if shared:
             self.assertTrue((REPO / ".nojekyll").is_file(), f".nojekyll is missing but sites/ has {shared}")
 
+    def test_kit_sites_carry_current_version_tokens(self) -> None:
+        # The published site lets browsers keep CSS and JavaScript for hours, so a changed file
+        # needs a changed address. scripts/stamp_assets.py --write updates the tokens.
+        import stamp_assets
+
+        stale = []
+        for folder in stamp_assets.kit_sites():
+            for html in sorted(folder.rglob("*.html")):
+                before, after = stamp_assets.stamp(html)
+                if before != after:
+                    stale.append(str(html.relative_to(REPO)))
+        self.assertEqual(stale, [], "run: python3 scripts/stamp_assets.py --write")
+        self.assertGreater(len(stamp_assets.kit_sites()), 0)
+
 
 class ValidateMetaTests(unittest.TestCase):
     def test_valid(self) -> None:
