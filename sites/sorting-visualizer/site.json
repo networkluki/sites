@@ -1,7 +1,7 @@
 {
   "title": "Sorting visualizer",
   "description": "Animated sorting algorithms with sound and step-through code",
-  "status": "wip",
+  "status": "done",
   "tags": [
     "algorithms",
     "canvas",

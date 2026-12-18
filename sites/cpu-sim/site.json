@@ -1,7 +1,7 @@
 {
   "title": "Bygg en dator",
   "description": "En liten 8-bitars processor i webbläsaren: skriv assembler, stega igenom programmet och se register, minne, flaggor och en pixelskärm ändras instruktion för instruktion.",
-  "status": "wip",
+  "status": "done",
   "tags": [
     "l-ra",
     "dator",

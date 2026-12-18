@@ -1,7 +1,7 @@
 {
   "title": "Skärmläsarsimulatorn",
   "description": "Klistra in HTML och se och hör hur en skärmläsare tolkar sidan: uppläsning, rubriker, landmärken, länkar och tabbordning, med problem markerade.",
-  "status": "wip",
+  "status": "done",
   "tags": [
     "tillg-nglighet",
     "webb",

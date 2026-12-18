@@ -1,7 +1,7 @@
 {
   "title": "Fantomköer",
   "description": "Se hur köer uppstår ur ingenting när bilar kör i ring, varför de vandrar bakåt och hur jämnare körning eller en självkörande bil kan lösa upp dem.",
-  "status": "wip",
+  "status": "done",
   "tags": [
     "fysik",
     "simulering",

@@ -1,7 +1,7 @@
 {
   "title": "Black Hole vs Solar System",
   "description": "Interactive simulation: a black hole appears and pulls in the Sun, Earth, the Moon or the whole solar system – pick which objects exist, or unleash it on the whole galaxy.",
-  "status": "wip",
+  "status": "done",
   "tags": [
     "space",
     "simulation",

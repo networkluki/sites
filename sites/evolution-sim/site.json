@@ -1,7 +1,7 @@
 {
   "title": "Evolution simulator",
   "description": "Creatures that evolve with a genetic algorithm: watch natural selection change speed, size and senses generation by generation.",
-  "status": "wip",
+  "status": "done",
   "tags": [
     "simulation",
     "biology",

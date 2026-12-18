@@ -1,7 +1,7 @@
 {
   "title": "Bakgrundsborttagaren",
   "description": "Ta bort bakgrunden från ett foto med en AI-modell som körs i webbläsaren. Bilden laddas aldrig upp. Välj ny bakgrund och spara som PNG.",
-  "status": "wip",
+  "status": "done",
   "tags": [
     "ai",
     "bild",

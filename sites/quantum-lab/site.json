@@ -1,7 +1,7 @@
 {
   "title": "Kvantdatorn",
   "description": "Dra kvantgrindar på upp till fyra qubits och se sannolikheter, faser och Bloch-sfären ändras. Prova superposition, sammanflätning och Grovers sökning.",
-  "status": "wip",
+  "status": "done",
   "tags": [
     "l-ra",
     "fysik",

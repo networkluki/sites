@@ -1,7 +1,7 @@
 {
   "title": "Game of Life",
   "description": "Cellular automata: Conway's Game of Life, other rules and Langton's ant, with patterns",
-  "status": "wip",
+  "status": "done",
   "tags": [
     "science",
     "sim",

@@ -1,7 +1,7 @@
 {
   "title": "MCP lab",
   "description": "See how AI assistants talk to tools: step through the Model Context Protocol (JSON-RPC) between a client and a server in your browser, or connect to a real remote MCP server.",
-  "status": "wip",
+  "status": "done",
   "tags": [
     "ai",
     "mcp",

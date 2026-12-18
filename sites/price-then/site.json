@@ -1,7 +1,7 @@
 {
   "title": "Vad kostade det förr?",
   "description": "Räkna om pengar mellan två år med konsumentprisindex från SCB, från 1914 till i dag. Se hur kronans värde har förändrats och när inflationen var som högst.",
-  "status": "wip",
+  "status": "done",
   "tags": [
     "sverige",
     "data",

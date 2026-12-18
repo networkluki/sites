@@ -1,7 +1,7 @@
 {
   "title": "Aurora forecast",
   "description": "Northern lights Kp index and forecast from NOAA for Swedish cities",
-  "status": "wip",
+  "status": "done",
   "tags": [
     "science",
     "api",

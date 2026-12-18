@@ -1,7 +1,7 @@
 {
   "title": "Så ser andra färgerna",
   "description": "Se en bild, kameran eller en färgpalett som personer med olika typer av färgseende ser dem. Paletten kontrolleras så att färger som går ihop och för låg kontrast varnas.",
-  "status": "wip",
+  "status": "done",
   "tags": [
     "tillg-nglighet",
     "design",

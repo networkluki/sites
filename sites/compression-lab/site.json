@@ -1,7 +1,7 @@
 {
   "title": "Komprimeringslabbet",
   "description": "Se hur Huffman-kodning och LZ77 packar en text steg för steg, hur entropi sätter gränsen och jämför med webbläsarens egen gzip.",
-  "status": "wip",
+  "status": "done",
   "tags": [
     "l-ra",
     "dator",

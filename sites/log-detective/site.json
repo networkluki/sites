@@ -1,7 +1,7 @@
 {
   "title": "Log detective",
   "description": "Find the attacker in fictional server logs with filters and a timeline",
-  "status": "wip",
+  "status": "done",
   "tags": [
     "security",
     "game",

@@ -1,7 +1,7 @@
 {
   "title": "Geo quiz",
   "description": "Click the right place on the map: countries, world cities and Swedish cities",
-  "status": "wip",
+  "status": "done",
   "tags": [
     "game",
     "geography",

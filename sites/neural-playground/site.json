@@ -1,7 +1,7 @@
 {
   "title": "Neural playground",
   "description": "Train a small neural network in the browser and watch it learn to separate points",
-  "status": "wip",
+  "status": "done",
   "tags": [
     "science",
     "ai",

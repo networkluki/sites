@@ -1,7 +1,7 @@
 {
   "title": "Subnet trainer",
   "description": "CIDR/subnet quiz with levels, score and a calculator",
-  "status": "wip",
+  "status": "done",
   "tags": [
     "network",
     "quiz",

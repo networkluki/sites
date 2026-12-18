@@ -1,7 +1,7 @@
 {
   "title": "Earthquake map",
   "description": "Live earthquakes from USGS on a 3D globe and list",
-  "status": "wip",
+  "status": "done",
   "tags": [
     "science",
     "api",

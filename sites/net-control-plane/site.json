@@ -1,7 +1,7 @@
 {
   "title": "Network Control Plane Admin",
   "description": "Interactive admin dashboard for an example network control plane: topology, live traffic, devices, policies, alerts and audit log.",
-  "status": "wip",
+  "status": "done",
   "tags": [
     "dashboard",
     "network",

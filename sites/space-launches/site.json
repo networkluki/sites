@@ -1,7 +1,7 @@
 {
   "title": "Space launches",
   "description": "Countdown to upcoming rocket launches (Launch Library 2)",
-  "status": "wip",
+  "status": "done",
   "tags": [
     "space",
     "api",

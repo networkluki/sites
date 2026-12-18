@@ -1,7 +1,7 @@
 {
   "title": "Beat lab",
   "description": "Drum machine and synth in the browser – save and share beats via link",
-  "status": "wip",
+  "status": "done",
   "tags": [
     "music",
     "audio",

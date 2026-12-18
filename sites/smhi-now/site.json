@@ -1,7 +1,7 @@
 {
   "title": "Sverige just nu",
   "description": "Temperatur, vind, byvind, nederbörd, luftfuktighet och lufttryck från SMHI:s mätstationer den senaste timmen, på en karta över Sverige.",
-  "status": "wip",
+  "status": "done",
   "tags": [
     "v-der",
     "data",
