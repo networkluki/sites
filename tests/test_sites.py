@@ -56,6 +56,18 @@ class TempRepo(unittest.TestCase):
         return code, out.getvalue()
 
 
+class PublishingTests(unittest.TestCase):
+    """The real repository as GitHub Pages publishes it."""
+
+    def test_underscore_folders_are_published(self) -> None:
+        # GitHub Pages runs Jekyll unless .nojekyll exists, and Jekyll leaves out every folder
+        # whose name starts with "_". Sites load their shared files from sites/_kit/, so without
+        # this file they are published without styles and scripts.
+        shared = [p.name for p in (REPO / "sites").iterdir() if p.is_dir() and p.name.startswith("_")]
+        if shared:
+            self.assertTrue((REPO / ".nojekyll").is_file(), f".nojekyll is missing but sites/ has {shared}")
+
+
 class ValidateMetaTests(unittest.TestCase):
     def test_valid(self) -> None:
         meta, errors, warnings = sites.validate_meta(VALID_META)
