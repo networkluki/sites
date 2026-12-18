@@ -274,6 +274,22 @@
       "created": "2026-12-13"
     },
     {
+      "slug": "learn-data-science",
+      "path": "sites/learn-data-science/",
+      "title": "Learn data science",
+      "description": "An interactive introduction to data science in eleven modules: statistics, charts, probability, regression, machine learning, classification and clustering, with live demos, quizzes, checked Python examples and a glossary. In Swedish and English.",
+      "status": "done",
+      "tags": [
+        "data-science",
+        "learning",
+        "statistics",
+        "machine-learning",
+        "interactive",
+        "bilingual"
+      ],
+      "created": "2026-12-18"
+    },
+    {
       "slug": "markdown-editor",
       "path": "sites/markdown-editor/",
       "title": "Markdown editor",
