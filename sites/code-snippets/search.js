@@ -1,8 +1,8 @@
 // Search across topics, languages, snippet code, notes and explanations. Pure. Matching ignores case
 // and diacritics ("strang" finds "sträng"), every word of the query must match somewhere, and the
 // results are ranked by where the words matched (topic title first, code last).
-import { LANGUAGES, LANGUAGE_BY_ID } from "./languages.js?v=a3bd692390";
-import { TOPICS, TOPIC_BY_ID } from "./topics.js?v=a3bd692390";
+import { LANGUAGES, LANGUAGE_BY_ID } from "./languages.js?v=888af46467";
+import { TOPICS, TOPIC_BY_ID } from "./topics.js?v=888af46467";
 
 export const MAX_QUERY = 100;
 const WEIGHTS = Object.freeze({ title: 12, lang: 10, keywords: 6, text: 3, note: 3, code: 2 });

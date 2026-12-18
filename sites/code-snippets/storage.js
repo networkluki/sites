@@ -1,7 +1,7 @@
 // What the page keeps in this browser, and how it is read back. Pure: the localStorage calls live
 // in app.js, wrapped in try/catch. Stored data is untrusted and validated here.
-import { LANGUAGE_IDS } from "./languages.js?v=a3bd692390";
-import { TOPIC_IDS } from "./topics.js?v=a3bd692390";
+import { LANGUAGE_IDS } from "./languages.js?v=888af46467";
+import { TOPIC_IDS } from "./topics.js?v=888af46467";
 
 export const NS = "sites.code-snippets";
 export const KEYS = Object.freeze({

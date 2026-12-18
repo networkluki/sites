@@ -146,6 +146,30 @@ test.describe("links with state", () => {
     expect(await shownLangs(page)).toEqual(["ruby"]);
   });
 
+  test("a long search in non-Latin script survives a reload and a copied link", async ({ page }) => {
+    const query = "日本語".repeat(33) + "日"; // as long as the search field allows
+    await open(page);
+    await page.locator("#search").fill(query);
+    await expect(page.locator("#search-count")).toBeVisible();
+    await expect(page).toHaveURL(/[#&]q=%E6%97%A5/);
+    const link = page.url();
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-ready", "true");
+    await expect(page.locator("#search")).toHaveValue(query);
+    await expect(page.locator("#notice")).toBeHidden();
+    // The copied link opened in a new tab.
+    const tab = await page.context().newPage();
+    const errors = [];
+    tab.on("pageerror", (error) => errors.push(error.message));
+    await tab.goto(link);
+    await expect(tab.locator("html")).toHaveAttribute("data-ready", "true");
+    await expect(tab.locator("#search")).toHaveValue(query);
+    await expect(tab.locator("#search-count")).toBeVisible();
+    await expect(tab.locator("#notice")).toBeHidden();
+    expect(errors).toEqual([]);
+    await tab.close();
+  });
+
   test("editing the hash by hand redraws the page", async ({ page }) => {
     await open(page);
     await page.evaluate(() => {

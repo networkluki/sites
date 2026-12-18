@@ -1,14 +1,30 @@
 // The page state in the URL hash, e.g. "#topic=strings&langs=python,go&q=split" or
 // "#view=language&lang=rust". The hash is untrusted: every key and value is checked against an
 // allowlist; anything else is ignored and reported (fail closed), and defaults are used.
-import { LANGUAGE_IDS } from "./languages.js?v=a3bd692390";
-import { MAX_QUERY } from "./search.js?v=a3bd692390";
-import { TOPIC_IDS } from "./topics.js?v=a3bd692390";
+import { LANGUAGE_IDS } from "./languages.js?v=888af46467";
+import { MAX_QUERY } from "./search.js?v=888af46467";
+import { TOPIC_IDS } from "./topics.js?v=888af46467";
 
 export const VIEWS = Object.freeze(["topics", "languages", "language", "favourites"]);
 export const MAX_COMPARE = 4;
-export const MAX_HASH = 600;
 export const KEYS = Object.freeze(["view", "topic", "langs", "lang", "q"]);
+
+// Percent-encoding turns one UTF-16 code unit of the query into at most 9 characters: a
+// three-byte UTF-8 character such as 日 becomes %E6%97%A5 (a surrogate pair is 12 for 2 units).
+const ENCODED_PER_UNIT = 9;
+const longest = (ids, count = 1) => [...ids].map((id) => id.length).sort((a, b) => b - a).slice(0, count).reduce((a, b) => a + b, 0);
+
+/**
+ * The longest hash formatHash can write: every key at its longest value (more than any one view
+ * uses) and a query of MAX_QUERY code units that each take 9 characters encoded. Every link the
+ * page makes fits; anything longer is refused before it is parsed.
+ */
+export const MAX_HASH =
+  "view=".length + longest(VIEWS) +
+  "&topic=".length + longest(TOPIC_IDS) +
+  "&langs=".length + longest(LANGUAGE_IDS, MAX_COMPARE) + (MAX_COMPARE - 1) +
+  "&lang=".length + longest(LANGUAGE_IDS) +
+  "&q=".length + MAX_QUERY * ENCODED_PER_UNIT;
 
 export function defaultState() {
   return { view: "topics", topic: TOPIC_IDS[0], langs: ["python", "javascript"], lang: LANGUAGE_IDS[0], q: "" };

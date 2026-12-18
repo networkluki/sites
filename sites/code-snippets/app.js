@@ -1,33 +1,33 @@
 // Code snippets: DOM wiring. Snippet text is turned into text nodes and <span> elements with
 // textContent only, never parsed as HTML. The page loads its own data files and makes no other
 // requests; favourites and the UI language are the only things it stores.
-import { buildIndex, parseSnippetFile, readVerified } from "./data.js?v=a3bd692390";
-import { UI, pickUiLang } from "./i18n.js?v=a3bd692390";
-import { LANGUAGES, LANGUAGE_BY_ID, LANGUAGE_IDS, REQUIREMENTS } from "./languages.js?v=a3bd692390";
-import { exportFileName, topicToMarkdown } from "./markdown.js?v=a3bd692390";
-import { buildSearchIndex, excerpt, search } from "./search.js?v=a3bd692390";
-import { KEYS, parseFavourites, serialiseFavourites, toggleFavourite } from "./storage.js?v=a3bd692390";
-import { tokenize } from "./tokenizer.js?v=a3bd692390";
-import { GROUPS, TOPICS, TOPIC_BY_ID, TOPIC_IDS } from "./topics.js?v=a3bd692390";
-import { MAX_COMPARE, formatHash, parseHash } from "./urlstate.js?v=a3bd692390";
+import { buildIndex, parseSnippetFile, readVerified } from "./data.js?v=888af46467";
+import { UI, pickUiLang } from "./i18n.js?v=888af46467";
+import { LANGUAGES, LANGUAGE_BY_ID, LANGUAGE_IDS, REQUIREMENTS } from "./languages.js?v=888af46467";
+import { exportFileName, topicToMarkdown } from "./markdown.js?v=888af46467";
+import { buildSearchIndex, excerpt, search } from "./search.js?v=888af46467";
+import { KEYS, parseFavourites, serialiseFavourites, toggleFavourite } from "./storage.js?v=888af46467";
+import { tokenize } from "./tokenizer.js?v=888af46467";
+import { GROUPS, TOPICS, TOPIC_BY_ID, TOPIC_IDS } from "./topics.js?v=888af46467";
+import { MAX_COMPARE, formatHash, parseHash } from "./urlstate.js?v=888af46467";
 
 const $ = (id) => document.getElementById(id);
 
 // Data files, one per topic group. Literal paths so tests/version.mjs can stamp them.
 const DATA_URLS = Object.freeze({
-  start: "./data/start.txt?v=a3bd692390",
-  values: "./data/values.txt?v=a3bd692390",
-  text: "./data/text.txt?v=a3bd692390",
-  control: "./data/control.txt?v=a3bd692390",
-  functions: "./data/functions.txt?v=a3bd692390",
-  collections: "./data/collections.txt?v=a3bd692390",
-  types: "./data/types.txt?v=a3bd692390",
-  errors: "./data/errors.txt?v=a3bd692390",
-  io: "./data/io.txt?v=a3bd692390",
-  organisation: "./data/organisation.txt?v=a3bd692390",
-  further: "./data/further.txt?v=a3bd692390",
+  start: "./data/start.txt?v=888af46467",
+  values: "./data/values.txt?v=888af46467",
+  text: "./data/text.txt?v=888af46467",
+  control: "./data/control.txt?v=888af46467",
+  functions: "./data/functions.txt?v=888af46467",
+  collections: "./data/collections.txt?v=888af46467",
+  types: "./data/types.txt?v=888af46467",
+  errors: "./data/errors.txt?v=888af46467",
+  io: "./data/io.txt?v=888af46467",
+  organisation: "./data/organisation.txt?v=888af46467",
+  further: "./data/further.txt?v=888af46467",
 });
-const VERIFIED_URL = "./data/verified.json?v=a3bd692390";
+const VERIFIED_URL = "./data/verified.json?v=888af46467";
 const FETCH_TIMEOUT_MS = 15_000;
 
 // --- Storage (every call may throw in a locked-down browser) -----------------------------------

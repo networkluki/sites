@@ -1,6 +1,6 @@
 // Markdown export of a topic. Pure, so the unit tests check the exact text.
-import { LANGUAGE_BY_ID } from "./languages.js?v=a3bd692390";
-import { TOPIC_BY_ID } from "./topics.js?v=a3bd692390";
+import { LANGUAGE_BY_ID } from "./languages.js?v=888af46467";
+import { TOPIC_BY_ID } from "./topics.js?v=888af46467";
 
 const FENCE_LANG = Object.freeze({
   python: "python",

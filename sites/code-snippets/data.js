@@ -20,8 +20,8 @@
 //
 // Everything here treats the text as untrusted: unknown keys, sections and duplicates are errors.
 
-import { LANGUAGE_IDS } from "./languages.js?v=a3bd692390";
-import { TOPIC_IDS } from "./topics.js?v=a3bd692390";
+import { LANGUAGE_IDS } from "./languages.js?v=888af46467";
+import { TOPIC_IDS } from "./topics.js?v=888af46467";
 
 export const HEADER_KEYS = Object.freeze(["version", "requires", "stderr", "exit"]);
 const SECTION_RE = /^--- (code|prelude|postlude|args|stdin|out|outre|note\.en|note\.sv|reason\.en|reason\.sv|file [A-Za-z0-9_][A-Za-z0-9_./-]*)$/;

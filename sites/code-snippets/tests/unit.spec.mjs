@@ -11,7 +11,7 @@ import { buildSearchIndex, excerpt, normalise, queryWords, search } from "../sea
 import { MAX_FAVOURITES, isSnippetId, parseFavourites, serialiseFavourites, toggleFavourite } from "../storage.js";
 import { KINDS, MAX_TOKENIZE, TOKENIZER_LANGS, tokenize } from "../tokenizer.js";
 import { DATA_FILES, GROUPS, TOPICS, TOPIC_IDS } from "../topics.js";
-import { MAX_COMPARE, defaultState, formatHash, parseHash } from "../urlstate.js";
+import { MAX_COMPARE, MAX_HASH, VIEWS, defaultState, formatHash, parseHash } from "../urlstate.js";
 import { assetFiles, computeToken, references } from "./version.mjs";
 
 const SITE = new URL("../", import.meta.url);
@@ -441,7 +441,32 @@ test.describe("URL hash", () => {
     expect(parseHash("#langs=").invalid).toEqual(["langs"]);
     expect(parseHash("#q=a%0Ab").invalid).toEqual(["q"]);
     expect(parseHash(`#q=${"x".repeat(101)}`).invalid).toEqual(["q"]);
-    expect(parseHash(`#q=${"x".repeat(700)}`).invalid).toEqual(["(too long)"]);
+    expect(parseHash(`#q=${"x".repeat(MAX_HASH)}`).invalid).toEqual(["(too long)"]);
+    expect(parseHash(`#q=${"x".repeat(MAX_HASH - 2)}`).invalid).toEqual(["q"]); // at the limit: parsed, not refused whole
+  });
+
+  test("every state the page can write reads back the same, even the longest with non-ASCII search words", () => {
+    const byLength = (ids) => [...ids].sort((a, b) => b.length - a.length);
+    const longTopic = byLength(TOPIC_IDS)[0];
+    const longLangs = byLength(LANGUAGE_IDS).slice(0, MAX_COMPARE);
+    const queries = [
+      "日本語".repeat(33) + "日", // 100 characters, 9 each when encoded
+      "😀".repeat(50), // 50 surrogate pairs = 100 code units
+      "å ä ö ".repeat(16) + "éüñ ", // spaces and Swedish letters
+      "%&=#+,?".repeat(14) + "%&", // characters that mean something in a URL
+    ];
+    for (const q of queries) {
+      expect(q.length).toBe(100);
+      for (const view of VIEWS) {
+        const state = { view, topic: longTopic, langs: longLangs, lang: longLangs[0], q };
+        const hash = formatHash(state);
+        expect(hash.length - 1, `${view} with ${q.slice(0, 6)}`).toBeLessThanOrEqual(MAX_HASH);
+        const back = parseHash(hash);
+        expect(back.invalid, hash).toEqual([]);
+        expect(back.state.q).toBe(q);
+        expect(formatHash(back.state)).toBe(hash);
+      }
+    }
   });
 
   test("a plain fragment link or an empty hash gives the defaults", () => {
