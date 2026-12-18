@@ -1,0 +1,13 @@
+{
+  "title": "Learn machine learning",
+  "description": "An interactive machine learning course in twelve modules: gradient descent, logistic regression, k-NN, decision trees, evaluation, regularisation, a tiny neural network, k-means and PCA, with demos, checked Python examples, quizzes and a glossary. In Swedish and English.",
+  "status": "done",
+  "tags": [
+    "machine-learning",
+    "learning",
+    "ai",
+    "interactive",
+    "bilingual"
+  ],
+  "created": "2026-12-18"
+}

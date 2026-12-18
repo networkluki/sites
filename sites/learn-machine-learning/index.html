@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="An interactive machine learning course in twelve modules: gradient descent, logistic regression, k-NN, decision trees, evaluation, regularisation, a tiny neural network, k-means and PCA, with demos, checked Python examples, quizzes and a glossary. In Swedish and English.">
+  <meta name="color-scheme" content="light dark">
+  <title>Learn machine learning</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=e2ef7af342">
+  <script type="module" src="app.js?v=e2ef7af342"></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+  <header class="site-header">
+    <a class="back" href="../../">&larr; <span data-i18n="back">Dashboard</span></a>
+    <div class="ui-lang" role="group" aria-label="Language" data-i18n-label="langGroup">
+      <button type="button" data-ui-lang="sv" lang="sv" aria-pressed="false">Svenska</button>
+      <button type="button" data-ui-lang="en" lang="en" aria-pressed="true">English</button>
+    </div>
+  </header>
+
+  <div class="masthead">
+    <p class="kicker" data-i18n="kicker">An interactive course in twelve modules</p>
+    <h1 data-i18n="title">Learn machine learning</h1>
+    <p class="lead" data-i18n="lead">Intuition first, then the maths, then a demo you can break.</p>
+    <noscript><p class="notice">This page needs JavaScript. / Sidan behöver JavaScript.</p></noscript>
+  </div>
+
+  <div class="layout">
+    <nav class="side" aria-label="Modules" data-i18n-label="navTitle">
+      <h2 class="side-title" data-i18n="navTitle">Modules</h2>
+      <ol class="nav-list" id="nav-list"></ol>
+      <div class="field nav-select">
+        <label for="page-select" data-i18n="navSelect">Go to</label>
+        <select id="page-select"></select>
+      </div>
+    </nav>
+
+    <main id="main" tabindex="-1">
+      <div class="notice" id="notice" role="status" hidden>
+        <p id="notice-text"></p>
+        <button type="button" class="btn small" id="notice-close" data-i18n="close">Close</button>
+      </div>
+      <article id="content"></article>
+      <nav class="pager" aria-label="Previous and next page" data-i18n-label="pagerLabel">
+        <a class="btn pager-link" id="pager-prev" href="#m=intro" hidden>&larr; <span class="pager-kind" data-i18n="prev">Previous</span><span class="pager-name" id="pager-prev-name"></span></a>
+        <a class="btn pager-link pager-next" id="pager-next" href="#m=data" hidden><span class="pager-kind" data-i18n="next">Next</span><span class="pager-name" id="pager-next-name"></span> &rarr;</a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <p data-i18n="facts">Everything runs in your browser: the page makes no network requests, and your progress is saved only here.</p>
+  </footer>
+</body>
+</html>
