@@ -1,0 +1,822 @@
+# Text: strings and string operations. Format: see data.js.
+
+@@ strings python
+--- code
+s = "Hello, World"
+name = "Ada"
+print(len(s), s + "!", f"Hi {name}, {2 + 3}")
+print(s[0], s[-1], s[0:5], s[7:])  # index and slice; -1 is the last character
+print("World" in s, s.find("World"))
+# s[0] = "J" fails: strings are immutable, so build a new one
+print("J" + s[1:])
+word = "café"
+print(len(word), len(word.encode("utf-8")))  # 4 characters, 5 bytes
+--- out
+12 Hello, World! Hi Ada, 5
+H d Hello World
+True 7
+Jello, World
+4 5
+--- note.en
+len() counts Unicode code points, not bytes. A slice never fails: s[100:] is just "". Multi-line strings use triple quotes.
+--- note.sv
+len() räknar Unicode-kodpunkter, inte byte. En delsträng misslyckas aldrig: s[100:] blir bara "". Strängar över flera rader skrivs med tre citattecken.
+
+@@ strings javascript
+--- code
+const s = "Hello, World";
+const name = "Ada";
+console.log(s.length, s + "!", `Hi ${name}, ${2 + 3}`);
+console.log(s[0], s.at(-1), s.slice(0, 5), s.slice(7));
+console.log(s.includes("World"), s.indexOf("World"));
+console.log("J" + s.slice(1)); // strings are immutable
+const word = "café";
+console.log(word.length, new TextEncoder().encode(word).length, "👍".length, [..."👍"].length);
+--- out
+12 Hello, World! Hi Ada, 5
+H d Hello World
+true 7
+Jello, World
+4 5 2 1
+--- note.en
+length counts UTF-16 code units, so many emoji count as 2. Spreading a string ([...s]) splits it into code points. Template literals (backticks) can span several lines.
+--- note.sv
+length räknar UTF-16-enheter, så många emoji räknas som 2. Att sprida en sträng ([...s]) delar upp den i kodpunkter. Mallsträngar (bakåtfnuttar) kan gå över flera rader.
+
+@@ strings typescript
+--- code
+const s: string = "Hello, World";
+const name = "Ada";
+const greeting: string = `Hi ${name}, ${name.length} letters`;
+console.log(s.length, greeting);
+console.log(s.charAt(0), s.at(-1), s.substring(0, 5), s.slice(-5));
+console.log(s.startsWith("Hello"), s.endsWith("!"));
+const chars: string[] = [..."café"];
+console.log(chars, chars.length);
+--- out
+12 Hi Ada, 3 letters
+H d Hello World
+true false
+[ 'c', 'a', 'f', 'é' ] 4
+--- note.en
+s.at(-1) has the type string | undefined, because the string may be empty. Strings behave exactly as in JavaScript.
+--- note.sv
+s.at(-1) har typen string | undefined, eftersom strängen kan vara tom. Strängar fungerar precis som i JavaScript.
+
+@@ strings go
+--- code
+package main
+
+import (
+	"fmt"
+	"strings"
+	"unicode/utf8"
+)
+
+func main() {
+	s := "Hello, World"
+	name := "Ada"
+	fmt.Println(len(s), s+"!", fmt.Sprintf("Hi %s, %d", name, 2+3))
+	fmt.Println(string(s[0]), s[0:5], s[7:]) // s[0] is a byte
+	fmt.Println(strings.Contains(s, "World"), strings.Index(s, "World"))
+	fmt.Println("J" + s[1:]) // strings are immutable
+
+	word := "café"
+	fmt.Println(len(word), utf8.RuneCountInString(word), string([]rune(word)[3])) // 5 bytes, 4 runes
+}
+--- out
+12 Hello, World! Hi Ada, 5
+H Hello World
+true 7
+Jello, World
+5 4 é
+--- note.en
+A string is a read-only slice of bytes. len and indexing work on bytes; range over a string and []rune work on code points (runes). Join many pieces with strings.Builder.
+--- note.sv
+En sträng är en skrivskyddad slice av byte. len och indexering arbetar på byte; range över en sträng och []rune arbetar på kodpunkter (runor). Foga ihop många bitar med strings.Builder.
+
+@@ strings rust
+--- code
+fn main() {
+    let s = "Hello, World"; // &str: a borrowed string slice
+    let name = String::from("Ada"); // String: owned and growable
+    println!("{} {} {}", s.len(), s.to_owned() + "!", format!("Hi {name}, {}", 2 + 3));
+    println!("{} {} {}", &s[0..5], &s[7..], s.chars().last().unwrap()); // slices are byte ranges
+    println!("{} {:?}", s.contains("World"), s.find("World"));
+
+    let mut owned = String::from("Hello");
+    owned.push_str(", Rust"); // a String can grow
+    println!("{owned}");
+
+    let word = "café";
+    println!("{} {} {:?}", word.len(), word.chars().count(), word.chars().nth(3));
+    // &word[0..4] would panic: byte 4 is in the middle of "é"
+}
+--- out
+12 Hello, World! Hi Ada, 5
+Hello World d
+true Some(7)
+Hello, Rust
+5 4 Some('é')
+--- note.en
+Strings are always valid UTF-8. You cannot index a character with s[3]; use chars(). Slicing in the middle of a character panics.
+--- note.sv
+Strängar är alltid giltig UTF-8. Du kan inte hämta ett tecken med s[3]; använd chars(). Att skära mitt i ett tecken ger panik.
+
+@@ strings c
+--- code
+#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    const char *s = "Hello, World"; // a C string ends with '\0'
+    char buf[64];
+
+    snprintf(buf, sizeof buf, "%s!", s); // join safely into a buffer
+    printf("%zu %s\n", strlen(s), buf);
+    printf("%c %.5s %s\n", s[0], s, s + 7); // %.5s prints the first 5 characters
+    const char *found = strstr(s, "World");
+    printf("%td\n", found - s); // the index where "World" starts
+
+    char copy[] = "Hello"; // an array copy can be changed; a string literal cannot
+    copy[0] = 'J';
+    printf("%s\n", copy);
+
+    const char *word = "café";
+    printf("%zu\n", strlen(word)); // 5: strlen counts bytes, and é is 2 bytes in UTF-8
+    return 0;
+}
+--- out
+12 Hello, World!
+H Hello World
+7
+Jello
+5
+--- note.en
+A string is an array of char ending in '\0'; you manage the memory. Prefer snprintf over strcat and sprintf, which can write past the end of the buffer.
+--- note.sv
+En sträng är en array av char som slutar med '\0'; du hanterar minnet själv. Använd hellre snprintf än strcat och sprintf, som kan skriva förbi buffertens slut.
+
+@@ strings cpp
+--- code
+#include <format>
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string s = "Hello, World";
+    std::string name = "Ada";
+    std::cout << s.size() << ' ' << s + "!" << ' ' << std::format("Hi {}, {}", name, 2 + 3) << '\n';
+    std::cout << s[0] << ' ' << s.substr(0, 5) << ' ' << s.substr(7) << ' ' << s.back() << '\n';
+    std::cout << s.find("World") << ' ' << (s.find("xyz") == std::string::npos) << '\n';
+    s[0] = 'J'; // std::string can be changed
+    s += "!";
+    std::cout << s << '\n';
+    std::string word = "café";
+    std::cout << word.size() << '\n'; // 5: size counts bytes
+}
+--- out
+12 Hello, World! Hi Ada, 5
+H Hello World d
+7 1
+Jello, World!
+5
+--- note.en
+std::string holds bytes and knows nothing about UTF-8. Use std::string_view for read-only parameters to avoid copies.
+--- note.sv
+std::string innehåller byte och vet ingenting om UTF-8. Använd std::string_view för skrivskyddade parametrar så slipper du kopior.
+
+@@ strings java
+--- code
+import java.nio.charset.StandardCharsets;
+
+public class Main {
+    public static void main(String[] args) {
+        String s = "Hello, World";
+        String name = "Ada";
+        System.out.println(s.length() + " " + s + "!" + " " + "Hi %s, %d".formatted(name, 2 + 3));
+        System.out.println(s.charAt(0) + " " + s.substring(0, 5) + " " + s.substring(7));
+        System.out.println(s.contains("World") + " " + s.indexOf("World"));
+        StringBuilder sb = new StringBuilder(s); // strings are immutable; StringBuilder is not
+        sb.setCharAt(0, 'J');
+        System.out.println(sb.append("!"));
+        String word = "café";
+        System.out.println(word.length() + " " + word.getBytes(StandardCharsets.UTF_8).length);
+    }
+}
+--- out
+12 Hello, World! Hi Ada, 5
+H Hello World
+true 7
+Jello, World!
+4 5
+--- note.en
+length() counts UTF-16 units, so many emoji count as 2. Text blocks (""" ... """, Java 15+) hold multi-line strings.
+--- note.sv
+length() räknar UTF-16-enheter, så många emoji räknas som 2. Textblock (""" ... """, Java 15+) rymmer strängar över flera rader.
+
+@@ strings csharp
+--- code
+using System.Text;
+
+string s = "Hello, World";
+string name = "Ada";
+Console.WriteLine(s.Length + " " + s + "!");
+Console.WriteLine($"Hi {name}, {2 + 3}");
+Console.WriteLine($"{s[0]} {s[..5]} {s[7..]} {s[^1]}"); // ranges; ^1 is the last one
+Console.WriteLine($"{s.Contains("World")} {s.IndexOf("World")}");
+var sb = new StringBuilder(s); // strings are immutable; StringBuilder is not
+sb[0] = 'J';
+Console.WriteLine(sb.Append('!'));
+string word = "café";
+Console.WriteLine($"{word.Length} {Encoding.UTF8.GetByteCount(word)}");
+--- out
+12 Hello, World!
+Hi Ada, 5
+H Hello World d
+True 7
+Jello, World!
+4 5
+--- note.en
+Length counts UTF-16 units. Raw string literals (""" ... """, C# 11) need no escaping and can span lines.
+--- note.sv
+Length räknar UTF-16-enheter. Råa stränglitteraler (""" ... """, C# 11) behöver inga escape-tecken och kan gå över flera rader.
+
+@@ strings kotlin
+--- code
+fun main() {
+    val s = "Hello, World"
+    val name = "Ada"
+    println("${s.length} ${s + "!"} Hi $name, ${2 + 3}")
+    println("${s[0]} ${s.substring(0, 5)} ${s.substring(7)} ${s.last()}")
+    println("${"World" in s} ${s.indexOf("World")}")
+    val changed = buildString { // strings are immutable: build a new one
+        append("J")
+        append(s.drop(1))
+    }
+    println(changed)
+    val word = "café"
+    println("${word.length} ${word.toByteArray().size}")
+}
+--- out
+12 Hello, World! Hi Ada, 5
+H Hello World d
+true 7
+Jello, World
+4 5
+--- note.en
+Strings are Java strings underneath, so length counts UTF-16 units. Raw strings (""" ... """) skip escapes; trimIndent() removes the shared indentation.
+--- note.sv
+Strängar är Java-strängar under ytan, så length räknar UTF-16-enheter. Råa strängar (""" ... """) hoppar över escape-tecken; trimIndent() tar bort det gemensamma indraget.
+
+@@ strings swift
+--- code
+import Foundation
+
+let s = "Hello, World"
+let name = "Ada"
+print(s.count, s + "!", "Hi \(name), \(2 + 3)")
+print(s.first!, s.prefix(5), s.dropFirst(7), s.last!)
+print(s.contains("World"), s.hasPrefix("Hello"))
+var greeting = s // a var string can be changed
+greeting.append("!")
+print(greeting)
+let word = "café"
+print(word.count, word.utf8.count, "👍🏽".count) // characters, bytes; the emoji is one Character
+let index = s.index(s.startIndex, offsetBy: 7) // no integer indexes: use String.Index
+print(s[index...])
+--- out
+12 Hello, World! Hi Ada, 5
+H Hello World d
+true true
+Hello, World!
+4 5 1
+World
+--- note.en
+count counts characters as people see them (grapheme clusters), so it is slower than a byte count. Strings cannot be indexed with integers.
+--- note.sv
+count räknar tecken som människor ser dem (grafemkluster), så det är långsammare än att räkna byte. Strängar kan inte indexeras med heltal.
+
+@@ strings php
+--- code
+<?php
+$s = "Hello, World";
+$name = "Ada";
+echo strlen($s), " ", $s . "!", " ", "Hi $name, {$name}'s turn", "\n";
+echo $s[0], " ", substr($s, 0, 5), " ", substr($s, 7), " ", $s[-1], "\n";
+echo str_contains($s, "World") ? "yes" : "no", " ", strpos($s, "World"), "\n";
+$s[0] = "J"; // a string is a changeable array of bytes
+echo $s, "\n";
+$word = "café";
+echo strlen($word), " ", mb_strlen($word), "\n"; // strlen counts bytes
+--- out
+12 Hello, World! Hi Ada, Ada's turn
+H Hello World d
+yes 7
+Jello, World
+5 4
+--- note.en
+Only double-quoted strings expand $variables; single quotes are literal. The plain string functions work on bytes; use the mb_ functions for UTF-8 text.
+--- note.sv
+Bara strängar med dubbla citattecken expanderar $variabler; enkla citattecken tas bokstavligt. De vanliga strängfunktionerna arbetar på byte; använd mb_-funktionerna för UTF-8-text.
+
+@@ strings ruby
+--- code
+s = "Hello, World"
+name = "Ada"
+puts "#{s.length} #{s + "!"} Hi #{name}, #{2 + 3}"
+puts "#{s[0]} #{s[0, 5]} #{s[7..]} #{s[-1]}"
+puts "#{s.include?("World")} #{s.index("World")}"
+t = s.dup
+t[0] = "J" # strings can be changed, unless they are frozen
+puts t
+word = "café"
+puts "#{word.length} #{word.bytesize}"
+--- out
+12 Hello, World! Hi Ada, 5
+H Hello World d
+true 7
+Jello, World
+4 5
+--- note.en
+Only double-quoted strings interpolate #{}. Many files start with # frozen_string_literal: true, which makes literals unchangeable (and faster).
+--- note.sv
+Bara strängar med dubbla citattecken interpolerar #{}. Många filer börjar med # frozen_string_literal: true, som gör litteraler oföränderliga (och snabbare).
+
+@@ strings bash
+--- code
+#!/usr/bin/env bash
+s="Hello, World"
+name="Ada"
+echo "${#s} $s! Hi $name, $((2 + 3))"
+echo "${s:0:5} ${s:7} ${s: -1}" # substring: offset and length
+if [[ $s == *World* ]]; then echo "contains World"; fi
+rest=${s#*, } # remove the shortest match from the front
+echo "$rest"
+word="café"
+echo "${#word}" # characters in a UTF-8 locale
+--- out
+12 Hello, World! Hi Ada, 5
+Hello World d
+contains World
+World
+4
+--- note.en
+${#word} counts characters only in a UTF-8 locale (LANG=…UTF-8); in the C locale it counts bytes. ${s: -1} needs the space, or it means a default value.
+--- note.sv
+${#word} räknar tecken bara med en UTF-8-inställning (LANG=…UTF-8); i C-inställningen räknas byte. ${s: -1} behöver mellanslaget, annars betyder det ett standardvärde.
+
+@@ strings lua
+--- code
+local s = "Hello, World"
+local name = "Ada"
+print(#s .. " " .. s .. "!" .. " " .. string.format("Hi %s, %d", name, 2 + 3))
+print(s:sub(1, 1) .. " " .. s:sub(1, 5) .. " " .. s:sub(8) .. " " .. s:sub(-1)) -- positions start at 1
+local first, last = s:find("World", 1, true) -- a plain search gives the start and end
+print(first .. " " .. last)
+local word = "café"
+print(#word .. " " .. utf8.len(word)) -- # counts bytes
+--- out
+12 Hello, World! Hi Ada, 5
+H Hello World d
+8 12
+5 4
+--- note.en
+Strings are immutable byte strings. Positions start at 1 and include both ends: s:sub(1, 5) is the first five bytes. The utf8 library counts characters.
+--- note.sv
+Strängar är oföränderliga bytesträngar. Positioner börjar på 1 och tar med båda ändarna: s:sub(1, 5) är de fem första byten. Biblioteket utf8 räknar tecken.
+
+@@ strings sql
+--- code
+SELECT length('Hello, World'), 'Hello, World' || '!', printf('Hi %s, %d', 'Ada', 2 + 3);
+SELECT substr('Hello, World', 1, 5), substr('Hello, World', 8), substr('Hello, World', -1);
+SELECT instr('Hello, World', 'World'), 'Hello, World' LIKE '%world%';
+SELECT length('café'), length(CAST('café' AS BLOB)); -- characters, bytes
+--- out
+12|Hello, World!|Hi Ada, 5
+Hello|World|d
+8|1
+4|5
+--- note.en
+Positions start at 1. LIKE ignores case for ASCII letters in SQLite but not in every database; printf is called format in SQLite 3.38+.
+--- note.sv
+Positioner börjar på 1. LIKE bryr sig inte om skiftläge för ASCII-bokstäver i SQLite, men inte i alla databaser; printf heter format i SQLite 3.38+.
+
+@@ string-ops python
+--- code
+line = "  apple, banana , cherry  "
+parts = [p.strip() for p in line.split(",")]
+print(parts)
+print(" | ".join(parts))
+print(line.strip().upper(), "Ada".lower())
+print("a-b-c".replace("-", "+"), "hello".capitalize(), "7".zfill(3))
+print("report.pdf".startswith("rep"), "report.pdf".endswith(".pdf"))
+print("one two  three".split())  # no argument: split on any whitespace
+--- out
+['apple', 'banana', 'cherry']
+apple | banana | cherry
+APPLE, BANANA , CHERRY ada
+a+b+c Hello 007
+True True
+['one', 'two', 'three']
+--- note.en
+join is a method on the separator: " | ".join(parts). split(",") keeps empty parts; split() without an argument drops them.
+--- note.sv
+join är en metod på avgränsaren: " | ".join(parts). split(",") behåller tomma delar; split() utan argument tar bort dem.
+
+@@ string-ops javascript
+--- code
+const line = "  apple, banana , cherry  ";
+const parts = line.split(",").map((p) => p.trim());
+console.log(parts);
+console.log(parts.join(" | "));
+console.log(line.trim().toUpperCase(), "Ada".toLowerCase());
+console.log("a-b-c".replaceAll("-", "+"), "a-b-c".replace("-", "+")); // replace: first only
+console.log("report.pdf".startsWith("rep"), "report.pdf".endsWith(".pdf"));
+console.log("7".padStart(3, "0"), "one two  three".split(/\s+/));
+--- out
+[ 'apple', 'banana', 'cherry' ]
+apple | banana | cherry
+APPLE, BANANA , CHERRY ada
+a+b+c a+b-c
+true true
+007 [ 'one', 'two', 'three' ]
+--- note.en
+replace with a string only replaces the first match; use replaceAll (ES2021) or a regular expression with the g flag.
+--- note.sv
+replace med en sträng ersätter bara första träffen; använd replaceAll (ES2021) eller ett reguljärt uttryck med flaggan g.
+
+@@ string-ops typescript
+--- code
+const line: string = "  apple, banana , cherry  ";
+const parts: string[] = line.split(",").map((p) => p.trim());
+console.log(parts.join(" | "));
+console.log(line.trim().toUpperCase(), "Ada".toLowerCase());
+console.log("a-b-c".replaceAll("-", "+"), "7".padStart(3, "0"));
+const [first, ...rest] = parts;
+console.log(first, rest.length);
+const words = "one two  three".split(/\s+/);
+console.log(words);
+--- out
+apple | banana | cherry
+APPLE, BANANA , CHERRY ada
+a+b+c 007
+apple 2
+[ 'one', 'two', 'three' ]
+--- note.en
+The string methods come from the lib setting: replaceAll needs "lib" or "target" ES2021 or later in tsconfig.json.
+--- note.sv
+Strängmetoderna kommer från inställningen lib: replaceAll kräver "lib" eller "target" ES2021 eller senare i tsconfig.json.
+
+@@ string-ops go
+--- code
+package main
+
+import (
+	"fmt"
+	"strings"
+)
+
+func main() {
+	line := "  apple, banana , cherry  "
+	parts := strings.Split(line, ",")
+	for i, p := range parts {
+		parts[i] = strings.TrimSpace(p)
+	}
+	fmt.Printf("%q\n", parts)
+	fmt.Println(strings.Join(parts, " | "))
+	fmt.Println(strings.ToUpper(strings.TrimSpace(line)), strings.ToLower("Ada"))
+	fmt.Println(strings.ReplaceAll("a-b-c", "-", "+"), strings.Replace("a-b-c", "-", "+", 1))
+	fmt.Println(strings.HasPrefix("report.pdf", "rep"), strings.HasSuffix("report.pdf", ".pdf"))
+	fmt.Println(strings.Fields("one two  three"), strings.Repeat("ab", 3))
+}
+--- out
+["apple" "banana" "cherry"]
+apple | banana | cherry
+APPLE, BANANA , CHERRY ada
+a+b+c a+b-c
+true true
+[one two three] ababab
+--- note.en
+strings.Fields splits on any run of whitespace; strings.Split keeps empty parts. %q prints strings with quotes, which makes spaces visible.
+--- note.sv
+strings.Fields delar vid varje följd av blanktecken; strings.Split behåller tomma delar. %q skriver ut strängar med citattecken, vilket gör mellanslag synliga.
+
+@@ string-ops rust
+--- code
+fn main() {
+    let line = "  apple, banana , cherry  ";
+    let parts: Vec<&str> = line.split(',').map(|p| p.trim()).collect();
+    println!("{parts:?}");
+    println!("{}", parts.join(" | "));
+    println!("{} {}", line.trim().to_uppercase(), "Ada".to_lowercase());
+    println!("{} {}", "a-b-c".replace('-', "+"), "a-b-c".replacen('-', "+", 1));
+    println!("{} {}", "report.pdf".starts_with("rep"), "report.pdf".ends_with(".pdf"));
+    let words: Vec<&str> = "one two  three".split_whitespace().collect();
+    println!("{words:?} {}", "ab".repeat(3));
+}
+--- out
+["apple", "banana", "cherry"]
+apple | banana | cherry
+APPLE, BANANA , CHERRY ada
+a+b+c a+b-c
+true true
+["one", "two", "three"] ababab
+--- note.en
+split and trim return slices that borrow from the original string, so no text is copied until you call to_string or collect into Strings.
+--- note.sv
+split och trim returnerar delsträngar som lånar från originalet, så ingen text kopieras förrän du anropar to_string eller samlar in till String.
+
+@@ string-ops c
+--- code
+#include <ctype.h>
+#include <stdio.h>
+#include <string.h>
+
+// Removes spaces at both ends, in place; returns the start of the trimmed text.
+static char *trim(char *s) {
+    while (isspace((unsigned char)*s)) s++;
+    char *end = s + strlen(s);
+    while (end > s && isspace((unsigned char)end[-1])) end--;
+    *end = '\0';
+    return s;
+}
+
+int main(void) {
+    char line[] = "  apple, banana , cherry  "; // strtok changes the text, so it must be an array
+    char joined[64] = "";
+    for (char *part = strtok(line, ","); part != NULL; part = strtok(NULL, ",")) {
+        if (joined[0] != '\0') strcat(joined, " | ");
+        strcat(joined, trim(part));
+    }
+    printf("%s\n", joined);
+
+    char word[] = "Ada";
+    for (char *p = word; *p; p++) *p = (char)toupper((unsigned char)*p);
+    printf("%s %d\n", word, strncmp("report.pdf", "rep", 3) == 0);
+    return 0;
+}
+--- out
+apple | banana | cherry
+ADA 1
+--- note.en
+The standard library has no split, join, trim or replace. strtok is not thread-safe (strtok_r is, on POSIX), and strcat needs a buffer that is big enough.
+--- note.sv
+Standardbiblioteket saknar split, join, trim och replace. strtok är inte trådsäker (strtok_r är det, på POSIX), och strcat kräver en buffert som är stor nog.
+
+@@ string-ops cpp
+--- code
+#include <algorithm>
+#include <cctype>
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <vector>
+
+std::string trim(const std::string& s) {
+    const auto first = s.find_first_not_of(" \t\n");
+    if (first == std::string::npos) return "";
+    const auto last = s.find_last_not_of(" \t\n");
+    return s.substr(first, last - first + 1);
+}
+
+int main() {
+    std::string line = "  apple, banana , cherry  ";
+    std::vector<std::string> parts;
+    std::stringstream in(line);
+    for (std::string part; std::getline(in, part, ',');) parts.push_back(trim(part));
+
+    std::string joined;
+    for (const auto& p : parts) joined += (joined.empty() ? "" : " | ") + p;
+    std::cout << joined << '\n';
+
+    std::string upper = trim(line);
+    std::ranges::transform(upper, upper.begin(), [](unsigned char c) { return std::toupper(c); });
+    std::cout << upper << '\n';
+
+    std::string text = "a-b-c";
+    std::ranges::replace(text, '-', '+');
+    std::cout << text << ' ' << std::string("report.pdf").starts_with("rep") << '\n';
+}
+--- out
+apple | banana | cherry
+APPLE, BANANA , CHERRY
+a+b+c 1
+--- note.en
+The standard library has no split or join function for strings; C++20 std::views::split and C++23 std::views::join_with work on ranges instead. std::toupper needs an unsigned char.
+--- note.sv
+Standardbiblioteket saknar funktioner för att dela och foga ihop strängar; C++20:s std::views::split och C++23:s std::views::join_with arbetar i stället på intervall (ranges). std::toupper kräver en unsigned char.
+
+@@ string-ops java
+--- code
+import java.util.Arrays;
+import java.util.List;
+
+public class Main {
+    public static void main(String[] args) {
+        String line = "  apple, banana , cherry  ";
+        List<String> parts = Arrays.stream(line.split(",")).map(String::strip).toList();
+        System.out.println(parts);
+        System.out.println(String.join(" | ", parts));
+        System.out.println(line.strip().toUpperCase() + " " + "Ada".toLowerCase());
+        System.out.println("a-b-c".replace("-", "+") + " " + "a.b.c".split("\\.").length);
+        System.out.println("report.pdf".startsWith("rep") + " " + "report.pdf".endsWith(".pdf"));
+        System.out.println("ab".repeat(3) + " " + "  ".isBlank());
+    }
+}
+--- out
+[apple, banana, cherry]
+apple | banana | cherry
+APPLE, BANANA , CHERRY ada
+a+b+c 3
+true true
+ababab true
+--- note.en
+split takes a regular expression, so "." must be written "\\.". replace replaces every match literally; replaceAll takes a regular expression.
+--- note.sv
+split tar ett reguljärt uttryck, så "." måste skrivas "\\.". replace ersätter alla träffar bokstavligt; replaceAll tar ett reguljärt uttryck.
+
+@@ string-ops csharp
+--- code
+string line = "  apple, banana , cherry  ";
+string[] parts = line.Split(',', StringSplitOptions.TrimEntries);
+Console.WriteLine(string.Join(" | ", parts));
+Console.WriteLine($"{line.Trim().ToUpper()} {"Ada".ToLower()}");
+Console.WriteLine($"{"a-b-c".Replace("-", "+")} {"7".PadLeft(3, '0')}");
+Console.WriteLine($"{"report.pdf".StartsWith("rep")} {"report.pdf".EndsWith(".pdf")}");
+string[] words = "one two  three".Split(' ', StringSplitOptions.RemoveEmptyEntries);
+Console.WriteLine($"{words.Length} {string.Concat(Enumerable.Repeat("ab", 3))}");
+--- out
+apple | banana | cherry
+APPLE, BANANA , CHERRY ada
+a+b+c 007
+True True
+3 ababab
+--- note.en
+ToUpper, StartsWith and friends follow the current culture; pass StringComparison.Ordinal or use ToUpperInvariant for identifiers and file names.
+--- note.sv
+ToUpper, StartsWith och liknande följer aktuell kultur; ange StringComparison.Ordinal eller använd ToUpperInvariant för identifierare och filnamn.
+
+@@ string-ops kotlin
+--- code
+fun main() {
+    val line = "  apple, banana , cherry  "
+    val parts = line.split(",").map { it.trim() }
+    println(parts)
+    println(parts.joinToString(" | "))
+    println("${line.trim().uppercase()} ${"Ada".lowercase()}")
+    println("${"a-b-c".replace("-", "+")} ${"7".padStart(3, '0')}")
+    println("${"report.pdf".startsWith("rep")} ${"report.pdf".endsWith(".pdf")}")
+    println("one two  three".split(Regex("\\s+")))
+}
+--- out
+[apple, banana, cherry]
+apple | banana | cherry
+APPLE, BANANA , CHERRY ada
+a+b+c 007
+true true
+[one, two, three]
+--- note.en
+Unlike Java, split(",") takes a plain string, not a regular expression; pass a Regex when you want one.
+--- note.sv
+Till skillnad från Java tar split(",") en vanlig sträng, inte ett reguljärt uttryck; skicka med ett Regex när du vill ha det.
+
+@@ string-ops swift
+--- code
+import Foundation
+
+let line = "  apple, banana , cherry  "
+let parts = line.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
+print(parts)
+print(parts.joined(separator: " | "))
+print(line.trimmingCharacters(in: .whitespaces).uppercased(), "Ada".lowercased())
+print("a-b-c".replacingOccurrences(of: "-", with: "+"))
+print("report.pdf".hasPrefix("rep"), "report.pdf".hasSuffix(".pdf"))
+print("one two  three".split(separator: " ")) // split drops empty parts by default
+--- out
+["apple", "banana", "cherry"]
+apple | banana | cherry
+APPLE, BANANA , CHERRY ada
+a+b+c
+true true
+["one", "two", "three"]
+--- note.en
+trimmingCharacters and replacingOccurrences come from Foundation, so import it. split gives Substrings that share storage with the original.
+--- note.sv
+trimmingCharacters och replacingOccurrences kommer från Foundation, så importera det. split ger Substring-värden som delar minne med originalet.
+
+@@ string-ops php
+--- code
+<?php
+$line = "  apple, banana , cherry  ";
+$parts = array_map('trim', explode(",", $line));
+echo json_encode($parts), "\n";
+echo implode(" | ", $parts), "\n";
+echo strtoupper(trim($line)), " ", strtolower("Ada"), " ", ucfirst("hello"), "\n";
+echo str_replace("-", "+", "a-b-c"), " ", str_pad("7", 3, "0", STR_PAD_LEFT), "\n";
+var_dump(str_starts_with("report.pdf", "rep"), str_ends_with("report.pdf", ".pdf"));
+--- out
+["apple","banana","cherry"]
+apple | banana | cherry
+APPLE, BANANA , CHERRY ada Hello
+a+b+c 007
+bool(true)
+bool(true)
+--- note.en
+split is called explode and join is implode. strtoupper only changes ASCII letters; mb_strtoupper handles å, ä and ö.
+--- note.sv
+split heter explode och join heter implode. strtoupper ändrar bara ASCII-bokstäver; mb_strtoupper klarar å, ä och ö.
+
+@@ string-ops ruby
+--- code
+line = "  apple, banana , cherry  "
+parts = line.split(",").map(&:strip)
+p parts
+puts parts.join(" | ")
+puts "#{line.strip.upcase} #{"Ada".downcase} #{"hello".capitalize}"
+puts "#{"a-b-c".gsub("-", "+")} #{"a-b-c".sub("-", "+")} #{"7".rjust(3, "0")}"
+puts "#{"report.pdf".start_with?("rep")} #{"report.pdf".end_with?(".pdf")}"
+p "one two  three".split
+--- out
+["apple", "banana", "cherry"]
+apple | banana | cherry
+APPLE, BANANA , CHERRY ada Hello
+a+b+c a+b-c 007
+true true
+["one", "two", "three"]
+--- note.en
+sub replaces the first match and gsub all of them. Methods ending in ! (strip!, upcase!) change the string in place.
+--- note.sv
+sub ersätter första träffen och gsub alla. Metoder som slutar på ! (strip!, upcase!) ändrar strängen på plats.
+
+@@ string-ops bash
+--- code
+#!/usr/bin/env bash
+line="apple,banana,cherry"
+IFS=',' read -ra parts <<< "$line" # split into an array
+echo "${#parts[@]} ${parts[1]}"
+joined=$(IFS='|'; echo "${parts[*]}") # join with the first character of IFS
+echo "$joined"
+text="  padded  "
+trimmed="${text#"${text%%[![:space:]]*}"}" # remove leading spaces
+trimmed="${trimmed%"${trimmed##*[![:space:]]}"}" # remove trailing spaces
+echo "[$trimmed]"
+name="Ada"
+echo "${name^^} ${name,,}" # upper and lower case (Bash 4)
+s="a-b-c"
+echo "${s//-/+} ${s/-/+}" # replace all, replace the first
+[[ "report.pdf" == rep* ]] && echo "starts with rep"
+--- out
+3 banana
+apple|banana|cherry
+[padded]
+ADA ada
+a+b+c a+b-c
+starts with rep
+--- note.en
+These are parameter expansions, so no external programs run. For heavier text work, pipe through tools such as tr, sed, cut or awk.
+--- note.sv
+Det här är parameterexpansioner, så inga externa program körs. För tyngre textarbete skickar du texten genom verktyg som tr, sed, cut eller awk.
+
+@@ string-ops lua
+--- code
+local line = "  apple, banana , cherry  "
+local parts = {}
+for part in line:gmatch("[^,]+") do -- split: each run of characters that are not commas
+  parts[#parts + 1] = part:match("^%s*(.-)%s*$") -- trim
+end
+print(table.concat(parts, " | "))
+print(line:match("^%s*(.-)%s*$"):upper() .. " " .. ("Ada"):lower())
+local replaced = ("a-b-c"):gsub("%-", "+") -- in patterns, % escapes magic characters
+print(replaced)
+print(tostring(("report.pdf"):sub(1, 3) == "rep") .. " " .. tostring(("report.pdf"):find(".pdf", 1, true) ~= nil))
+--- out
+apple | banana | cherry
+APPLE, BANANA , CHERRY ada
+a+b+c
+true true
+--- note.en
+Lua uses its own patterns, not regular expressions: - is a lazy repeat, so a literal - is written %-. gsub returns two values: the new string and the number of replacements.
+--- note.sv
+Lua använder egna mönster, inte reguljära uttryck: - är en lat upprepning, så ett bokstavligt - skrivs %-. gsub returnerar två värden: den nya strängen och antalet ersättningar.
+
+@@ string-ops sql
+--- code
+SELECT trim('  apple  '), upper('Ada'), lower('Ada'), replace('a-b-c', '-', '+');
+SELECT ltrim('007', '0'), 'report.pdf' LIKE 'rep%', substr('report.pdf', -4);
+-- Split with a recursive query: SQLite has no split function.
+WITH RECURSIVE split(i, part, rest) AS (
+  SELECT 0, '', 'apple,banana,cherry' || ','
+  UNION ALL
+  SELECT i + 1, substr(rest, 1, instr(rest, ',') - 1), substr(rest, instr(rest, ',') + 1)
+  FROM split WHERE rest <> ''
+)
+SELECT group_concat(part, ' | ' ORDER BY i) FROM split WHERE i > 0;
+--- out
+apple|ADA|ada|a+b+c
+7|1|.pdf
+apple | banana | cherry
+--- note.en
+ORDER BY inside an aggregate needs SQLite 3.44; other databases call it string_agg. upper and lower only change ASCII letters unless the ICU extension is loaded.
+--- note.sv
+ORDER BY inuti en aggregatfunktion kräver SQLite 3.44; andra databaser kallar den string_agg. upper och lower ändrar bara ASCII-bokstäver om inte ICU-tillägget är laddat.

@@ -1,0 +1,1894 @@
+# Control flow: conditionals, switch, loops. Format: see data.js.
+
+@@ conditionals python
+--- code
+def grade(score: int) -> str:
+    if score >= 90:
+        return "A"
+    elif score >= 75:
+        return "B"
+    else:
+        return "C"
+
+
+for score in (95, 80, 40):
+    print(score, grade(score))
+
+age = 20
+status = "adult" if age >= 18 else "minor"  # a conditional expression
+print(status)
+if 0 < age < 30 and age % 2 == 0:
+    print("young and even")
+--- out
+95 A
+80 B
+40 C
+adult
+young and even
+--- note.en
+The keyword is elif, the logical operators are the words and, or and not, and comparisons can be chained (0 < age < 30).
+--- note.sv
+Nyckelordet är elif, de logiska operatorerna är orden and, or och not, och jämförelser kan kedjas (0 < age < 30).
+
+@@ conditionals javascript
+--- code
+function grade(score) {
+  if (score >= 90) {
+    return "A";
+  } else if (score >= 75) {
+    return "B";
+  } else {
+    return "C";
+  }
+}
+
+for (const score of [95, 80, 40]) {
+  console.log(score, grade(score));
+}
+
+const age = 20;
+const status = age >= 18 ? "adult" : "minor"; // the conditional (ternary) operator
+console.log(status);
+if (age > 0 && age < 30 && age % 2 === 0) {
+  console.log("young and even");
+}
+--- out
+95 A
+80 B
+40 C
+adult
+young and even
+--- note.en
+Conditions use truthiness: if (items.length) is false for an empty array, and if (name) is false for "". Be explicit when 0 or "" are valid values.
+--- note.sv
+Villkor bygger på sanningsvärden: if (items.length) är falskt för en tom array, och if (name) är falskt för "". Var uttrycklig när 0 eller "" är giltiga värden.
+
+@@ conditionals typescript
+--- code
+type Grade = "A" | "B" | "C";
+
+function grade(score: number): Grade {
+  if (score >= 90) {
+    return "A";
+  } else if (score >= 75) {
+    return "B";
+  }
+  return "C";
+}
+
+for (const score of [95, 80, 40]) {
+  console.log(score, grade(score));
+}
+
+const age: number = 20;
+const status = age >= 18 ? "adult" : "minor"; // the type is "adult" | "minor"
+console.log(status);
+if (age > 0 && age < 30 && age % 2 === 0) {
+  console.log("young and even");
+}
+--- out
+95 A
+80 B
+40 C
+adult
+young and even
+--- note.en
+The compiler checks that every path returns a Grade, and narrows types inside if blocks (after if (typeof x === "string"), x is a string).
+--- note.sv
+Kompilatorn kontrollerar att varje väg returnerar en Grade, och smalnar av typer inuti if-block (efter if (typeof x === "string") är x en sträng).
+
+@@ conditionals go
+--- code
+package main
+
+import "fmt"
+
+func grade(score int) string {
+	if score >= 90 {
+		return "A"
+	} else if score >= 75 {
+		return "B"
+	}
+	return "C"
+}
+
+func main() {
+	for _, score := range []int{95, 80, 40} {
+		fmt.Println(score, grade(score))
+	}
+
+	age := 20
+	status := "minor" // Go has no conditional operator
+	if age >= 18 {
+		status = "adult"
+	}
+	fmt.Println(status)
+	if rest := age % 2; age > 0 && age < 30 && rest == 0 { // an if can start with a short statement
+		fmt.Println("young and even")
+	}
+}
+--- out
+95 A
+80 B
+40 C
+adult
+young and even
+--- note.en
+No parentheses around the condition, but the braces are required. There is no ?: operator: assign a default, then change it in an if.
+--- note.sv
+Inga parenteser runt villkoret, men klamrarna krävs. Det finns ingen ?:-operator: tilldela ett standardvärde och ändra det i en if.
+
+@@ conditionals rust
+--- code
+fn grade(score: u32) -> &'static str {
+    if score >= 90 {
+        "A"
+    } else if score >= 75 {
+        "B"
+    } else {
+        "C"
+    }
+}
+
+fn main() {
+    for score in [95, 80, 40] {
+        println!("{score} {}", grade(score));
+    }
+
+    let age = 20;
+    let status = if age >= 18 { "adult" } else { "minor" }; // if is an expression
+    println!("{status}");
+    if age > 0 && age < 30 && age % 2 == 0 {
+        println!("young and even");
+    }
+}
+--- out
+95 A
+80 B
+40 C
+adult
+young and even
+--- note.en
+if is an expression, so there is no ?: operator. Both branches must have the same type, and the last expression without a semicolon is the value.
+--- note.sv
+if är ett uttryck, så det finns ingen ?:-operator. Båda grenarna måste ha samma typ, och det sista uttrycket utan semikolon är värdet.
+
+@@ conditionals c
+--- code
+#include <stdio.h>
+
+static const char *grade(int score) {
+    if (score >= 90) {
+        return "A";
+    } else if (score >= 75) {
+        return "B";
+    } else {
+        return "C";
+    }
+}
+
+int main(void) {
+    int scores[] = {95, 80, 40};
+    for (size_t i = 0; i < sizeof scores / sizeof scores[0]; i++) {
+        printf("%d %s\n", scores[i], grade(scores[i]));
+    }
+
+    int age = 20;
+    const char *status = age >= 18 ? "adult" : "minor";
+    printf("%s\n", status);
+    if (age > 0 && age < 30 && age % 2 == 0) {
+        printf("young and even\n");
+    }
+    return 0;
+}
+--- out
+95 A
+80 B
+40 C
+adult
+young and even
+--- note.en
+if (x = 5) assigns instead of comparing and is always true; -Wall warns about it. Braces are optional for one statement, but always writing them avoids bugs.
+--- note.sv
+if (x = 5) tilldelar i stället för att jämföra och är alltid sant; -Wall varnar för det. Klamrar är frivilliga för en enda sats, men att alltid skriva dem undviker fel.
+
+@@ conditionals cpp
+--- code
+#include <initializer_list>
+#include <iostream>
+#include <string_view>
+
+std::string_view grade(int score) {
+    if (score >= 90) {
+        return "A";
+    } else if (score >= 75) {
+        return "B";
+    } else {
+        return "C";
+    }
+}
+
+int main() {
+    for (int score : {95, 80, 40}) {
+        std::cout << score << ' ' << grade(score) << '\n';
+    }
+
+    const int age = 20;
+    const auto* status = age >= 18 ? "adult" : "minor";
+    std::cout << status << '\n';
+    if (age > 0 && age < 30 && age % 2 == 0) {
+        std::cout << "young and even\n";
+    }
+    if (const int rest = age % 3; rest != 0) { // if with an initialiser (C++17)
+        std::cout << "remainder " << rest << '\n';
+    }
+}
+--- out
+95 A
+80 B
+40 C
+adult
+young and even
+remainder 2
+--- note.en
+if constexpr (C++17) picks a branch at compile time, which is useful in templates.
+--- note.sv
+if constexpr (C++17) väljer gren vid kompileringen, vilket är användbart i mallar.
+
+@@ conditionals java
+--- code
+public class Main {
+    static String grade(int score) {
+        if (score >= 90) {
+            return "A";
+        } else if (score >= 75) {
+            return "B";
+        } else {
+            return "C";
+        }
+    }
+
+    public static void main(String[] args) {
+        for (int score : new int[] {95, 80, 40}) {
+            System.out.println(score + " " + grade(score));
+        }
+
+        int age = 20;
+        String status = age >= 18 ? "adult" : "minor";
+        System.out.println(status);
+        if (age > 0 && age < 30 && age % 2 == 0) {
+            System.out.println("young and even");
+        }
+    }
+}
+--- out
+95 A
+80 B
+40 C
+adult
+young and even
+--- note.en
+&& and || stop as soon as the answer is known; & and | on booleans always evaluate both sides.
+--- note.sv
+&& och || slutar så fort svaret är känt; & och | på booleska värden beräknar alltid båda sidorna.
+
+@@ conditionals csharp
+--- code
+static string Grade(int score)
+{
+    if (score >= 90)
+    {
+        return "A";
+    }
+    else if (score >= 75)
+    {
+        return "B";
+    }
+    else
+    {
+        return "C";
+    }
+}
+
+foreach (int score in new[] { 95, 80, 40 })
+{
+    Console.WriteLine($"{score} {Grade(score)}");
+}
+
+int age = 20;
+string status = age >= 18 ? "adult" : "minor";
+Console.WriteLine(status);
+if (age is > 0 and < 30 && age % 2 == 0) // a relational pattern (C# 9)
+{
+    Console.WriteLine("young and even");
+}
+--- out
+95 A
+80 B
+40 C
+adult
+young and even
+--- note.en
+Patterns such as age is > 0 and < 30 read like the rule they test. A local function like Grade can be declared among the top-level statements.
+--- note.sv
+Mönster som age is > 0 and < 30 läses som regeln de testar. En lokal funktion som Grade kan deklareras bland satserna på toppnivå.
+
+@@ conditionals kotlin
+--- code
+fun grade(score: Int): String {
+    if (score >= 90) {
+        return "A"
+    } else if (score >= 75) {
+        return "B"
+    } else {
+        return "C"
+    }
+}
+
+fun main() {
+    for (score in listOf(95, 80, 40)) {
+        println("$score ${grade(score)}")
+    }
+
+    val age = 20
+    val status = if (age >= 18) "adult" else "minor" // if is an expression; there is no ?:
+    println(status)
+    if (age in 1..29 && age % 2 == 0) {
+        println("young and even")
+    }
+}
+--- out
+95 A
+80 B
+40 C
+adult
+young and even
+--- note.en
+Kotlin has no ternary operator because if is an expression. ?: is the Elvis operator, which gives a default for null.
+--- note.sv
+Kotlin saknar ternär operator eftersom if är ett uttryck. ?: är Elvis-operatorn, som ger ett standardvärde för null.
+
+@@ conditionals swift
+--- code
+func grade(_ score: Int) -> String {
+    if score >= 90 {
+        return "A"
+    } else if score >= 75 {
+        return "B"
+    } else {
+        return "C"
+    }
+}
+
+for score in [95, 80, 40] {
+    print(score, grade(score))
+}
+
+let age = 20
+let status = age >= 18 ? "adult" : "minor"
+print(status)
+let label = if age < 13 { "child" } else { "not a child" } // an if expression (Swift 5.9)
+print(label)
+if age > 0 && age < 30 && age % 2 == 0 {
+    print("young and even")
+}
+--- out
+95 A
+80 B
+40 C
+adult
+not a child
+young and even
+--- note.en
+The condition must be a Bool and needs no parentheses; the braces are required.
+--- note.sv
+Villkoret måste vara en Bool och behöver inga parenteser; klamrarna krävs.
+
+@@ conditionals php
+--- code
+<?php
+function grade(int $score): string
+{
+    if ($score >= 90) {
+        return "A";
+    } elseif ($score >= 75) {
+        return "B";
+    } else {
+        return "C";
+    }
+}
+
+foreach ([95, 80, 40] as $score) {
+    echo $score, " ", grade($score), "\n";
+}
+
+$age = 20;
+$status = $age >= 18 ? "adult" : "minor";
+echo $status, "\n";
+if ($age > 0 && $age < 30 && $age % 2 === 0) {
+    echo "young and even\n";
+}
+--- out
+95 A
+80 B
+40 C
+adult
+young and even
+--- note.en
+Nested ?: without parentheses is an error since PHP 8. ?: with the middle left out ($a ?: $b) gives $b when $a is falsy.
+--- note.sv
+Nästlade ?: utan parenteser är ett fel sedan PHP 8. ?: utan mittendelen ($a ?: $b) ger $b när $a är falskt.
+
+@@ conditionals ruby
+--- code
+def grade(score)
+  if score >= 90
+    "A"
+  elsif score >= 75
+    "B"
+  else
+    "C"
+  end
+end
+
+[95, 80, 40].each { |score| puts "#{score} #{grade(score)}" }
+
+age = 20
+status = age >= 18 ? "adult" : "minor"
+puts status
+puts "young and even" if age.between?(1, 29) && age.even? # a modifier if
+puts "not a teenager" unless (13..19).cover?(age)
+--- out
+95 A
+80 B
+40 C
+adult
+young and even
+not a teenager
+--- note.en
+if is an expression and returns the value of the branch that ran. unless means "if not"; avoid unless with else.
+--- note.sv
+if är ett uttryck och returnerar värdet av grenen som kördes. unless betyder "om inte"; undvik unless med else.
+
+@@ conditionals bash
+--- code
+#!/usr/bin/env bash
+grade() {
+  local score=$1
+  if ((score >= 90)); then
+    echo "A"
+  elif ((score >= 75)); then
+    echo "B"
+  else
+    echo "C"
+  fi
+}
+
+for score in 95 80 40; do
+  echo "$score $(grade "$score")"
+done
+
+age=20
+if ((age >= 18)); then status="adult"; else status="minor"; fi
+echo "$status"
+echo "discount: $((age < 26 ? 10 : 0))%" # ?: only exists inside $(( ))
+if ((age > 0 && age < 30 && age % 2 == 0)); then
+  echo "young and even"
+fi
+--- out
+95 A
+80 B
+40 C
+adult
+discount: 10%
+young and even
+--- note.en
+if runs a command and checks its exit status. (( )) is for numbers and [[ ]] for text and files. cmd && a || b is not a safe ternary: b also runs if a fails.
+--- note.sv
+if kör ett kommando och kontrollerar dess slutstatus. (( )) är för tal och [[ ]] för text och filer. cmd && a || b är ingen säker ternär operator: b körs också om a misslyckas.
+
+@@ conditionals lua
+--- code
+local function grade(score)
+  if score >= 90 then
+    return "A"
+  elseif score >= 75 then
+    return "B"
+  else
+    return "C"
+  end
+end
+
+for _, score in ipairs({ 95, 80, 40 }) do
+  print(score .. " " .. grade(score))
+end
+
+local age = 20
+local status = age >= 18 and "adult" or "minor" -- the and/or idiom
+print(status)
+if age > 0 and age < 30 and age % 2 == 0 then
+  print("young and even")
+end
+--- out
+95 A
+80 B
+40 C
+adult
+young and even
+--- note.en
+x and a or b works like a ternary only when a is neither nil nor false. There is no ?: operator.
+--- note.sv
+x and a or b fungerar som en ternär operator bara när a varken är nil eller false. Det finns ingen ?:-operator.
+
+@@ conditionals sql
+--- code
+CREATE TABLE scores (name TEXT, score INTEGER);
+INSERT INTO scores VALUES ('Ada', 95), ('Bob', 80), ('Cy', 40);
+
+SELECT name, score,
+       CASE
+         WHEN score >= 90 THEN 'A'
+         WHEN score >= 75 THEN 'B'
+         ELSE 'C'
+       END AS grade
+FROM scores
+ORDER BY score DESC;
+SELECT iif(20 >= 18, 'adult', 'minor'); -- iif: SQLite 3.32+
+--- out
+Ada|95|A
+Bob|80|B
+Cy|40|C
+adult
+--- note.en
+CASE is an expression that works anywhere a value does. Without ORDER BY the order of the rows is not guaranteed.
+--- note.sv
+CASE är ett uttryck som fungerar överallt där ett värde gör det. Utan ORDER BY är radernas ordning inte garanterad.
+
+@@ switch python
+--- code
+def day_type(day: str) -> str:
+    match day:
+        case "Sat" | "Sun":
+            return "weekend"
+        case "Mon" | "Tue" | "Wed" | "Thu" | "Fri":
+            return "weekday"
+        case _:
+            return "unknown"
+
+
+def describe(point: tuple[int, int]) -> str:
+    match point:
+        case (0, 0):
+            return "origin"
+        case (x, 0):
+            return f"on the x axis at {x}"
+        case (x, y) if x == y:
+            return "on the diagonal"
+        case _:
+            return "somewhere else"
+
+
+for day in ("Sat", "Mon", "Funday"):
+    print(day, day_type(day))
+for point in ((0, 0), (3, 0), (2, 2), (1, 5)):
+    print(point, describe(point))
+--- out
+Sat weekend
+Mon weekday
+Funday unknown
+(0, 0) origin
+(3, 0) on the x axis at 3
+(2, 2) on the diagonal
+(1, 5) somewhere else
+--- note.en
+match needs Python 3.10. It matches structure, not just values: a bare name in a pattern captures the value instead of comparing with a variable.
+--- note.sv
+match kräver Python 3.10. Den matchar struktur, inte bara värden: ett ensamt namn i ett mönster fångar värdet i stället för att jämföra med en variabel.
+
+@@ switch javascript
+--- code
+function dayType(day) {
+  switch (day) {
+    case "Sat":
+    case "Sun":
+      return "weekend"; // cases fall through until return or break
+    case "Mon":
+    case "Tue":
+    case "Wed":
+    case "Thu":
+    case "Fri":
+      return "weekday";
+    default:
+      return "unknown";
+  }
+}
+
+for (const day of ["Sat", "Mon", "Funday"]) {
+  console.log(day, dayType(day));
+}
+
+let count = 0;
+switch (2) {
+  case 1:
+    count += 1;
+  // falls through
+  case 2:
+    count += 2;
+  // falls through
+  case 3:
+    count += 3;
+    break;
+  default:
+    count = -1;
+}
+console.log("fall-through count:", count);
+--- out
+Sat weekend
+Mon weekday
+Funday unknown
+fall-through count: 5
+--- note.en
+switch compares with ===. Forgetting break is a classic bug: the next case runs too.
+--- note.sv
+switch jämför med ===. Att glömma break är ett klassiskt fel: nästa fall körs också.
+
+@@ switch typescript
+--- code
+type Shape =
+  | { kind: "circle"; radius: number }
+  | { kind: "square"; side: number };
+
+function area(shape: Shape): number {
+  switch (shape.kind) {
+    case "circle":
+      return Math.PI * shape.radius ** 2; // narrowed to the circle type
+    case "square":
+      return shape.side ** 2;
+    default: {
+      const unreachable: never = shape; // a compile error if a kind is not handled
+      return unreachable;
+    }
+  }
+}
+
+type Day = "Sat" | "Sun" | "Mon";
+
+function dayType(day: Day): string {
+  switch (day) {
+    case "Sat":
+    case "Sun":
+      return "weekend";
+    default:
+      return "weekday";
+  }
+}
+
+console.log(area({ kind: "circle", radius: 1 }).toFixed(2), area({ kind: "square", side: 3 }));
+console.log(dayType("Sat"), dayType("Mon"));
+--- out
+3.14 9
+weekend weekday
+--- note.en
+A union with a shared "kind" field (a discriminated union) plus a never check makes the compiler tell you about every switch that misses a new case.
+--- note.sv
+En union med ett gemensamt "kind"-fält (en diskriminerad union) plus en never-kontroll gör att kompilatorn varnar för varje switch som missar ett nytt fall.
+
+@@ switch go
+--- code
+package main
+
+import "fmt"
+
+func dayType(day string) string {
+	switch day {
+	case "Sat", "Sun":
+		return "weekend"
+	case "Mon", "Tue", "Wed", "Thu", "Fri":
+		return "weekday"
+	default:
+		return "unknown"
+	}
+}
+
+func sign(n int) string {
+	switch { // a switch without a value works like if/else if
+	case n < 0:
+		return "negative"
+	case n == 0:
+		return "zero"
+	default:
+		return "positive"
+	}
+}
+
+func main() {
+	for _, day := range []string{"Sat", "Mon", "Funday"} {
+		fmt.Println(day, dayType(day))
+	}
+	fmt.Println(sign(-5), sign(0), sign(7))
+
+	var value any = 3.5
+	switch v := value.(type) { // a type switch
+	case int:
+		fmt.Println("int", v)
+	case float64:
+		fmt.Println("float64", v)
+	}
+}
+--- out
+Sat weekend
+Mon weekday
+Funday unknown
+negative zero positive
+float64 3.5
+--- note.en
+Cases do not fall through; write fallthrough if you want that. One case can list several values.
+--- note.sv
+Fallen faller inte vidare; skriv fallthrough om du vill det. Ett fall kan räkna upp flera värden.
+
+@@ switch rust
+--- code
+fn day_type(day: &str) -> &'static str {
+    match day {
+        "Sat" | "Sun" => "weekend",
+        "Mon" | "Tue" | "Wed" | "Thu" | "Fri" => "weekday",
+        _ => "unknown", // a match must cover every possible value
+    }
+}
+
+fn describe(n: i32) -> String {
+    match n {
+        i32::MIN..=-1 => "negative".to_string(),
+        0 => "zero".to_string(),
+        1..=9 => "small".to_string(),
+        x if x % 2 == 0 => format!("big even {x}"),
+        x => format!("big odd {x}"),
+    }
+}
+
+fn main() {
+    for day in ["Sat", "Mon", "Funday"] {
+        println!("{day} {}", day_type(day));
+    }
+    for n in [-3, 0, 7, 12, 15] {
+        println!("{}", describe(n));
+    }
+}
+--- out
+Sat weekend
+Mon weekday
+Funday unknown
+negative
+zero
+small
+big even 12
+big odd 15
+--- note.en
+The compiler refuses a match that misses a case, which is most useful with enums: add a variant and every match that forgot it fails to compile.
+--- note.sv
+Kompilatorn vägrar en match som missar ett fall, vilket är mest användbart med enum: lägg till en variant så slutar varje match som glömt den att kompilera.
+
+@@ switch c
+--- code
+#include <stdio.h>
+
+enum day { MON, TUE, WED, THU, FRI, SAT, SUN };
+
+static const char *day_type(enum day d) {
+    switch (d) {
+    case SAT:
+    case SUN:
+        return "weekend";
+    case MON:
+    case TUE:
+    case WED:
+    case THU:
+    case FRI:
+        return "weekday";
+    }
+    return "unknown";
+}
+
+int main(void) {
+    printf("%s %s\n", day_type(SAT), day_type(MON));
+
+    int count = 0;
+    switch (2) {
+    case 1:
+        count += 1;
+        /* fall through */
+    case 2:
+        count += 2;
+        /* fall through */
+    case 3:
+        count += 3;
+        break; // without break, execution continues into the next case
+    default:
+        count = -1;
+    }
+    printf("fall-through count: %d\n", count);
+    return 0;
+}
+--- out
+weekend weekday
+fall-through count: 5
+--- note.en
+switch only works on integers (including chars and enums), not on strings. -Wall warns when an enum value is missing from a switch without default.
+--- note.sv
+switch fungerar bara på heltal (även tecken och enum), inte på strängar. -Wall varnar när ett enum-värde saknas i en switch utan default.
+
+@@ switch cpp
+--- code
+#include <iostream>
+#include <string_view>
+
+enum class Day { Mon, Tue, Wed, Thu, Fri, Sat, Sun };
+
+std::string_view day_type(Day d) {
+    switch (d) {
+        case Day::Sat:
+        case Day::Sun:
+            return "weekend";
+        case Day::Mon:
+        case Day::Tue:
+        case Day::Wed:
+        case Day::Thu:
+        case Day::Fri:
+            return "weekday";
+    }
+    return "unknown";
+}
+
+int main() {
+    std::cout << day_type(Day::Sat) << ' ' << day_type(Day::Mon) << '\n';
+    int count = 0;
+    switch (2) {
+        case 1:
+            count += 1;
+            [[fallthrough]]; // C++17: the fall-through is on purpose
+        case 2:
+            count += 2;
+            [[fallthrough]];
+        case 3:
+            count += 3;
+            break;
+        default:
+            count = -1;
+    }
+    std::cout << "fall-through count: " << count << '\n';
+}
+--- out
+weekend weekday
+fall-through count: 5
+--- note.en
+As in C, switch only takes integers and enums. [[fallthrough]] silences the compiler warning about a missing break.
+--- note.sv
+Som i C tar switch bara heltal och enum. [[fallthrough]] tystar kompilatorns varning om ett saknat break.
+
+@@ switch java
+version: Java 21
+--- code
+public class Main {
+    static String dayType(String day) {
+        return switch (day) { // a switch expression (Java 14+): no fall-through
+            case "Sat", "Sun" -> "weekend";
+            case "Mon", "Tue", "Wed", "Thu", "Fri" -> "weekday";
+            default -> "unknown";
+        };
+    }
+
+    static String describe(Object value) {
+        return switch (value) { // pattern matching for switch (Java 21)
+            case Integer i when i < 0 -> "negative int";
+            case Integer i -> "int " + i;
+            case String s -> "text of length " + s.length();
+            case null -> "null";
+            default -> "something else";
+        };
+    }
+
+    public static void main(String[] args) {
+        for (String day : new String[] {"Sat", "Mon", "Funday"}) {
+            System.out.println(day + " " + dayType(day));
+        }
+        System.out.println(describe(-4) + ", " + describe(7) + ", " + describe("hey") + ", " + describe(null) + ", " + describe(2.5));
+    }
+}
+--- out
+Sat weekend
+Mon weekday
+Funday unknown
+negative int, int 7, text of length 3, null, something else
+--- note.en
+The arrow form (case X ->) never falls through. The old colon form (case X:) does, and needs break.
+--- note.sv
+Pilformen (case X ->) faller aldrig vidare. Den gamla kolonformen (case X:) gör det och behöver break.
+
+@@ switch csharp
+--- code
+static string DayType(string day) => day switch
+{
+    "Sat" or "Sun" => "weekend",
+    "Mon" or "Tue" or "Wed" or "Thu" or "Fri" => "weekday",
+    _ => "unknown",
+};
+
+static string Describe(object? value) => value switch
+{
+    int i when i < 0 => "negative int",
+    int i => $"int {i}",
+    string s => $"text of length {s.Length}",
+    null => "null",
+    _ => "something else",
+};
+
+foreach (var day in new[] { "Sat", "Mon", "Funday" })
+{
+    Console.WriteLine($"{day} {DayType(day)}");
+}
+Console.WriteLine(string.Join(", ", Describe(-4), Describe(7), Describe("hey"), Describe(null), Describe(2.5)));
+
+switch (new DateOnly(2024, 3, 16).DayOfWeek) // the classic switch statement
+{
+    case DayOfWeek.Saturday:
+    case DayOfWeek.Sunday:
+        Console.WriteLine("weekend");
+        break; // every section must end with break, return or throw
+    default:
+        Console.WriteLine("weekday");
+        break;
+}
+--- out
+Sat weekend
+Mon weekday
+Funday unknown
+negative int, int 7, text of length 3, null, something else
+weekend
+--- note.en
+The switch expression (C# 8) returns a value and warns when a case is missing. A switch statement cannot fall from one non-empty section into the next.
+--- note.sv
+Switch-uttrycket (C# 8) returnerar ett värde och varnar när ett fall saknas. En switch-sats kan inte falla vidare från en sektion med kod till nästa.
+
+@@ switch kotlin
+--- code
+fun dayType(day: String): String = when (day) {
+    "Sat", "Sun" -> "weekend"
+    "Mon", "Tue", "Wed", "Thu", "Fri" -> "weekday"
+    else -> "unknown"
+}
+
+fun describe(value: Any?): String = when (value) {
+    null -> "null"
+    is Int -> if (value < 0) "negative int" else "int $value" // smart cast to Int
+    is String -> "text of length ${value.length}"
+    else -> "something else"
+}
+
+fun sign(n: Int) = when {
+    n < 0 -> "negative"
+    n == 0 -> "zero"
+    else -> "positive"
+}
+
+fun main() {
+    for (day in listOf("Sat", "Mon", "Funday")) println("$day ${dayType(day)}")
+    println(listOf(-4, 7, "hey", null, 2.5).joinToString { describe(it) })
+    println("${sign(-5)} ${sign(0)} ${sign(7)}")
+}
+--- out
+Sat weekend
+Mon weekday
+Funday unknown
+negative int, int 7, text of length 3, null, something else
+negative zero positive
+--- note.en
+when replaces switch. Used as an expression it must be exhaustive, so an else is needed unless the cases cover an enum or sealed class completely.
+--- note.sv
+when ersätter switch. Som uttryck måste den vara uttömmande, så else behövs om inte fallen täcker en enum eller sealed class helt.
+
+@@ switch swift
+--- code
+func dayType(_ day: String) -> String {
+    switch day {
+    case "Sat", "Sun":
+        return "weekend"
+    case "Mon", "Tue", "Wed", "Thu", "Fri":
+        return "weekday"
+    default: // a switch must be exhaustive; cases never fall through
+        return "unknown"
+    }
+}
+
+func describe(_ point: (Int, Int)) -> String {
+    switch point {
+    case (0, 0):
+        return "origin"
+    case (let x, 0):
+        return "on the x axis at \(x)"
+    case let (x, y) where x == y:
+        return "on the diagonal"
+    case (-5...5, -5...5):
+        return "near the origin"
+    default:
+        return "far away"
+    }
+}
+
+for day in ["Sat", "Mon", "Funday"] {
+    print(day, dayType(day))
+}
+for point in [(0, 0), (3, 0), (2, 2), (1, 5), (9, 1)] {
+    print(describe(point))
+}
+--- out
+Sat weekend
+Mon weekday
+Funday unknown
+origin
+on the x axis at 3
+on the diagonal
+near the origin
+far away
+--- note.en
+Cases match ranges, tuples and conditions (where). Write fallthrough to continue into the next case on purpose.
+--- note.sv
+Fallen matchar intervall, tupler och villkor (where). Skriv fallthrough för att med avsikt fortsätta in i nästa fall.
+
+@@ switch php
+--- code
+<?php
+function dayType(string $day): string
+{
+    return match ($day) { // match (PHP 8): strict comparison, no fall-through
+        "Sat", "Sun" => "weekend",
+        "Mon", "Tue", "Wed", "Thu", "Fri" => "weekday",
+        default => "unknown",
+    };
+}
+
+foreach (["Sat", "Mon", "Funday"] as $day) {
+    echo $day, " ", dayType($day), "\n";
+}
+
+$count = 0;
+switch (2) { // the classic switch: loose comparison (==) and fall-through
+    case 1:
+        $count += 1;
+        // no break: falls through
+    case 2:
+        $count += 2;
+        // no break: falls through
+    case 3:
+        $count += 3;
+        break;
+    default:
+        $count = -1;
+}
+echo "fall-through count: $count\n";
+--- out
+Sat weekend
+Mon weekday
+Funday unknown
+fall-through count: 5
+--- note.en
+Prefer match: it compares with ===, returns a value and throws UnhandledMatchError when nothing matches. switch compares with ==.
+--- note.sv
+Använd helst match: den jämför med ===, returnerar ett värde och kastar UnhandledMatchError när inget matchar. switch jämför med ==.
+
+@@ switch ruby
+--- code
+def day_type(day)
+  case day
+  when "Sat", "Sun" then "weekend"
+  when "Mon", "Tue", "Wed", "Thu", "Fri" then "weekday"
+  else "unknown"
+  end
+end
+
+def describe(value)
+  case value # when compares with ===, so classes and ranges work
+  when Integer then value.negative? ? "negative int" : "int #{value}"
+  when String then "text of length #{value.length}"
+  when nil then "nil"
+  else "something else"
+  end
+end
+
+%w[Sat Mon Funday].each { |day| puts "#{day} #{day_type(day)}" }
+puts [-4, 7, "hey", nil, 2.5].map { |v| describe(v) }.join(", ")
+
+person = { name: "Ada", age: 36 }
+case person # pattern matching with in (Ruby 3)
+in { name: String => name, age: Integer => age } if age >= 18
+  puts "#{name} is an adult"
+end
+--- out
+Sat weekend
+Mon weekday
+Funday unknown
+negative int, int 7, text of length 3, nil, something else
+Ada is an adult
+--- note.en
+case/when tests each value with ===, so Integer === 5 and (1..10) === 5 are true. case/in matches the shape of arrays and hashes.
+--- note.sv
+case/when testar varje värde med ===, så Integer === 5 och (1..10) === 5 är sanna. case/in matchar formen på arrayer och hashar.
+
+@@ switch bash
+--- code
+#!/usr/bin/env bash
+day_type() {
+  case "$1" in
+    Sat | Sun) echo "weekend" ;;
+    Mon | Tue | Wed | Thu | Fri) echo "weekday" ;;
+    *) echo "unknown" ;; # * matches anything
+  esac
+}
+
+for day in Sat Mon Funday; do
+  echo "$day $(day_type "$day")"
+done
+
+file="report.PDF"
+case "${file,,}" in # glob patterns, here on the name in lower case
+  *.pdf) echo "a PDF" ;;
+  *.jpg | *.png) echo "an image" ;;
+  *) echo "something else" ;;
+esac
+--- out
+Sat weekend
+Mon weekday
+Funday unknown
+a PDF
+--- note.en
+case matches glob patterns (* ? [abc]) in order and stops at the first match. ;; ends a branch.
+--- note.sv
+case matchar globmönster (* ? [abc]) i tur och ordning och stannar vid första träffen. ;; avslutar en gren.
+
+@@ switch lua
+--- code
+-- Lua has no switch statement: use if/elseif, or a table of values or functions.
+local day_types = {
+  Sat = "weekend", Sun = "weekend",
+  Mon = "weekday", Tue = "weekday", Wed = "weekday", Thu = "weekday", Fri = "weekday",
+}
+
+for _, day in ipairs({ "Sat", "Mon", "Funday" }) do
+  print(day .. " " .. (day_types[day] or "unknown"))
+end
+
+local actions = {
+  add = function(a, b) return a + b end,
+  mul = function(a, b) return a * b end,
+}
+local op = "mul"
+local action = actions[op]
+if action then
+  print(op .. " " .. action(6, 7))
+else
+  print("unknown operation")
+end
+--- out
+Sat weekend
+Mon weekday
+Funday unknown
+mul 42
+--- note.en
+A lookup table is often clearer and faster than a long if/elseif chain, and it can hold functions as values.
+--- note.sv
+En uppslagstabell är ofta tydligare och snabbare än en lång kedja av if/elseif, och den kan ha funktioner som värden.
+
+@@ switch sql
+--- code
+CREATE TABLE days (day TEXT);
+INSERT INTO days VALUES ('Sat'), ('Mon'), ('Funday');
+
+SELECT day,
+       CASE
+         WHEN day IN ('Sat', 'Sun') THEN 'weekend'
+         WHEN day IN ('Mon', 'Tue', 'Wed', 'Thu', 'Fri') THEN 'weekday'
+         ELSE 'unknown'
+       END AS type
+FROM days
+ORDER BY rowid;
+SELECT CASE 2 WHEN 1 THEN 'one' WHEN 2 THEN 'two' ELSE 'many' END; -- the simple form
+--- out
+Sat|weekend
+Mon|weekday
+Funday|unknown
+two
+--- note.en
+CASE takes the first branch that matches. Without ELSE, a value that matches nothing gives NULL.
+--- note.sv
+CASE tar den första grenen som matchar. Utan ELSE ger ett värde som inte matchar något NULL.
+
+@@ loops python
+--- code
+for i in range(1, 4):  # 1, 2, 3: the end is not included
+    print("count", i)
+
+n = 3
+while n > 0:
+    print("countdown", n)
+    n -= 1
+
+fruits = ["apple", "banana", "cherry"]
+for index, fruit in enumerate(fruits):
+    print(index, fruit)
+
+for i in range(10):
+    if i % 2 == 0:
+        continue  # skip even numbers
+    if i > 5:
+        break  # stop the loop
+    print("odd", i)
+--- out
+count 1
+count 2
+count 3
+countdown 3
+countdown 2
+countdown 1
+0 apple
+1 banana
+2 cherry
+odd 1
+odd 3
+odd 5
+--- note.en
+There is no C-style for (i = 0; i < n; i++): use range. A loop can have an else block that runs when the loop was not stopped by break.
+--- note.sv
+Det finns ingen for i C-stil (i = 0; i < n; i++): använd range. En loop kan ha ett else-block som körs när loopen inte avbröts med break.
+
+@@ loops javascript
+--- code
+for (let i = 1; i <= 3; i++) {
+  console.log("count", i);
+}
+
+let n = 3;
+while (n > 0) {
+  console.log("countdown", n);
+  n--;
+}
+
+const fruits = ["apple", "banana", "cherry"];
+for (const [index, fruit] of fruits.entries()) {
+  console.log(index, fruit);
+}
+
+for (let i = 0; i < 10; i++) {
+  if (i % 2 === 0) continue; // skip even numbers
+  if (i > 5) break; // stop the loop
+  console.log("odd", i);
+}
+--- out
+count 1
+count 2
+count 3
+countdown 3
+countdown 2
+countdown 1
+0 apple
+1 banana
+2 cherry
+odd 1
+odd 3
+odd 5
+--- note.en
+Use for...of for the values. for...in goes over the keys of an object, as strings, and is a common mistake on arrays.
+--- note.sv
+Använd for...of för värdena. for...in går över nycklarna i ett objekt, som strängar, och är ett vanligt misstag på arrayer.
+
+@@ loops typescript
+--- code
+for (let i = 1; i <= 3; i++) {
+  console.log("count", i);
+}
+
+let n: number = 3;
+do {
+  console.log("countdown", n); // do...while runs the body at least once
+  n--;
+} while (n > 0);
+
+const fruits: string[] = ["apple", "banana", "cherry"];
+fruits.forEach((fruit, index) => console.log(index, fruit));
+
+for (let i = 0; i < 10; i++) {
+  if (i % 2 === 0) continue;
+  if (i > 5) break;
+  console.log("odd", i);
+}
+--- out
+count 1
+count 2
+count 3
+countdown 3
+countdown 2
+countdown 1
+0 apple
+1 banana
+2 cherry
+odd 1
+odd 3
+odd 5
+--- note.en
+forEach cannot be stopped with break; use for...of when you need to stop early.
+--- note.sv
+forEach kan inte avbrytas med break; använd for...of när du behöver sluta i förtid.
+
+@@ loops go
+--- code
+package main
+
+import "fmt"
+
+func main() {
+	for i := 1; i <= 3; i++ {
+		fmt.Println("count", i)
+	}
+
+	n := 3
+	for n > 0 { // Go's while loop is a for with only a condition
+		fmt.Println("countdown", n)
+		n--
+	}
+
+	fruits := []string{"apple", "banana", "cherry"}
+	for index, fruit := range fruits {
+		fmt.Println(index, fruit)
+	}
+
+	for i := range 10 { // 0 to 9 (Go 1.22+)
+		if i%2 == 0 {
+			continue
+		}
+		if i > 5 {
+			break
+		}
+		fmt.Println("odd", i)
+	}
+}
+--- out
+count 1
+count 2
+count 3
+countdown 3
+countdown 2
+countdown 1
+0 apple
+1 banana
+2 cherry
+odd 1
+odd 3
+odd 5
+--- note.en
+for is the only loop keyword. Since Go 1.22 each iteration gets a new loop variable, so closures created in a loop no longer share one variable.
+--- note.sv
+for är det enda loopnyckelordet. Sedan Go 1.22 får varje varv en ny loopvariabel, så closures som skapas i en loop delar inte längre på en variabel.
+
+@@ loops rust
+--- code
+fn main() {
+    for i in 1..=3 {
+        println!("count {i}");
+    }
+
+    let mut n = 3;
+    while n > 0 {
+        println!("countdown {n}");
+        n -= 1;
+    }
+
+    let fruits = ["apple", "banana", "cherry"];
+    for (index, fruit) in fruits.iter().enumerate() {
+        println!("{index} {fruit}");
+    }
+
+    for i in 0..10 {
+        if i % 2 == 0 {
+            continue;
+        }
+        if i > 5 {
+            break;
+        }
+        println!("odd {i}");
+    }
+
+    let mut tries = 0;
+    let found = loop {
+        // loop runs until break, and break can return a value
+        tries += 1;
+        if tries * tries > 20 {
+            break tries;
+        }
+    };
+    println!("loop result {found}");
+}
+--- out
+count 1
+count 2
+count 3
+countdown 3
+countdown 2
+countdown 1
+0 apple
+1 banana
+2 cherry
+odd 1
+odd 3
+odd 5
+loop result 5
+--- note.en
+1..3 excludes the end and 1..=3 includes it. Labels ('outer: for ...) let break and continue leave nested loops.
+--- note.sv
+1..3 tar inte med slutet och 1..=3 tar med det. Etiketter ('outer: for ...) låter break och continue lämna nästlade loopar.
+
+@@ loops c
+--- code
+#include <stdio.h>
+
+int main(void) {
+    for (int i = 1; i <= 3; i++) {
+        printf("count %d\n", i);
+    }
+
+    int n = 3;
+    while (n > 0) {
+        printf("countdown %d\n", n);
+        n--;
+    }
+
+    const char *fruits[] = {"apple", "banana", "cherry"};
+    size_t count = sizeof fruits / sizeof fruits[0]; // the number of items in the array
+    for (size_t i = 0; i < count; i++) {
+        printf("%zu %s\n", i, fruits[i]);
+    }
+
+    for (int i = 0; i < 10; i++) {
+        if (i % 2 == 0) continue;
+        if (i > 5) break;
+        printf("odd %d\n", i);
+    }
+    return 0;
+}
+--- out
+count 1
+count 2
+count 3
+countdown 3
+countdown 2
+countdown 1
+0 apple
+1 banana
+2 cherry
+odd 1
+odd 3
+odd 5
+--- note.en
+sizeof arr / sizeof arr[0] only works on a real array: inside a function that received the array as a parameter, it is just a pointer.
+--- note.sv
+sizeof arr / sizeof arr[0] fungerar bara på en riktig array: inuti en funktion som fått arrayen som parameter är den bara en pekare.
+
+@@ loops cpp
+--- code
+#include <cstddef>
+#include <iostream>
+#include <string>
+#include <vector>
+
+int main() {
+    for (int i = 1; i <= 3; ++i) {
+        std::cout << "count " << i << '\n';
+    }
+
+    int n = 3;
+    while (n > 0) {
+        std::cout << "countdown " << n << '\n';
+        --n;
+    }
+
+    std::vector<std::string> fruits{"apple", "banana", "cherry"};
+    for (std::size_t index = 0; const auto& fruit : fruits) { // range-for with an initialiser (C++20)
+        std::cout << index++ << ' ' << fruit << '\n';
+    }
+
+    for (int i = 0; i < 10; ++i) {
+        if (i % 2 == 0) continue;
+        if (i > 5) break;
+        std::cout << "odd " << i << '\n';
+    }
+}
+--- out
+count 1
+count 2
+count 3
+countdown 3
+countdown 2
+countdown 1
+0 apple
+1 banana
+2 cherry
+odd 1
+odd 3
+odd 5
+--- note.en
+Loop over containers with const auto& to avoid copying each element. Changing a vector's size while looping over it invalidates the loop.
+--- note.sv
+Loopa över behållare med const auto& så slipper varje element kopieras. Att ändra en vektors storlek medan du loopar över den gör loopen ogiltig.
+
+@@ loops java
+--- code
+import java.util.List;
+
+public class Main {
+    public static void main(String[] args) {
+        for (int i = 1; i <= 3; i++) {
+            System.out.println("count " + i);
+        }
+
+        int n = 3;
+        while (n > 0) {
+            System.out.println("countdown " + n);
+            n--;
+        }
+
+        List<String> fruits = List.of("apple", "banana", "cherry");
+        for (int index = 0; index < fruits.size(); index++) { // for (String f : fruits) has no index
+            System.out.println(index + " " + fruits.get(index));
+        }
+
+        for (int i = 0; i < 10; i++) {
+            if (i % 2 == 0) continue;
+            if (i > 5) break;
+            System.out.println("odd " + i);
+        }
+    }
+}
+--- out
+count 1
+count 2
+count 3
+countdown 3
+countdown 2
+countdown 1
+0 apple
+1 banana
+2 cherry
+odd 1
+odd 3
+odd 5
+--- note.en
+Removing items from a list inside a for-each loop throws ConcurrentModificationException; use removeIf or an Iterator.
+--- note.sv
+Att ta bort element ur en lista inuti en for-each-loop kastar ConcurrentModificationException; använd removeIf eller en Iterator.
+
+@@ loops csharp
+--- code
+for (int i = 1; i <= 3; i++)
+{
+    Console.WriteLine($"count {i}");
+}
+
+int n = 3;
+while (n > 0)
+{
+    Console.WriteLine($"countdown {n}");
+    n--;
+}
+
+string[] fruits = ["apple", "banana", "cherry"]; // a collection expression (C# 12)
+foreach (var (index, fruit) in fruits.Index()) // Index(): .NET 9+
+{
+    Console.WriteLine($"{index} {fruit}");
+}
+
+for (int i = 0; i < 10; i++)
+{
+    if (i % 2 == 0) continue;
+    if (i > 5) break;
+    Console.WriteLine($"odd {i}");
+}
+--- out
+count 1
+count 2
+count 3
+countdown 3
+countdown 2
+countdown 1
+0 apple
+1 banana
+2 cherry
+odd 1
+odd 3
+odd 5
+--- note.en
+foreach works on anything that is IEnumerable. Changing a List while a foreach goes over it throws InvalidOperationException.
+--- note.sv
+foreach fungerar på allt som är IEnumerable. Att ändra en List medan en foreach går över den kastar InvalidOperationException.
+
+@@ loops kotlin
+--- code
+fun main() {
+    for (i in 1..3) {
+        println("count $i")
+    }
+
+    var n = 3
+    while (n > 0) {
+        println("countdown $n")
+        n--
+    }
+
+    val fruits = listOf("apple", "banana", "cherry")
+    for ((index, fruit) in fruits.withIndex()) {
+        println("$index $fruit")
+    }
+
+    for (i in 0 until 10) {
+        if (i % 2 == 0) continue
+        if (i > 5) break
+        println("odd $i")
+    }
+}
+--- out
+count 1
+count 2
+count 3
+countdown 3
+countdown 2
+countdown 1
+0 apple
+1 banana
+2 cherry
+odd 1
+odd 3
+odd 5
+--- note.en
+1..3 includes the end, 0 until 10 (or 0..<10) does not. downTo and step give other sequences: 10 downTo 0 step 5.
+--- note.sv
+1..3 tar med slutet, 0 until 10 (eller 0..<10) gör det inte. downTo och step ger andra följder: 10 downTo 0 step 5.
+
+@@ loops swift
+--- code
+for i in 1...3 {
+    print("count", i)
+}
+
+var n = 3
+while n > 0 {
+    print("countdown", n)
+    n -= 1
+}
+
+let fruits = ["apple", "banana", "cherry"]
+for (index, fruit) in fruits.enumerated() {
+    print(index, fruit)
+}
+
+for i in 0..<10 {
+    if i % 2 == 0 { continue }
+    if i > 5 { break }
+    print("odd", i)
+}
+--- out
+count 1
+count 2
+count 3
+countdown 3
+countdown 2
+countdown 1
+0 apple
+1 banana
+2 cherry
+odd 1
+odd 3
+odd 5
+--- note.en
+1...3 includes the end, 0..<10 does not. stride(from:to:by:) counts in other steps, and repeat { } while cond runs at least once.
+--- note.sv
+1...3 tar med slutet, 0..<10 gör det inte. stride(from:to:by:) räknar i andra steg, och repeat { } while villkor körs minst en gång.
+
+@@ loops php
+--- code
+<?php
+for ($i = 1; $i <= 3; $i++) {
+    echo "count $i\n";
+}
+
+$n = 3;
+while ($n > 0) {
+    echo "countdown $n\n";
+    $n--;
+}
+
+$fruits = ["apple", "banana", "cherry"];
+foreach ($fruits as $index => $fruit) {
+    echo "$index $fruit\n";
+}
+
+for ($i = 0; $i < 10; $i++) {
+    if ($i % 2 === 0) continue;
+    if ($i > 5) break;
+    echo "odd $i\n";
+}
+--- out
+count 1
+count 2
+count 3
+countdown 3
+countdown 2
+countdown 1
+0 apple
+1 banana
+2 cherry
+odd 1
+odd 3
+odd 5
+--- note.en
+foreach ($a as &$v) loops by reference; unset($v) afterwards, or a later loop will overwrite the last element.
+--- note.sv
+foreach ($a as &$v) loopar via referens; gör unset($v) efteråt, annars skriver en senare loop över det sista elementet.
+
+@@ loops ruby
+--- code
+1.upto(3) { |i| puts "count #{i}" } # or (1..3).each, or for i in 1..3
+
+n = 3
+while n > 0
+  puts "countdown #{n}"
+  n -= 1
+end
+
+fruits = %w[apple banana cherry]
+fruits.each_with_index { |fruit, index| puts "#{index} #{fruit}" }
+
+(0...10).each do |i|
+  next if i.even? # next skips to the next round
+  break if i > 5
+  puts "odd #{i}"
+end
+--- out
+count 1
+count 2
+count 3
+countdown 3
+countdown 2
+countdown 1
+0 apple
+1 banana
+2 cherry
+odd 1
+odd 3
+odd 5
+--- note.en
+Rubyists rarely write for loops; iterators with blocks (each, times, upto) are the norm. In a block, continue is spelled next.
+--- note.sv
+Rubyprogrammerare skriver sällan for-loopar; iteratorer med block (each, times, upto) är normen. I ett block stavas continue next.
+
+@@ loops bash
+--- code
+#!/usr/bin/env bash
+for i in {1..3}; do
+  echo "count $i"
+done
+
+n=3
+while ((n > 0)); do
+  echo "countdown $n"
+  ((n--))
+done
+
+fruits=("apple" "banana" "cherry")
+for index in "${!fruits[@]}"; do # "${!array[@]}" lists the indexes
+  echo "$index ${fruits[index]}"
+done
+
+for ((i = 0; i < 10; i++)); do
+  ((i % 2 == 0)) && continue
+  ((i > 5)) && break
+  echo "odd $i"
+done
+--- out
+count 1
+count 2
+count 3
+countdown 3
+countdown 2
+countdown 1
+0 apple
+1 banana
+2 cherry
+odd 1
+odd 3
+odd 5
+--- note.en
+{1..3} cannot use variables ({1..$n} does not expand); use for ((i = 1; i <= n; i++)) instead. Read files line by line with while IFS= read -r line.
+--- note.sv
+{1..3} kan inte innehålla variabler ({1..$n} expanderas inte); använd for ((i = 1; i <= n; i++)) i stället. Läs filer rad för rad med while IFS= read -r line.
+
+@@ loops lua
+--- code
+for i = 1, 3 do -- start, end (included) and an optional step
+  print("count " .. i)
+end
+
+local n = 3
+while n > 0 do
+  print("countdown " .. n)
+  n = n - 1
+end
+
+local fruits = { "apple", "banana", "cherry" }
+for index, fruit in ipairs(fruits) do -- indexes start at 1
+  print(index .. " " .. fruit)
+end
+
+for i = 0, 9 do
+  if i > 5 then break end
+  if i % 2 == 1 then -- Lua has no continue
+    print("odd " .. i)
+  end
+end
+--- out
+count 1
+count 2
+count 3
+countdown 3
+countdown 2
+countdown 1
+1 apple
+2 banana
+3 cherry
+odd 1
+odd 3
+odd 5
+--- note.en
+ipairs goes over 1, 2, 3 ... until the first nil; pairs goes over every key in no fixed order. There is no continue: wrap the body in an if, or use goto continue.
+--- note.sv
+ipairs går över 1, 2, 3 ... fram till första nil; pairs går över alla nycklar i ingen bestämd ordning. Det finns inget continue: lägg kroppen i en if, eller använd goto continue.
+
+@@ loops sql
+--- code
+-- SQL has no loops: a recursive query generates rows instead.
+WITH RECURSIVE counter(i) AS (
+  SELECT 1
+  UNION ALL
+  SELECT i + 1 FROM counter WHERE i < 3
+)
+SELECT 'count ' || i FROM counter;
+
+CREATE TABLE fruits (name TEXT);
+INSERT INTO fruits VALUES ('apple'), ('banana'), ('cherry');
+SELECT row_number() OVER (ORDER BY rowid) - 1, name FROM fruits; -- a number for each row
+--- out
+count 1
+count 2
+count 3
+0|apple
+1|banana
+2|cherry
+--- note.en
+Think in sets: one statement works on all matching rows at once. Window functions such as row_number() need SQLite 3.25.
+--- note.sv
+Tänk i mängder: en sats arbetar på alla matchande rader på en gång. Fönsterfunktioner som row_number() kräver SQLite 3.25.

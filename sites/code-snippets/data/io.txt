@@ -1,0 +1,1570 @@
+# Input and output: printing, arguments, standard input, files. Format: see data.js.
+
+@@ printing python
+stderr: allowed
+--- code
+import sys
+
+pi = 3.14159265
+print(f"pi = {pi:.2f}")
+print(f"|{'left':<10}|{'right':>10}|")  # align in a width of 10
+print(f"|{7:05d}|")  # pad with zeros
+print(f"{1234567.891:,.2f}")  # thousands separator
+print(f"42 in hex is {42:x}")
+print("a", "b", sep="-", end="!\n")  # change the separator and the line ending
+print("something went wrong", file=sys.stderr)  # standard error
+--- out
+pi = 3.14
+|left      |     right|
+|00007|
+1,234,567.89
+42 in hex is 2a
+a-b!
+--- note.en
+f-strings (3.6) are the usual way to format; the part after : is the format specification. Error messages belong on standard error so they do not mix with the output.
+--- note.sv
+f-strängar (3.6) är det vanliga sättet att formatera; delen efter : är formatangivelsen. Felmeddelanden hör hemma på standard fel så att de inte blandas med utdata.
+
+@@ printing javascript
+stderr: allowed
+--- code
+const pi = 3.14159265;
+console.log(`pi = ${pi.toFixed(2)}`);
+console.log(`|${"left".padEnd(10)}|${"right".padStart(10)}|`);
+console.log(`|${String(7).padStart(5, "0")}|`);
+console.log((1234567.891).toLocaleString("en-US", { maximumFractionDigits: 2 }));
+console.log(`42 in hex is ${(42).toString(16)}`);
+console.error("something went wrong"); // standard error
+process.stdout.write("no automatic newline\n");
+--- out
+pi = 3.14
+|left      |     right|
+|00007|
+1,234,567.89
+42 in hex is 2a
+no automatic newline
+--- note.en
+toLocaleString and Intl.NumberFormat format numbers for a locale: "sv-SE" gives 1 234 567,89 with no-break spaces.
+--- note.sv
+toLocaleString och Intl.NumberFormat formaterar tal för en språkinställning: "sv-SE" ger 1 234 567,89 med hårda mellanslag.
+
+@@ printing typescript
+stderr: allowed
+--- code
+const pi: number = 3.14159265;
+console.log(`pi = ${pi.toFixed(2)}`);
+console.log(`|${"left".padEnd(10)}|${"right".padStart(10)}|`);
+console.log(`|${String(7).padStart(5, "0")}|`);
+const pounds = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" });
+console.log(pounds.format(1234567.891));
+console.log(`42 in hex is ${(42).toString(16)}`);
+console.error("something went wrong"); // standard error
+--- out
+pi = 3.14
+|left      |     right|
+|00007|
+£1,234,567.89
+42 in hex is 2a
+--- note.en
+Create an Intl.NumberFormat once and reuse it; constructing one is slower than formatting with it.
+--- note.sv
+Skapa ett Intl.NumberFormat en gång och återanvänd det; att skapa det tar längre tid än att formatera med det.
+
+@@ printing go
+stderr: allowed
+--- code
+package main
+
+import (
+	"fmt"
+	"os"
+)
+
+func main() {
+	pi := 3.14159265
+	fmt.Printf("pi = %.2f\n", pi)
+	fmt.Printf("|%-10s|%10s|\n", "left", "right") // - aligns to the left
+	fmt.Printf("|%05d|\n", 7)
+	fmt.Printf("%x %v %+v %T\n", 42, []int{1, 2}, struct{ A int }{1}, pi) // %v prints any value
+	fmt.Fprintln(os.Stderr, "something went wrong")                       // standard error
+	s := fmt.Sprintf("%08.3f", pi)                                        // format into a string
+	fmt.Println(s)
+}
+--- out
+pi = 3.14
+|left      |     right|
+|00007|
+2a [1 2] {A:1} float64
+0003.142
+--- note.en
+fmt has no thousands separator; golang.org/x/text/message adds locale-aware formatting. go vet checks that Printf verbs match their arguments.
+--- note.sv
+fmt saknar tusentalsavgränsare; golang.org/x/text/message ger formatering efter språkinställning. go vet kontrollerar att Printf-verben passar argumenten.
+
+@@ printing rust
+stderr: allowed
+--- code
+fn main() {
+    let pi = 3.14159265_f64;
+    println!("pi = {pi:.2}");
+    println!("|{:<10}|{:>10}|", "left", "right");
+    println!("|{:05}|", 7);
+    println!("{:x} {:?} {:?}", 42, vec![1, 2], (1, "a")); // {:?} is the debug format
+    eprintln!("something went wrong"); // standard error
+    let s = format!("{:>8.3}", pi); // format into a String
+    println!("[{s}]");
+}
+--- out
+pi = 3.14
+|left      |     right|
+|00007|
+2a [1, 2] (1, "a")
+[   3.142]
+--- note.en
+The format string is checked at compile time. The standard library has no thousands separator; crates such as num-format add one.
+--- note.sv
+Formatsträngen kontrolleras vid kompileringen. Standardbiblioteket saknar tusentalsavgränsare; crates som num-format lägger till det.
+
+@@ printing c
+stderr: allowed
+--- code
+#include <stdio.h>
+
+int main(void) {
+    double pi = 3.14159265;
+    printf("pi = %.2f\n", pi);
+    printf("|%-10s|%10s|\n", "left", "right"); // - aligns to the left
+    printf("|%05d|\n", 7);
+    printf("%x %o %e\n", 42, 8, 1234.5);
+    fprintf(stderr, "something went wrong\n"); // standard error
+    char buf[32];
+    snprintf(buf, sizeof buf, "%8.3f", pi); // format into a buffer
+    printf("[%s]\n", buf);
+    return 0;
+}
+--- out
+pi = 3.14
+|left      |     right|
+|00007|
+2a 10 1.234500e+03
+[   3.142]
+--- note.en
+The conversion must match the argument type (%d int, %ld long, %zu size_t, %f double); a mismatch is undefined behaviour, and -Wall warns about it.
+--- note.sv
+Konverteringen måste passa argumentets typ (%d int, %ld long, %zu size_t, %f double); en felmatchning är odefinierat beteende, och -Wall varnar för det.
+
+@@ printing cpp
+stderr: allowed
+--- code
+#include <format>
+#include <iomanip>
+#include <iostream>
+#include <numbers>
+
+int main() {
+    const double pi = std::numbers::pi;
+    std::cout << std::format("pi = {:.2f}\n", pi);
+    std::cout << std::format("|{:<10}|{:>10}|\n", "left", "right");
+    std::cout << std::format("|{:05}|\n", 7);
+    std::cout << std::format("{:x} {:#x} {:e}\n", 42, 42, 1234.5);
+    std::cout << std::fixed << std::setprecision(3) << pi << '\n'; // the older iostream way
+    std::cerr << "something went wrong\n"; // standard error
+}
+--- out
+pi = 3.14
+|left      |     right|
+|00007|
+2a 0x2a 1.234500e+03
+3.142
+--- note.en
+std::format (C++20) is type-safe like iostreams and reads like printf; C++23 adds std::print and std::println.
+--- note.sv
+std::format (C++20) är typsäker som iostreams och läses som printf; C++23 lägger till std::print och std::println.
+
+@@ printing java
+stderr: allowed
+--- code
+import java.util.Locale;
+
+public class Main {
+    public static void main(String[] args) {
+        double pi = Math.PI;
+        System.out.printf("pi = %.2f%n", pi); // %n: the platform's line ending
+        System.out.printf("|%-10s|%10s|%n", "left", "right");
+        System.out.printf("|%05d|%n", 7);
+        System.out.println(String.format(Locale.US, "%,.2f", 1234567.891)); // , adds grouping
+        System.out.printf("42 in hex is %x%n", 42);
+        System.err.println("something went wrong"); // standard error
+    }
+}
+--- out
+pi = 3.14
+|left      |     right|
+|00007|
+1,234,567.89
+42 in hex is 2a
+--- note.en
+printf and String.format use the default locale, so a Swedish computer prints 3,14. Pass a Locale when the output must not depend on the machine.
+--- note.sv
+printf och String.format använder standardspråket, så en svensk dator skriver 3,14. Ange en Locale när utskriften inte får bero på datorn.
+
+@@ printing csharp
+stderr: allowed
+--- code
+using System.Globalization;
+
+double pi = Math.PI;
+Console.WriteLine($"pi = {pi:F2}");
+Console.WriteLine($"|{"left",-10}|{"right",10}|"); // ,-10 aligns left in 10 characters
+Console.WriteLine($"|{7:D5}|");
+Console.WriteLine(1234567.891.ToString("N2", CultureInfo.InvariantCulture)); // N: with grouping
+Console.WriteLine($"42 in hex is {42:x}");
+Console.Error.WriteLine("something went wrong"); // standard error
+--- out
+pi = 3.14
+|left      |     right|
+|00007|
+1,234,567.89
+42 in hex is 2a
+--- note.en
+Interpolated strings format with the current culture; pass CultureInfo.InvariantCulture (or use string.Create) for files and logs.
+--- note.sv
+Interpolerade strängar formaterar med aktuell kultur; ange CultureInfo.InvariantCulture (eller använd string.Create) för filer och loggar.
+
+@@ printing kotlin
+stderr: allowed
+--- code
+import java.util.Locale
+
+fun main() {
+    val pi = Math.PI
+    println("pi = %.2f".format(pi))
+    println("|%-10s|%10s|".format("left", "right"))
+    println("|%05d|".format(7))
+    println("%,.2f".format(Locale.US, 1234567.891))
+    println("42 in hex is ${42.toString(16)}")
+    System.err.println("something went wrong") // standard error
+    print("print adds no newline")
+    println()
+}
+--- out
+pi = 3.14
+|left      |     right|
+|00007|
+1,234,567.89
+42 in hex is 2a
+print adds no newline
+--- note.en
+String.format comes from Java and uses the default locale unless you pass one. String templates ($name) handle the simple cases.
+--- note.sv
+String.format kommer från Java och använder standardspråket om du inte anger ett. Strängmallar ($name) klarar de enkla fallen.
+
+@@ printing swift
+stderr: allowed
+--- code
+import Foundation
+
+let pi = Double.pi
+print(String(format: "pi = %.2f", pi))
+let left = "left".padding(toLength: 10, withPad: " ", startingAt: 0)
+let right = String(repeating: " ", count: 10 - "right".count) + "right"
+print("|\(left)|\(right)|")
+print(String(format: "|%05d|", 7))
+let formatter = NumberFormatter()
+formatter.numberStyle = .decimal
+formatter.locale = Locale(identifier: "en_US")
+formatter.maximumFractionDigits = 2
+print(formatter.string(from: NSNumber(value: 1234567.891))!)
+print("42 in hex is \(String(42, radix: 16))")
+FileHandle.standardError.write(Data("something went wrong\n".utf8)) // standard error
+--- out
+pi = 3.14
+|left      |     right|
+|00007|
+1,234,567.89
+42 in hex is 2a
+--- note.en
+String(format:) uses C-style specifiers and needs Foundation. print(a, b, separator: "-", terminator: "") changes the separator and line ending.
+--- note.sv
+String(format:) använder C-liknande angivelser och kräver Foundation. print(a, b, separator: "-", terminator: "") byter avgränsare och radslut.
+
+@@ printing php
+stderr: allowed
+--- code
+<?php
+$pi = M_PI;
+printf("pi = %.2f\n", $pi);
+printf("|%-10s|%10s|\n", "left", "right");
+printf("|%05d|\n", 7);
+echo number_format(1234567.891, 2), "\n"; // with a thousands separator
+echo number_format(1234567.891, 2, ",", " "), "\n"; // Swedish style
+printf("42 in hex is %x\n", 42);
+fwrite(STDERR, "something went wrong\n"); // standard error
+$s = sprintf("%08.3f", $pi); // format into a string
+echo $s, "\n";
+--- out
+pi = 3.14
+|left      |     right|
+|00007|
+1,234,567.89
+1 234 567,89
+42 in hex is 2a
+0003.142
+--- note.en
+echo and print write output; printf formats it. In a web page, escape text with htmlspecialchars before printing it.
+--- note.sv
+echo och print skriver ut; printf formaterar. På en webbsida escapar du text med htmlspecialchars innan du skriver ut den.
+
+@@ printing ruby
+stderr: allowed
+--- code
+pi = Math::PI
+puts format("pi = %.2f", pi)
+puts "|#{"left".ljust(10)}|#{"right".rjust(10)}|"
+puts format("|%05d|", 7)
+puts format("%.2f", 1234567.891).gsub(/\B(?=(\d{3})+(?!\d))/, ",") # no built-in grouping
+puts "42 in hex is #{42.to_s(16)}"
+warn "something went wrong" # warn writes to standard error
+p "p shows the inspected value"
+--- out
+pi = 3.14
+|left      |     right|
+|00007|
+1,234,567.89
+42 in hex is 2a
+"p shows the inspected value"
+--- note.en
+puts adds a newline, print does not, and p prints the inspected form (with quotes), which is handy when debugging.
+--- note.sv
+puts lägger till en radbrytning, print gör det inte, och p skriver ut den inspekterade formen (med citattecken), vilket är praktiskt vid felsökning.
+
+@@ printing bash
+stderr: allowed
+--- code
+#!/usr/bin/env bash
+pi=3.14159265
+printf 'pi = %.2f\n' "$pi"
+printf '|%-10s|%10s|\n' left right
+printf '|%05d|\n' 7
+printf '42 in hex is %x\n' 42
+echo "something went wrong" >&2 # standard error
+echo -n "no newline"
+echo
+--- out
+pi = 3.14
+|left      |     right|
+|00007|
+42 in hex is 2a
+no newline
+--- note.en
+Prefer printf over echo for anything but plain text: echo's options and backslash handling differ between shells. printf "%'d" groups thousands only in locales that define it.
+--- note.sv
+Använd hellre printf än echo för allt utom vanlig text: echos flaggor och hantering av bakstreck skiljer sig mellan skal. printf "%'d" grupperar tusental bara i språkinställningar som definierar det.
+
+@@ printing lua
+stderr: allowed
+--- code
+local pi = math.pi
+print(string.format("pi = %.2f", pi))
+print(string.format("|%-10s|%10s|", "left", "right"))
+print(string.format("|%05d|", 7))
+print(string.format("42 in hex is %x", 42))
+io.stderr:write("something went wrong\n") -- standard error
+io.write("no newline", "\n") -- io.write adds no separators and no newline
+--- out
+pi = 3.14
+|left      |     right|
+|00007|
+42 in hex is 2a
+no newline
+--- note.en
+print puts tabs between its arguments and calls tostring on each; string.format gives full control.
+--- note.sv
+print sätter tabbar mellan sina argument och anropar tostring på vart och ett; string.format ger full kontroll.
+
+@@ printing sql
+--- code
+SELECT printf('pi = %.2f', 3.14159265);
+SELECT printf('|%-10s|%10s|', 'left', 'right');
+SELECT printf('|%05d|', 7);
+SELECT printf('%,d', 1234567); -- the , flag adds a thousands separator
+SELECT printf('42 in hex is %x', 42);
+--- out
+pi = 3.14
+|left      |     right|
+|00007|
+1,234,567
+42 in hex is 2a
+--- note.en
+How results look is decided by the client: the sqlite3 shell can switch with .mode (list, csv, column, box, json).
+--- note.sv
+Hur resultat ser ut bestäms av klienten: skalet sqlite3 kan byta med .mode (list, csv, column, box, json).
+
+@@ args python
+--- args
+Ada
+Lovelace
+--- code
+import sys
+
+args = sys.argv[1:]  # sys.argv[0] is the program's own name
+print(len(args), "arguments")
+for i, arg in enumerate(args, start=1):
+    print(f"{i}: {arg}")
+if args:
+    print(f"Hello, {' '.join(args)}!")
+--- out
+2 arguments
+1: Ada
+2: Lovelace
+Hello, Ada Lovelace!
+--- note.en
+The argparse module parses options such as --verbose and writes --help for you. Run it as: python3 main.py Ada Lovelace.
+--- note.sv
+Modulen argparse tolkar flaggor som --verbose och skriver --help åt dig. Kör så här: python3 main.py Ada Lovelace.
+
+@@ args javascript
+--- args
+Ada
+Lovelace
+--- code
+const args = process.argv.slice(2); // [0] is node itself, [1] is the script
+console.log(args.length, "arguments");
+args.forEach((arg, i) => console.log(`${i + 1}: ${arg}`));
+if (args.length > 0) {
+  console.log(`Hello, ${args.join(" ")}!`);
+}
+--- out
+2 arguments
+1: Ada
+2: Lovelace
+Hello, Ada Lovelace!
+--- note.en
+util.parseArgs (in node:util) parses options without a library. Run it as: node main.mjs Ada Lovelace.
+--- note.sv
+util.parseArgs (i node:util) tolkar flaggor utan bibliotek. Kör så här: node main.mjs Ada Lovelace.
+
+@@ args typescript
+--- args
+Ada
+Lovelace
+--- code
+import { parseArgs } from "node:util";
+
+const { positionals, values } = parseArgs({
+  args: process.argv.slice(2),
+  options: { shout: { type: "boolean", default: false } }, // allows --shout
+  allowPositionals: true,
+});
+console.log(positionals.length, "arguments");
+positionals.forEach((arg, i) => console.log(`${i + 1}: ${arg}`));
+const greeting = `Hello, ${positionals.join(" ")}!`;
+console.log(values.shout ? greeting.toUpperCase() : greeting);
+--- out
+2 arguments
+1: Ada
+2: Lovelace
+Hello, Ada Lovelace!
+--- note.en
+parseArgs infers the types of the options, so values.shout is a boolean. Run it as: node main.js Ada Lovelace (add --shout to shout).
+--- note.sv
+parseArgs härleder flaggornas typer, så values.shout är en boolean. Kör så här: node main.js Ada Lovelace (lägg till --shout för att ropa).
+
+@@ args go
+--- args
+Ada
+Lovelace
+--- code
+package main
+
+import (
+	"fmt"
+	"os"
+	"strings"
+)
+
+func main() {
+	args := os.Args[1:] // os.Args[0] is the program
+	fmt.Println(len(args), "arguments")
+	for i, arg := range args {
+		fmt.Printf("%d: %s\n", i+1, arg)
+	}
+	if len(args) > 0 {
+		fmt.Printf("Hello, %s!\n", strings.Join(args, " "))
+	}
+}
+--- out
+2 arguments
+1: Ada
+2: Lovelace
+Hello, Ada Lovelace!
+--- note.en
+The flag package parses options such as -verbose. Run it as: go run main.go Ada Lovelace.
+--- note.sv
+Paketet flag tolkar flaggor som -verbose. Kör så här: go run main.go Ada Lovelace.
+
+@@ args rust
+--- args
+Ada
+Lovelace
+--- code
+use std::env;
+
+fn main() {
+    let args: Vec<String> = env::args().skip(1).collect(); // the first one is the program
+    println!("{} arguments", args.len());
+    for (i, arg) in args.iter().enumerate() {
+        println!("{}: {arg}", i + 1);
+    }
+    if !args.is_empty() {
+        println!("Hello, {}!", args.join(" "));
+    }
+}
+--- out
+2 arguments
+1: Ada
+2: Lovelace
+Hello, Ada Lovelace!
+--- note.en
+env::args panics on arguments that are not valid Unicode; env::args_os does not. The clap crate is the usual choice for real command-line parsing. Run it as: cargo run -- Ada Lovelace.
+--- note.sv
+env::args ger panik för argument som inte är giltig Unicode; env::args_os gör det inte. Craten clap är det vanliga valet för riktig tolkning av kommandoraden. Kör så här: cargo run -- Ada Lovelace.
+
+@@ args c
+--- args
+Ada
+Lovelace
+--- code
+#include <stdio.h>
+
+int main(int argc, char *argv[]) { // argv[0] is the program's name
+    printf("%d arguments\n", argc - 1);
+    for (int i = 1; i < argc; i++) {
+        printf("%d: %s\n", i, argv[i]);
+    }
+    if (argc > 1) {
+        printf("Hello,");
+        for (int i = 1; i < argc; i++) printf(" %s", argv[i]);
+        printf("!\n");
+    }
+    return 0;
+}
+--- out
+2 arguments
+1: Ada
+2: Lovelace
+Hello, Ada Lovelace!
+--- note.en
+argv[argc] is always NULL. getopt (POSIX) parses options such as -v and -o file. Run it as: ./main Ada Lovelace.
+--- note.sv
+argv[argc] är alltid NULL. getopt (POSIX) tolkar flaggor som -v och -o fil. Kör så här: ./main Ada Lovelace.
+
+@@ args cpp
+--- args
+Ada
+Lovelace
+--- code
+#include <iostream>
+#include <string>
+#include <vector>
+
+int main(int argc, char* argv[]) {
+    const std::vector<std::string> args(argv + 1, argv + argc); // skip the program name
+    std::cout << args.size() << " arguments\n";
+    for (std::size_t i = 0; i < args.size(); ++i) {
+        std::cout << i + 1 << ": " << args[i] << '\n';
+    }
+    if (!args.empty()) {
+        std::string all;
+        for (const auto& arg : args) all += (all.empty() ? "" : " ") + arg;
+        std::cout << "Hello, " << all << "!\n";
+    }
+}
+--- out
+2 arguments
+1: Ada
+2: Lovelace
+Hello, Ada Lovelace!
+--- note.en
+Copying argv into a vector of strings makes the rest of the program safer. Libraries such as CLI11 or cxxopts parse options.
+--- note.sv
+Att kopiera argv till en vektor av strängar gör resten av programmet säkrare. Bibliotek som CLI11 eller cxxopts tolkar flaggor.
+
+@@ args java
+--- args
+Ada
+Lovelace
+--- code
+public class Main {
+    public static void main(String[] args) { // args does not contain the program name
+        System.out.println(args.length + " arguments");
+        for (int i = 0; i < args.length; i++) {
+            System.out.println((i + 1) + ": " + args[i]);
+        }
+        if (args.length > 0) {
+            System.out.println("Hello, " + String.join(" ", args) + "!");
+        }
+    }
+}
+--- out
+2 arguments
+1: Ada
+2: Lovelace
+Hello, Ada Lovelace!
+--- note.en
+Run it as: java Main.java Ada Lovelace. Libraries such as picocli parse options.
+--- note.sv
+Kör så här: java Main.java Ada Lovelace. Bibliotek som picocli tolkar flaggor.
+
+@@ args csharp
+--- args
+Ada
+Lovelace
+--- code
+// Top-level statements get the arguments in args, without the program name.
+Console.WriteLine($"{args.Length} arguments");
+for (int i = 0; i < args.Length; i++)
+{
+    Console.WriteLine($"{i + 1}: {args[i]}");
+}
+if (args.Length > 0)
+{
+    Console.WriteLine($"Hello, {string.Join(" ", args)}!");
+}
+--- out
+2 arguments
+1: Ada
+2: Lovelace
+Hello, Ada Lovelace!
+--- note.en
+Run it as: dotnet run main.cs -- Ada Lovelace (the -- separates them from dotnet's own options). System.CommandLine parses options.
+--- note.sv
+Kör så här: dotnet run main.cs -- Ada Lovelace (-- skiljer dem från dotnets egna flaggor). System.CommandLine tolkar flaggor.
+
+@@ args kotlin
+--- args
+Ada
+Lovelace
+--- code
+fun main(args: Array<String>) { // args does not contain the program name
+    println("${args.size} arguments")
+    args.forEachIndexed { i, arg -> println("${i + 1}: $arg") }
+    if (args.isNotEmpty()) {
+        println("Hello, ${args.joinToString(" ")}!")
+    }
+}
+--- out
+2 arguments
+1: Ada
+2: Lovelace
+Hello, Ada Lovelace!
+--- note.en
+Run it as: java -jar main.jar Ada Lovelace. The kotlinx-cli and Clikt libraries parse options.
+--- note.sv
+Kör så här: java -jar main.jar Ada Lovelace. Biblioteken kotlinx-cli och Clikt tolkar flaggor.
+
+@@ args swift
+--- args
+Ada
+Lovelace
+--- code
+let args = CommandLine.arguments.dropFirst() // the first one is the program
+print(args.count, "arguments")
+for (i, arg) in args.enumerated() {
+    print("\(i + 1): \(arg)")
+}
+if !args.isEmpty {
+    print("Hello, \(args.joined(separator: " "))!")
+}
+--- out
+2 arguments
+1: Ada
+2: Lovelace
+Hello, Ada Lovelace!
+--- note.en
+Run it as: ./main Ada Lovelace. Swift Argument Parser is the usual package for options.
+--- note.sv
+Kör så här: ./main Ada Lovelace. Swift Argument Parser är det vanliga paketet för flaggor.
+
+@@ args php
+--- args
+Ada
+Lovelace
+--- code
+<?php
+$args = array_slice($argv, 1); // $argv[0] is the script
+echo count($args), " arguments\n";
+foreach ($args as $i => $arg) {
+    echo $i + 1, ": $arg\n";
+}
+if ($args) {
+    echo "Hello, ", implode(" ", $args), "!\n";
+}
+--- out
+2 arguments
+1: Ada
+2: Lovelace
+Hello, Ada Lovelace!
+--- note.en
+$argv only exists on the command line, not in a web request. getopt() parses options. Run it as: php main.php Ada Lovelace.
+--- note.sv
+$argv finns bara på kommandoraden, inte i en webbförfrågan. getopt() tolkar flaggor. Kör så här: php main.php Ada Lovelace.
+
+@@ args ruby
+--- args
+Ada
+Lovelace
+--- code
+puts "#{ARGV.length} arguments" # ARGV does not contain the program name
+ARGV.each_with_index { |arg, i| puts "#{i + 1}: #{arg}" }
+puts "Hello, #{ARGV.join(" ")}!" unless ARGV.empty?
+--- out
+2 arguments
+1: Ada
+2: Lovelace
+Hello, Ada Lovelace!
+--- note.en
+The standard OptionParser class parses options and builds --help. Run it as: ruby main.rb Ada Lovelace.
+--- note.sv
+Standardklassen OptionParser tolkar flaggor och bygger --help. Kör så här: ruby main.rb Ada Lovelace.
+
+@@ args bash
+--- args
+Ada
+Lovelace
+--- code
+#!/usr/bin/env bash
+echo "$# arguments" # $0 is the script's name
+i=1
+for arg in "$@"; do # "$@" keeps each argument whole, even with spaces
+  echo "$i: $arg"
+  i=$((i + 1))
+done
+if (($# > 0)); then
+  echo "Hello, $*!" # $* joins them with spaces
+fi
+--- out
+2 arguments
+1: Ada
+2: Lovelace
+Hello, Ada Lovelace!
+--- note.en
+$1, $2 ... are single arguments and shift drops the first one. getopts parses short options such as -v. Run it as: bash main.sh Ada Lovelace.
+--- note.sv
+$1, $2 ... är enskilda argument och shift tar bort det första. getopts tolkar korta flaggor som -v. Kör så här: bash main.sh Ada Lovelace.
+
+@@ args lua
+--- args
+Ada
+Lovelace
+--- code
+-- The global table arg holds the arguments: arg[0] is the script, arg[1] the first argument.
+print(#arg .. " arguments")
+for i, value in ipairs(arg) do
+  print(i .. ": " .. value)
+end
+if #arg > 0 then
+  print("Hello, " .. table.concat(arg, " ") .. "!")
+end
+--- out
+2 arguments
+1: Ada
+2: Lovelace
+Hello, Ada Lovelace!
+--- note.en
+arg is set by the lua program; a chunk also receives the arguments as ... (local first = ...). Run it as: lua main.lua Ada Lovelace.
+--- note.sv
+arg sätts av programmet lua; ett kodblock får också argumenten som ... (local first = ...). Kör så här: lua main.lua Ada Lovelace.
+
+@@ args sql na
+--- reason.en
+SQL scripts have no command-line arguments. The program that runs the query passes values as parameters (? or :name), which also protects against SQL injection.
+--- reason.sv
+SQL-skript har inga kommandoradsargument. Programmet som kör frågan skickar värden som parametrar (? eller :name), vilket också skyddar mot SQL-injektion.
+
+@@ stdin python
+--- stdin
+Ada
+--- code
+try:
+    name = input().strip()  # input("Your name? ") would also print a prompt
+except EOFError:  # the input ended before a line was read
+    name = ""
+print(f"Hello, {name or 'stranger'}!")
+--- out
+Hello, Ada!
+--- note.en
+input() returns the line without the newline. To read everything, loop over sys.stdin: for line in sys.stdin: ...
+--- note.sv
+input() returnerar raden utan radbrytningen. För att läsa allt loopar du över sys.stdin: for line in sys.stdin: ...
+
+@@ stdin javascript
+--- stdin
+Ada
+--- code
+import { createInterface } from "node:readline";
+
+const rl = createInterface({ input: process.stdin });
+for await (const line of rl) {
+  // one line at a time; the loop ends with the input
+  console.log(`Hello, ${line.trim() || "stranger"}!`);
+  break; // only the first line is needed
+}
+rl.close();
+--- out
+Hello, Ada!
+--- note.en
+Reading input is asynchronous in Node.js. For a question and an answer, use rl.question from node:readline/promises with output: process.stdout.
+--- note.sv
+Att läsa indata är asynkront i Node.js. För fråga och svar används rl.question från node:readline/promises med output: process.stdout.
+
+@@ stdin typescript
+--- stdin
+Ada
+--- code
+import { createInterface } from "node:readline";
+
+async function readFirstLine(): Promise<string | undefined> {
+  const rl = createInterface({ input: process.stdin });
+  try {
+    for await (const line of rl) {
+      return line; // the first line
+    }
+    return undefined; // the input was empty
+  } finally {
+    rl.close();
+  }
+}
+
+const name = (await readFirstLine())?.trim();
+console.log(`Hello, ${name || "stranger"}!`);
+--- out
+Hello, Ada!
+--- note.en
+The result is string | undefined because the input may end before any line arrives. Top-level await needs an ES module.
+--- note.sv
+Resultatet är string | undefined eftersom indata kan ta slut innan någon rad kommer. await på toppnivå kräver en ES-modul.
+
+@@ stdin go
+--- stdin
+Ada
+--- code
+package main
+
+import (
+	"bufio"
+	"fmt"
+	"os"
+	"strings"
+)
+
+func main() {
+	scanner := bufio.NewScanner(os.Stdin)
+	name := "stranger"
+	if scanner.Scan() { // false at the end of input
+		if text := strings.TrimSpace(scanner.Text()); text != "" {
+			name = text
+		}
+	}
+	if err := scanner.Err(); err != nil {
+		fmt.Fprintln(os.Stderr, "read error:", err)
+		os.Exit(1)
+	}
+	fmt.Printf("Hello, %s!\n", name)
+}
+--- out
+Hello, Ada!
+--- note.en
+A Scanner splits the input into lines; lines longer than 64 KiB need scanner.Buffer to raise the limit.
+--- note.sv
+En Scanner delar upp indata i rader; rader längre än 64 KiB kräver scanner.Buffer för att höja gränsen.
+
+@@ stdin rust
+--- stdin
+Ada
+--- code
+use std::io::{self, BufRead};
+
+fn main() -> io::Result<()> {
+    let mut line = String::new();
+    io::stdin().lock().read_line(&mut line)?; // 0 bytes read means the input has ended
+    let name = match line.trim() {
+        "" => "stranger",
+        text => text,
+    };
+    println!("Hello, {name}!");
+    Ok(())
+}
+--- out
+Hello, Ada!
+--- note.en
+read_line keeps the newline, so trim it. io::stdin().lines() goes over every line.
+--- note.sv
+read_line behåller radbrytningen, så trimma den. io::stdin().lines() går över alla rader.
+
+@@ stdin c
+--- stdin
+Ada
+--- code
+#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    char name[100];
+    if (fgets(name, sizeof name, stdin) == NULL) { // NULL at the end of input
+        name[0] = '\0';
+    }
+    name[strcspn(name, "\r\n")] = '\0'; // remove the newline that fgets keeps
+    printf("Hello, %s!\n", name[0] ? name : "stranger");
+    return 0;
+}
+--- out
+Hello, Ada!
+--- note.en
+Never use gets (removed in C11): it cannot know the buffer size. fgets stops at the size you give it; getline (POSIX) grows the buffer for you.
+--- note.sv
+Använd aldrig gets (borttagen i C11): den kan inte veta buffertens storlek. fgets stannar vid storleken du anger; getline (POSIX) växer bufferten åt dig.
+
+@@ stdin cpp
+--- stdin
+Ada
+--- code
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string name;
+    if (!std::getline(std::cin, name) || name.empty()) { // getline drops the newline
+        name = "stranger";
+    }
+    std::cout << "Hello, " << name << "!\n";
+}
+--- out
+Hello, Ada!
+--- note.en
+std::cin >> word reads one word and stops at a space; mixing it with getline leaves a newline behind that getline then reads as an empty line.
+--- note.sv
+std::cin >> ord läser ett ord och stannar vid ett mellanslag; att blanda det med getline lämnar kvar en radbrytning som getline sedan läser som en tom rad.
+
+@@ stdin java
+--- stdin
+Ada
+--- code
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+        String line = in.readLine(); // null at the end of input
+        String name = line == null || line.isBlank() ? "stranger" : line.strip();
+        System.out.println("Hello, " + name + "!");
+    }
+}
+--- out
+Hello, Ada!
+--- note.en
+java.util.Scanner is handier for reading numbers and words, but slower. System.console() offers readLine and readPassword when there is a real terminal.
+--- note.sv
+java.util.Scanner är smidigare för att läsa tal och ord, men långsammare. System.console() erbjuder readLine och readPassword när det finns en riktig terminal.
+
+@@ stdin csharp
+--- stdin
+Ada
+--- code
+string? line = Console.ReadLine(); // null at the end of input
+string name = string.IsNullOrWhiteSpace(line) ? "stranger" : line.Trim();
+Console.WriteLine($"Hello, {name}!");
+--- out
+Hello, Ada!
+--- note.en
+ReadLine returns string? because the input can end; the compiler warns if you use it without checking for null.
+--- note.sv
+ReadLine returnerar string? eftersom indata kan ta slut; kompilatorn varnar om du använder värdet utan att kontrollera null.
+
+@@ stdin kotlin
+--- stdin
+Ada
+--- code
+fun main() {
+    val name = readlnOrNull()?.trim().takeUnless { it.isNullOrEmpty() } ?: "stranger"
+    println("Hello, $name!")
+}
+--- out
+Hello, Ada!
+--- note.en
+readln() (Kotlin 1.6) throws at the end of input, readlnOrNull() returns null. generateSequence(::readLine) goes over every line.
+--- note.sv
+readln() (Kotlin 1.6) kastar ett undantag när indata tar slut, readlnOrNull() returnerar null. generateSequence(::readLine) går över alla rader.
+
+@@ stdin swift
+--- stdin
+Ada
+--- code
+let line = readLine() ?? "" // readLine drops the newline; nil at the end of input
+let name = line.isEmpty ? "stranger" : line
+print("Hello, \(name)!")
+--- out
+Hello, Ada!
+--- note.en
+readLine() reads from standard input and needs no import. Call it in a loop until it returns nil to read every line.
+--- note.sv
+readLine() läser från standard in och behöver ingen import. Anropa den i en loop tills den returnerar nil för att läsa alla rader.
+
+@@ stdin php
+--- stdin
+Ada
+--- code
+<?php
+$line = fgets(STDIN); // false at the end of input
+$name = $line === false ? "" : trim($line);
+echo "Hello, ", $name !== "" ? $name : "stranger", "!\n";
+--- out
+Hello, Ada!
+--- note.en
+STDIN only exists in the command-line version of PHP. readline("Prompt: ") shows a prompt when the readline extension is installed.
+--- note.sv
+STDIN finns bara i kommandoradsversionen av PHP. readline("Fråga: ") visar en fråga när tillägget readline är installerat.
+
+@@ stdin ruby
+--- stdin
+Ada
+--- code
+line = $stdin.gets # nil at the end of input
+name = line&.strip
+name = "stranger" if name.nil? || name.empty?
+puts "Hello, #{name}!"
+--- out
+Hello, Ada!
+--- note.en
+Kernel#gets reads from the files named on the command line when there are any, so $stdin.gets is safer. $stdin.each_line reads every line.
+--- note.sv
+Kernel#gets läser från filerna som anges på kommandoraden om det finns några, så $stdin.gets är säkrare. $stdin.each_line läser alla rader.
+
+@@ stdin bash
+--- stdin
+Ada
+--- code
+#!/usr/bin/env bash
+# IFS= keeps leading and trailing spaces, -r keeps backslashes
+IFS= read -r name # fails at the end of input, but keeps what it read
+name=${name:-stranger}
+echo "Hello, $name!"
+--- out
+Hello, Ada!
+--- note.en
+read -p "Your name? " name shows a prompt. read returns a failure status when the input ends, even if it read a last line without a newline, so do not rely on the status alone.
+--- note.sv
+read -p "Ditt namn? " name visar en fråga. read returnerar misslyckad status när indata tar slut, även om den läste en sista rad utan radbrytning, så lita inte bara på statusen.
+
+@@ stdin lua
+--- stdin
+Ada
+--- code
+local line = io.read("l") -- a line without the newline; nil at the end of input
+local name = line and line:match("^%s*(.-)%s*$") or ""
+if name == "" then name = "stranger" end
+print("Hello, " .. name .. "!")
+--- out
+Hello, Ada!
+--- note.en
+io.read("n") reads a number and io.read("a") the rest of the input. for line in io.lines() do ... end goes over every line.
+--- note.sv
+io.read("n") läser ett tal och io.read("a") resten av indata. for line in io.lines() do ... end går över alla rader.
+
+@@ stdin sql na
+--- reason.en
+SQL does not read standard input; data comes from tables or from parameters set by the program that runs the query. The sqlite3 shell can load a file into a table with .import.
+--- reason.sv
+SQL läser inte från standard in; data kommer från tabeller eller från parametrar som programmet som kör frågan sätter. Skalet sqlite3 kan läsa in en fil i en tabell med .import.
+
+@@ files python
+--- code
+from pathlib import Path
+
+path = Path("notes.txt")
+path.write_text("first line\nsecond line\n", encoding="utf-8")  # create or overwrite
+with path.open("a", encoding="utf-8") as f:  # "a" appends; with closes the file
+    f.write("third line\n")
+
+with path.open(encoding="utf-8") as f:
+    for number, line in enumerate(f, start=1):
+        print(f"{number}: {line.rstrip()}")
+print(len(path.read_text(encoding="utf-8").splitlines()), "lines")
+path.unlink()  # delete the file
+print(path.exists())
+--- out
+1: first line
+2: second line
+3: third line
+3 lines
+False
+--- note.en
+Always pass encoding="utf-8": the default depends on the operating system (it is often not UTF-8 on Windows). Iterating over a file reads one line at a time.
+--- note.sv
+Ange alltid encoding="utf-8": standardvärdet beror på operativsystemet (ofta inte UTF-8 på Windows). Att iterera över en fil läser en rad i taget.
+
+@@ files javascript
+--- code
+import { appendFileSync, existsSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
+
+writeFileSync("notes.txt", "first line\nsecond line\n", "utf8"); // create or overwrite
+appendFileSync("notes.txt", "third line\n", "utf8");
+const lines = readFileSync("notes.txt", "utf8").split("\n").filter((line) => line !== "");
+lines.forEach((line, i) => console.log(`${i + 1}: ${line}`));
+console.log(lines.length, "lines");
+unlinkSync("notes.txt"); // delete the file
+console.log(existsSync("notes.txt"));
+--- out
+1: first line
+2: second line
+3: third line
+3 lines
+false
+--- note.en
+The Sync functions block until they finish, which is fine in scripts. Servers use node:fs/promises with await so other work can continue.
+--- note.sv
+Sync-funktionerna blockerar tills de är klara, vilket går bra i skript. Servrar använder node:fs/promises med await så att annat arbete kan fortsätta.
+
+@@ files typescript
+--- code
+import { appendFile, readFile, rm, writeFile } from "node:fs/promises";
+
+const file = "notes.txt";
+await writeFile(file, "first line\nsecond line\n", "utf8");
+await appendFile(file, "third line\n", "utf8");
+const lines: string[] = (await readFile(file, "utf8")).split("\n").filter((line) => line.length > 0);
+lines.forEach((line, i) => console.log(`${i + 1}: ${line}`));
+console.log(lines.length, "lines");
+await rm(file);
+try {
+  await readFile(file, "utf8");
+} catch (error) {
+  console.log((error as NodeJS.ErrnoException).code); // ENOENT: the file is gone
+}
+--- out
+1: first line
+2: second line
+3: third line
+3 lines
+ENOENT
+--- note.en
+The types for node:fs come from @types/node. A failed file operation rejects with an error whose code (ENOENT, EACCES ...) says why.
+--- note.sv
+Typerna för node:fs kommer från @types/node. En misslyckad filoperation avvisas med ett fel vars code (ENOENT, EACCES ...) talar om varför.
+
+@@ files go
+--- code
+package main
+
+import (
+	"bufio"
+	"errors"
+	"fmt"
+	"io/fs"
+	"log"
+	"os"
+)
+
+func main() {
+	check(os.WriteFile("notes.txt", []byte("first line\nsecond line\n"), 0o644)) // create or overwrite
+
+	f, err := os.OpenFile("notes.txt", os.O_APPEND|os.O_WRONLY, 0o644)
+	check(err)
+	_, err = fmt.Fprintln(f, "third line")
+	check(err)
+	check(f.Close())
+
+	count := printLines("notes.txt")
+	fmt.Println(count, "lines")
+	check(os.Remove("notes.txt"))
+	_, err = os.Stat("notes.txt")
+	fmt.Println(errors.Is(err, fs.ErrNotExist))
+}
+
+func printLines(name string) int {
+	f, err := os.Open(name)
+	check(err)
+	defer f.Close() // runs when printLines returns
+	scanner := bufio.NewScanner(f)
+	n := 0
+	for scanner.Scan() {
+		n++
+		fmt.Printf("%d: %s\n", n, scanner.Text())
+	}
+	check(scanner.Err())
+	return n
+}
+
+func check(err error) {
+	if err != nil {
+		log.Fatal(err) // print the error and exit with status 1
+	}
+}
+--- out
+1: first line
+2: second line
+3: third line
+3 lines
+true
+--- note.en
+defer f.Close() right after a successful Open is the usual pattern. Check the error from Close when writing: buffered data may fail to reach the disk.
+--- note.sv
+defer f.Close() direkt efter ett lyckat Open är det vanliga mönstret. Kontrollera felet från Close när du skriver: buffrade data kan misslyckas med att nå disken.
+
+@@ files rust
+--- code
+use std::fs::{self, OpenOptions};
+use std::io::{self, BufRead, BufReader, Write};
+
+fn main() -> io::Result<()> {
+    fs::write("notes.txt", "first line\nsecond line\n")?; // create or overwrite
+    let mut file = OpenOptions::new().append(true).open("notes.txt")?;
+    writeln!(file, "third line")?;
+    drop(file); // closed here (it would also be closed at the end of the scope)
+
+    let reader = BufReader::new(fs::File::open("notes.txt")?);
+    let mut count = 0;
+    for (i, line) in reader.lines().enumerate() {
+        println!("{}: {}", i + 1, line?);
+        count += 1;
+    }
+    println!("{count} lines");
+    fs::remove_file("notes.txt")?;
+    println!("{}", fs::exists("notes.txt")?); // fs::exists: Rust 1.81+
+    Ok(())
+}
+--- out
+1: first line
+2: second line
+3: third line
+3 lines
+false
+--- note.en
+Files close automatically when they go out of scope (Drop). Every operation returns a Result, and ? passes errors on to main.
+--- note.sv
+Filer stängs automatiskt när de lämnar sin räckvidd (Drop). Varje operation returnerar ett Result, och ? skickar fel vidare till main.
+
+@@ files c
+--- code
+#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    FILE *f = fopen("notes.txt", "w"); // "w" creates or overwrites
+    if (f == NULL) {
+        perror("notes.txt");
+        return 1;
+    }
+    fputs("first line\nsecond line\n", f);
+    fclose(f);
+
+    f = fopen("notes.txt", "a"); // "a" appends
+    if (f == NULL) return 1;
+    fprintf(f, "third line\n");
+    fclose(f);
+
+    f = fopen("notes.txt", "r");
+    if (f == NULL) return 1;
+    char line[256];
+    int count = 0;
+    while (fgets(line, sizeof line, f) != NULL) {
+        line[strcspn(line, "\n")] = '\0';
+        printf("%d: %s\n", ++count, line);
+    }
+    fclose(f);
+    printf("%d lines\n", count);
+    printf("removed: %d\n", remove("notes.txt") == 0);
+    return 0;
+}
+--- out
+1: first line
+2: second line
+3: third line
+3 lines
+removed: 1
+--- note.en
+Every fopen needs a matching fclose, also on error paths. On Windows, open binary files with "rb" and "wb", or line endings are translated.
+--- note.sv
+Varje fopen behöver ett motsvarande fclose, även i felvägar. På Windows öppnar du binärfiler med "rb" och "wb", annars översätts radsluten.
+
+@@ files cpp
+--- code
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <string>
+
+int main() {
+    const std::filesystem::path path{"notes.txt"};
+    {
+        std::ofstream out{path}; // creates or overwrites
+        out << "first line\nsecond line\n";
+    } // out is closed when it goes out of scope
+    {
+        std::ofstream out{path, std::ios::app};
+        out << "third line\n";
+    }
+    std::ifstream in{path};
+    if (!in) {
+        std::cerr << "cannot open " << path << '\n';
+        return 1;
+    }
+    int count = 0;
+    for (std::string line; std::getline(in, line);) {
+        std::cout << ++count << ": " << line << '\n';
+    }
+    in.close();
+    std::cout << count << " lines\n";
+    std::filesystem::remove(path);
+    std::cout << std::boolalpha << std::filesystem::exists(path) << '\n';
+}
+--- out
+1: first line
+2: second line
+3: third line
+3 lines
+false
+--- note.en
+Streams close in their destructor (RAII). std::filesystem (C++17) handles paths, directories, copying and deleting.
+--- note.sv
+Strömmar stängs i sin destruktor (RAII). std::filesystem (C++17) hanterar sökvägar, kataloger, kopiering och borttagning.
+
+@@ files java
+--- code
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        Path path = Path.of("notes.txt");
+        Files.writeString(path, "first line\nsecond line\n", StandardCharsets.UTF_8); // Java 11+
+        Files.writeString(path, "third line\n", StandardCharsets.UTF_8, StandardOpenOption.APPEND);
+
+        int count = 0;
+        try (BufferedReader reader = Files.newBufferedReader(path)) { // closed automatically
+            String line;
+            while ((line = reader.readLine()) != null) {
+                System.out.println(++count + ": " + line);
+            }
+        }
+        System.out.println(Files.readAllLines(path).size() + " lines");
+        Files.delete(path);
+        System.out.println(Files.exists(path));
+    }
+}
+--- out
+1: first line
+2: second line
+3: third line
+3 lines
+false
+--- note.en
+try-with-resources closes the reader even when an exception is thrown. The java.nio.file API (Files, Path) is preferred over the old java.io.File.
+--- note.sv
+try-with-resources stänger läsaren även när ett undantag kastas. API:t java.nio.file (Files, Path) föredras framför det gamla java.io.File.
+
+@@ files csharp
+--- code
+const string path = "notes.txt";
+File.WriteAllText(path, "first line\nsecond line\n"); // create or overwrite
+File.AppendAllText(path, "third line\n");
+
+int count = 0;
+using (var reader = new StreamReader(path)) // using closes the file
+{
+    string? line;
+    while ((line = reader.ReadLine()) != null)
+    {
+        Console.WriteLine($"{++count}: {line}");
+    }
+}
+Console.WriteLine($"{File.ReadAllLines(path).Length} lines");
+File.Delete(path);
+Console.WriteLine(File.Exists(path));
+--- out
+1: first line
+2: second line
+3: third line
+3 lines
+False
+--- note.en
+File.ReadLines reads lazily, one line at a time, and suits big files; ReadAllLines loads everything at once. The text APIs use UTF-8 by default.
+--- note.sv
+File.ReadLines läser lat, en rad i taget, och passar stora filer; ReadAllLines läser in allt på en gång. Text-API:erna använder UTF-8 som standard.
+
+@@ files kotlin
+--- code
+import java.io.File
+
+fun main() {
+    val file = File("notes.txt")
+    file.writeText("first line\nsecond line\n") // UTF-8 by default
+    file.appendText("third line\n")
+    file.useLines { lines -> // closes the file afterwards
+        lines.forEachIndexed { i, line -> println("${i + 1}: $line") }
+    }
+    println("${file.readLines().size} lines")
+    file.delete()
+    println(file.exists())
+}
+--- out
+1: first line
+2: second line
+3: third line
+3 lines
+false
+--- note.en
+use { } closes any Closeable, like try-with-resources in Java. java.nio.file.Path with kotlin.io.path gives the newer API.
+--- note.sv
+use { } stänger allt som är Closeable, som try-with-resources i Java. java.nio.file.Path med kotlin.io.path ger det nyare API:t.
+
+@@ files swift
+--- code
+import Foundation
+
+let url = URL(fileURLWithPath: "notes.txt")
+do {
+    try "first line\nsecond line\n".write(to: url, atomically: true, encoding: .utf8)
+    let handle = try FileHandle(forWritingTo: url)
+    try handle.seekToEnd()
+    try handle.write(contentsOf: Data("third line\n".utf8))
+    try handle.close()
+
+    let text = try String(contentsOf: url, encoding: .utf8)
+    let lines = text.split(separator: "\n")
+    for (i, line) in lines.enumerated() {
+        print("\(i + 1): \(line)")
+    }
+    print(lines.count, "lines")
+    try FileManager.default.removeItem(at: url)
+    print(FileManager.default.fileExists(atPath: url.path))
+} catch {
+    print("file error: \(error)")
+}
+--- out
+1: first line
+2: second line
+3: third line
+3 lines
+false
+--- note.en
+File access comes from Foundation and every call that can fail is marked with try. atomically: true writes to a temporary file first, then moves it into place.
+--- note.sv
+Filåtkomst kommer från Foundation och varje anrop som kan misslyckas märks med try. atomically: true skriver först till en tillfällig fil och flyttar den sedan på plats.
+
+@@ files php
+--- code
+<?php
+$path = "notes.txt";
+file_put_contents($path, "first line\nsecond line\n"); // create or overwrite
+file_put_contents($path, "third line\n", FILE_APPEND);
+
+$handle = fopen($path, "r");
+if ($handle === false) {
+    exit(1);
+}
+$count = 0;
+while (($line = fgets($handle)) !== false) {
+    echo ++$count, ": ", rtrim($line, "\n"), "\n";
+}
+fclose($handle);
+echo count(file($path, FILE_IGNORE_NEW_LINES)), " lines\n";
+unlink($path);
+var_dump(file_exists($path));
+--- out
+1: first line
+2: second line
+3: third line
+3 lines
+bool(false)
+--- note.en
+file_get_contents and file_put_contents are the quick versions. Never build a path from user input without checking it (path traversal: ../../etc/passwd).
+--- note.sv
+file_get_contents och file_put_contents är snabbversionerna. Bygg aldrig en sökväg av användarens indata utan kontroll (path traversal: ../../etc/passwd).
+
+@@ files ruby
+--- code
+path = "notes.txt"
+File.write(path, "first line\nsecond line\n") # create or overwrite
+File.open(path, "a") { |f| f.puts "third line" } # the block closes the file
+File.foreach(path).with_index(1) { |line, i| puts "#{i}: #{line.chomp}" }
+puts "#{File.readlines(path).size} lines"
+File.delete(path)
+p File.exist?(path)
+--- out
+1: first line
+2: second line
+3: third line
+3 lines
+false
+--- note.en
+File.open with a block closes the file when the block ends, also after an exception. File.foreach reads one line at a time.
+--- note.sv
+File.open med ett block stänger filen när blocket slutar, även efter ett undantag. File.foreach läser en rad i taget.
+
+@@ files bash
+--- code
+#!/usr/bin/env bash
+file="notes.txt"
+printf 'first line\nsecond line\n' > "$file" # > creates or overwrites
+echo "third line" >> "$file" # >> appends
+count=0
+while IFS= read -r line; do
+  count=$((count + 1))
+  echo "$count: $line"
+done < "$file"
+echo "$count lines"
+rm "$file"
+[[ -e $file ]] && echo "still there" || echo "deleted"
+--- out
+1: first line
+2: second line
+3: third line
+3 lines
+deleted
+--- note.en
+Redirections (<, >, >>) open and close the files for you. set -o noclobber stops > from overwriting an existing file by accident.
+--- note.sv
+Omdirigeringar (<, >, >>) öppnar och stänger filerna åt dig. set -o noclobber hindrar > från att skriva över en befintlig fil av misstag.
+
+@@ files lua
+--- code
+local path = "notes.txt"
+local f = assert(io.open(path, "w")) -- "w" creates or overwrites; assert raises on failure
+f:write("first line\n", "second line\n")
+f:close()
+
+f = assert(io.open(path, "a"))
+f:write("third line\n")
+f:close()
+
+local count = 0
+for line in io.lines(path) do -- io.lines closes the file at the end
+  count = count + 1
+  print(count .. ": " .. line)
+end
+print(count .. " lines")
+os.remove(path)
+print(io.open(path) == nil)
+--- out
+1: first line
+2: second line
+3: third line
+3 lines
+true
+--- note.en
+io.open returns nil and an error message on failure instead of raising, so wrap it in assert or check the result.
+--- note.sv
+io.open returnerar nil och ett felmeddelande vid misslyckande i stället för att kasta ett fel, så slå in det i assert eller kontrollera resultatet.
+
+@@ files sql na
+--- reason.en
+SQL works on tables, not on files. The database stores its own files, and the sqlite3 shell can read and write files with .import, .output and .read.
+--- reason.sv
+SQL arbetar med tabeller, inte filer. Databasen lagrar sina egna filer, och skalet sqlite3 kan läsa och skriva filer med .import, .output och .read.

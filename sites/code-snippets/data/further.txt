@@ -1,0 +1,2573 @@
+# A bit further: generics, JSON, regular expressions, dates and times, concurrency. Format: see data.js.
+
+@@ generics python
+version: Python 3.12+
+--- code
+from collections.abc import Sequence
+
+
+def largest[T: (int, str)](items: Sequence[T]) -> T:  # T is int or str
+    result = items[0]
+    for item in items[1:]:
+        if item > result:
+            result = item
+    return result
+
+
+class Stack[T]:  # a generic class
+    def __init__(self) -> None:
+        self._items: list[T] = []
+
+    def push(self, item: T) -> None:
+        self._items.append(item)
+
+    def pop(self) -> T:
+        return self._items.pop()
+
+    def __len__(self) -> int:
+        return len(self._items)
+
+
+print(largest([3, 9, 2]), largest(["apple", "pear", "fig"]))
+stack = Stack[str]()
+stack.push("a")
+stack.push("b")
+print(stack.pop(), len(stack))
+--- out
+9 pear
+b 1
+--- note.en
+The [T] syntax is new in Python 3.12; older code uses T = TypeVar("T"). Type parameters are only read by type checkers: at run time any value is accepted.
+--- note.sv
+Syntaxen [T] är ny i Python 3.12; äldre kod använder T = TypeVar("T"). Typparametrar läses bara av typkontrollverktyg: när programmet körs godtas vilket värde som helst.
+
+@@ generics javascript
+--- code
+// JavaScript has no type parameters: a function works with any value that supports what it does.
+function largest(items) {
+  return items.reduce((best, item) => (item > best ? item : best));
+}
+
+class Stack {
+  #items = [];
+
+  push(item) {
+    this.#items.push(item);
+  }
+
+  pop() {
+    return this.#items.pop();
+  }
+
+  get size() {
+    return this.#items.length;
+  }
+}
+
+console.log(largest([3, 9, 2]), largest(["apple", "pear", "fig"]));
+const stack = new Stack();
+stack.push("a");
+stack.push("b");
+console.log(stack.pop(), stack.size);
+--- out
+9 pear
+b 1
+--- note.en
+This is duck typing: nothing checks that the items can be compared, so a mix of numbers and strings gives surprising results instead of an error.
+--- note.sv
+Det här är duck typing: ingenting kontrollerar att elementen går att jämföra, så en blandning av tal och strängar ger överraskande resultat i stället för ett fel.
+
+@@ generics typescript
+--- code
+function largest<T extends number | string>(items: readonly T[]): T {
+  return items.reduce((best, item) => (item > best ? item : best));
+}
+
+class Stack<T> {
+  private items: T[] = [];
+
+  push(item: T): void {
+    this.items.push(item);
+  }
+
+  pop(): T | undefined {
+    return this.items.pop();
+  }
+
+  get size(): number {
+    return this.items.length;
+  }
+}
+
+function pluck<T, K extends keyof T>(objects: T[], key: K): T[K][] {
+  // keyof: only real property names are allowed
+  return objects.map((o) => o[key]);
+}
+
+console.log(largest([3, 9, 2]), largest(["apple", "pear", "fig"]));
+const stack = new Stack<string>();
+stack.push("a");
+stack.push("b");
+console.log(stack.pop(), stack.size);
+console.log(pluck([{ name: "Ada", age: 36 }], "name"));
+--- out
+9 pear
+b 1
+[ 'Ada' ]
+--- note.en
+Type arguments are usually inferred from the call. extends adds a constraint; the types are removed when compiled.
+--- note.sv
+Typargument härleds oftast från anropet. extends lägger till en begränsning; typerna tas bort vid kompileringen.
+
+@@ generics go
+--- code
+package main
+
+import (
+	"cmp"
+	"fmt"
+)
+
+// cmp.Ordered allows any type that supports < (Go 1.21).
+func Largest[T cmp.Ordered](items []T) T {
+	result := items[0]
+	for _, item := range items[1:] {
+		if item > result {
+			result = item
+		}
+	}
+	return result
+}
+
+type Stack[T any] struct {
+	items []T
+}
+
+func (s *Stack[T]) Push(item T) { s.items = append(s.items, item) }
+
+func (s *Stack[T]) Pop() (T, bool) {
+	var zero T
+	if len(s.items) == 0 {
+		return zero, false
+	}
+	item := s.items[len(s.items)-1]
+	s.items = s.items[:len(s.items)-1]
+	return item, true
+}
+
+func (s *Stack[T]) Len() int { return len(s.items) }
+
+func main() {
+	fmt.Println(Largest([]int{3, 9, 2}), Largest([]string{"apple", "pear", "fig"}))
+	var stack Stack[string]
+	stack.Push("a")
+	stack.Push("b")
+	top, _ := stack.Pop()
+	fmt.Println(top, stack.Len())
+}
+--- out
+9 pear
+b 1
+--- note.en
+Generics arrived in Go 1.18. Methods cannot have type parameters of their own, only the type they belong to.
+--- note.sv
+Generiska typer kom i Go 1.18. Metoder kan inte ha egna typparametrar, bara typen de hör till.
+
+@@ generics rust
+--- code
+fn largest<T: PartialOrd + Copy>(items: &[T]) -> T {
+    // trait bounds say what T must support
+    let mut result = items[0];
+    for &item in items {
+        if item > result {
+            result = item;
+        }
+    }
+    result
+}
+
+struct Stack<T> {
+    items: Vec<T>,
+}
+
+impl<T> Stack<T> {
+    fn new() -> Self {
+        Stack { items: Vec::new() }
+    }
+
+    fn push(&mut self, item: T) {
+        self.items.push(item);
+    }
+
+    fn pop(&mut self) -> Option<T> {
+        self.items.pop()
+    }
+
+    fn len(&self) -> usize {
+        self.items.len()
+    }
+}
+
+fn main() {
+    println!("{} {}", largest(&[3, 9, 2]), largest(&["apple", "pear", "fig"]));
+    let mut stack: Stack<String> = Stack::new();
+    stack.push("a".to_string());
+    stack.push("b".to_string());
+    println!("{} {}", stack.pop().unwrap(), stack.len());
+}
+--- out
+9 pear
+b 1
+--- note.en
+Generic code is compiled separately for each type it is used with (monomorphisation), so it runs as fast as hand-written code.
+--- note.sv
+Generisk kod kompileras separat för varje typ den används med (monomorfisering), så den går lika snabbt som handskriven kod.
+
+@@ generics c
+--- code
+#include <stdio.h>
+
+// C has no generics. _Generic (C11) picks a function from the argument's type at compile time;
+// containers usually store void pointers plus the element size, as qsort does.
+static int largest_int(const int *items, size_t n) {
+    int best = items[0];
+    for (size_t i = 1; i < n; i++) {
+        if (items[i] > best) best = items[i];
+    }
+    return best;
+}
+
+static double largest_double(const double *items, size_t n) {
+    double best = items[0];
+    for (size_t i = 1; i < n; i++) {
+        if (items[i] > best) best = items[i];
+    }
+    return best;
+}
+
+#define largest(items, n) _Generic((items), int *: largest_int, double *: largest_double)(items, n)
+
+int main(void) {
+    int ints[] = {3, 9, 2};
+    double doubles[] = {1.5, 0.5, 2.5};
+    printf("%d %.1f\n", largest(ints, 3), largest(doubles, 3));
+    return 0;
+}
+--- out
+9 2.5
+--- note.en
+_Generic only chooses between functions you wrote yourself. Macros can also generate code for each type, but they are hard to debug.
+--- note.sv
+_Generic väljer bara mellan funktioner som du själv har skrivit. Makron kan också generera kod för varje typ, men de är svåra att felsöka.
+
+@@ generics cpp
+--- code
+#include <concepts>
+#include <cstddef>
+#include <iostream>
+#include <string>
+#include <utility>
+#include <vector>
+
+template <std::totally_ordered T> // a concept (C++20) says what T must support
+T largest(const std::vector<T>& items) {
+    T best = items.front();
+    for (const T& item : items) {
+        if (item > best) best = item;
+    }
+    return best;
+}
+
+template <typename T>
+class Stack {
+public:
+    void push(T item) { items_.push_back(std::move(item)); }
+
+    T pop() {
+        T top = std::move(items_.back());
+        items_.pop_back();
+        return top;
+    }
+
+    std::size_t size() const { return items_.size(); }
+
+private:
+    std::vector<T> items_;
+};
+
+int main() {
+    std::cout << largest(std::vector{3, 9, 2}) << ' ' << largest(std::vector<std::string>{"apple", "pear", "fig"}) << '\n';
+    Stack<std::string> stack;
+    stack.push("a");
+    stack.push("b");
+    const std::string top = stack.pop();
+    std::cout << top << ' ' << stack.size() << '\n';
+}
+--- out
+9 pear
+b 1
+--- note.en
+Templates are instantiated for every type they are used with. Without concepts, a wrong type gives long error messages from deep inside the template.
+--- note.sv
+Mallar instansieras för varje typ de används med. Utan koncept ger en felaktig typ långa felmeddelanden från djupt inne i mallen.
+
+@@ generics java
+--- code
+import java.util.ArrayList;
+import java.util.List;
+
+public class Main {
+    static <T extends Comparable<T>> T largest(List<T> items) { // a bounded type parameter
+        T best = items.get(0);
+        for (T item : items) {
+            if (item.compareTo(best) > 0) best = item;
+        }
+        return best;
+    }
+
+    static class Stack<T> {
+        private final List<T> items = new ArrayList<>();
+
+        void push(T item) {
+            items.add(item);
+        }
+
+        T pop() {
+            return items.remove(items.size() - 1);
+        }
+
+        int size() {
+            return items.size();
+        }
+    }
+
+    public static void main(String[] args) {
+        System.out.println(largest(List.of(3, 9, 2)) + " " + largest(List.of("apple", "pear", "fig")));
+        Stack<String> stack = new Stack<>();
+        stack.push("a");
+        stack.push("b");
+        System.out.println(stack.pop() + " " + stack.size());
+    }
+}
+--- out
+9 pear
+b 1
+--- note.en
+Type parameters are erased at run time, and primitives cannot be type arguments: write List<Integer>, not List<int>.
+--- note.sv
+Typparametrar raderas när programmet körs, och primitiva typer kan inte vara typargument: skriv List<Integer>, inte List<int>.
+
+@@ generics csharp
+--- code
+Console.WriteLine($"{Largest(new[] { 3, 9, 2 })} {Largest(new[] { "apple", "pear", "fig" })}");
+var stack = new SimpleStack<string>();
+stack.Push("a");
+stack.Push("b");
+Console.WriteLine($"{stack.Pop()} {stack.Count}");
+
+static T Largest<T>(IEnumerable<T> items) where T : IComparable<T> // a constraint
+{
+    T best = items.First();
+    foreach (var item in items)
+    {
+        if (item.CompareTo(best) > 0) best = item;
+    }
+    return best;
+}
+
+class SimpleStack<T>
+{
+    private readonly List<T> _items = [];
+
+    public void Push(T item) => _items.Add(item);
+
+    public T Pop()
+    {
+        T top = _items[^1];
+        _items.RemoveAt(_items.Count - 1);
+        return top;
+    }
+
+    public int Count => _items.Count;
+}
+--- out
+9 pear
+b 1
+--- note.en
+Generics keep their types at run time, and value types such as int get their own fast version. System.Collections.Generic already has a Stack<T>.
+--- note.sv
+Generiska typer behåller sina typer när programmet körs, och värdetyper som int får en egen snabb version. System.Collections.Generic har redan en Stack<T>.
+
+@@ generics kotlin
+--- code
+fun <T : Comparable<T>> largest(items: List<T>): T = items.reduce { best, item -> if (item > best) item else best }
+
+class Stack<T> {
+    private val items = mutableListOf<T>()
+
+    fun push(item: T) {
+        items.add(item)
+    }
+
+    fun pop(): T = items.removeAt(items.lastIndex)
+
+    val size: Int get() = items.size
+}
+
+fun main() {
+    println("${largest(listOf(3, 9, 2))} ${largest(listOf("apple", "pear", "fig"))}")
+    val stack = Stack<String>()
+    stack.push("a")
+    stack.push("b")
+    println("${stack.pop()} ${stack.size}")
+}
+--- out
+9 pear
+b 1
+--- note.en
+out and in mark a type parameter as producer or consumer (List<out T>). An inline function with reified T can use T at run time.
+--- note.sv
+out och in märker en typparameter som producent eller konsument (List<out T>). En inline-funktion med reified T kan använda T när programmet körs.
+
+@@ generics swift
+--- code
+func largest<T: Comparable>(_ items: [T]) -> T {
+    items.max()!
+}
+
+struct Stack<Element> {
+    private var items: [Element] = []
+
+    mutating func push(_ item: Element) { items.append(item) }
+    mutating func pop() -> Element? { items.popLast() }
+    var count: Int { items.count }
+}
+
+print(largest([3, 9, 2]), largest(["apple", "pear", "fig"]))
+var stack = Stack<String>()
+stack.push("a")
+stack.push("b")
+print(stack.pop() ?? "", stack.count)
+--- out
+9 pear
+b 1
+--- note.en
+Constraints can also go in a where clause. Array, Dictionary and Optional are generic types from the standard library.
+--- note.sv
+Begränsningar kan också stå i en where-sats. Array, Dictionary och Optional är generiska typer från standardbiblioteket.
+
+@@ generics php
+--- code
+<?php
+// PHP has no generics at run time; static analysers read @template in doc comments.
+
+/**
+ * @template T
+ * @param list<T> $items
+ * @return T
+ */
+function largest(array $items): mixed
+{
+    return max($items);
+}
+
+/** @template T */
+final class Stack
+{
+    /** @var list<T> */
+    private array $items = [];
+
+    /** @param T $item */
+    public function push(mixed $item): void
+    {
+        $this->items[] = $item;
+    }
+
+    /** @return T|null */
+    public function pop(): mixed
+    {
+        return array_pop($this->items);
+    }
+
+    public function size(): int
+    {
+        return count($this->items);
+    }
+}
+
+echo largest([3, 9, 2]), " ", largest(["apple", "pear", "fig"]), "\n";
+$stack = new Stack();
+$stack->push("a");
+$stack->push("b");
+echo $stack->pop(), " ", $stack->size(), "\n";
+--- out
+9 pear
+b 1
+--- note.en
+Tools such as PHPStan and Psalm check @template; PHP itself only sees mixed.
+--- note.sv
+Verktyg som PHPStan och Psalm kontrollerar @template; PHP själv ser bara mixed.
+
+@@ generics ruby
+--- code
+# Ruby has no type parameters: methods work with any object that supports what they use.
+def largest(items) = items.max # needs <=>, which Integer and String both have
+
+class Stack
+  def initialize
+    @items = []
+  end
+
+  def push(item) = @items.push(item)
+  def pop = @items.pop
+  def size = @items.size
+end
+
+puts "#{largest([3, 9, 2])} #{largest(%w[apple pear fig])}"
+stack = Stack.new
+stack.push("a")
+stack.push("b")
+puts "#{stack.pop} #{stack.size}"
+--- out
+9 pear
+b 1
+--- note.en
+Including Comparable (with <=>) or Enumerable (with each) gives your class many generic methods for free.
+--- note.sv
+Att inkludera Comparable (med <=>) eller Enumerable (med each) ger din klass många generiska metoder på köpet.
+
+@@ generics bash na
+--- reason.en
+Bash values are all strings, so there is nothing to make generic: every function already takes any text.
+--- reason.sv
+Alla värden i Bash är strängar, så det finns inget att göra generiskt: varje funktion tar redan vilken text som helst.
+
+@@ generics lua
+--- code
+-- Lua has no type parameters: functions accept any value that supports the operations used.
+local function largest(items)
+  local best = items[1]
+  for i = 2, #items do
+    if items[i] > best then best = items[i] end
+  end
+  return best
+end
+
+local Stack = {}
+Stack.__index = Stack
+function Stack.new() return setmetatable({ items = {} }, Stack) end
+function Stack:push(item) self.items[#self.items + 1] = item end
+function Stack:pop() return table.remove(self.items) end
+function Stack:size() return #self.items end
+
+print(largest({ 3, 9, 2 }) .. " " .. largest({ "apple", "pear", "fig" }))
+local stack = Stack.new()
+stack:push("a")
+stack:push("b")
+print(stack:pop() .. " " .. stack:size())
+--- out
+9 pear
+b 1
+--- note.en
+Comparing a number with a string raises an error, so check types (type(x)) when a function must accept both.
+--- note.sv
+Att jämföra ett tal med en sträng ger ett fel, så kontrollera typer (type(x)) när en funktion måste ta emot båda.
+
+@@ generics sql na
+--- reason.en
+SQL has no generic functions or types; columns and built-in functions already accept several types (SQLite is flexibly typed).
+--- reason.sv
+SQL saknar generiska funktioner och typer; kolumner och inbyggda funktioner tar redan flera typer (SQLite har flexibel typning).
+
+@@ json python
+--- code
+import json
+
+user = {"name": "Ada", "age": 36, "languages": ["en", "fr"]}
+text = json.dumps(user)  # to a JSON string
+print(text)
+
+data = json.loads('{"name": "Grace", "age": 45, "languages": ["en"]}')  # from a JSON string
+print(data["name"], data["age"] + 1)
+print(json.dumps({"ok": True, "missing": None}, indent=2))
+try:
+    json.loads("{bad json}")
+except json.JSONDecodeError as e:
+    print("invalid JSON:", e.msg)
+--- out
+{"name": "Ada", "age": 36, "languages": ["en", "fr"]}
+Grace 46
+{
+  "ok": true,
+  "missing": null
+}
+invalid JSON: Expecting property name enclosed in double quotes
+--- note.en
+json.load and json.dump read and write files directly. Dates and your own classes need a default= function, or convert them yourself first.
+--- note.sv
+json.load och json.dump läser och skriver filer direkt. Datum och egna klasser behöver en default=-funktion, eller så omvandlar du dem själv först.
+
+@@ json javascript
+--- code
+const user = { name: "Ada", age: 36, languages: ["en", "fr"] };
+const text = JSON.stringify(user);
+console.log(text);
+
+const data = JSON.parse('{"name": "Grace", "age": 45, "languages": ["en"]}');
+console.log(data.name, data.age + 1);
+console.log(JSON.stringify({ ok: true, missing: null, skipped: undefined }, null, 2));
+try {
+  JSON.parse("{bad json}");
+} catch (error) {
+  console.log("invalid JSON:", error.name);
+}
+--- out
+{"name":"Ada","age":36,"languages":["en","fr"]}
+Grace 46
+{
+  "ok": true,
+  "missing": null
+}
+invalid JSON: SyntaxError
+--- note.en
+JSON.stringify leaves out undefined and functions, and turns Dates into strings, which JSON.parse does not turn back. Data from outside should be checked after parsing.
+--- note.sv
+JSON.stringify utelämnar undefined och funktioner och gör om Date till strängar, som JSON.parse inte gör tillbaka. Data utifrån bör kontrolleras efter tolkningen.
+
+@@ json typescript
+--- code
+interface User {
+  name: string;
+  age: number;
+  languages: string[];
+}
+
+// JSON.parse returns any: check the shape before trusting it.
+function isUser(value: unknown): value is User {
+  if (typeof value !== "object" || value === null) return false;
+  const v = value as Record<string, unknown>;
+  return (
+    typeof v.name === "string" &&
+    typeof v.age === "number" &&
+    Array.isArray(v.languages) &&
+    v.languages.every((l) => typeof l === "string")
+  );
+}
+
+const ada: User = { name: "Ada", age: 36, languages: ["en", "fr"] };
+console.log(JSON.stringify(ada));
+
+const data: unknown = JSON.parse('{"name": "Grace", "age": 45, "languages": ["en"]}');
+if (isUser(data)) {
+  console.log(data.name, data.age + 1);
+}
+console.log(isUser(JSON.parse('{"name": "Bob"}')));
+--- out
+{"name":"Ada","age":36,"languages":["en","fr"]}
+Grace 46
+false
+--- note.en
+Types do not exist at run time, so JSON is not checked by them. A type guard (or a library such as Zod) checks the data you actually received.
+--- note.sv
+Typer finns inte när programmet körs, så JSON kontrolleras inte av dem. En typvakt (eller ett bibliotek som Zod) kontrollerar de data du faktiskt fick.
+
+@@ json go
+--- code
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+)
+
+type User struct {
+	Name      string   `json:"name"` // struct tags give the JSON names
+	Age       int      `json:"age"`
+	Languages []string `json:"languages"`
+	Email     string   `json:"email,omitempty"` // left out when empty
+}
+
+func main() {
+	text, err := json.Marshal(User{Name: "Ada", Age: 36, Languages: []string{"en", "fr"}})
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println(string(text))
+
+	var data User
+	if err := json.Unmarshal([]byte(`{"name": "Grace", "age": 45, "languages": ["en"]}`), &data); err != nil {
+		panic(err)
+	}
+	fmt.Println(data.Name, data.Age+1)
+
+	pretty, _ := json.MarshalIndent(map[string]any{"ok": true, "missing": nil}, "", "  ")
+	fmt.Println(string(pretty))
+	var bad User
+	fmt.Println(json.Unmarshal([]byte("{bad json}"), &bad) != nil)
+}
+--- out
+{"name":"Ada","age":36,"languages":["en","fr"]}
+Grace 46
+{
+  "missing": null,
+  "ok": true
+}
+true
+--- note.en
+Only exported (capitalised) fields are encoded. Maps are written with their keys sorted; unknown JSON fields are ignored when decoding.
+--- note.sv
+Bara exporterade fält (med stor bokstav) kodas. Mappar skrivs med sorterade nycklar; okända JSON-fält ignoreras vid avkodning.
+
+@@ json rust
+requires: serde, serde_json
+--- code
+use serde::{Deserialize, Serialize};
+
+#[derive(Serialize, Deserialize)]
+struct User {
+    name: String,
+    age: u32,
+    languages: Vec<String>,
+}
+
+fn main() -> Result<(), serde_json::Error> {
+    let ada = User { name: "Ada".into(), age: 36, languages: vec!["en".into(), "fr".into()] };
+    println!("{}", serde_json::to_string(&ada)?);
+
+    let data: User = serde_json::from_str(r#"{"name": "Grace", "age": 45, "languages": ["en"]}"#)?;
+    println!("{} {}", data.name, data.age + 1);
+
+    let value = serde_json::json!({ "ok": true, "missing": null }); // untyped JSON
+    println!("{}", serde_json::to_string_pretty(&value)?);
+    println!("{}", serde_json::from_str::<User>("{bad json}").is_err());
+    Ok(())
+}
+--- out
+{"name":"Ada","age":36,"languages":["en","fr"]}
+Grace 46
+{
+  "missing": null,
+  "ok": true
+}
+true
+--- note.en
+serde is the standard way to serialise in Rust, though it is a crate rather than part of the standard library. #[derive] generates the code at compile time.
+--- note.sv
+serde är standardsättet att serialisera i Rust, men det är en crate och inte en del av standardbiblioteket. #[derive] genererar koden vid kompileringen.
+
+@@ json c na
+--- reason.en
+C's standard library has no JSON support. Use a library such as cJSON or Jansson, and check every value you read, since the input decides the types.
+--- reason.sv
+C:s standardbibliotek saknar stöd för JSON. Använd ett bibliotek som cJSON eller Jansson, och kontrollera varje värde du läser, eftersom indata bestämmer typerna.
+
+@@ json cpp
+requires: nlohmann-json
+--- code
+#include <iostream>
+#include <nlohmann/json.hpp> // a single-header library: github.com/nlohmann/json
+#include <string>
+#include <vector>
+
+struct User {
+    std::string name;
+    int age;
+    std::vector<std::string> languages;
+};
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(User, name, age, languages) // generates to_json and from_json
+
+int main() {
+    using nlohmann::json;
+    const json ada = User{"Ada", 36, {"en", "fr"}};
+    std::cout << ada.dump() << '\n';
+
+    const auto data = json::parse(R"({"name": "Grace", "age": 45, "languages": ["en"]})").get<User>();
+    std::cout << data.name << ' ' << data.age + 1 << '\n';
+    std::cout << json{{"ok", true}, {"missing", nullptr}}.dump(2) << '\n';
+    if (!json::accept("{bad json}")) { // json::parse would throw json::parse_error
+        std::cout << "invalid JSON\n";
+    }
+}
+--- out
+{"age":36,"languages":["en","fr"],"name":"Ada"}
+Grace 46
+{
+  "missing": null,
+  "ok": true
+}
+invalid JSON
+--- note.en
+The standard library has no JSON; nlohmann/json is a popular choice (others: RapidJSON, simdjson). Its objects keep keys sorted unless you use ordered_json.
+--- note.sv
+Standardbiblioteket saknar JSON; nlohmann/json är ett populärt val (andra: RapidJSON, simdjson). Dess objekt håller nycklarna sorterade om du inte använder ordered_json.
+
+@@ json java
+requires: gson
+--- code
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParseException;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+public class Main {
+    record User(String name, int age, List<String> languages) {} // Gson 2.10+ handles records
+
+    public static void main(String[] args) {
+        Gson gson = new Gson();
+        System.out.println(gson.toJson(new User("Ada", 36, List.of("en", "fr"))));
+
+        User data = gson.fromJson("""
+                {"name": "Grace", "age": 45, "languages": ["en"]}""", User.class);
+        System.out.println(data.name() + " " + (data.age() + 1));
+
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("ok", true);
+        map.put("missing", null);
+        System.out.println(new GsonBuilder().serializeNulls().setPrettyPrinting().create().toJson(map));
+        try {
+            gson.fromJson("{bad json}", User.class);
+        } catch (JsonParseException e) {
+            System.out.println("invalid JSON");
+        }
+    }
+}
+--- out
+{"name":"Ada","age":36,"languages":["en","fr"]}
+Grace 46
+{
+  "ok": true,
+  "missing": null
+}
+invalid JSON
+--- note.en
+The JDK has no JSON API; Gson and Jackson are the usual libraries. Gson leaves out null fields unless you call serializeNulls().
+--- note.sv
+JDK saknar JSON-API; Gson och Jackson är de vanliga biblioteken. Gson utelämnar null-fält om du inte anropar serializeNulls().
+
+@@ json csharp
+--- code
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+string text = JsonSerializer.Serialize(new User("Ada", 36, ["en", "fr"]), AppJson.Default.User);
+Console.WriteLine(text);
+
+var data = JsonSerializer.Deserialize("""{"name": "Grace", "age": 45, "languages": ["en"]}""", AppJson.Default.User);
+Console.WriteLine($"{data!.Name} {data.Age + 1}");
+
+var pretty = new AppJson(new JsonSerializerOptions(JsonSerializerDefaults.Web) { WriteIndented = true });
+Console.WriteLine(JsonSerializer.Serialize(data, pretty.User));
+try
+{
+    JsonSerializer.Deserialize("{bad json}", AppJson.Default.User);
+}
+catch (JsonException)
+{
+    Console.WriteLine("invalid JSON");
+}
+
+record User(string Name, int Age, List<string> Languages);
+
+[JsonSourceGenerationOptions(JsonSerializerDefaults.Web)] // camelCase names
+[JsonSerializable(typeof(User))] // the compiler generates the serialisation code
+partial class AppJson : JsonSerializerContext;
+--- out
+{"name":"Ada","age":36,"languages":["en","fr"]}
+Grace 46
+{
+  "name": "Grace",
+  "age": 45,
+  "languages": [
+    "en"
+  ]
+}
+invalid JSON
+--- note.en
+dotnet run main.cs builds for ahead-of-time compilation, which turns off reflection-based JSON, so this uses the source generator; it also works (and is faster) in normal projects.
+--- note.sv
+dotnet run main.cs bygger för kompilering i förväg, vilket stänger av reflektionsbaserad JSON, så här används källkodsgeneratorn; den fungerar (och är snabbare) även i vanliga projekt.
+
+@@ json kotlin
+requires: kotlinx-serialization
+--- code
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.Json
+
+@Serializable // the compiler plugin generates the serializer
+data class User(val name: String, val age: Int, val languages: List<String>)
+
+fun main() {
+    println(Json.encodeToString(User("Ada", 36, listOf("en", "fr"))))
+    val data = Json.decodeFromString<User>("""{"name": "Grace", "age": 45, "languages": ["en"]}""")
+    println("${data.name} ${data.age + 1}")
+    val pretty = Json { prettyPrint = true }
+    println(pretty.encodeToString(data))
+    try {
+        println(Json.decodeFromString<User>("{bad json}"))
+    } catch (e: SerializationException) {
+        println("invalid JSON")
+    }
+}
+--- out
+{"name":"Ada","age":36,"languages":["en","fr"]}
+Grace 46
+{
+    "name": "Grace",
+    "age": 45,
+    "languages": [
+        "en"
+    ]
+}
+invalid JSON
+--- note.en
+kotlinx.serialization needs its Gradle plugin, plugin("plugin.serialization"), and the kotlinx-serialization-json library. Unknown keys are an error unless Json { ignoreUnknownKeys = true }.
+--- note.sv
+kotlinx.serialization kräver sitt Gradle-plugin, plugin("plugin.serialization"), och biblioteket kotlinx-serialization-json. Okända nycklar är ett fel om du inte anger Json { ignoreUnknownKeys = true }.
+
+@@ json swift
+--- code
+import Foundation
+
+struct User: Codable { // Codable: the compiler writes the encoding and decoding
+    let name: String
+    let age: Int
+    let languages: [String]
+}
+
+do {
+    let encoder = JSONEncoder()
+    encoder.outputFormatting = .sortedKeys
+    let data = try encoder.encode(User(name: "Ada", age: 36, languages: ["en", "fr"]))
+    print(String(decoding: data, as: UTF8.self))
+
+    let json = #"{"name": "Grace", "age": 45, "languages": ["en"]}"#
+    let user = try JSONDecoder().decode(User.self, from: Data(json.utf8))
+    print(user.name, user.age + 1)
+
+    _ = try JSONDecoder().decode(User.self, from: Data("{bad json}".utf8))
+} catch {
+    print("invalid JSON")
+}
+--- out
+{"age":36,"languages":["en","fr"],"name":"Ada"}
+Grace 46
+invalid JSON
+--- note.en
+Codable maps properties to keys by name; a CodingKeys enum renames them. Decoding fails with an error when a field is missing or has the wrong type.
+--- note.sv
+Codable kopplar egenskaper till nycklar efter namn; en CodingKeys-enum byter namn på dem. Avkodningen misslyckas med ett fel när ett fält saknas eller har fel typ.
+
+@@ json php
+--- code
+<?php
+$user = ["name" => "Ada", "age" => 36, "languages" => ["en", "fr"]];
+echo json_encode($user), "\n";
+
+$data = json_decode('{"name": "Grace", "age": 45, "languages": ["en"]}', true); // true: arrays, not objects
+echo $data["name"], " ", $data["age"] + 1, "\n";
+echo json_encode(["ok" => true, "missing" => null], JSON_PRETTY_PRINT), "\n";
+try {
+    json_decode("{bad json}", true, 512, JSON_THROW_ON_ERROR);
+} catch (JsonException $e) {
+    echo "invalid JSON: ", $e->getMessage(), "\n";
+}
+--- out
+{"name":"Ada","age":36,"languages":["en","fr"]}
+Grace 46
+{
+    "ok": true,
+    "missing": null
+}
+invalid JSON: Syntax error
+--- note.en
+Without JSON_THROW_ON_ERROR, json_decode returns null on bad input and you must ask json_last_error(). An empty PHP array encodes as [], never {}.
+--- note.sv
+Utan JSON_THROW_ON_ERROR returnerar json_decode null för felaktig indata och du måste fråga json_last_error(). En tom PHP-array kodas som [], aldrig {}.
+
+@@ json ruby
+--- code
+require "json"
+
+user = { name: "Ada", age: 36, languages: %w[en fr] }
+puts user.to_json # or JSON.generate(user)
+
+data = JSON.parse('{"name": "Grace", "age": 45, "languages": ["en"]}')
+puts "#{data["name"]} #{data["age"] + 1}"
+puts JSON.pretty_generate({ ok: true, missing: nil })
+begin
+  JSON.parse("{bad json}")
+rescue JSON::ParserError
+  puts "invalid JSON"
+end
+--- out
+{"name":"Ada","age":36,"languages":["en","fr"]}
+Grace 46
+{
+  "ok": true,
+  "missing": null
+}
+invalid JSON
+--- note.en
+JSON.parse gives string keys; pass symbolize_names: true to get symbols. Never use JSON.load on untrusted input, it can create objects.
+--- note.sv
+JSON.parse ger strängnycklar; ange symbolize_names: true för att få symboler. Använd aldrig JSON.load på indata du inte litar på, den kan skapa objekt.
+
+@@ json bash
+requires: jq
+--- code
+#!/usr/bin/env bash
+# Bash has no JSON support; jq is the standard tool for it.
+jq -nc --arg name "Ada" --argjson age 36 '{name: $name, age: $age, languages: ["en", "fr"]}'
+
+json='{"name": "Grace", "age": 45, "languages": ["en"]}'
+jq -r '"\(.name) \(.age + 1)"' <<< "$json"
+jq . <<< '{"ok": true, "missing": null}'
+if ! jq . <<< '{bad json}' > /dev/null 2>&1; then
+  echo "invalid JSON"
+fi
+--- out
+{"name":"Ada","age":36,"languages":["en","fr"]}
+Grace 46
+{
+  "ok": true,
+  "missing": null
+}
+invalid JSON
+--- note.en
+Pass values with --arg and --argjson instead of pasting them into the filter text, so quotes in the data cannot break the JSON. -r prints strings without quotes.
+--- note.sv
+Skicka värden med --arg och --argjson i stället för att klistra in dem i filtertexten, så att citattecken i data inte kan förstöra JSON-koden. -r skriver ut strängar utan citattecken.
+
+@@ json lua na
+--- reason.en
+Lua's standard library has no JSON support. Pure-Lua libraries such as dkjson, or the C module lua-cjson, add it (luarocks install dkjson).
+--- reason.sv
+Luas standardbibliotek saknar stöd för JSON. Bibliotek i ren Lua som dkjson, eller C-modulen lua-cjson, lägger till det (luarocks install dkjson).
+
+@@ json sql
+--- code
+SELECT json_object('name', 'Ada', 'age', 36, 'languages', json_array('en', 'fr'));
+SELECT '{"name": "Grace", "age": 45}' ->> '$.name', ('{"name": "Grace", "age": 45}' ->> '$.age') + 1;
+SELECT value FROM json_each('["en", "fr"]'); -- one row for each array item
+SELECT json_valid('{bad json}');
+--- out
+{"name":"Ada","age":36,"languages":["en","fr"]}
+Grace|46
+en
+fr
+0
+--- note.en
+SQLite's JSON functions are built in since 3.38. PostgreSQL has a jsonb type with indexes, and the operators differ between databases.
+--- note.sv
+SQLites JSON-funktioner är inbyggda sedan 3.38. PostgreSQL har typen jsonb med index, och operatorerna skiljer sig mellan databaser.
+
+@@ regex python
+--- code
+import re
+
+text = "Contact: ada@example.com, grace@example.org on 2024-03-15"
+date = re.compile(r"(\d{4})-(\d{2})-(\d{2})")  # a raw string: backslashes stay as they are
+
+print(bool(date.search(text)))
+m = date.search(text)
+if m:
+    year, month, day = m.groups()
+    print(year, month, day)
+print(", ".join(re.findall(r"[\w.+-]+@[\w-]+\.[\w.]+", text)))
+print(date.sub(r"\3/\2/\1", text))  # \1 refers to group 1
+--- out
+True
+2024 03 15
+ada@example.com, grace@example.org
+Contact: ada@example.com, grace@example.org on 15/03/2024
+--- note.en
+re.match only matches at the start of the text, re.search anywhere and re.fullmatch the whole text. Named groups are written (?P<year>...).
+--- note.sv
+re.match matchar bara i början av texten, re.search var som helst och re.fullmatch hela texten. Namngivna grupper skrivs (?P<year>...).
+
+@@ regex javascript
+--- code
+const text = "Contact: ada@example.com, grace@example.org on 2024-03-15";
+const date = /(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})/; // named groups
+
+console.log(date.test(text));
+const { year, month, day } = text.match(date).groups;
+console.log(year, month, day);
+console.log(text.match(/[\w.+-]+@[\w-]+\.[\w.]+/g).join(", ")); // g: all matches
+console.log(text.replace(date, "$<day>/$<month>/$<year>"));
+--- out
+true
+2024 03 15
+ada@example.com, grace@example.org
+Contact: ada@example.com, grace@example.org on 15/03/2024
+--- note.en
+A regex with the g flag remembers lastIndex between test() calls, which surprises people; matchAll is the clear way to loop over matches.
+--- note.sv
+Ett reguljärt uttryck med flaggan g minns lastIndex mellan anrop till test(), vilket överraskar många; matchAll är det tydliga sättet att loopa över träffar.
+
+@@ regex typescript
+--- code
+const text = "Contact: ada@example.com, grace@example.org on 2024-03-15";
+const date = /(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})/;
+
+console.log(date.test(text));
+const match = text.match(date); // RegExpMatchArray | null
+if (match?.groups) {
+  const { year, month, day } = match.groups;
+  console.log(year, month, day);
+}
+const emails = [...text.matchAll(/[\w.+-]+@[\w-]+\.[\w.]+/g)].map((m) => m[0]);
+console.log(emails.join(", "));
+console.log(text.replace(date, "$<day>/$<month>/$<year>"));
+--- out
+true
+2024 03 15
+ada@example.com, grace@example.org
+Contact: ada@example.com, grace@example.org on 15/03/2024
+--- note.en
+match returns null when nothing matches, so the compiler makes you check it. Named groups have the type string | undefined.
+--- note.sv
+match returnerar null när inget matchar, så kompilatorn tvingar dig att kontrollera det. Namngivna grupper har typen string | undefined.
+
+@@ regex go
+--- code
+package main
+
+import (
+	"fmt"
+	"regexp"
+	"strings"
+)
+
+var date = regexp.MustCompile(`(\d{4})-(\d{2})-(\d{2})`) // compile once; MustCompile panics on a bad pattern
+
+func main() {
+	text := "Contact: ada@example.com, grace@example.org on 2024-03-15"
+	fmt.Println(date.MatchString(text))
+	if m := date.FindStringSubmatch(text); m != nil {
+		fmt.Println(m[1], m[2], m[3]) // m[0] is the whole match
+	}
+	email := regexp.MustCompile(`[\w.+-]+@[\w-]+\.[\w.]+`)
+	fmt.Println(strings.Join(email.FindAllString(text, -1), ", "))
+	fmt.Println(date.ReplaceAllString(text, "${3}/${2}/${1}"))
+}
+--- out
+true
+2024 03 15
+ada@example.com, grace@example.org
+Contact: ada@example.com, grace@example.org on 15/03/2024
+--- note.en
+Go's regexp (RE2) runs in linear time but has no backreferences or lookaround. Backquoted raw strings keep backslashes as they are.
+--- note.sv
+Gos regexp (RE2) körs i linjär tid men saknar bakåtreferenser och lookaround. Råa strängar inom bakåtfnuttar behåller bakstreck som de är.
+
+@@ regex rust
+requires: regex
+--- code
+use regex::Regex;
+
+fn main() {
+    let text = "Contact: ada@example.com, grace@example.org on 2024-03-15";
+    let date = Regex::new(r"(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})").unwrap(); // r"": a raw string
+    println!("{}", date.is_match(text));
+    if let Some(caps) = date.captures(text) {
+        println!("{} {} {}", &caps["year"], &caps["month"], &caps["day"]);
+    }
+    let email = Regex::new(r"[\w.+-]+@[\w-]+\.[\w.]+").unwrap();
+    let all: Vec<&str> = email.find_iter(text).map(|m| m.as_str()).collect();
+    println!("{}", all.join(", "));
+    println!("{}", date.replace_all(text, "$day/$month/$year"));
+}
+--- out
+true
+2024 03 15
+ada@example.com, grace@example.org
+Contact: ada@example.com, grace@example.org on 15/03/2024
+--- note.en
+The regex crate is maintained by the Rust project but is not in the standard library. Like Go's, it guarantees linear time and has no backreferences.
+--- note.sv
+Craten regex underhålls av Rust-projektet men ingår inte i standardbiblioteket. Liksom Gos garanterar den linjär tid och saknar bakåtreferenser.
+
+@@ regex c
+requires: posix
+--- code
+#define _POSIX_C_SOURCE 200809L // regex.h is POSIX, not standard C
+#include <regex.h>
+#include <stdio.h>
+
+int main(void) {
+    const char *text = "Contact: ada@example.com, grace@example.org on 2024-03-15";
+    regex_t date, email;
+    // POSIX extended syntax has no \d or \w: use [0-9] and [[:alnum:]]
+    if (regcomp(&date, "([0-9]{4})-([0-9]{2})-([0-9]{2})", REG_EXTENDED) != 0) return 1;
+    if (regcomp(&email, "[[:alnum:]._+-]+@[[:alnum:]-]+\\.[[:alnum:].]+", REG_EXTENDED) != 0) return 1;
+
+    regmatch_t groups[4];
+    if (regexec(&date, text, 4, groups, 0) == 0) {
+        printf("true\n");
+        for (int i = 1; i <= 3; i++) {
+            int length = (int)(groups[i].rm_eo - groups[i].rm_so);
+            printf("%.*s%c", length, text + groups[i].rm_so, i < 3 ? ' ' : '\n');
+        }
+    }
+
+    const char *p = text;
+    const char *sep = "";
+    regmatch_t m;
+    while (regexec(&email, p, 1, &m, 0) == 0) {
+        printf("%s%.*s", sep, (int)(m.rm_eo - m.rm_so), p + m.rm_so);
+        sep = ", ";
+        p += m.rm_eo; // continue after this match
+    }
+    printf("\n");
+    regfree(&date);
+    regfree(&email);
+    return 0;
+}
+--- out
+true
+2024 03 15
+ada@example.com, grace@example.org
+--- note.en
+There is no replace function; build the new string from the match offsets yourself. On Windows, use a library such as PCRE2 instead of regex.h.
+--- note.sv
+Det finns ingen ersättningsfunktion; bygg den nya strängen själv från träffarnas positioner. På Windows används ett bibliotek som PCRE2 i stället för regex.h.
+
+@@ regex cpp
+--- code
+#include <iostream>
+#include <regex>
+#include <string>
+
+int main() {
+    const std::string text = "Contact: ada@example.com, grace@example.org on 2024-03-15";
+    const std::regex date{R"((\d{4})-(\d{2})-(\d{2}))"}; // R"(...)": a raw string literal
+    std::cout << std::boolalpha << std::regex_search(text, date) << '\n';
+    if (std::smatch m; std::regex_search(text, m, date)) {
+        std::cout << m[1] << ' ' << m[2] << ' ' << m[3] << '\n';
+    }
+    const std::regex email{R"([\w.+-]+@[\w-]+\.[\w.]+)"};
+    std::string sep;
+    for (auto it = std::sregex_iterator(text.begin(), text.end(), email); it != std::sregex_iterator(); ++it) {
+        std::cout << sep << it->str();
+        sep = ", ";
+    }
+    std::cout << '\n' << std::regex_replace(text, date, "$3/$2/$1") << '\n';
+}
+--- out
+true
+2024 03 15
+ada@example.com, grace@example.org
+Contact: ada@example.com, grace@example.org on 15/03/2024
+--- note.en
+std::regex uses ECMAScript syntax by default. It is known to be slow; libraries such as RE2 or CTRE are used where speed matters.
+--- note.sv
+std::regex använder ECMAScript-syntax som standard. Den är känd för att vara långsam; bibliotek som RE2 eller CTRE används där hastighet spelar roll.
+
+@@ regex java
+--- code
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+
+public class Main {
+    private static final Pattern DATE = Pattern.compile("(?<year>\\d{4})-(?<month>\\d{2})-(?<day>\\d{2})");
+
+    public static void main(String[] args) {
+        String text = "Contact: ada@example.com, grace@example.org on 2024-03-15";
+        System.out.println(DATE.matcher(text).find());
+        Matcher m = DATE.matcher(text);
+        if (m.find()) {
+            System.out.println(m.group("year") + " " + m.group("month") + " " + m.group("day"));
+        }
+        String emails = Pattern.compile("[\\w.+-]+@[\\w-]+\\.[\\w.]+").matcher(text).results()
+                .map(r -> r.group())
+                .collect(Collectors.joining(", ")); // results(): Java 9+
+        System.out.println(emails);
+        System.out.println(DATE.matcher(text).replaceAll("${day}/${month}/${year}"));
+    }
+}
+--- out
+true
+2024 03 15
+ada@example.com, grace@example.org
+Contact: ada@example.com, grace@example.org on 15/03/2024
+--- note.en
+Backslashes must be doubled in Java strings ("\\d"). Compile a Pattern once and reuse it; String.matches recompiles every time and must match the whole string.
+--- note.sv
+Bakstreck måste dubbleras i Java-strängar ("\\d"). Kompilera ett Pattern en gång och återanvänd det; String.matches kompilerar om varje gång och måste matcha hela strängen.
+
+@@ regex csharp
+--- code
+using System.Text.RegularExpressions;
+
+string text = "Contact: ada@example.com, grace@example.org on 2024-03-15";
+var date = new Regex(@"(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})"); // @"...": a verbatim string
+Console.WriteLine(date.IsMatch(text));
+var m = date.Match(text);
+if (m.Success)
+{
+    Console.WriteLine($"{m.Groups["year"]} {m.Groups["month"]} {m.Groups["day"]}");
+}
+var emails = Regex.Matches(text, @"[\w.+-]+@[\w-]+\.[\w.]+").Select(x => x.Value);
+Console.WriteLine(string.Join(", ", emails));
+Console.WriteLine(date.Replace(text, "${day}/${month}/${year}"));
+--- out
+True
+2024 03 15
+ada@example.com, grace@example.org
+Contact: ada@example.com, grace@example.org on 15/03/2024
+--- note.en
+\d matches any Unicode digit (such as Arabic-Indic digits) unless you use RegexOptions.ECMAScript. [GeneratedRegex] (.NET 7) builds the regex at compile time.
+--- note.sv
+\d matchar alla Unicode-siffror (till exempel arabisk-indiska) om du inte använder RegexOptions.ECMAScript. [GeneratedRegex] (.NET 7) bygger uttrycket vid kompileringen.
+
+@@ regex kotlin
+--- code
+fun main() {
+    val text = "Contact: ada@example.com, grace@example.org on 2024-03-15"
+    val date = Regex("""(\d{4})-(\d{2})-(\d{2})""") // a raw string: no doubled backslashes
+    println(date.containsMatchIn(text))
+    date.find(text)?.let { m ->
+        val (year, month, day) = m.destructured
+        println("$year $month $day")
+    }
+    val emails = Regex("""[\w.+-]+@[\w-]+\.[\w.]+""").findAll(text).map { it.value }
+    println(emails.joinToString(", "))
+    println(date.replace(text, "$3/$2/$1"))
+}
+--- out
+true
+2024 03 15
+ada@example.com, grace@example.org
+Contact: ada@example.com, grace@example.org on 15/03/2024
+--- note.en
+Kotlin's Regex wraps java.util.regex. Raw strings ("""...""") make patterns readable, but a $ followed by a name inside them is still a string template.
+--- note.sv
+Kotlins Regex bygger på java.util.regex. Råa strängar ("""...""") gör mönster läsbara, men ett $ följt av ett namn inuti dem är fortfarande en strängmall.
+
+@@ regex swift
+version: Swift 5.7+
+--- code
+let text = "Contact: ada@example.com, grace@example.org on 2024-03-15"
+let date = #/(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})/# // a regex literal, checked when compiled
+
+print(text.contains(date))
+if let m = text.firstMatch(of: date) {
+    print(m.year, m.month, m.day) // typed, named captures
+}
+let email = #/[\w.+-]+@[\w-]+\.[\w.]+/#
+print(text.matches(of: email).map { String($0.output) }.joined(separator: ", "))
+print(text.replacing(date) { m in "\(m.day)/\(m.month)/\(m.year)" })
+--- out
+true
+2024 03 15
+ada@example.com, grace@example.org
+Contact: ada@example.com, grace@example.org on 15/03/2024
+--- note.en
+Regex literals and the Regex type need Swift 5.7 (and macOS 13 or iOS 16 on Apple platforms); older code uses NSRegularExpression from Foundation.
+--- note.sv
+Regex-litteraler och typen Regex kräver Swift 5.7 (och macOS 13 eller iOS 16 på Apples plattformar); äldre kod använder NSRegularExpression från Foundation.
+
+@@ regex php
+--- code
+<?php
+$text = "Contact: ada@example.com, grace@example.org on 2024-03-15";
+$date = '/(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})/'; // PCRE, between delimiters
+
+var_dump(preg_match($date, $text) === 1);
+if (preg_match($date, $text, $m)) {
+    echo $m["year"], " ", $m["month"], " ", $m["day"], "\n";
+}
+preg_match_all('/[\w.+-]+@[\w-]+\.[\w.]+/', $text, $all);
+echo implode(", ", $all[0]), "\n";
+echo preg_replace($date, '$3/$2/$1', $text), "\n";
+--- out
+bool(true)
+2024 03 15
+ada@example.com, grace@example.org
+Contact: ada@example.com, grace@example.org on 15/03/2024
+--- note.en
+Add the u flag (/.../u) for UTF-8 text. preg_match returns 1, 0 or false (on an error), so compare with === 1.
+--- note.sv
+Lägg till flaggan u (/.../u) för UTF-8-text. preg_match returnerar 1, 0 eller false (vid fel), så jämför med === 1.
+
+@@ regex ruby
+--- code
+text = "Contact: ada@example.com, grace@example.org on 2024-03-15"
+date = /(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})/
+
+puts text.match?(date)
+if (m = date.match(text))
+  puts "#{m[:year]} #{m[:month]} #{m[:day]}"
+end
+puts text.scan(/[\w.+-]+@[\w-]+\.[\w.]+/).join(", ")
+puts text.sub(date, '\k<day>/\k<month>/\k<year>')
+--- out
+true
+2024 03 15
+ada@example.com, grace@example.org
+Contact: ada@example.com, grace@example.org on 15/03/2024
+--- note.en
+=~ and match set the global $~ and $1; match? does not, and is faster when you only need yes or no.
+--- note.sv
+=~ och match sätter de globala $~ och $1; match? gör det inte, och är snabbare när du bara behöver ja eller nej.
+
+@@ regex bash
+--- code
+#!/usr/bin/env bash
+text="Contact: ada@example.com, grace@example.org on 2024-03-15"
+date_re='([0-9]{4})-([0-9]{2})-([0-9]{2})' # POSIX extended; use it unquoted after =~
+if [[ $text =~ $date_re ]]; then
+  echo "true"
+  echo "${BASH_REMATCH[1]} ${BASH_REMATCH[2]} ${BASH_REMATCH[3]}"
+fi
+grep -oE '[[:alnum:]._+-]+@[[:alnum:]-]+\.[[:alnum:].]+' <<< "$text" | paste -sd ',' | sed 's/,/, /g'
+sed -E 's/([0-9]{4})-([0-9]{2})-([0-9]{2})/\3\/\2\/\1/' <<< "$text"
+--- out
+true
+2024 03 15
+ada@example.com, grace@example.org
+Contact: ada@example.com, grace@example.org on 15/03/2024
+--- note.en
+Put the pattern in a variable: quoting the right side of =~ makes it a plain string. grep -E, sed -E and awk all use extended regular expressions.
+--- note.sv
+Lägg mönstret i en variabel: att citera högersidan av =~ gör den till en vanlig sträng. grep -E, sed -E och awk använder alla utökade reguljära uttryck.
+
+@@ regex lua
+--- code
+-- Lua has patterns, not regular expressions: %d is a digit, and there is no | or {n}.
+local text = "Contact: ada@example.com, grace@example.org on 2024-03-15"
+local date = "(%d%d%d%d)%-(%d%d)%-(%d%d)" -- %- escapes the dash
+
+print(text:find(date) ~= nil)
+local year, month, day = text:match(date)
+print(year .. " " .. month .. " " .. day)
+local emails = {}
+for email in text:gmatch("[%w._+-]+@[%w-]+%.[%w.]+") do emails[#emails + 1] = email end
+print(table.concat(emails, ", "))
+print((text:gsub(date, "%3/%2/%1"))) -- the extra parentheses keep only the first result
+--- out
+true
+2024 03 15
+ada@example.com, grace@example.org
+Contact: ada@example.com, grace@example.org on 15/03/2024
+--- note.en
+Lua patterns are smaller than regular expressions but cover most everyday cases. For full regular expressions, use a library such as lrexlib or LPeg.
+--- note.sv
+Luas mönster är mindre än reguljära uttryck men täcker de flesta vardagsbehov. För fullständiga reguljära uttryck används ett bibliotek som lrexlib eller LPeg.
+
+@@ regex sql na
+--- reason.en
+SQLite has a REGEXP operator but no function behind it unless the program adds one. LIKE and GLOB do simple wildcard matching; PostgreSQL has ~ and regexp_replace.
+--- reason.sv
+SQLite har operatorn REGEXP men ingen funktion bakom den om inte programmet lägger till en. LIKE och GLOB gör enkel jokerteckenmatchning; PostgreSQL har ~ och regexp_replace.
+
+@@ datetime python
+version: Python 3.11+
+--- code
+from datetime import date, datetime, timedelta, timezone
+
+now = datetime.now(timezone.utc)  # aware: it knows its time zone
+print("now:", now.isoformat(timespec="seconds"))
+
+moment = datetime.fromisoformat("2024-03-15T10:30:00Z")  # "Z" is accepted since 3.11
+day = moment.date()
+print(day, "is a", day.strftime("%A"))
+print("plus 30 days:", day + timedelta(days=30))
+print("days until 2024-12-25:", (date(2024, 12, 25) - day).days)
+print(moment.strftime("%d %B %Y %H:%M"))
+--- out
+now: 2026-12-18T09:41:27+00:00
+2024-03-15 is a Friday
+plus 30 days: 2024-04-14
+days until 2024-12-25: 285
+15 March 2024 10:30
+--- outre
+now: \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+00:00
+2024-03-15 is a Friday
+plus 30 days: 2024-04-14
+days until 2024-12-25: 285
+15 March 2024 10:30
+--- note.en
+Use aware datetimes (with tzinfo) and store UTC; zoneinfo.ZoneInfo("Europe/Stockholm") converts to local time. %A and %B follow the locale.
+--- note.sv
+Använd medvetna datetime-värden (med tzinfo) och spara UTC; zoneinfo.ZoneInfo("Europe/Stockholm") omvandlar till lokal tid. %A och %B följer språkinställningen.
+
+@@ datetime javascript
+--- code
+console.log("now:", new Date().toISOString()); // always UTC, with milliseconds
+
+const moment = new Date("2024-03-15T10:30:00Z");
+const day = moment.toISOString().slice(0, 10);
+const weekday = moment.toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" });
+console.log(day, "is a", weekday);
+const later = new Date(moment);
+later.setUTCDate(later.getUTCDate() + 30); // the month rolls over by itself
+console.log("plus 30 days:", later.toISOString().slice(0, 10));
+const msPerDay = 24 * 60 * 60 * 1000;
+const days = (Date.UTC(2024, 11, 25) - Date.UTC(2024, 2, 15)) / msPerDay; // months count from 0
+console.log("days until 2024-12-25:", days);
+console.log(moment.toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short", timeZone: "UTC" }));
+--- out
+now: 2026-12-18T09:41:27.123Z
+2024-03-15 is a Friday
+plus 30 days: 2024-04-14
+days until 2024-12-25: 285
+15 March 2024 at 10:30
+--- outre
+now: \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z
+2024-03-15 is a Friday
+plus 30 days: 2024-04-14
+days until 2024-12-25: 285
+15 March 2024 at 10:30
+--- note.en
+Date months count from 0 (December is 11) and many methods use local time. The Temporal API replaces Date where it is available.
+--- note.sv
+Date räknar månader från 0 (december är 11) och många metoder använder lokal tid. Temporal-API:t ersätter Date där det finns.
+
+@@ datetime typescript
+--- code
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+function addDays(date: Date, days: number): Date {
+  const copy = new Date(date); // Date is mutable: work on a copy
+  copy.setUTCDate(copy.getUTCDate() + days);
+  return copy;
+}
+
+function isoDay(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}
+
+console.log("now:", new Date().toISOString());
+const moment = new Date("2024-03-15T10:30:00Z");
+const weekday = new Intl.DateTimeFormat("en-GB", { weekday: "long", timeZone: "UTC" }).format(moment);
+console.log(isoDay(moment), "is a", weekday);
+console.log("plus 30 days:", isoDay(addDays(moment, 30)));
+const christmas = new Date("2024-12-25T10:30:00Z");
+console.log("days until 2024-12-25:", Math.round((christmas.getTime() - moment.getTime()) / MS_PER_DAY));
+--- out
+now: 2026-12-18T09:41:27.123Z
+2024-03-15 is a Friday
+plus 30 days: 2024-04-14
+days until 2024-12-25: 285
+--- outre
+now: \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z
+2024-03-15 is a Friday
+plus 30 days: 2024-04-14
+days until 2024-12-25: 285
+--- note.en
+Subtracting two Dates directly is a type error; use getTime(). A string such as "2024-03-15" without a time is read as UTC, but "2024-03-15T10:30" as local time.
+--- note.sv
+Att subtrahera två Date direkt är ett typfel; använd getTime(). En sträng som "2024-03-15" utan klockslag läses som UTC, men "2024-03-15T10:30" som lokal tid.
+
+@@ datetime go
+--- code
+package main
+
+import (
+	"fmt"
+	"time"
+)
+
+func main() {
+	fmt.Println("now:", time.Now().UTC().Format(time.RFC3339))
+
+	moment, err := time.Parse(time.RFC3339, "2024-03-15T10:30:00Z")
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println(moment.Format("2006-01-02"), "is a", moment.Weekday())
+	fmt.Println("plus 30 days:", moment.AddDate(0, 0, 30).Format("2006-01-02"))
+	christmas := time.Date(2024, time.December, 25, 10, 30, 0, 0, time.UTC)
+	fmt.Println("days until 2024-12-25:", int(christmas.Sub(moment).Hours()/24))
+	fmt.Println(moment.Format("2 January 2006 15:04")) // layouts are written with the reference time
+}
+--- out
+now: 2026-12-18T09:41:27Z
+2024-03-15 is a Friday
+plus 30 days: 2024-04-14
+days until 2024-12-25: 285
+15 March 2024 10:30
+--- outre
+now: \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z
+2024-03-15 is a Friday
+plus 30 days: 2024-04-14
+days until 2024-12-25: 285
+15 March 2024 10:30
+--- note.en
+Formats are written as the reference time Mon Jan 2 15:04:05 MST 2006 instead of codes like %Y. time.LoadLocation("Europe/Stockholm") gives a time zone.
+--- note.sv
+Format skrivs som referenstiden Mon Jan 2 15:04:05 MST 2006 i stället för koder som %Y. time.LoadLocation("Europe/Stockholm") ger en tidszon.
+
+@@ datetime rust
+requires: chrono
+--- code
+use chrono::{DateTime, Days, NaiveDate, Utc};
+
+fn main() {
+    println!("now: {}", Utc::now().format("%Y-%m-%dT%H:%M:%SZ"));
+
+    let moment: DateTime<Utc> = "2024-03-15T10:30:00Z".parse().expect("a valid date");
+    let day = moment.date_naive();
+    println!("{day} is a {}", day.format("%A"));
+    println!("plus 30 days: {}", day.checked_add_days(Days::new(30)).unwrap());
+    let christmas = NaiveDate::from_ymd_opt(2024, 12, 25).unwrap();
+    println!("days until 2024-12-25: {}", (christmas - day).num_days());
+    println!("{}", moment.format("%d %B %Y %H:%M"));
+}
+--- out
+now: 2026-12-18T09:41:27Z
+2024-03-15 is a Friday
+plus 30 days: 2024-04-14
+days until 2024-12-25: 285
+15 March 2024 10:30
+--- outre
+now: \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z
+2024-03-15 is a Friday
+plus 30 days: 2024-04-14
+days until 2024-12-25: 285
+15 March 2024 10:30
+--- note.en
+The standard library only has SystemTime and Duration (no calendar), so dates come from a crate: chrono here, jiff or time elsewhere.
+--- note.sv
+Standardbiblioteket har bara SystemTime och Duration (ingen kalender), så datum kommer från en crate: chrono här, jiff eller time på andra håll.
+
+@@ datetime c
+--- code
+#include <math.h>
+#include <stdio.h>
+#include <time.h>
+
+// mktime fills in the weekday and normalises fields: day 45 of March becomes 14 April.
+static struct tm make_day(int year, int month, int day) {
+    struct tm t = {.tm_year = year - 1900, .tm_mon = month - 1, .tm_mday = day, .tm_hour = 12, .tm_isdst = -1};
+    mktime(&t);
+    return t;
+}
+
+int main(void) {
+    char buf[64];
+    time_t now = time(NULL);
+    strftime(buf, sizeof buf, "%Y-%m-%dT%H:%M:%SZ", gmtime(&now)); // gmtime: UTC
+    printf("now: %s\n", buf);
+
+    struct tm day = make_day(2024, 3, 15);
+    strftime(buf, sizeof buf, "%Y-%m-%d is a %A", &day);
+    printf("%s\n", buf);
+
+    struct tm later = make_day(2024, 3, 15 + 30);
+    strftime(buf, sizeof buf, "%Y-%m-%d", &later);
+    printf("plus 30 days: %s\n", buf);
+
+    struct tm christmas = make_day(2024, 12, 25);
+    double days = difftime(mktime(&christmas), mktime(&day)) / (24 * 60 * 60);
+    printf("days until 2024-12-25: %.0f\n", round(days));
+    strftime(buf, sizeof buf, "%d %B %Y", &day);
+    printf("%s\n", buf);
+    return 0;
+}
+--- out
+now: 2026-12-18T09:41:27Z
+2024-03-15 is a Friday
+plus 30 days: 2024-04-14
+days until 2024-12-25: 285
+15 March 2024
+--- outre
+now: \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z
+2024-03-15 is a Friday
+plus 30 days: 2024-04-14
+days until 2024-12-25: 285
+15 March 2024
+--- note.en
+mktime works in local time, so noon is used to stay clear of daylight-saving jumps. gmtime returns a shared buffer; gmtime_r (POSIX) is the thread-safe version.
+--- note.sv
+mktime arbetar i lokal tid, så klockan tolv används för att hålla sig undan sommartidsskiften. gmtime returnerar en delad buffert; gmtime_r (POSIX) är den trådsäkra versionen.
+
+@@ datetime cpp
+--- code
+#include <chrono>
+#include <format>
+#include <iostream>
+
+int main() {
+    using namespace std::chrono;
+    const auto now = floor<seconds>(system_clock::now());
+    std::cout << std::format("now: {:%FT%TZ}\n", now);
+
+    constexpr year_month_day day{2024y, March, 15d}; // C++20 calendar types
+    std::cout << std::format("{:%F} is a {:%A}\n", sys_days{day}, weekday{sys_days{day}});
+    const year_month_day later{sys_days{day} + days{30}};
+    std::cout << std::format("plus 30 days: {:%F}\n", sys_days{later});
+    const auto until = sys_days{2024y / December / 25} - sys_days{day};
+    std::cout << "days until 2024-12-25: " << until.count() << '\n';
+    std::cout << std::format("{:%d %B %Y}\n", sys_days{day});
+}
+--- out
+now: 2026-12-18T09:41:27Z
+2024-03-15 is a Friday
+plus 30 days: 2024-04-14
+days until 2024-12-25: 285
+15 March 2024
+--- outre
+now: \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z
+2024-03-15 is a Friday
+plus 30 days: 2024-04-14
+days until 2024-12-25: 285
+15 March 2024
+--- note.en
+C++20 added calendar dates and time zones (std::chrono::zoned_time) to <chrono>; formatting them with std::format needs GCC 13 or a recent Clang with libc++.
+--- note.sv
+C++20 lade till kalenderdatum och tidszoner (std::chrono::zoned_time) i <chrono>; att formatera dem med std::format kräver GCC 13 eller en ny Clang med libc++.
+
+@@ datetime java
+--- code
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.TextStyle;
+import java.time.temporal.ChronoUnit;
+import java.util.Locale;
+
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("now: " + Instant.now().truncatedTo(ChronoUnit.SECONDS)); // UTC, ISO 8601
+
+        ZonedDateTime moment = ZonedDateTime.parse("2024-03-15T10:30:00Z");
+        LocalDate day = moment.toLocalDate();
+        System.out.println(day + " is a " + day.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH));
+        System.out.println("plus 30 days: " + day.plusDays(30));
+        System.out.println("days until 2024-12-25: " + ChronoUnit.DAYS.between(day, LocalDate.of(2024, 12, 25)));
+        System.out.println(moment.format(DateTimeFormatter.ofPattern("d MMMM yyyy HH:mm", Locale.ENGLISH)));
+    }
+}
+--- out
+now: 2026-12-18T09:41:27Z
+2024-03-15 is a Friday
+plus 30 days: 2024-04-14
+days until 2024-12-25: 285
+15 March 2024 10:30
+--- outre
+now: \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z
+2024-03-15 is a Friday
+plus 30 days: 2024-04-14
+days until 2024-12-25: 285
+15 March 2024 10:30
+--- note.en
+java.time (Java 8) types are immutable: plusDays returns a new date. Avoid the old Date and Calendar classes.
+--- note.sv
+Typerna i java.time (Java 8) är oföränderliga: plusDays returnerar ett nytt datum. Undvik de gamla klasserna Date och Calendar.
+
+@@ datetime csharp
+--- code
+using System.Globalization;
+
+Console.WriteLine($"now: {DateTime.UtcNow.ToString("u", CultureInfo.InvariantCulture)}");
+
+var moment = DateTimeOffset.Parse("2024-03-15T10:30:00Z", CultureInfo.InvariantCulture);
+var day = DateOnly.FromDateTime(moment.UtcDateTime); // DateOnly: .NET 6+
+Console.WriteLine($"{day:yyyy-MM-dd} is a {day.DayOfWeek}");
+Console.WriteLine($"plus 30 days: {day.AddDays(30):yyyy-MM-dd}");
+Console.WriteLine($"days until 2024-12-25: {new DateOnly(2024, 12, 25).DayNumber - day.DayNumber}");
+Console.WriteLine(moment.ToString("d MMMM yyyy HH:mm", CultureInfo.InvariantCulture));
+--- out
+now: 2026-12-18 09:41:27Z
+2024-03-15 is a Friday
+plus 30 days: 2024-04-14
+days until 2024-12-25: 285
+15 March 2024 10:30
+--- outre
+now: \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}Z
+2024-03-15 is a Friday
+plus 30 days: 2024-04-14
+days until 2024-12-25: 285
+15 March 2024 10:30
+--- note.en
+DateTimeOffset keeps the offset from UTC and is safer than DateTime. Month names follow the culture: with sv-SE, MMMM gives "mars".
+--- note.sv
+DateTimeOffset håller reda på förskjutningen från UTC och är säkrare än DateTime. Månadsnamnen följer kulturen: med sv-SE ger MMMM "mars".
+
+@@ datetime kotlin
+--- code
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle
+import java.time.temporal.ChronoUnit
+import java.util.Locale
+
+fun main() {
+    println("now: ${Instant.now().truncatedTo(ChronoUnit.SECONDS)}")
+    val moment = ZonedDateTime.parse("2024-03-15T10:30:00Z")
+    val day = moment.toLocalDate()
+    println("$day is a ${day.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.ENGLISH)}")
+    println("plus 30 days: ${day.plusDays(30)}")
+    println("days until 2024-12-25: ${ChronoUnit.DAYS.between(day, LocalDate.of(2024, 12, 25))}")
+    println(moment.format(DateTimeFormatter.ofPattern("d MMMM yyyy HH:mm", Locale.ENGLISH)))
+}
+--- out
+now: 2026-12-18T09:41:27Z
+2024-03-15 is a Friday
+plus 30 days: 2024-04-14
+days until 2024-12-25: 285
+15 March 2024 10:30
+--- outre
+now: \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z
+2024-03-15 is a Friday
+plus 30 days: 2024-04-14
+days until 2024-12-25: 285
+15 March 2024 10:30
+--- note.en
+On the JVM, Kotlin uses java.time directly. The kotlinx-datetime library offers the same ideas for multiplatform code.
+--- note.sv
+På JVM använder Kotlin java.time direkt. Biblioteket kotlinx-datetime erbjuder samma idéer för multiplattformskod.
+
+@@ datetime swift
+--- code
+import Foundation
+
+print("now:", ISO8601DateFormatter().string(from: Date()))
+
+let moment = ISO8601DateFormatter().date(from: "2024-03-15T10:30:00Z")!
+var calendar = Calendar(identifier: .gregorian)
+calendar.timeZone = TimeZone(identifier: "UTC")!
+let formatter = DateFormatter()
+formatter.locale = Locale(identifier: "en_US_POSIX") // fixed formats need a fixed locale
+formatter.timeZone = calendar.timeZone
+formatter.dateFormat = "yyyy-MM-dd' is a 'EEEE"
+print(formatter.string(from: moment))
+let later = calendar.date(byAdding: .day, value: 30, to: moment)!
+formatter.dateFormat = "yyyy-MM-dd"
+print("plus 30 days:", formatter.string(from: later))
+let christmas = formatter.date(from: "2024-12-25")!
+let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: moment), to: christmas).day!
+print("days until 2024-12-25:", days)
+formatter.dateFormat = "d MMMM yyyy HH:mm"
+print(formatter.string(from: moment))
+--- out
+now: 2026-12-18T09:41:27Z
+2024-03-15 is a Friday
+plus 30 days: 2024-04-14
+days until 2024-12-25: 285
+15 March 2024 10:30
+--- outre
+now: \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z
+2024-03-15 is a Friday
+plus 30 days: 2024-04-14
+days until 2024-12-25: 285
+15 March 2024 10:30
+--- note.en
+A Date is a point in time with no time zone; Calendar and TimeZone turn it into days and months. Do date arithmetic with Calendar, not by adding seconds.
+--- note.sv
+Ett Date är en tidpunkt utan tidszon; Calendar och TimeZone gör om den till dagar och månader. Räkna med datum via Calendar, inte genom att lägga till sekunder.
+
+@@ datetime php
+--- code
+<?php
+echo "now: ", (new DateTimeImmutable("now", new DateTimeZone("UTC")))->format(DATE_ATOM), "\n";
+
+$moment = new DateTimeImmutable("2024-03-15T10:30:00Z");
+echo $moment->format("Y-m-d"), " is a ", $moment->format("l"), "\n";
+echo "plus 30 days: ", $moment->modify("+30 days")->format("Y-m-d"), "\n";
+echo "days until 2024-12-25: ", $moment->diff(new DateTimeImmutable("2024-12-25T10:30:00Z"))->days, "\n";
+echo $moment->format("j F Y H:i"), "\n";
+--- out
+now: 2026-12-18T09:41:27+00:00
+2024-03-15 is a Friday
+plus 30 days: 2024-04-14
+days until 2024-12-25: 285
+15 March 2024 10:30
+--- outre
+now: \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+00:00
+2024-03-15 is a Friday
+plus 30 days: 2024-04-14
+days until 2024-12-25: 285
+15 March 2024 10:30
+--- note.en
+Prefer DateTimeImmutable: DateTime's modify() changes the object itself. Without a time zone in the text, PHP uses date.timezone from php.ini.
+--- note.sv
+Använd helst DateTimeImmutable: DateTimes modify() ändrar själva objektet. Utan tidszon i texten använder PHP date.timezone från php.ini.
+
+@@ datetime ruby
+--- code
+require "date"
+require "time" # adds Time.iso8601 and Time#iso8601
+
+puts "now: #{Time.now.utc.iso8601}"
+moment = Time.iso8601("2024-03-15T10:30:00Z")
+day = moment.to_date
+puts "#{day} is a #{day.strftime("%A")}"
+puts "plus 30 days: #{day + 30}"
+puts "days until 2024-12-25: #{(Date.new(2024, 12, 25) - day).to_i}"
+puts moment.strftime("%-d %B %Y %H:%M")
+--- out
+now: 2026-12-18T09:41:27Z
+2024-03-15 is a Friday
+plus 30 days: 2024-04-14
+days until 2024-12-25: 285
+15 March 2024 10:30
+--- outre
+now: \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z
+2024-03-15 is a Friday
+plus 30 days: 2024-04-14
+days until 2024-12-25: 285
+15 March 2024 10:30
+--- note.en
+Adding a number to a Date adds days, but adding one to a Time adds seconds. Subtracting two Dates gives a Rational number of days.
+--- note.sv
+Att lägga ett tal till ett Date lägger till dagar, men till ett Time lägger det till sekunder. Att subtrahera två Date ger ett Rational-antal dagar.
+
+@@ datetime bash
+--- code
+#!/usr/bin/env bash
+# date is a separate program; these options are GNU date (Linux). macOS date differs.
+echo "now: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+day="2024-03-15"
+echo "$day is a $(date -u -d "$day" +%A)"
+echo "plus 30 days: $(date -u -d "$day + 30 days" +%F)"
+start=$(date -u -d "$day" +%s) # seconds since 1970
+end=$(date -u -d "2024-12-25" +%s)
+echo "days until 2024-12-25: $(((end - start) / 86400))"
+date -u -d "2024-03-15T10:30:00Z" +"%-d %B %Y %H:%M"
+--- out
+now: 2026-12-18T09:41:27Z
+2024-03-15 is a Friday
+plus 30 days: 2024-04-14
+days until 2024-12-25: 285
+15 March 2024 10:30
+--- outre
+now: \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z
+2024-03-15 is a Friday
+plus 30 days: 2024-04-14
+days until 2024-12-25: 285
+15 March 2024 10:30
+--- note.en
+Use -u (UTC) when counting days, or a daylight-saving change can make a day 23 or 25 hours long. On macOS, install GNU date (gdate) or use date -j -f.
+--- note.sv
+Använd -u (UTC) när du räknar dagar, annars kan ett sommartidsskifte göra en dag 23 eller 25 timmar lång. På macOS installerar du GNU date (gdate) eller använder date -j -f.
+
+@@ datetime lua
+--- code
+print("now: " .. os.date("!%Y-%m-%dT%H:%M:%SZ")) -- ! means UTC
+
+-- os.time turns a table into seconds; fields out of range (day 45 of March) are normalised.
+local day = os.time({ year = 2024, month = 3, day = 15, hour = 12 })
+print(os.date("%Y-%m-%d is a %A", day))
+local later = os.time({ year = 2024, month = 3, day = 15 + 30, hour = 12 })
+print("plus 30 days: " .. os.date("%Y-%m-%d", later))
+local christmas = os.time({ year = 2024, month = 12, day = 25, hour = 12 })
+print("days until 2024-12-25: " .. math.floor(os.difftime(christmas, day) / 86400 + 0.5))
+print(os.date("%d %B %Y", day))
+--- out
+now: 2026-12-18T09:41:27Z
+2024-03-15 is a Friday
+plus 30 days: 2024-04-14
+days until 2024-12-25: 285
+15 March 2024
+--- outre
+now: \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z
+2024-03-15 is a Friday
+plus 30 days: 2024-04-14
+days until 2024-12-25: 285
+15 March 2024
+--- note.en
+os.time reads the table as local time and os.date without ! prints local time, so they match; noon keeps the dates clear of daylight-saving changes.
+--- note.sv
+os.time läser tabellen som lokal tid och os.date utan ! skriver lokal tid, så de passar ihop; klockan tolv håller datumen undan sommartidsskiften.
+
+@@ datetime sql
+--- code
+SELECT 'now: ' || strftime('%Y-%m-%dT%H:%M:%SZ', 'now'); -- SQLite works in UTC
+SELECT '2024-03-15 is a ' || substr('SunMonTueWedThuFriSat', 1 + 3 * strftime('%w', '2024-03-15'), 3);
+SELECT 'plus 30 days: ' || date('2024-03-15', '+30 days');
+SELECT 'days until 2024-12-25: ' || CAST(julianday('2024-12-25') - julianday('2024-03-15') AS INTEGER);
+SELECT strftime('%d.%m.%Y %H:%M', '2024-03-15T10:30:00Z');
+--- out
+now: 2026-12-18T09:41:27Z
+2024-03-15 is a Fri
+plus 30 days: 2024-04-14
+days until 2024-12-25: 285
+15.03.2024 10:30
+--- outre
+now: \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z
+2024-03-15 is a Fri
+plus 30 days: 2024-04-14
+days until 2024-12-25: 285
+15\.03\.2024 10:30
+--- note.en
+SQLite has no date type: store ISO 8601 text (sorts correctly) or Unix seconds. It has no weekday or month names, hence the substr trick.
+--- note.sv
+SQLite saknar datumtyp: spara ISO 8601-text (sorteras rätt) eller Unix-sekunder. Den saknar namn på veckodagar och månader, därav knepet med substr.
+
+@@ concurrency python
+--- code
+import asyncio
+import threading
+from concurrent.futures import ThreadPoolExecutor
+
+
+def square(n: int) -> int:
+    return n * n
+
+
+with ThreadPoolExecutor(max_workers=3) as pool:  # threads; the with block waits for them
+    results = list(pool.map(square, [1, 2, 3]))  # map keeps the input order
+print("results:", *results)
+
+counter = 0
+lock = threading.Lock()
+
+
+def work() -> None:
+    global counter
+    for _ in range(1000):
+        with lock:  # only one thread at a time changes counter
+            counter += 1
+
+
+threads = [threading.Thread(target=work) for _ in range(3)]
+for t in threads:
+    t.start()
+for t in threads:
+    t.join()  # wait until it has finished
+print("counter:", counter)
+
+
+async def fetch(n: int) -> int:
+    await asyncio.sleep(0.01 * (3 - n))  # pretend to wait for the network; 3 finishes first
+    return n * n
+
+
+async def main() -> None:
+    values = await asyncio.gather(fetch(1), fetch(2), fetch(3))  # gather keeps the order
+    print("async:", *values)
+
+
+asyncio.run(main())
+--- out
+results: 1 4 9
+counter: 3000
+async: 1 4 9
+--- note.en
+Threads suit waiting on input and output; the global interpreter lock (GIL) lets only one thread run Python code at a time, so use multiprocessing for heavy computing.
+--- note.sv
+Trådar passar för att vänta på in- och utmatning; det globala tolklåset (GIL) låter bara en tråd i taget köra Python-kod, så använd multiprocessing för tunga beräkningar.
+
+@@ concurrency javascript
+--- code
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function square(n) {
+  await sleep(10 * (3 - n)); // pretend to wait for something; 3 finishes first
+  return n * n;
+}
+
+const results = await Promise.all([1, 2, 3].map(square)); // runs together, keeps the order
+console.log("results:", results.join(" "));
+
+let counter = 0;
+await Promise.all(
+  [1, 2, 3].map(async () => {
+    for (let i = 0; i < 1000; i++) {
+      counter++; // safe: only one piece of JavaScript runs at a time
+      if (i % 100 === 0) await sleep(0); // let the other tasks take a turn
+    }
+  }),
+);
+console.log("counter:", counter);
+--- out
+results: 1 4 9
+counter: 3000
+--- note.en
+async/await runs tasks concurrently on one thread (the event loop). For work that uses several CPU cores, use worker_threads in Node.js or Web Workers in the browser.
+--- note.sv
+async/await kör uppgifter samtidigt på en tråd (händelseloopen). För arbete som använder flera processorkärnor används worker_threads i Node.js eller Web Workers i webbläsaren.
+
+@@ concurrency typescript
+--- code
+const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function square(n: number): Promise<number> {
+  await sleep(10 * (3 - n));
+  return n * n;
+}
+
+const results: number[] = await Promise.all([1, 2, 3].map(square));
+console.log("results:", results.join(" "));
+
+async function mayFail(n: number): Promise<number> {
+  if (n === 2) throw new Error("two failed");
+  return n;
+}
+
+const settled = await Promise.allSettled([1, 2, 3].map(mayFail)); // never rejects
+console.log(settled.map((r) => (r.status === "fulfilled" ? r.value : r.reason.message)).join(" "));
+--- out
+results: 1 4 9
+1 two failed 3
+--- note.en
+Promise.all rejects as soon as one promise fails; allSettled waits for all of them and reports each result. An async function always returns a Promise.
+--- note.sv
+Promise.all avvisas så snart ett löfte misslyckas; allSettled väntar på alla och rapporterar varje resultat. En async-funktion returnerar alltid ett Promise.
+
+@@ concurrency go
+--- code
+package main
+
+import (
+	"fmt"
+	"sync"
+	"time"
+)
+
+func main() {
+	numbers := []int{1, 2, 3}
+	results := make([]int, len(numbers))
+	var wg sync.WaitGroup
+	for i, n := range numbers {
+		wg.Add(1)
+		go func() { // a goroutine: a very light thread
+			defer wg.Done()
+			time.Sleep(time.Duration(3-n) * 10 * time.Millisecond)
+			results[i] = n * n // each goroutine writes its own slot
+		}()
+	}
+	wg.Wait()
+	fmt.Println("results:", results)
+
+	var mu sync.Mutex
+	counter := 0
+	for range 3 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for range 1000 {
+				mu.Lock()
+				counter++
+				mu.Unlock()
+			}
+		}()
+	}
+	wg.Wait()
+	fmt.Println("counter:", counter)
+
+	ch := make(chan int) // a channel passes values between goroutines
+	go func() {
+		defer close(ch)
+		for _, n := range numbers {
+			ch <- n * 10
+		}
+	}()
+	sum := 0
+	for v := range ch { // the loop ends when the channel is closed
+		sum += v
+	}
+	fmt.Println("channel sum:", sum)
+}
+--- out
+results: [1 4 9]
+counter: 3000
+channel sum: 60
+--- note.en
+"Do not communicate by sharing memory; share memory by communicating": prefer channels, and use a mutex when you do share data. go run -race finds data races.
+--- note.sv
+"Kommunicera inte genom att dela minne; dela minne genom att kommunicera": använd helst kanaler, och en mutex när du ändå delar data. go run -race hittar datakapplöpningar.
+
+@@ concurrency rust
+--- code
+use std::sync::Mutex;
+use std::thread;
+use std::time::Duration;
+
+fn main() {
+    let handles: Vec<_> = (1..=3u64)
+        .map(|n| {
+            thread::spawn(move || {
+                // move: the thread takes ownership of n
+                thread::sleep(Duration::from_millis(10 * (3 - n)));
+                n * n
+            })
+        })
+        .collect();
+    let results: Vec<u64> = handles.into_iter().map(|h| h.join().unwrap()).collect(); // in order
+    println!("results: {results:?}");
+
+    let counter = Mutex::new(0);
+    thread::scope(|s| {
+        // scoped threads (Rust 1.63) may borrow local variables
+        for _ in 0..3 {
+            s.spawn(|| {
+                for _ in 0..1000 {
+                    *counter.lock().unwrap() += 1;
+                }
+            });
+        }
+    });
+    println!("counter: {}", counter.into_inner().unwrap());
+}
+--- out
+results: [1, 4, 9]
+counter: 3000
+--- note.en
+The compiler rejects data races: shared data must be behind Mutex, RwLock or atomics, and Arc shares it between threads that outlive the current scope. async/await needs a runtime crate such as tokio.
+--- note.sv
+Kompilatorn avvisar datakapplöpningar: delad data måste ligga bakom Mutex, RwLock eller atomära typer, och Arc delar den mellan trådar som lever längre än den aktuella räckvidden. async/await kräver en körtidscrate som tokio.
+
+@@ concurrency c
+requires: pthread
+--- code
+#include <pthread.h>
+#include <stdio.h>
+
+static int counter = 0;
+static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+
+struct job {
+    int n;
+    int result;
+};
+
+static void *square(void *arg) {
+    struct job *job = arg;
+    job->result = job->n * job->n;
+    return NULL;
+}
+
+static void *work(void *arg) {
+    (void)arg; // unused
+    for (int i = 0; i < 1000; i++) {
+        pthread_mutex_lock(&lock);
+        counter++;
+        pthread_mutex_unlock(&lock);
+    }
+    return NULL;
+}
+
+int main(void) {
+    pthread_t threads[3];
+    struct job jobs[3] = {{1, 0}, {2, 0}, {3, 0}};
+    for (int i = 0; i < 3; i++) pthread_create(&threads[i], NULL, square, &jobs[i]);
+    for (int i = 0; i < 3; i++) pthread_join(threads[i], NULL); // wait for each thread
+    printf("results: %d %d %d\n", jobs[0].result, jobs[1].result, jobs[2].result);
+
+    for (int i = 0; i < 3; i++) pthread_create(&threads[i], NULL, work, NULL);
+    for (int i = 0; i < 3; i++) pthread_join(threads[i], NULL);
+    printf("counter: %d\n", counter);
+    return 0;
+}
+--- out
+results: 1 4 9
+counter: 3000
+--- note.en
+Compile with -pthread. C11 also defines threads.h, but not every platform ships it. Without the mutex, counter++ from several threads is a data race and loses updates.
+--- note.sv
+Kompilera med -pthread. C11 definierar också threads.h, men alla plattformar har den inte. Utan mutexen är counter++ från flera trådar en datakapplöpning som tappar uppdateringar.
+
+@@ concurrency cpp
+--- code
+#include <future>
+#include <iostream>
+#include <mutex>
+#include <thread>
+#include <vector>
+
+int square(int n) { return n * n; }
+
+int main() {
+    std::vector<std::future<int>> futures;
+    for (int n = 1; n <= 3; ++n) {
+        futures.push_back(std::async(std::launch::async, square, n)); // runs on another thread
+    }
+    std::cout << "results:";
+    for (auto& f : futures) std::cout << ' ' << f.get(); // get waits for the result
+    std::cout << '\n';
+
+    int counter = 0;
+    std::mutex m;
+    {
+        std::vector<std::jthread> workers; // jthread (C++20) joins in its destructor
+        for (int i = 0; i < 3; ++i) {
+            workers.emplace_back([&] {
+                for (int j = 0; j < 1000; ++j) {
+                    std::lock_guard lock{m};
+                    ++counter;
+                }
+            });
+        }
+    } // all workers are joined here
+    std::cout << "counter: " << counter << '\n';
+}
+--- out
+results: 1 4 9
+counter: 3000
+--- note.en
+A std::thread that is still joinable when destroyed ends the program; std::jthread joins for you. std::atomic<int> is a lock-free alternative for a simple counter.
+--- note.sv
+En std::thread som fortfarande går att joina när den förstörs avslutar programmet; std::jthread gör join åt dig. std::atomic<int> är ett låsfritt alternativ för en enkel räknare.
+
+@@ concurrency java
+version: Java 21
+--- code
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicInteger;
+
+public class Main {
+    public static void main(String[] args) throws Exception {
+        List<Integer> results = new ArrayList<>();
+        try (ExecutorService pool = Executors.newVirtualThreadPerTaskExecutor()) { // Java 21
+            List<Future<Integer>> futures = new ArrayList<>();
+            for (int n = 1; n <= 3; n++) {
+                int value = n;
+                futures.add(pool.submit(() -> value * value));
+            }
+            for (Future<Integer> f : futures) results.add(f.get()); // get waits for the result
+        } // close() waits for every task
+        System.out.println("results: " + results);
+
+        AtomicInteger counter = new AtomicInteger();
+        List<Thread> threads = new ArrayList<>();
+        for (int i = 0; i < 3; i++) {
+            threads.add(Thread.ofPlatform().start(() -> {
+                for (int j = 0; j < 1000; j++) counter.incrementAndGet(); // atomic: no lock needed
+            }));
+        }
+        for (Thread t : threads) t.join();
+        System.out.println("counter: " + counter.get());
+    }
+}
+--- out
+results: [1, 4, 9]
+counter: 3000
+--- note.en
+Virtual threads (Java 21) are cheap, so one thread per task is fine for waiting on input and output. Lambdas can only capture effectively final variables, hence value.
+--- note.sv
+Virtuella trådar (Java 21) är billiga, så en tråd per uppgift går bra när man väntar på in- och utmatning. Lambdor kan bara fånga variabler som i praktiken är final, därav value.
+
+@@ concurrency csharp
+--- code
+async Task<int> SquareAsync(int n)
+{
+    await Task.Delay(10 * (3 - n)); // pretend to wait for something
+    return n * n;
+}
+
+int[] results = await Task.WhenAll(new[] { 1, 2, 3 }.Select(SquareAsync)); // keeps the order
+Console.WriteLine($"results: {string.Join(" ", results)}");
+
+int counter = 0;
+var gate = new Lock(); // System.Threading.Lock: .NET 9+
+Parallel.For(0, 3, _ =>
+{
+    for (int i = 0; i < 1000; i++)
+    {
+        lock (gate) counter++;
+    }
+});
+Console.WriteLine($"counter: {counter}");
+--- out
+results: 1 4 9
+counter: 3000
+--- note.en
+await Task.WhenAll runs the tasks concurrently and keeps the order of the results. Parallel.For spreads CPU work over the thread pool; Interlocked.Increment is the lock-free counter.
+--- note.sv
+await Task.WhenAll kör uppgifterna samtidigt och behåller resultatens ordning. Parallel.For sprider processorarbete över trådpoolen; Interlocked.Increment är den låsfria räknaren.
+
+@@ concurrency kotlin
+requires: kotlinx-coroutines
+--- code
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.concurrent.thread
+
+suspend fun square(n: Int): Int {
+    delay(10L * (3 - n)) // suspends without blocking a thread
+    return n * n
+}
+
+fun main() = runBlocking { // coroutines come from the kotlinx-coroutines library
+    val results = (1..3).map { n -> async { square(n) } }.awaitAll()
+    println("results: $results")
+
+    val counter = AtomicInteger()
+    val threads = (1..3).map { thread { repeat(1000) { counter.incrementAndGet() } } }
+    threads.forEach { it.join() }
+    println("counter: ${counter.get()}")
+}
+--- out
+results: [1, 4, 9]
+counter: 3000
+--- note.en
+Coroutines are cheap and structured: a coroutine scope waits for its children and cancels them on failure. Plain JVM threads (kotlin.concurrent.thread) need no library.
+--- note.sv
+Korutiner är billiga och strukturerade: ett korutinscope väntar på sina barn och avbryter dem vid fel. Vanliga JVM-trådar (kotlin.concurrent.thread) kräver inget bibliotek.
+
+@@ concurrency swift
+--- code
+func square(_ n: Int) async -> Int {
+    try? await Task.sleep(nanoseconds: UInt64(3 - n) * 10_000_000)
+    return n * n
+}
+
+let results = await withTaskGroup(of: (Int, Int).self) { group in
+    for n in 1...3 {
+        group.addTask { (n, await square(n)) }
+    }
+    var collected = [Int: Int]()
+    for await (n, value) in group { // results arrive in the order the tasks finish
+        collected[n] = value
+    }
+    return (1...3).map { collected[$0]! }
+}
+print("results:", results.map { String($0) }.joined(separator: " "))
+
+actor Counter { // an actor lets one task at a time touch its state
+    private(set) var value = 0
+    func increment() { value += 1 }
+}
+
+let counter = Counter()
+await withTaskGroup(of: Void.self) { group in
+    for _ in 0..<3 {
+        group.addTask {
+            for _ in 0..<1000 { await counter.increment() }
+        }
+    }
+}
+print("counter:", await counter.value)
+--- out
+results: 1 4 9
+counter: 3000
+--- note.en
+Swift 6 checks data races at compile time: values shared between tasks must be Sendable, and actors protect mutable state.
+--- note.sv
+Swift 6 kontrollerar datakapplöpningar vid kompileringen: värden som delas mellan uppgifter måste vara Sendable, och aktörer skyddar föränderligt tillstånd.
+
+@@ concurrency php
+--- code
+<?php
+// PHP runs one thread per request. Fibers (PHP 8.1) let code pause and resume, taking turns.
+$fibers = [];
+foreach ([1, 2, 3] as $n) {
+    $fibers[$n] = new Fiber(function (int $n): int {
+        echo "task $n started\n";
+        Fiber::suspend(); // pause and give control back
+        echo "task $n resumed\n";
+        return $n * $n;
+    });
+}
+foreach ($fibers as $n => $fiber) {
+    $fiber->start($n); // runs until Fiber::suspend()
+}
+$results = [];
+foreach ($fibers as $fiber) {
+    $fiber->resume(); // continues after suspend
+    $results[] = $fiber->getReturn();
+}
+echo "results: ", implode(" ", $results), "\n";
+--- out
+task 1 started
+task 2 started
+task 3 started
+task 1 resumed
+task 2 resumed
+task 3 resumed
+results: 1 4 9
+--- note.en
+Fibers take turns on one thread; libraries such as ReactPHP and Amp build async I/O on them. Real parallelism needs separate processes or the parallel extension.
+--- note.sv
+Fibrer turas om på en tråd; bibliotek som ReactPHP och Amp bygger asynkron I/O på dem. Verklig parallellism kräver separata processer eller tillägget parallel.
+
+@@ concurrency ruby
+--- code
+threads = [1, 2, 3].map do |n|
+  Thread.new do # threads share the process; the GVL runs Ruby code one thread at a time
+    sleep(0.01 * (3 - n))
+    n * n
+  end
+end
+puts "results: #{threads.map(&:value).join(" ")}" # value waits for the thread and returns its result
+
+counter = 0
+lock = Mutex.new
+3.times.map { Thread.new { 1000.times { lock.synchronize { counter += 1 } } } }.each(&:join)
+puts "counter: #{counter}"
+--- out
+results: 1 4 9
+counter: 3000
+--- note.en
+Threads help when waiting on input and output. Ractors (still experimental) run Ruby code in parallel; separate processes are the stable choice for heavy computing.
+--- note.sv
+Trådar hjälper när man väntar på in- och utmatning. Ractors (fortfarande experimentella) kör Ruby-kod parallellt; separata processer är det stabila valet för tunga beräkningar.
+
+@@ concurrency bash
+--- code
+#!/usr/bin/env bash
+dir=$(mktemp -d) # each job writes its result to its own file
+square() {
+  sleep "0.0$((3 - $1))"
+  echo $(($1 * $1)) > "$dir/$1"
+}
+for n in 1 2 3; do
+  square "$n" & # & runs the command in the background
+done
+wait # wait for all background jobs
+echo "results: $(cat "$dir/1" "$dir/2" "$dir/3" | paste -sd ' ')"
+rm -r "$dir"
+--- out
+results: 1 4 9
+--- note.en
+Background jobs are separate processes, so they share no variables; pass results through files or pipes. xargs -P and GNU parallel run many jobs at once.
+--- note.sv
+Bakgrundsjobb är separata processer, så de delar inga variabler; skicka resultat via filer eller rör. xargs -P och GNU parallel kör många jobb samtidigt.
+
+@@ concurrency lua
+--- code
+-- Lua has coroutines: cooperative tasks that take turns in one thread (no parallelism).
+local function task(n)
+  return coroutine.create(function()
+    print("task " .. n .. " started")
+    coroutine.yield() -- pause and let the others run
+    print("task " .. n .. " resumed")
+    return n * n
+  end)
+end
+
+local tasks = { task(1), task(2), task(3) }
+for _, co in ipairs(tasks) do coroutine.resume(co) end -- run each one until it yields
+local results = {}
+for i, co in ipairs(tasks) do
+  local _, value = coroutine.resume(co) -- continue to the end
+  results[i] = value
+end
+print("results: " .. table.concat(results, " "))
+--- out
+task 1 started
+task 2 started
+task 3 started
+task 1 resumed
+task 2 resumed
+task 3 resumed
+results: 1 4 9
+--- note.en
+Coroutines never run at the same time, so they need no locks. Real parallelism comes from the host program, for example one Lua state per thread.
+--- note.sv
+Korutiner körs aldrig samtidigt, så de behöver inga lås. Verklig parallellism kommer från värdprogrammet, till exempel ett Lua-tillstånd per tråd.
+
+@@ concurrency sql na
+--- reason.en
+SQL itself has no threads or tasks. The database runs many connections at the same time and keeps them apart with transactions and locks.
+--- reason.sv
+SQL har i sig inga trådar eller uppgifter. Databasen kör många anslutningar samtidigt och håller isär dem med transaktioner och lås.

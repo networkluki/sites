@@ -1,0 +1,758 @@
+# Errors: exceptions, error values, cleanup. Format: see data.js.
+
+@@ errors python
+--- code
+class InvalidAgeError(ValueError):  # a custom exception type
+    pass
+
+
+def parse_age(text: str) -> int:
+    try:
+        age = int(text)
+    except ValueError:
+        raise InvalidAgeError(f"not a number: {text}") from None  # replace the original error
+    if age < 0:
+        raise InvalidAgeError(f"age cannot be negative: {age}")
+    return age
+
+
+def risky() -> None:
+    try:
+        parse_age("x")
+    finally:
+        print("finally always runs")  # even while an exception passes through
+
+
+for text in ["42", "abc", "-5"]:
+    try:
+        print(parse_age(text))
+    except InvalidAgeError as e:
+        print("error:", e)
+
+try:
+    risky()
+except InvalidAgeError as e:
+    print("caught after finally:", e)
+--- out
+42
+error: not a number: abc
+error: age cannot be negative: -5
+finally always runs
+caught after finally: not a number: x
+--- note.en
+Catch the narrowest exception you can handle; a bare except: also catches KeyboardInterrupt. with blocks close files and locks even when an exception is raised.
+--- note.sv
+Fånga det smalaste undantaget du kan hantera; ett naket except: fångar även KeyboardInterrupt. with-block stänger filer och lås även när ett undantag kastas.
+
+@@ errors javascript
+--- code
+class InvalidAgeError extends Error {
+  // a custom error type
+  constructor(message) {
+    super(message);
+    this.name = "InvalidAgeError";
+  }
+}
+
+function parseAge(text) {
+  const age = Number(text);
+  if (!Number.isInteger(age)) throw new InvalidAgeError(`not a number: ${text}`);
+  if (age < 0) throw new InvalidAgeError(`age cannot be negative: ${age}`);
+  return age;
+}
+
+function risky() {
+  try {
+    parseAge("x");
+  } finally {
+    console.log("finally always runs");
+  }
+}
+
+for (const text of ["42", "abc", "-5"]) {
+  try {
+    console.log(parseAge(text));
+  } catch (error) {
+    if (!(error instanceof InvalidAgeError)) throw error; // rethrow what you cannot handle
+    console.log("error:", error.message);
+  }
+}
+
+try {
+  risky();
+} catch (error) {
+  console.log("caught after finally:", error.message);
+}
+--- out
+42
+error: not a number: abc
+error: age cannot be negative: -5
+finally always runs
+caught after finally: not a number: x
+--- note.en
+catch has no type filter, so check instanceof yourself. A rejected promise must be awaited inside try (or get .catch), or the error goes unhandled.
+--- note.sv
+catch saknar typfilter, så kontrollera instanceof själv. Ett avvisat promise måste inväntas med await inuti try (eller få .catch), annars blir felet ohanterat.
+
+@@ errors typescript
+--- code
+class InvalidAgeError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "InvalidAgeError";
+  }
+}
+
+function parseAge(text: string): number {
+  const age = Number(text);
+  if (!Number.isInteger(age)) throw new InvalidAgeError(`not a number: ${text}`);
+  if (age < 0) throw new InvalidAgeError(`age cannot be negative: ${age}`);
+  return age;
+}
+
+// A Result type makes failure part of the return type instead of an exception.
+type Result<T> = { ok: true; value: T } | { ok: false; error: string };
+
+function tryParseAge(text: string): Result<number> {
+  try {
+    return { ok: true, value: parseAge(text) };
+  } catch (error) {
+    // error has the type unknown: check it before use
+    if (error instanceof InvalidAgeError) return { ok: false, error: error.message };
+    throw error;
+  }
+}
+
+for (const text of ["42", "abc", "-5"]) {
+  const result = tryParseAge(text);
+  console.log(result.ok ? result.value : `error: ${result.error}`);
+}
+
+try {
+  try {
+    parseAge("x");
+  } finally {
+    console.log("finally always runs");
+  }
+} catch (error) {
+  console.log("caught after finally:", error instanceof Error ? error.message : error);
+}
+--- out
+42
+error: not a number: abc
+error: age cannot be negative: -5
+finally always runs
+caught after finally: not a number: x
+--- note.en
+Functions cannot declare what they throw, so the caught value is unknown (with strict). A Result union makes failures visible in the types.
+--- note.sv
+Funktioner kan inte deklarera vad de kastar, så det fångade värdet har typen unknown (med strict). En Result-union gör fel synliga i typerna.
+
+@@ errors go
+--- code
+package main
+
+import (
+	"errors"
+	"fmt"
+	"strconv"
+)
+
+// ErrNegative is a sentinel error that callers can test for with errors.Is.
+var ErrNegative = errors.New("age cannot be negative")
+
+func parseAge(text string) (int, error) {
+	age, err := strconv.Atoi(text)
+	if err != nil {
+		return 0, fmt.Errorf("not a number: %s: %w", text, err) // %w wraps the cause
+	}
+	if age < 0 {
+		return 0, fmt.Errorf("%w: %d", ErrNegative, age)
+	}
+	return age, nil
+}
+
+func risky() error {
+	defer fmt.Println("deferred calls always run") // like finally
+	_, err := parseAge("x")
+	return err
+}
+
+func main() {
+	for _, text := range []string{"42", "abc", "-5"} {
+		age, err := parseAge(text)
+		if err != nil {
+			fmt.Println("error:", err)
+			continue
+		}
+		fmt.Println(age)
+	}
+	_, err := parseAge("-1")
+	fmt.Println(errors.Is(err, ErrNegative))
+	fmt.Println("returned after defer:", risky() != nil)
+}
+--- out
+42
+error: not a number: abc: strconv.Atoi: parsing "abc": invalid syntax
+error: age cannot be negative: -5
+true
+deferred calls always run
+returned after defer: true
+--- note.en
+Errors are ordinary return values that you check with if err != nil. panic and recover exist for bugs and truly unexpected states, not for normal failures.
+--- note.sv
+Fel är vanliga returvärden som du kontrollerar med if err != nil. panic och recover finns för buggar och verkligt oväntade lägen, inte för vanliga misslyckanden.
+
+@@ errors rust
+--- code
+use std::fmt;
+use std::num::ParseIntError;
+
+#[derive(Debug)]
+enum AgeError {
+    // a custom error type: an enum of the ways it can fail
+    NotANumber(String, ParseIntError),
+    Negative(i64),
+}
+
+impl fmt::Display for AgeError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            AgeError::NotANumber(text, _) => write!(f, "not a number: {text}"),
+            AgeError::Negative(age) => write!(f, "age cannot be negative: {age}"),
+        }
+    }
+}
+
+impl std::error::Error for AgeError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match self {
+            AgeError::NotANumber(_, cause) => Some(cause),
+            AgeError::Negative(_) => None,
+        }
+    }
+}
+
+fn parse_age(text: &str) -> Result<u32, AgeError> {
+    let age: i64 = text.parse().map_err(|e| AgeError::NotANumber(text.to_string(), e))?;
+    if age < 0 {
+        return Err(AgeError::Negative(age));
+    }
+    Ok(age as u32)
+}
+
+fn double_age(text: &str) -> Result<u32, AgeError> {
+    let age = parse_age(text)?; // ? hands the error back to the caller
+    Ok(age * 2)
+}
+
+fn main() {
+    for text in ["42", "abc", "-5"] {
+        match parse_age(text) {
+            Ok(age) => println!("{age}"),
+            Err(e) => println!("error: {e}"),
+        }
+    }
+    println!("{:?}", double_age("21"));
+    if let Err(AgeError::Negative(n)) = double_age("-1") {
+        println!("negative: {n}");
+    }
+}
+--- out
+42
+error: not a number: abc
+error: age cannot be negative: -5
+Ok(42)
+negative: -1
+--- note.en
+Recoverable errors are Result values and ? passes them up. panic! is for bugs; it unwinds the stack and runs destructors (Drop) on the way. Crates such as thiserror and anyhow cut the boilerplate.
+--- note.sv
+Fel som går att hantera är Result-värden och ? skickar dem vidare uppåt. panic! är för buggar; den nystar upp stacken och kör destruktorer (Drop) på vägen. Crates som thiserror och anyhow minskar standardkoden.
+
+@@ errors c
+--- code
+#include <errno.h>
+#include <limits.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+// C has no exceptions: functions return an error code and give results through pointers.
+enum age_error { AGE_OK, AGE_NOT_A_NUMBER, AGE_NEGATIVE };
+
+static enum age_error parse_age(const char *text, int *age) {
+    char *end;
+    errno = 0;
+    long value = strtol(text, &end, 10);
+    if (end == text || *end != '\0' || errno == ERANGE || value > INT_MAX) return AGE_NOT_A_NUMBER;
+    if (value < 0) return AGE_NEGATIVE;
+    *age = (int)value;
+    return AGE_OK;
+}
+
+int main(void) {
+    const char *inputs[] = {"42", "abc", "-5"};
+    for (size_t i = 0; i < 3; i++) {
+        int age = 0;
+        switch (parse_age(inputs[i], &age)) {
+        case AGE_OK:
+            printf("%d\n", age);
+            break;
+        case AGE_NOT_A_NUMBER:
+            printf("error: not a number: %s\n", inputs[i]);
+            break;
+        case AGE_NEGATIVE:
+            printf("error: age cannot be negative: %s\n", inputs[i]);
+            break;
+        }
+    }
+
+    FILE *f = fopen("does-not-exist.txt", "r");
+    if (f == NULL) {
+        printf("error: %s\n", strerror(errno)); // the library sets errno on failure
+        return 0;
+    }
+    fclose(f);
+    return 0;
+}
+--- out
+42
+error: not a number: abc
+error: age cannot be negative: -5
+error: No such file or directory
+--- note.en
+Check every return value that can signal failure. A common cleanup pattern is goto cleanup; at the end of a function, which frees everything in one place.
+--- note.sv
+Kontrollera varje returvärde som kan signalera fel. Ett vanligt städmönster är goto cleanup; i slutet av en funktion, som frigör allt på ett ställe.
+
+@@ errors cpp
+--- code
+#include <charconv>
+#include <initializer_list>
+#include <iostream>
+#include <stdexcept>
+#include <string>
+#include <string_view>
+
+class InvalidAge : public std::runtime_error { // a custom exception type
+public:
+    using std::runtime_error::runtime_error;
+};
+
+int parse_age(std::string_view text) {
+    int age = 0;
+    const auto [end, ec] = std::from_chars(text.data(), text.data() + text.size(), age);
+    if (ec != std::errc{} || end != text.data() + text.size()) {
+        throw InvalidAge("not a number: " + std::string(text));
+    }
+    if (age < 0) throw InvalidAge("age cannot be negative: " + std::to_string(age));
+    return age;
+}
+
+struct Cleanup { // RAII: the destructor runs however the scope is left, like finally
+    ~Cleanup() { std::cout << "destructors always run\n"; }
+};
+
+int main() {
+    for (const char* text : {"42", "abc", "-5"}) {
+        try {
+            std::cout << parse_age(text) << '\n';
+        } catch (const InvalidAge& e) {
+            std::cout << "error: " << e.what() << '\n';
+        }
+    }
+    try {
+        Cleanup cleanup;
+        parse_age("x");
+    } catch (const std::exception& e) { // catch by const reference
+        std::cout << "caught after cleanup: " << e.what() << '\n';
+    }
+}
+--- out
+42
+error: not a number: abc
+error: age cannot be negative: -5
+destructors always run
+caught after cleanup: not a number: x
+--- note.en
+There is no finally: destructors (RAII) release resources instead. std::expected (C++23) is an alternative to exceptions for expected failures.
+--- note.sv
+Det finns inget finally: destruktorer (RAII) frigör resurser i stället. std::expected (C++23) är ett alternativ till undantag för väntade misslyckanden.
+
+@@ errors java
+--- code
+public class Main {
+    static class InvalidAgeException extends Exception { // checked: callers must catch or declare it
+        InvalidAgeException(String message, Throwable cause) {
+            super(message, cause);
+        }
+    }
+
+    static int parseAge(String text) throws InvalidAgeException {
+        int age;
+        try {
+            age = Integer.parseInt(text);
+        } catch (NumberFormatException e) {
+            throw new InvalidAgeException("not a number: " + text, e);
+        }
+        if (age < 0) throw new InvalidAgeException("age cannot be negative: " + age, null);
+        return age;
+    }
+
+    static void risky() throws InvalidAgeException {
+        try {
+            parseAge("x");
+        } finally {
+            System.out.println("finally always runs");
+        }
+    }
+
+    public static void main(String[] args) {
+        for (String text : new String[] {"42", "abc", "-5"}) {
+            try {
+                System.out.println(parseAge(text));
+            } catch (InvalidAgeException e) {
+                System.out.println("error: " + e.getMessage());
+            }
+        }
+        try {
+            risky();
+        } catch (InvalidAgeException e) {
+            System.out.println("caught after finally: " + e.getMessage());
+        }
+    }
+}
+--- out
+42
+error: not a number: abc
+error: age cannot be negative: -5
+finally always runs
+caught after finally: not a number: x
+--- note.en
+Checked exceptions (subclasses of Exception) must be caught or declared with throws; RuntimeException subclasses need not be. try-with-resources closes files automatically.
+--- note.sv
+Kontrollerade undantag (subklasser till Exception) måste fångas eller deklareras med throws; subklasser till RuntimeException behöver inte det. try-with-resources stänger filer automatiskt.
+
+@@ errors csharp
+--- code
+foreach (var text in new[] { "42", "abc", "-5" })
+{
+    try
+    {
+        Console.WriteLine(ParseAge(text));
+    }
+    catch (InvalidAgeException e)
+    {
+        Console.WriteLine($"error: {e.Message}");
+    }
+}
+
+try
+{
+    try
+    {
+        ParseAge("x");
+    }
+    finally
+    {
+        Console.WriteLine("finally always runs");
+    }
+}
+catch (InvalidAgeException e) when (e.Message.StartsWith("not")) // an exception filter
+{
+    Console.WriteLine($"caught after finally: {e.Message}");
+}
+
+static int ParseAge(string text)
+{
+    if (!int.TryParse(text, out int age)) throw new InvalidAgeException($"not a number: {text}");
+    if (age < 0) throw new InvalidAgeException($"age cannot be negative: {age}");
+    return age;
+}
+
+class InvalidAgeException(string message) : Exception(message);
+--- out
+42
+error: not a number: abc
+error: age cannot be negative: -5
+finally always runs
+caught after finally: not a number: x
+--- note.en
+Use throw; (not throw e;) to rethrow and keep the original stack trace. using declarations dispose files and connections at the end of the scope.
+--- note.sv
+Använd throw; (inte throw e;) för att kasta vidare och behålla den ursprungliga stackspårningen. using-deklarationer gör sig av med filer och anslutningar i slutet av räckvidden.
+
+@@ errors kotlin
+--- code
+class InvalidAgeException(message: String) : Exception(message) // Kotlin has no checked exceptions
+
+fun parseAge(text: String): Int {
+    val age = text.toIntOrNull() ?: throw InvalidAgeException("not a number: $text")
+    if (age < 0) throw InvalidAgeException("age cannot be negative: $age")
+    return age
+}
+
+fun risky() {
+    try {
+        parseAge("x")
+    } finally {
+        println("finally always runs")
+    }
+}
+
+fun main() {
+    for (text in listOf("42", "abc", "-5")) {
+        try {
+            println(parseAge(text))
+        } catch (e: InvalidAgeException) {
+            println("error: ${e.message}")
+        }
+    }
+    try {
+        risky()
+    } catch (e: InvalidAgeException) {
+        println("caught after finally: ${e.message}")
+    }
+    val result = runCatching { parseAge("7") } // a Result instead of try/catch
+    println(result.getOrDefault(0))
+}
+--- out
+42
+error: not a number: abc
+error: age cannot be negative: -5
+finally always runs
+caught after finally: not a number: x
+7
+--- note.en
+throw is an expression, so it fits after ?:. try is an expression too: val n = try { parse(s) } catch (e: Exception) { 0 }.
+--- note.sv
+throw är ett uttryck, så det passar efter ?:. try är också ett uttryck: val n = try { parse(s) } catch (e: Exception) { 0 }.
+
+@@ errors swift
+--- code
+enum AgeError: Error { // any type that conforms to Error can be thrown
+    case notANumber(String)
+    case negative(Int)
+}
+
+func parseAge(_ text: String) throws -> Int {
+    guard let age = Int(text) else { throw AgeError.notANumber(text) }
+    if age < 0 { throw AgeError.negative(age) }
+    return age
+}
+
+func risky() throws {
+    defer { print("defer always runs") } // like finally
+    _ = try parseAge("x")
+}
+
+for text in ["42", "abc", "-5"] {
+    do {
+        print(try parseAge(text))
+    } catch AgeError.notANumber(let text) {
+        print("error: not a number: \(text)")
+    } catch AgeError.negative(let age) {
+        print("error: age cannot be negative: \(age)")
+    } catch {
+        print("unexpected: \(error)")
+    }
+}
+
+do {
+    try risky()
+} catch {
+    print("caught after defer: \(error)")
+}
+print((try? parseAge("abc")) ?? 0) // try? turns an error into nil
+--- out
+42
+error: not a number: abc
+error: age cannot be negative: -5
+defer always runs
+caught after defer: notANumber("x")
+0
+--- note.en
+Every call that can throw is marked with try, so failure points are visible. A function must say throws to let errors out; try! stops the program on an error.
+--- note.sv
+Varje anrop som kan kasta märks med try, så att felpunkterna syns. En funktion måste säga throws för att släppa ut fel; try! stoppar programmet vid ett fel.
+
+@@ errors php
+--- code
+<?php
+class InvalidAgeException extends InvalidArgumentException
+{
+}
+
+function parseAge(string $text): int
+{
+    $age = filter_var($text, FILTER_VALIDATE_INT);
+    if ($age === false) {
+        throw new InvalidAgeException("not a number: $text");
+    }
+    if ($age < 0) {
+        throw new InvalidAgeException("age cannot be negative: $age");
+    }
+    return $age;
+}
+
+function risky(): void
+{
+    try {
+        parseAge("x");
+    } finally {
+        echo "finally always runs\n";
+    }
+}
+
+foreach (["42", "abc", "-5"] as $text) {
+    try {
+        echo parseAge($text), "\n";
+    } catch (InvalidAgeException $e) {
+        echo "error: ", $e->getMessage(), "\n";
+    }
+}
+
+try {
+    risky();
+} catch (InvalidAgeException $e) {
+    echo "caught after finally: ", $e->getMessage(), "\n";
+}
+--- out
+42
+error: not a number: abc
+error: age cannot be negative: -5
+finally always runs
+caught after finally: not a number: x
+--- note.en
+Catch Throwable to get both Exception and Error (TypeError, DivisionByZeroError). Many older functions return false instead of throwing, so check their results.
+--- note.sv
+Fånga Throwable för att få både Exception och Error (TypeError, DivisionByZeroError). Många äldre funktioner returnerar false i stället för att kasta, så kontrollera deras resultat.
+
+@@ errors ruby
+--- code
+class InvalidAgeError < StandardError; end # a custom error class
+
+def parse_age(text)
+  age = Integer(text, exception: false)
+  raise InvalidAgeError, "not a number: #{text}" if age.nil?
+  raise InvalidAgeError, "age cannot be negative: #{age}" if age.negative?
+
+  age
+end
+
+def risky
+  parse_age("x")
+ensure # ensure is Ruby's finally
+  puts "ensure always runs"
+end
+
+%w[42 abc -5].each do |text|
+  puts parse_age(text)
+rescue InvalidAgeError => e # rescue works directly inside a do block
+  puts "error: #{e.message}"
+end
+
+begin
+  risky
+rescue InvalidAgeError => e
+  puts "caught after ensure: #{e.message}"
+end
+--- out
+42
+error: not a number: abc
+error: age cannot be negative: -5
+ensure always runs
+caught after ensure: not a number: x
+--- note.en
+Inherit custom errors from StandardError: a plain rescue catches StandardError, not every Exception. retry inside rescue runs the begin block again.
+--- note.sv
+Låt egna feltyper ärva från StandardError: ett vanligt rescue fångar StandardError, inte alla Exception. retry inuti rescue kör begin-blocket igen.
+
+@@ errors bash
+--- code
+#!/usr/bin/env bash
+# Bash has no exceptions: every command returns an exit status (0 means success).
+parse_age() {
+  if [[ ! $1 =~ ^-?[0-9]+$ ]]; then
+    echo "not a number: $1" >&2 # error messages go to standard error
+    return 1
+  fi
+  if (($1 < 0)); then
+    echo "age cannot be negative: $1" >&2
+    return 2
+  fi
+  echo "$1"
+}
+
+for text in 42 abc -5; do
+  if age=$(parse_age "$text" 2>&1); then
+    echo "$age"
+  else
+    echo "error: $age"
+  fi
+done
+
+cleanup() { echo "the EXIT trap always runs"; } # like finally, for the whole script
+trap cleanup EXIT
+set -e # stop the script at the first command that fails
+false || echo "|| handles the failure, so set -e does not stop here"
+--- out
+42
+error: not a number: abc
+error: age cannot be negative: -5
+|| handles the failure, so set -e does not stop here
+the EXIT trap always runs
+--- note.en
+Many scripts start with set -euo pipefail, but set -e has surprising exceptions (inside if, || and functions called from them), so still check important commands.
+--- note.sv
+Många skript börjar med set -euo pipefail, men set -e har överraskande undantag (inuti if, || och funktioner som anropas därifrån), så kontrollera ändå viktiga kommandon.
+
+@@ errors lua
+--- code
+local function parse_age(text)
+  local age = tonumber(text)
+  if age == nil or math.type(age) ~= "integer" then
+    error("not a number: " .. text, 0) -- level 0: no file and line prefix
+  end
+  if age < 0 then
+    error({ code = "negative", age = age }) -- any value can be an error, even a table
+  end
+  return age
+end
+
+for _, text in ipairs({ "42", "abc", "-5" }) do
+  local ok, result = pcall(parse_age, text) -- a protected call catches errors
+  if ok then
+    print(result)
+  elseif type(result) == "table" then
+    print("error: age cannot be negative: " .. result.age)
+  else
+    print("error: " .. result)
+  end
+end
+
+local function guard(name)
+  return setmetatable({}, { __close = function() print("closed " .. name) end })
+end
+
+local ok, err = pcall(function()
+  local resource <close> = guard("resource") -- Lua 5.4: closed when the scope ends, even on error
+  parse_age("x")
+end)
+print(tostring(ok) .. " " .. err)
+--- out
+42
+error: not a number: abc
+error: age cannot be negative: -5
+closed resource
+false not a number: x
+--- note.en
+Many library functions return nil plus a message instead of raising (io.open does); assert(value, message) turns that into an error. xpcall adds a handler that can add a traceback.
+--- note.sv
+Många biblioteksfunktioner returnerar nil plus ett meddelande i stället för att kasta ett fel (io.open gör det); assert(värde, meddelande) gör om det till ett fel. xpcall lägger till en hanterare som kan lägga till en stackspårning.
+
+@@ errors sql na
+--- reason.en
+Plain SQL has no try/catch: a failing statement returns an error to the program that ran it. Transactions (BEGIN ... COMMIT or ROLLBACK) keep data consistent and ON CONFLICT clauses choose what happens on a constraint error. T-SQL and PL/pgSQL add exception handling.
+--- reason.sv
+Vanlig SQL saknar try/catch: en sats som misslyckas returnerar ett fel till programmet som körde den. Transaktioner (BEGIN ... COMMIT eller ROLLBACK) håller data konsekvent och ON CONFLICT-satser väljer vad som händer vid ett brutet villkor. T-SQL och PL/pgSQL har undantagshantering.

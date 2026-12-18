@@ -1,0 +1,2215 @@
+# Collections: lists, map/filter/reduce, maps, sets, tuples and records. Format: see data.js.
+
+@@ lists python
+--- code
+fruits = ["banana", "apple"]
+fruits.append("cherry")  # add at the end
+fruits.insert(0, "kiwi")  # add at an index
+fruits.remove("banana")  # remove the first matching value
+last = fruits.pop()  # remove and return the last item
+print(fruits, last)
+print(len(fruits), fruits[0], fruits[-1], "apple" in fruits)
+fruits[0] = "mango"  # lists can be changed
+fruits.sort()
+print(fruits, sorted([3, 1, 2], reverse=True))
+print(fruits.index("mango"), [0] * 3)
+--- out
+['kiwi', 'apple'] cherry
+2 kiwi apple True
+['apple', 'mango'] [3, 2, 1]
+1 [0, 0, 0]
+--- note.en
+sort() changes the list and returns None; sorted() returns a new list. Reading past the end raises IndexError, but slicing never does.
+--- note.sv
+sort() ändrar listan och returnerar None; sorted() returnerar en ny lista. Att läsa förbi slutet ger IndexError, men delsträngar/slicing gör det aldrig.
+
+@@ lists javascript
+--- code
+const fruits = ["banana", "apple"];
+fruits.push("cherry"); // add at the end
+fruits.unshift("kiwi"); // add at the start
+fruits.splice(fruits.indexOf("banana"), 1); // remove one item at an index
+const last = fruits.pop(); // remove and return the last item
+console.log(fruits, last);
+console.log(fruits.length, fruits[0], fruits.at(-1), fruits.includes("apple"));
+fruits[0] = "mango";
+fruits.sort();
+console.log(fruits, [10, 9, 1].sort(), [10, 9, 1].sort((a, b) => a - b));
+--- out
+[ 'kiwi', 'apple' ] cherry
+2 kiwi apple true
+[ 'apple', 'mango' ] [ 1, 10, 9 ] [ 1, 9, 10 ]
+--- note.en
+sort() compares items as strings unless you pass a compare function, so [10, 9, 1].sort() gives [1, 10, 9]. Reading past the end gives undefined, not an error.
+--- note.sv
+sort() jämför element som strängar om du inte skickar med en jämförelsefunktion, så [10, 9, 1].sort() ger [1, 10, 9]. Att läsa förbi slutet ger undefined, inte ett fel.
+
+@@ lists typescript
+--- code
+const fruits: string[] = ["banana", "apple"];
+fruits.push("cherry");
+fruits.unshift("kiwi");
+fruits.splice(fruits.indexOf("banana"), 1);
+const last: string | undefined = fruits.pop(); // pop gives undefined for an empty array
+console.log(fruits, last);
+console.log(fruits.length, fruits[0], fruits.includes("apple"));
+const numbers: number[] = [10, 9, 1];
+numbers.sort((a, b) => a - b);
+const frozen: ReadonlyArray<string> = fruits; // no push or sort through this name
+console.log(numbers, frozen.length);
+--- out
+[ 'kiwi', 'apple' ] cherry
+2 kiwi true
+[ 1, 9, 10 ] 2
+--- note.en
+fruits[5] has the type string even though it is undefined at run time; the noUncheckedIndexedAccess option adds undefined to index reads.
+--- note.sv
+fruits[5] har typen string fast det är undefined när programmet körs; inställningen noUncheckedIndexedAccess lägger till undefined vid indexläsning.
+
+@@ lists go
+--- code
+package main
+
+import (
+	"fmt"
+	"slices"
+)
+
+func main() {
+	fruits := []string{"banana", "apple"}
+	fruits = append(fruits, "cherry")         // append returns the new slice
+	fruits = slices.Insert(fruits, 0, "kiwi") // Go 1.21+
+	i := slices.Index(fruits, "banana")
+	fruits = slices.Delete(fruits, i, i+1) // remove by index
+	last := fruits[len(fruits)-1]
+	fruits = fruits[:len(fruits)-1] // "pop"
+	fmt.Println(fruits, last)
+	fmt.Println(len(fruits), fruits[0], slices.Contains(fruits, "apple"))
+	fruits[0] = "mango"
+	slices.Sort(fruits)
+	fmt.Println(fruits)
+
+	var grid [3]int // an array: the length is part of its type
+	fmt.Println(grid, len(grid))
+}
+--- out
+[kiwi apple] cherry
+2 kiwi true
+[apple mango]
+[0 0 0] 3
+--- note.en
+A slice is a view of an array; two slices can share the same items. Always assign the result of append, because it may move the items to a new array.
+--- note.sv
+En slice är en vy av en array; två slices kan dela samma element. Tilldela alltid resultatet av append, eftersom den kan flytta elementen till en ny array.
+
+@@ lists rust
+--- code
+fn main() {
+    let mut fruits = vec!["banana", "apple"];
+    fruits.push("cherry");
+    fruits.insert(0, "kiwi");
+    if let Some(i) = fruits.iter().position(|&f| f == "banana") {
+        fruits.remove(i);
+    }
+    let last = fruits.pop(); // Option<&str>: None if the vector is empty
+    println!("{fruits:?} {last:?}");
+    println!("{} {} {}", fruits.len(), fruits[0], fruits.contains(&"apple"));
+    fruits[0] = "mango";
+    fruits.sort();
+    println!("{fruits:?} {:?}", fruits.get(10)); // get gives None instead of panicking
+    let grid = [0; 3]; // an array has a fixed length
+    println!("{grid:?}");
+}
+--- out
+["kiwi", "apple"] Some("cherry")
+2 kiwi true
+["apple", "mango"] None
+[0, 0, 0]
+--- note.en
+Vec<T> is the growable list. Indexing past the end (fruits[10]) panics; get() returns an Option instead.
+--- note.sv
+Vec<T> är listan som kan växa. Att indexera förbi slutet (fruits[10]) ger panik; get() returnerar i stället en Option.
+
+@@ lists c
+--- code
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+// C arrays have a fixed size. A growable list is a pointer, a length and a capacity.
+struct list {
+    int *items;
+    size_t len, cap;
+};
+
+static int push(struct list *l, int value) {
+    if (l->len == l->cap) {
+        size_t cap = l->cap ? l->cap * 2 : 4;
+        int *grown = realloc(l->items, cap * sizeof *grown);
+        if (!grown) return -1; // out of memory: the old block is still valid
+        l->items = grown;
+        l->cap = cap;
+    }
+    l->items[l->len++] = value;
+    return 0;
+}
+
+static int compare_ints(const void *a, const void *b) {
+    int x = *(const int *)a, y = *(const int *)b;
+    return (x > y) - (x < y);
+}
+
+int main(void) {
+    int fixed[3] = {3, 1, 2}; // a fixed-size array
+    printf("%zu %d\n", sizeof fixed / sizeof fixed[0], fixed[0]);
+
+    struct list l = {0};
+    int values[] = {3, 1, 4, 1, 5};
+    for (size_t i = 0; i < 5; i++) {
+        if (push(&l, values[i]) != 0) return 1;
+    }
+    int last = l.items[--l.len]; // pop the last item
+    memmove(l.items, l.items + 1, --l.len * sizeof l.items[0]); // remove the item at index 0
+    qsort(l.items, l.len, sizeof l.items[0], compare_ints);
+    printf("popped %d, left:", last);
+    for (size_t i = 0; i < l.len; i++) printf(" %d", l.items[i]);
+    printf("\n");
+    free(l.items);
+    return 0;
+}
+--- out
+3 3
+popped 5, left: 1 1 4
+--- note.en
+Nothing checks the bounds: fixed[3] reads or writes memory that is not yours. Every malloc or realloc needs a matching free.
+--- note.sv
+Ingenting kontrollerar gränserna: fixed[3] läser eller skriver minne som inte är ditt. Varje malloc eller realloc behöver ett motsvarande free.
+
+@@ lists cpp
+--- code
+#include <algorithm>
+#include <array>
+#include <iostream>
+#include <string>
+#include <vector>
+
+int main() {
+    std::vector<std::string> fruits{"banana", "apple"};
+    fruits.push_back("cherry");
+    fruits.insert(fruits.begin(), "kiwi");
+    std::erase(fruits, "banana"); // removes every match (C++20)
+    std::string last = fruits.back();
+    fruits.pop_back(); // pop_back returns nothing
+    std::cout << fruits.size() << ' ' << fruits[0] << ' ' << last << '\n';
+    std::cout << (std::ranges::find(fruits, "apple") != fruits.end()) << '\n';
+    fruits[0] = "mango";
+    std::ranges::sort(fruits);
+    std::cout << fruits[0] << ' ' << fruits[1] << '\n';
+    std::array<int, 3> fixed{3, 1, 2}; // a fixed-size array
+    std::cout << fixed.size() << ' ' << fixed.at(0) << '\n'; // at() checks the bounds
+}
+--- out
+2 kiwi cherry
+1
+apple mango
+3 3
+--- note.en
+std::vector is the default container. v[i] does not check the bounds; v.at(i) throws std::out_of_range. Adding items can move them, which invalidates pointers and iterators.
+--- note.sv
+std::vector är standardbehållaren. v[i] kontrollerar inte gränserna; v.at(i) kastar std::out_of_range. Att lägga till element kan flytta dem, vilket gör pekare och iteratorer ogiltiga.
+
+@@ lists java
+--- code
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+public class Main {
+    public static void main(String[] args) {
+        List<String> fruits = new ArrayList<>(List.of("banana", "apple")); // List.of alone is read-only
+        fruits.add("cherry");
+        fruits.add(0, "kiwi");
+        fruits.remove("banana"); // remove(Object) removes a value
+        String last = fruits.remove(fruits.size() - 1); // remove(int) removes at an index
+        System.out.println(fruits + " " + last);
+        System.out.println(fruits.size() + " " + fruits.get(0) + " " + fruits.contains("apple"));
+        fruits.set(0, "mango");
+        Collections.sort(fruits);
+        System.out.println(fruits);
+        int[] fixed = {3, 1, 2}; // an array has a fixed length
+        System.out.println(fixed.length + " " + fixed[0]);
+    }
+}
+--- out
+[kiwi, apple] cherry
+2 kiwi true
+[apple, mango]
+3 3
+--- note.en
+On a List<Integer>, remove(1) removes index 1, not the value 1; write remove(Integer.valueOf(1)) for the value. Arrays use .length, lists .size().
+--- note.sv
+På en List<Integer> tar remove(1) bort index 1, inte värdet 1; skriv remove(Integer.valueOf(1)) för värdet. Arrayer använder .length, listor .size().
+
+@@ lists csharp
+--- code
+var fruits = new List<string> { "banana", "apple" };
+fruits.Add("cherry");
+fruits.Insert(0, "kiwi");
+fruits.Remove("banana"); // removes the first match
+string last = fruits[^1];
+fruits.RemoveAt(fruits.Count - 1);
+Console.WriteLine($"{string.Join(", ", fruits)} | {last}");
+Console.WriteLine($"{fruits.Count} {fruits[0]} {fruits.Contains("apple")}");
+fruits[0] = "mango";
+fruits.Sort();
+Console.WriteLine(string.Join(", ", fruits));
+int[] fixedSize = [3, 1, 2]; // an array has a fixed length
+Console.WriteLine($"{fixedSize.Length} {fixedSize[0]}");
+--- out
+kiwi, apple | cherry
+2 kiwi True
+apple, mango
+3 3
+--- note.en
+Lists use Count and arrays Length. Printing a list directly shows its type name, so join the items with string.Join.
+--- note.sv
+Listor använder Count och arrayer Length. Att skriva ut en lista direkt visar bara typnamnet, så foga ihop elementen med string.Join.
+
+@@ lists kotlin
+--- code
+fun main() {
+    val fruits = mutableListOf("banana", "apple") // listOf would be read-only
+    fruits.add("cherry")
+    fruits.add(0, "kiwi")
+    fruits.remove("banana")
+    val last = fruits.removeAt(fruits.lastIndex)
+    println("$fruits $last")
+    println("${fruits.size} ${fruits.first()} ${"apple" in fruits}")
+    fruits[0] = "mango"
+    fruits.sort()
+    println("$fruits ${fruits.getOrNull(10)}")
+    val fixed = arrayOf(3, 1, 2) // an array has a fixed size
+    println("${fixed.size} ${fixed[0]}")
+}
+--- out
+[kiwi, apple] cherry
+2 kiwi true
+[apple, mango] null
+3 3
+--- note.en
+List is read-only and MutableList can change; prefer List in function signatures. getOrNull avoids IndexOutOfBoundsException.
+--- note.sv
+List är skrivskyddad och MutableList kan ändras; använd helst List i funktionssignaturer. getOrNull undviker IndexOutOfBoundsException.
+
+@@ lists swift
+--- code
+var fruits = ["banana", "apple"] // var: the array can change
+fruits.append("cherry")
+fruits.insert("kiwi", at: 0)
+if let i = fruits.firstIndex(of: "banana") {
+    fruits.remove(at: i)
+}
+let last = fruits.removeLast()
+print(fruits, last)
+print(fruits.count, fruits[0], fruits.contains("apple"), fruits.isEmpty)
+fruits[0] = "mango"
+fruits.sort()
+print(fruits, fruits.first ?? "none")
+--- out
+["kiwi", "apple"] cherry
+2 kiwi true false
+["apple", "mango"] apple
+--- note.en
+Arrays are value types: assigning one copies it (cheaply, copy-on-write). An index past the end stops the program; first and last return optionals.
+--- note.sv
+Arrayer är värdetyper: att tilldela en kopierar den (billigt, kopiering vid skrivning). Ett index förbi slutet stoppar programmet; first och last returnerar optionals.
+
+@@ lists php
+--- code
+<?php
+$fruits = ["banana", "apple"];
+$fruits[] = "cherry"; // append
+array_unshift($fruits, "kiwi"); // add at the start
+$fruits = array_values(array_diff($fruits, ["banana"])); // remove a value, then renumber
+$last = array_pop($fruits);
+echo json_encode($fruits), " $last\n";
+echo count($fruits), " ", $fruits[0], " ", in_array("apple", $fruits, true) ? "true" : "false", "\n";
+$fruits[0] = "mango";
+sort($fruits); // sorts in place
+echo json_encode($fruits), "\n";
+--- out
+["kiwi","apple"] cherry
+2 kiwi true
+["apple","mango"]
+--- note.en
+A PHP array is an ordered map; a "list" is one whose keys are 0, 1, 2 ... Removing items leaves gaps in the keys until array_values renumbers them.
+--- note.sv
+En PHP-array är en ordnad mappning; en "lista" är en vars nycklar är 0, 1, 2 ... Att ta bort element lämnar hål i nycklarna tills array_values numrerar om dem.
+
+@@ lists ruby
+--- code
+fruits = %w[banana apple]
+fruits << "cherry" # append
+fruits.unshift("kiwi")
+fruits.delete("banana") # removes every matching value
+last = fruits.pop
+p fruits, last
+puts "#{fruits.length} #{fruits.first} #{fruits.include?("apple")}"
+fruits[0] = "mango"
+fruits.sort!
+p fruits, fruits[10] # an index past the end gives nil
+--- out
+["kiwi", "apple"]
+"cherry"
+2 kiwi true
+["apple", "mango"]
+nil
+--- note.en
+%w[a b] is a quick array of words. Methods with ! (sort!, map!) change the array; without ! they return a new one.
+--- note.sv
+%w[a b] är en snabb array av ord. Metoder med ! (sort!, map!) ändrar arrayen; utan ! returnerar de en ny.
+
+@@ lists bash
+--- code
+#!/usr/bin/env bash
+fruits=("banana" "apple")
+fruits+=("cherry") # append
+fruits=("kiwi" "${fruits[@]}") # add at the start
+for i in "${!fruits[@]}"; do # remove a value
+  [[ ${fruits[i]} == banana ]] && unset 'fruits[i]'
+done
+fruits=("${fruits[@]}") # renumber the indexes after unset
+last=${fruits[-1]}
+unset 'fruits[-1]'
+echo "${fruits[*]} | $last"
+echo "${#fruits[@]} ${fruits[0]}"
+fruits[0]="mango"
+mapfile -t sorted < <(printf '%s\n' "${fruits[@]}" | sort)
+echo "${sorted[*]}"
+--- out
+kiwi apple | cherry
+2 kiwi
+apple mango
+--- note.en
+Always write "${array[@]}" with the quotes, or items with spaces are split apart. $array alone is only the first item.
+--- note.sv
+Skriv alltid "${array[@]}" med citattecknen, annars delas element med mellanslag upp. $array ensamt är bara första elementet.
+
+@@ lists lua
+--- code
+local fruits = { "banana", "apple" }
+table.insert(fruits, "cherry") -- append
+table.insert(fruits, 1, "kiwi") -- insert at position 1, the start
+for i = #fruits, 1, -1 do -- remove a value, walking backwards
+  if fruits[i] == "banana" then table.remove(fruits, i) end
+end
+local last = table.remove(fruits) -- remove and return the last item
+print(table.concat(fruits, ", ") .. " | " .. last)
+print(#fruits .. " " .. fruits[1]) -- the first item is fruits[1]
+fruits[1] = "mango"
+table.sort(fruits)
+print(table.concat(fruits, ", "))
+--- out
+kiwi, apple | cherry
+2 kiwi
+apple, mango
+--- note.en
+Lists are tables with keys 1, 2, 3 ... fruits[0] is nil. Removing while walking forwards skips items, so walk backwards.
+--- note.sv
+Listor är tabeller med nycklarna 1, 2, 3 ... fruits[0] är nil. Att ta bort medan du går framåt hoppar över element, så gå baklänges.
+
+@@ lists sql
+--- code
+-- In SQL a list is usually the rows of a table.
+CREATE TABLE fruits (pos INTEGER PRIMARY KEY, name TEXT);
+INSERT INTO fruits (name) VALUES ('banana'), ('apple'), ('cherry');
+DELETE FROM fruits WHERE name = 'banana';
+SELECT count(*), group_concat(name, ', ' ORDER BY name) FROM fruits;
+-- JSON arrays are real arrays inside one value.
+SELECT json_insert('["kiwi","apple"]', '$[#]', 'cherry'), json_array_length('[3,1,2]'), '[3,1,2]' ->> 0;
+--- out
+2|apple, cherry
+["kiwi","apple","cherry"]|3|3
+--- note.en
+Rows have no order of their own: keep a position column and use ORDER BY. '$[#]' means "after the last item"; ->> needs SQLite 3.38.
+--- note.sv
+Rader har ingen egen ordning: ha en positionskolumn och använd ORDER BY. '$[#]' betyder "efter sista elementet"; ->> kräver SQLite 3.38.
+
+@@ list-ops python
+--- code
+from functools import reduce
+
+numbers = [1, 2, 3, 4, 5, 6]
+squares = [n * n for n in numbers]  # a list comprehension: the idiomatic map
+evens = [n for n in numbers if n % 2 == 0]  # ...and filter
+total = sum(numbers)
+product = reduce(lambda acc, n: acc * n, numbers, 1)
+print(squares)
+print(evens, total, product)
+print(sum(n * n for n in numbers if n % 2 == 0))  # no temporary list needed
+print(list(map(str, numbers)), any(n > 5 for n in numbers), all(n > 0 for n in numbers))
+--- out
+[1, 4, 9, 16, 25, 36]
+[2, 4, 6] 21 720
+56
+['1', '2', '3', '4', '5', '6'] True True
+--- note.en
+Comprehensions are preferred over map and filter with lambdas. map() and filter() return lazy iterators, so wrap them in list() to see the items.
+--- note.sv
+Comprehensions föredras framför map och filter med lambdor. map() och filter() returnerar lata iteratorer, så slå in dem i list() för att se elementen.
+
+@@ list-ops javascript
+--- code
+const numbers = [1, 2, 3, 4, 5, 6];
+const squares = numbers.map((n) => n * n);
+const evens = numbers.filter((n) => n % 2 === 0);
+const total = numbers.reduce((acc, n) => acc + n, 0);
+const product = numbers.reduce((acc, n) => acc * n, 1);
+console.log(squares);
+console.log(evens, total, product);
+console.log(numbers.filter((n) => n % 2 === 0).map((n) => n * n).reduce((a, b) => a + b, 0));
+console.log(numbers.some((n) => n > 5), numbers.every((n) => n > 0), numbers.find((n) => n > 3));
+--- out
+[ 1, 4, 9, 16, 25, 36 ]
+[ 2, 4, 6 ] 21 720
+56
+true true 4
+--- note.en
+Always give reduce a start value: without one it fails on an empty array. map and filter create new arrays and never change the original.
+--- note.sv
+Ge alltid reduce ett startvärde: utan det misslyckas den på en tom array. map och filter skapar nya arrayer och ändrar aldrig originalet.
+
+@@ list-ops typescript
+--- code
+const numbers: number[] = [1, 2, 3, 4, 5, 6];
+const squares: number[] = numbers.map((n) => n * n);
+const evens = numbers.filter((n) => n % 2 === 0);
+const total = numbers.reduce((acc, n) => acc + n, 0);
+const product = numbers.reduce((acc, n) => acc * n, 1);
+console.log(squares);
+console.log(evens, total, product);
+console.log(evens.map((n) => n * n).reduce((a, b) => a + b, 0));
+console.log(["a b", "c"].flatMap((w) => w.split(" ")));
+const mixed: (number | null)[] = [1, null, 3];
+const present: number[] = mixed.filter((x): x is number => x !== null); // a type guard
+console.log(present);
+--- out
+[ 1, 4, 9, 16, 25, 36 ]
+[ 2, 4, 6 ] 21 720
+56
+[ 'a', 'b', 'c' ]
+[ 1, 3 ]
+--- note.en
+A filter callback written as a type guard (x is number) narrows the type of the result. Since TypeScript 5.5 simple checks like x !== null are inferred as guards too.
+--- note.sv
+En filter-callback skriven som typvakt (x is number) smalnar av resultatets typ. Sedan TypeScript 5.5 härleds enkla kontroller som x !== null också som typvakter.
+
+@@ list-ops go
+--- code
+package main
+
+import (
+	"fmt"
+	"slices"
+)
+
+// Map is a small generic helper: the standard library has none, and plain loops are idiomatic.
+func Map[T, U any](items []T, f func(T) U) []U {
+	out := make([]U, 0, len(items))
+	for _, item := range items {
+		out = append(out, f(item))
+	}
+	return out
+}
+
+func main() {
+	numbers := []int{1, 2, 3, 4, 5, 6}
+	squares := Map(numbers, func(n int) int { return n * n })
+
+	var evens []int
+	total, product := 0, 1
+	for _, n := range numbers {
+		if n%2 == 0 {
+			evens = append(evens, n)
+		}
+		total += n
+		product *= n
+	}
+	fmt.Println(squares)
+	fmt.Println(evens, total, product)
+	odds := slices.DeleteFunc(slices.Clone(numbers), func(n int) bool { return n%2 == 0 })
+	fmt.Println(odds, slices.ContainsFunc(numbers, func(n int) bool { return n > 5 }))
+}
+--- out
+[1 4 9 16 25 36]
+[2 4 6] 21 720
+[1 3 5] true
+--- note.en
+Go prefers a for loop over chains of helper functions. slices.DeleteFunc changes the slice it gets, hence the Clone.
+--- note.sv
+Go föredrar en for-loop framför kedjor av hjälpfunktioner. slices.DeleteFunc ändrar slicen den får, därav Clone.
+
+@@ list-ops rust
+--- code
+fn main() {
+    let numbers = vec![1, 2, 3, 4, 5, 6];
+    let squares: Vec<i32> = numbers.iter().map(|n| n * n).collect();
+    let evens: Vec<i32> = numbers.iter().copied().filter(|n| n % 2 == 0).collect();
+    let total: i32 = numbers.iter().sum();
+    let product = numbers.iter().fold(1, |acc, n| acc * n);
+    println!("{squares:?}");
+    println!("{evens:?} {total} {product}");
+    let even_squares: i32 = numbers.iter().filter(|&&n| n % 2 == 0).map(|n| n * n).sum();
+    println!("{even_squares}");
+    let any = numbers.iter().any(|&n| n > 5);
+    let all = numbers.iter().all(|&n| n > 0);
+    println!("{any} {all} {:?}", numbers.iter().find(|&&n| n > 3));
+}
+--- out
+[1, 4, 9, 16, 25, 36]
+[2, 4, 6] 21 720
+56
+true true Some(4)
+--- note.en
+Iterators are lazy: nothing runs until collect, sum or a for loop consumes them. iter() borrows the items, into_iter() takes them.
+--- note.sv
+Iteratorer är lata: ingenting körs förrän collect, sum eller en for-loop förbrukar dem. iter() lånar elementen, into_iter() tar dem.
+
+@@ list-ops c
+--- code
+#include <stdio.h>
+
+int main(void) {
+    int numbers[] = {1, 2, 3, 4, 5, 6};
+    size_t n = sizeof numbers / sizeof numbers[0];
+    int squares[6], evens[6];
+    size_t even_count = 0;
+    int total = 0, product = 1;
+
+    for (size_t i = 0; i < n; i++) {
+        squares[i] = numbers[i] * numbers[i]; // map
+        if (numbers[i] % 2 == 0) {
+            evens[even_count++] = numbers[i]; // filter
+        }
+        total += numbers[i]; // reduce
+        product *= numbers[i];
+    }
+    for (size_t i = 0; i < n; i++) printf("%d%c", squares[i], i + 1 < n ? ' ' : '\n');
+    for (size_t i = 0; i < even_count; i++) printf("%d ", evens[i]);
+    printf("| %d %d\n", total, product);
+    return 0;
+}
+--- out
+1 4 9 16 25 36
+2 4 6 | 21 720
+--- note.en
+C has no higher-order helpers beyond qsort and bsearch; one loop doing all the work is the normal style.
+--- note.sv
+C har inga högre ordningens hjälpfunktioner utöver qsort och bsearch; en loop som gör allt arbete är den vanliga stilen.
+
+@@ list-ops cpp
+--- code
+#include <algorithm>
+#include <functional>
+#include <iostream>
+#include <numeric>
+#include <ranges>
+#include <vector>
+
+int main() {
+    const std::vector<int> numbers{1, 2, 3, 4, 5, 6};
+    auto squares = numbers | std::views::transform([](int n) { return n * n; }); // lazy views (C++20)
+    auto evens = numbers | std::views::filter([](int n) { return n % 2 == 0; });
+    const int total = std::accumulate(numbers.begin(), numbers.end(), 0);
+    const int product = std::accumulate(numbers.begin(), numbers.end(), 1, std::multiplies<>{});
+
+    for (const char* sep = ""; int s : squares) {
+        std::cout << sep << s;
+        sep = " ";
+    }
+    std::cout << '\n';
+    for (int e : evens) std::cout << e << ' ';
+    std::cout << "| " << total << ' ' << product << '\n';
+    std::cout << std::ranges::any_of(numbers, [](int n) { return n > 5; }) << '\n';
+}
+--- out
+1 4 9 16 25 36
+2 4 6 | 21 720
+1
+--- note.en
+Views are lazy and do not own their data. C++23 adds std::ranges::to to collect a view into a container.
+--- note.sv
+Vyer är lata och äger inte sina data. C++23 lägger till std::ranges::to för att samla en vy i en behållare.
+
+@@ list-ops java
+--- code
+import java.util.List;
+import java.util.stream.Collectors;
+
+public class Main {
+    public static void main(String[] args) {
+        List<Integer> numbers = List.of(1, 2, 3, 4, 5, 6);
+        List<Integer> squares = numbers.stream().map(n -> n * n).toList(); // toList: Java 16+
+        List<Integer> evens = numbers.stream().filter(n -> n % 2 == 0).toList();
+        int total = numbers.stream().mapToInt(Integer::intValue).sum();
+        int product = numbers.stream().reduce(1, (acc, n) -> acc * n);
+        System.out.println(squares);
+        System.out.println(evens + " " + total + " " + product);
+        System.out.println(numbers.stream().filter(n -> n % 2 == 0).mapToInt(n -> n * n).sum());
+        System.out.println(numbers.stream().map(String::valueOf).collect(Collectors.joining("-")));
+    }
+}
+--- out
+[1, 4, 9, 16, 25, 36]
+[2, 4, 6] 21 720
+56
+1-2-3-4-5-6
+--- note.en
+A stream can only be used once. mapToInt gives an IntStream with sum, average and max and avoids boxing every number.
+--- note.sv
+En ström kan bara användas en gång. mapToInt ger en IntStream med sum, average och max och slipper packa in varje tal i ett objekt.
+
+@@ list-ops csharp
+--- code
+int[] numbers = [1, 2, 3, 4, 5, 6];
+var squares = numbers.Select(n => n * n); // LINQ: Select is map
+var evens = numbers.Where(n => n % 2 == 0); // Where is filter
+int total = numbers.Sum();
+int product = numbers.Aggregate(1, (acc, n) => acc * n); // Aggregate is reduce
+Console.WriteLine(string.Join(" ", squares));
+Console.WriteLine($"{string.Join(" ", evens)} | {total} {product}");
+Console.WriteLine(numbers.Where(n => n % 2 == 0).Sum(n => n * n));
+Console.WriteLine($"{numbers.Any(n => n > 5)} {numbers.All(n => n > 0)} {numbers.First(n => n > 3)}");
+--- out
+1 4 9 16 25 36
+2 4 6 | 21 720
+56
+True True 4
+--- note.en
+LINQ queries run lazily, every time they are enumerated; call ToList() or ToArray() to run one once and keep the result.
+--- note.sv
+LINQ-frågor körs lat, varje gång de räknas upp; anropa ToList() eller ToArray() för att köra en gång och behålla resultatet.
+
+@@ list-ops kotlin
+--- code
+fun main() {
+    val numbers = listOf(1, 2, 3, 4, 5, 6)
+    val squares = numbers.map { it * it }
+    val evens = numbers.filter { it % 2 == 0 }
+    val total = numbers.sum()
+    val product = numbers.reduce { acc, n -> acc * n }
+    println(squares)
+    println("$evens $total $product")
+    println(numbers.filter { it % 2 == 0 }.sumOf { it * it })
+    println("${numbers.any { it > 5 }} ${numbers.all { it > 0 }} ${numbers.first { it > 3 }}")
+    println(numbers.partition { it < 4 })
+}
+--- out
+[1, 4, 9, 16, 25, 36]
+[2, 4, 6] 21 720
+56
+true true 4
+([1, 2, 3], [4, 5, 6])
+--- note.en
+Collection operations are eager and build a new list at every step; asSequence() makes a long chain lazy.
+--- note.sv
+Samlingsoperationerna är ivriga och bygger en ny lista i varje steg; asSequence() gör en lång kedja lat.
+
+@@ list-ops swift
+--- code
+let numbers = [1, 2, 3, 4, 5, 6]
+let squares = numbers.map { $0 * $0 }
+let evens = numbers.filter { $0 % 2 == 0 }
+let total = numbers.reduce(0, +)
+let product = numbers.reduce(1, *)
+print(squares)
+print(evens, total, product)
+print(numbers.filter { $0 % 2 == 0 }.map { $0 * $0 }.reduce(0, +))
+print(numbers.contains { $0 > 5 }, numbers.allSatisfy { $0 > 0 }, numbers.first { $0 > 3 } ?? 0)
+print(["1", "x", "3"].compactMap { Int($0) }) // map, then drop the nils
+--- out
+[1, 4, 9, 16, 25, 36]
+[2, 4, 6] 21 720
+56
+true true 4
+[1, 3]
+--- note.en
+Operators are functions, so reduce(0, +) works. .lazy turns a chain into a lazy sequence.
+--- note.sv
+Operatorer är funktioner, så reduce(0, +) fungerar. .lazy gör en kedja till en lat sekvens.
+
+@@ list-ops php
+--- code
+<?php
+$numbers = [1, 2, 3, 4, 5, 6];
+$squares = array_map(fn($n) => $n * $n, $numbers);
+$evens = array_filter($numbers, fn($n) => $n % 2 === 0); // keeps the original keys
+$total = array_sum($numbers);
+$product = array_reduce($numbers, fn($acc, $n) => $acc * $n, 1);
+echo implode(" ", $squares), "\n";
+echo json_encode($evens), " ", json_encode(array_values($evens)), " $total $product\n";
+echo array_sum(array_map(fn($n) => $n * $n, array_filter($numbers, fn($n) => $n % 2 === 0))), "\n";
+--- out
+1 4 9 16 25 36
+{"1":2,"3":4,"5":6} [2,4,6] 21 720
+56
+--- note.en
+array_filter keeps the keys, so the result has gaps (and becomes a JSON object); array_values renumbers it. array_map takes the callback first, array_filter second.
+--- note.sv
+array_filter behåller nycklarna, så resultatet får hål (och blir ett JSON-objekt); array_values numrerar om det. array_map tar callbacken först, array_filter som andra argument.
+
+@@ list-ops ruby
+--- code
+numbers = [1, 2, 3, 4, 5, 6]
+squares = numbers.map { |n| n * n }
+evens = numbers.select(&:even?) # select is filter
+total = numbers.sum
+product = numbers.reduce(1) { |acc, n| acc * n } # or numbers.reduce(:*)
+p squares
+puts "#{evens} #{total} #{product}"
+puts numbers.select(&:even?).sum { |n| n * n }
+puts "#{numbers.any? { |n| n > 5 }} #{numbers.all?(&:positive?)} #{numbers.find { |n| n > 3 }}"
+p numbers.partition(&:odd?)
+--- out
+[1, 4, 9, 16, 25, 36]
+[2, 4, 6] 21 720
+56
+true true 4
+[[1, 3, 5], [2, 4, 6]]
+--- note.en
+map and select come from Enumerable, so they work on arrays, hashes, ranges and your own classes that define each.
+--- note.sv
+map och select kommer från Enumerable, så de fungerar på arrayer, hashar, intervall och egna klasser som definierar each.
+
+@@ list-ops bash
+--- code
+#!/usr/bin/env bash
+numbers=(1 2 3 4 5 6)
+squares=()
+evens=()
+total=0
+for n in "${numbers[@]}"; do
+  squares+=($((n * n)))
+  ((n % 2 == 0)) && evens+=("$n")
+  ((total += n))
+done
+echo "${squares[*]}"
+echo "${evens[*]} | $total"
+# Pipelines are the shell's map and filter:
+printf '%s\n' "${numbers[@]}" | awk '$1 % 2 == 0 { sum += $1 * $1 } END { print sum }'
+--- out
+1 4 9 16 25 36
+2 4 6 | 21
+56
+--- note.en
+For real data, stream lines through grep (filter), sed or awk (map) and sort or uniq; that is far faster than Bash loops.
+--- note.sv
+För riktiga data strömmar du rader genom grep (filter), sed eller awk (map) och sort eller uniq; det är mycket snabbare än Bash-loopar.
+
+@@ list-ops lua
+--- code
+-- Lua has no built-in map, filter or reduce, but they are short to write.
+local function map(list, f)
+  local out = {}
+  for i, v in ipairs(list) do out[i] = f(v) end
+  return out
+end
+
+local function filter(list, keep)
+  local out = {}
+  for _, v in ipairs(list) do
+    if keep(v) then out[#out + 1] = v end
+  end
+  return out
+end
+
+local function reduce(list, f, acc)
+  for _, v in ipairs(list) do acc = f(acc, v) end
+  return acc
+end
+
+local numbers = { 1, 2, 3, 4, 5, 6 }
+local squares = map(numbers, function(n) return n * n end)
+local evens = filter(numbers, function(n) return n % 2 == 0 end)
+local total = reduce(numbers, function(a, b) return a + b end, 0)
+local product = reduce(numbers, function(a, b) return a * b end, 1)
+print(table.concat(squares, " "))
+print(table.concat(evens, " ") .. " | " .. total .. " " .. product)
+--- out
+1 4 9 16 25 36
+2 4 6 | 21 720
+--- note.en
+Libraries such as Penlight provide these helpers, but many Lua programs just use loops.
+--- note.sv
+Bibliotek som Penlight har de här hjälpfunktionerna, men många Lua-program använder bara loopar.
+
+@@ list-ops sql
+--- code
+CREATE TABLE numbers (n INTEGER);
+INSERT INTO numbers VALUES (1), (2), (3), (4), (5), (6);
+
+SELECT group_concat(n * n, ' ' ORDER BY n) FROM numbers; -- map: an expression for each row
+SELECT group_concat(n, ' ' ORDER BY n) FROM numbers WHERE n % 2 = 0; -- filter: WHERE
+SELECT sum(n), max(n), avg(n) FROM numbers; -- reduce: aggregate functions
+SELECT sum(n * n) FROM numbers WHERE n % 2 = 0;
+--- out
+1 4 9 16 25 36
+2 4 6
+21|6|3.5
+56
+--- note.en
+This is what SQL is built for: describe the result and the database does the looping. GROUP BY reduces each group separately.
+--- note.sv
+Det är det SQL är byggt för: beskriv resultatet så sköter databasen loopandet. GROUP BY reducerar varje grupp för sig.
+
+@@ maps python
+--- code
+from collections import Counter
+
+ages = {"Ada": 36, "Bob": 25}
+ages["Cy"] = 41  # add
+ages["Bob"] = 26  # update
+print(ages["Ada"], ages.get("Dan", 0), "Bob" in ages)
+del ages["Bob"]
+print(len(ages))
+for name, age in sorted(ages.items()):
+    print(f"{name}={age}")
+print(Counter("the cat and the hat".split()).most_common(1))
+--- out
+36 0 True
+2
+Ada=36
+Cy=41
+[('the', 2)]
+--- note.en
+Dictionaries keep insertion order (guaranteed since Python 3.7). ages["Dan"] raises KeyError; get() returns a default instead.
+--- note.sv
+Ordböcker behåller ordningen element lades in i (garanterat sedan Python 3.7). ages["Dan"] ger KeyError; get() returnerar ett standardvärde i stället.
+
+@@ maps javascript
+--- code
+const ages = new Map([["Ada", 36], ["Bob", 25]]);
+ages.set("Cy", 41);
+ages.set("Bob", 26);
+console.log(ages.get("Ada"), ages.get("Dan") ?? 0, ages.has("Bob"));
+ages.delete("Bob");
+console.log(ages.size);
+for (const [name, age] of ages) {
+  // a Map keeps insertion order
+  console.log(`${name}=${age}`);
+}
+const plain = { Ada: 36 }; // a plain object also works for string keys
+console.log(Object.keys(plain), "Ada" in plain);
+--- out
+36 0 true
+2
+Ada=36
+Cy=41
+[ 'Ada' ] true
+--- note.en
+Prefer Map for data that changes: any value can be a key, size is built in, and there are no inherited keys such as "constructor" to trip over.
+--- note.sv
+Använd helst Map för data som ändras: vilket värde som helst kan vara nyckel, size finns inbyggt, och det finns inga ärvda nycklar som "constructor" att snubbla på.
+
+@@ maps typescript
+--- code
+const ages = new Map<string, number>([["Ada", 36], ["Bob", 25]]);
+ages.set("Cy", 41);
+ages.set("Bob", 26);
+console.log(ages.get("Ada"), ages.get("Dan") ?? 0, ages.has("Bob")); // get gives number | undefined
+ages.delete("Bob");
+console.log(ages.size);
+for (const [name, age] of [...ages].sort(([a], [b]) => a.localeCompare(b))) {
+  console.log(`${name}=${age}`);
+}
+const scores: Record<string, number> = { Ada: 36 }; // an object type with string keys
+scores["Grace"] = 45;
+console.log(Object.entries(scores));
+--- out
+36 0 true
+2
+Ada=36
+Cy=41
+[ [ 'Ada', 36 ], [ 'Grace', 45 ] ]
+--- note.en
+Record<string, number> says every string key maps to a number, so scores["nobody"] is typed number although it is undefined at run time.
+--- note.sv
+Record<string, number> säger att varje strängnyckel ger ett tal, så scores["nobody"] får typen number fast det är undefined när programmet körs.
+
+@@ maps go
+version: Go 1.23+
+--- code
+package main
+
+import (
+	"fmt"
+	"maps"
+	"slices"
+	"strings"
+)
+
+func main() {
+	ages := map[string]int{"Ada": 36, "Bob": 25}
+	ages["Cy"] = 41
+	ages["Bob"] = 26
+	_, hasBob := ages["Bob"]
+	fmt.Println(ages["Ada"], ages["Dan"], hasBob) // a missing key gives the zero value
+	delete(ages, "Bob")
+	fmt.Println(len(ages))
+	for _, name := range slices.Sorted(maps.Keys(ages)) { // map order is random: sort the keys
+		fmt.Printf("%s=%d\n", name, ages[name])
+	}
+
+	counts := map[string]int{}
+	for _, word := range strings.Fields("the cat and the hat") {
+		counts[word]++
+	}
+	fmt.Println(counts["the"], counts) // fmt prints maps sorted by key
+}
+--- out
+36 0 true
+2
+Ada=36
+Cy=41
+2 map[and:1 cat:1 hat:1 the:2]
+--- note.en
+Iterating over a map gives a different order each run, on purpose. Writing to a nil map panics, so create maps with a literal or make.
+--- note.sv
+Att iterera över en map ger olika ordning varje körning, med avsikt. Att skriva till en nil-map ger panik, så skapa mappar med en litteral eller make.
+
+@@ maps rust
+--- code
+use std::collections::{BTreeMap, HashMap};
+
+fn main() {
+    let mut ages = HashMap::from([("Ada", 36), ("Bob", 25)]);
+    ages.insert("Cy", 41);
+    ages.insert("Bob", 26); // insert replaces the old value
+    let dan = ages.get("Dan").copied().unwrap_or(0);
+    println!("{:?} {dan} {}", ages.get("Ada"), ages.contains_key("Bob"));
+    ages.remove("Bob");
+    println!("{}", ages.len());
+    let sorted: BTreeMap<_, _> = ages.into_iter().collect(); // a BTreeMap keeps its keys sorted
+    for (name, age) in &sorted {
+        println!("{name}={age}");
+    }
+
+    let mut counts: HashMap<&str, i32> = HashMap::new();
+    for word in "the cat and the hat".split_whitespace() {
+        *counts.entry(word).or_insert(0) += 1; // the entry API
+    }
+    println!("{}", counts["the"]);
+}
+--- out
+Some(36) 0 true
+2
+Ada=36
+Cy=41
+2
+--- note.en
+HashMap has no fixed order; BTreeMap is sorted. map[key] panics for a missing key, while get returns an Option.
+--- note.sv
+HashMap har ingen fast ordning; BTreeMap är sorterad. map[key] ger panik för en saknad nyckel, medan get returnerar en Option.
+
+@@ maps c
+--- code
+#include <stdio.h>
+#include <string.h>
+
+// C has no map type. For a few entries an array of key-value pairs is enough;
+// bigger programs use a hash table library such as uthash or GLib's GHashTable.
+#define CAPACITY 16
+
+struct entry {
+    const char *key;
+    int value;
+};
+
+struct map {
+    struct entry items[CAPACITY];
+    size_t len;
+};
+
+static struct entry *find(struct map *m, const char *key) {
+    for (size_t i = 0; i < m->len; i++) {
+        if (strcmp(m->items[i].key, key) == 0) return &m->items[i];
+    }
+    return NULL;
+}
+
+static void put(struct map *m, const char *key, int value) {
+    struct entry *e = find(m, key);
+    if (e) {
+        e->value = value; // update
+    } else if (m->len < CAPACITY) {
+        m->items[m->len++] = (struct entry){key, value}; // add
+    }
+}
+
+static void erase(struct map *m, const char *key) {
+    struct entry *e = find(m, key);
+    if (e) *e = m->items[--m->len]; // move the last entry into the gap
+}
+
+int main(void) {
+    struct map ages = {0};
+    put(&ages, "Ada", 36);
+    put(&ages, "Bob", 25);
+    put(&ages, "Cy", 41);
+    put(&ages, "Bob", 26);
+    struct entry *dan = find(&ages, "Dan");
+    printf("%d %d %d\n", find(&ages, "Ada")->value, dan ? dan->value : 0, find(&ages, "Bob") != NULL);
+    erase(&ages, "Bob");
+    printf("%zu\n", ages.len);
+    for (size_t i = 0; i < ages.len; i++) printf("%s=%d\n", ages.items[i].key, ages.items[i].value);
+    return 0;
+}
+--- out
+36 0 1
+2
+Ada=36
+Cy=41
+--- note.en
+A linear search is fine for a handful of keys. The map stores the key pointers, so the strings must live at least as long as the map.
+--- note.sv
+En linjär sökning räcker för en handfull nycklar. Mappen sparar pekarna till nycklarna, så strängarna måste leva minst lika länge som mappen.
+
+@@ maps cpp
+--- code
+#include <iostream>
+#include <map>
+#include <sstream>
+#include <string>
+#include <unordered_map>
+
+int main() {
+    std::map<std::string, int> ages{{"Ada", 36}, {"Bob", 25}}; // std::map keeps its keys sorted
+    ages["Cy"] = 41;
+    ages["Bob"] = 26;
+    const auto dan = ages.find("Dan");
+    std::cout << ages.at("Ada") << ' ' << (dan != ages.end() ? dan->second : 0) << ' ' << ages.contains("Bob") << '\n';
+    ages.erase("Bob");
+    std::cout << ages.size() << '\n';
+    for (const auto& [name, age] : ages) std::cout << name << '=' << age << '\n';
+
+    std::unordered_map<std::string, int> counts; // a hash map: faster, no order
+    std::istringstream words("the cat and the hat");
+    for (std::string w; words >> w;) ++counts[w]; // operator[] inserts 0 for a new key
+    std::cout << counts["the"] << '\n';
+}
+--- out
+36 0 1
+2
+Ada=36
+Cy=41
+2
+--- note.en
+map[key] inserts a default value when the key is missing, so use find, contains (C++20) or at to read without changing the map.
+--- note.sv
+map[key] lägger in ett standardvärde när nyckeln saknas, så använd find, contains (C++20) eller at för att läsa utan att ändra mappen.
+
+@@ maps java
+--- code
+import java.util.HashMap;
+import java.util.Map;
+import java.util.TreeMap;
+
+public class Main {
+    public static void main(String[] args) {
+        Map<String, Integer> ages = new HashMap<>(Map.of("Ada", 36, "Bob", 25));
+        ages.put("Cy", 41);
+        ages.put("Bob", 26);
+        System.out.println(ages.get("Ada") + " " + ages.getOrDefault("Dan", 0) + " " + ages.containsKey("Bob"));
+        ages.remove("Bob");
+        System.out.println(ages.size());
+        for (var entry : new TreeMap<>(ages).entrySet()) { // a TreeMap is sorted by key
+            System.out.println(entry.getKey() + "=" + entry.getValue());
+        }
+
+        Map<String, Integer> counts = new HashMap<>();
+        for (String word : "the cat and the hat".split(" ")) {
+            counts.merge(word, 1, Integer::sum);
+        }
+        System.out.println(counts.get("the"));
+    }
+}
+--- out
+36 0 true
+2
+Ada=36
+Cy=41
+2
+--- note.en
+HashMap has no order, LinkedHashMap keeps insertion order and TreeMap sorts. get returns null for a missing key.
+--- note.sv
+HashMap har ingen ordning, LinkedHashMap behåller insättningsordningen och TreeMap sorterar. get returnerar null för en saknad nyckel.
+
+@@ maps csharp
+--- code
+var ages = new Dictionary<string, int> { ["Ada"] = 36, ["Bob"] = 25 };
+ages["Cy"] = 41;
+ages["Bob"] = 26;
+Console.WriteLine($"{ages["Ada"]} {ages.GetValueOrDefault("Dan")} {ages.ContainsKey("Bob")}");
+ages.Remove("Bob");
+Console.WriteLine(ages.Count);
+foreach (var (name, age) in ages.OrderBy(pair => pair.Key))
+{
+    Console.WriteLine($"{name}={age}");
+}
+if (!ages.TryGetValue("Dan", out _)) Console.WriteLine("no Dan");
+var counts = "the cat and the hat".Split(' ').CountBy(w => w).ToDictionary(); // CountBy: .NET 9+
+Console.WriteLine(counts["the"]);
+--- out
+36 0 True
+2
+Ada=36
+Cy=41
+no Dan
+2
+--- note.en
+ages["Dan"] throws KeyNotFoundException; TryGetValue checks and reads in one step. Dictionary has no guaranteed order.
+--- note.sv
+ages["Dan"] kastar KeyNotFoundException; TryGetValue kontrollerar och läser i ett steg. Dictionary har ingen garanterad ordning.
+
+@@ maps kotlin
+--- code
+fun main() {
+    val ages = mutableMapOf("Ada" to 36, "Bob" to 25) // keeps insertion order
+    ages["Cy"] = 41
+    ages["Bob"] = 26
+    println("${ages["Ada"]} ${ages.getOrDefault("Dan", 0)} ${"Bob" in ages}")
+    ages.remove("Bob")
+    println(ages.size)
+    for ((name, age) in ages.toSortedMap()) println("$name=$age")
+    val counts = "the cat and the hat".split(" ").groupingBy { it }.eachCount()
+    println(counts["the"])
+}
+--- out
+36 0 true
+2
+Ada=36
+Cy=41
+2
+--- note.en
+ages["Dan"] returns Int? (null when missing); getValue throws instead. "Ada" to 36 creates a Pair.
+--- note.sv
+ages["Dan"] returnerar Int? (null när nyckeln saknas); getValue kastar i stället ett undantag. "Ada" to 36 skapar ett Pair.
+
+@@ maps swift
+--- code
+var ages = ["Ada": 36, "Bob": 25]
+ages["Cy"] = 41
+ages["Bob"] = 26
+print(ages["Ada"] ?? 0, ages["Dan", default: 0], ages.keys.contains("Bob")) // a lookup gives an optional
+ages["Bob"] = nil // removes the key
+print(ages.count)
+for name in ages.keys.sorted() { // a dictionary has no fixed order
+    print("\(name)=\(ages[name]!)")
+}
+var counts: [String: Int] = [:]
+for word in "the cat and the hat".split(separator: " ") {
+    counts[String(word), default: 0] += 1
+}
+print(counts["the"]!)
+--- out
+36 0 true
+2
+Ada=36
+Cy=41
+2
+--- note.en
+A lookup returns an optional because the key may be missing. Assigning nil removes the key.
+--- note.sv
+Ett uppslag returnerar en optional eftersom nyckeln kan saknas. Att tilldela nil tar bort nyckeln.
+
+@@ maps php
+--- code
+<?php
+$ages = ["Ada" => 36, "Bob" => 25]; // an array with string keys keeps insertion order
+$ages["Cy"] = 41;
+$ages["Bob"] = 26;
+echo $ages["Ada"], " ", $ages["Dan"] ?? 0, " ", array_key_exists("Bob", $ages) ? "true" : "false", "\n";
+unset($ages["Bob"]);
+echo count($ages), "\n";
+ksort($ages); // sort by key
+foreach ($ages as $name => $age) {
+    echo "$name=$age\n";
+}
+$counts = array_count_values(explode(" ", "the cat and the hat"));
+echo $counts["the"], "\n";
+--- out
+36 0 true
+2
+Ada=36
+Cy=41
+2
+--- note.en
+Arrays double as ordered maps. Keys like "1" are turned into the integer 1. isset() is false for a key whose value is null; array_key_exists() is not.
+--- note.sv
+Arrayer fungerar också som ordnade mappningar. Nycklar som "1" görs om till heltalet 1. isset() är false för en nyckel vars värde är null; det är inte array_key_exists().
+
+@@ maps ruby
+--- code
+ages = { "Ada" => 36, "Bob" => 25 } # a Hash keeps insertion order
+ages["Cy"] = 41
+ages["Bob"] = 26
+puts "#{ages["Ada"]} #{ages.fetch("Dan", 0)} #{ages.key?("Bob")}"
+ages.delete("Bob")
+puts ages.size
+ages.sort.each { |name, age| puts "#{name}=#{age}" }
+counts = "the cat and the hat".split.tally
+puts counts["the"]
+--- out
+36 0 true
+2
+Ada=36
+Cy=41
+2
+--- note.en
+Symbol keys ({ name: "Ada" }) are more common than strings, and :name and "name" are different keys. Hash.new(0) gives a default value for missing keys.
+--- note.sv
+Symbolnycklar ({ name: "Ada" }) är vanligare än strängar, och :name och "name" är olika nycklar. Hash.new(0) ger ett standardvärde för saknade nycklar.
+
+@@ maps bash
+--- code
+#!/usr/bin/env bash
+declare -A ages=([Ada]=36 [Bob]=25) # an associative array (Bash 4+)
+ages[Cy]=41
+ages[Bob]=26
+echo "${ages[Ada]} ${ages[Dan]:-0} $([[ -v ages[Bob] ]] && echo true || echo false)"
+unset 'ages[Bob]'
+echo "${#ages[@]}"
+for name in $(printf '%s\n' "${!ages[@]}" | sort); do # the order is not defined: sort the keys
+  echo "$name=${ages[$name]}"
+done
+--- out
+36 0 true
+2
+Ada=36
+Cy=41
+--- note.en
+declare -A is required: without it, ages[Ada]=36 makes an ordinary indexed array where Ada is read as 0. Associative arrays need Bash 4, so not the macOS default Bash 3.2.
+--- note.sv
+declare -A krävs: utan det skapar ages[Ada]=36 en vanlig indexerad array där Ada läses som 0. Associativa arrayer kräver Bash 4, alltså inte macOS standard-Bash 3.2.
+
+@@ maps lua
+--- code
+local ages = { Ada = 36, Bob = 25 } -- a table with string keys
+ages.Cy = 41 -- the same as ages["Cy"] = 41
+ages["Bob"] = 26
+print(ages.Ada .. " " .. (ages.Dan or 0) .. " " .. tostring(ages.Bob ~= nil))
+ages.Bob = nil -- assigning nil removes the key
+local names = {}
+for name in pairs(ages) do names[#names + 1] = name end -- pairs has no fixed order
+table.sort(names)
+print(#names) -- # does not count keys in a map: count them yourself
+for _, name in ipairs(names) do print(name .. "=" .. ages[name]) end
+--- out
+36 0 true
+2
+Ada=36
+Cy=41
+--- note.en
+Tables are Lua's only data structure: the same type is a list, a map, a set and an object.
+--- note.sv
+Tabeller är Luas enda datastruktur: samma typ är lista, mappning, mängd och objekt.
+
+@@ maps sql
+--- code
+CREATE TABLE ages (name TEXT PRIMARY KEY, age INTEGER); -- a table with a key works as a map
+INSERT INTO ages VALUES ('Ada', 36), ('Bob', 25);
+INSERT INTO ages VALUES ('Cy', 41);
+INSERT INTO ages VALUES ('Bob', 26) ON CONFLICT(name) DO UPDATE SET age = excluded.age; -- an upsert
+SELECT (SELECT age FROM ages WHERE name = 'Ada'),
+       coalesce((SELECT age FROM ages WHERE name = 'Dan'), 0),
+       EXISTS (SELECT 1 FROM ages WHERE name = 'Bob');
+DELETE FROM ages WHERE name = 'Bob';
+SELECT count(*) FROM ages;
+SELECT name || '=' || age FROM ages ORDER BY name;
+SELECT json_extract('{"Ada": 36}', '$.Ada'); -- a JSON object is a map inside one value
+--- out
+36|0|1
+2
+Ada=36
+Cy=41
+36
+--- note.en
+The PRIMARY KEY makes lookups fast and keys unique. Upsert (ON CONFLICT ... DO UPDATE) needs SQLite 3.24.
+--- note.sv
+PRIMARY KEY gör uppslag snabba och nycklar unika. Upsert (ON CONFLICT ... DO UPDATE) kräver SQLite 3.24.
+
+@@ sets python
+--- code
+a = {1, 2, 3, 4}
+b = {3, 4, 5}
+print(sorted(a | b), sorted(a & b), sorted(a - b))  # union, intersection, difference
+seen = set()  # {} would be an empty dict
+seen.add("x")
+seen.add("x")  # adding again changes nothing
+print(3 in a, len(seen))
+print(sorted(set([3, 1, 3, 2, 1])))  # remove duplicates
+--- out
+[1, 2, 3, 4, 5] [3, 4] [1, 2]
+True 1
+[1, 2, 3]
+--- note.en
+Sets have no order, so sort them for stable output. Items must be hashable: numbers, strings and tuples work, lists do not.
+--- note.sv
+Mängder har ingen ordning, så sortera dem för stabil utskrift. Elementen måste vara hashbara: tal, strängar och tupler fungerar, listor gör det inte.
+
+@@ sets javascript
+--- code
+const a = new Set([1, 2, 3, 4]);
+const b = new Set([3, 4, 5]);
+console.log([...a.union(b)], [...a.intersection(b)], [...a.difference(b)]); // ES2025, Node.js 22+
+const seen = new Set();
+seen.add("x").add("x");
+console.log(a.has(3), seen.size);
+console.log([...new Set([3, 1, 3, 2, 1])].sort());
+--- out
+[ 1, 2, 3, 4, 5 ] [ 3, 4 ] [ 1, 2 ]
+true 1
+[ 1, 2, 3 ]
+--- note.en
+A Set compares with ===, so two different objects with the same contents are both kept. It remembers insertion order.
+--- note.sv
+En Set jämför med ===, så två olika objekt med samma innehåll sparas båda. Den kommer ihåg insättningsordningen.
+
+@@ sets typescript
+--- code
+const a = new Set<number>([1, 2, 3, 4]);
+const b = new Set<number>([3, 4, 5]);
+const union = new Set([...a, ...b]);
+const intersection = [...a].filter((x) => b.has(x));
+const difference = [...a].filter((x) => !b.has(x));
+console.log([...union], intersection, difference);
+const seen = new Set<string>();
+seen.add("x").add("x");
+console.log(a.has(3), seen.size);
+console.log([...new Set([3, 1, 3, 2, 1])].sort((x, y) => x - y));
+--- out
+[ 1, 2, 3, 4, 5 ] [ 3, 4 ] [ 1, 2 ]
+true 1
+[ 1, 2, 3 ]
+--- note.en
+The ES2025 methods a.union(b), a.intersection(b) and a.difference(b) are only typed when "lib" includes them (esnext); the spread and filter version works everywhere.
+--- note.sv
+ES2025-metoderna a.union(b), a.intersection(b) och a.difference(b) har bara typer när "lib" tar med dem (esnext); versionen med spridning och filter fungerar överallt.
+
+@@ sets go
+version: Go 1.23+
+--- code
+package main
+
+import (
+	"fmt"
+	"maps"
+	"slices"
+)
+
+func main() {
+	// Go has no set type: a map with empty struct values is the usual set.
+	a := map[int]struct{}{1: {}, 2: {}, 3: {}, 4: {}}
+	b := map[int]struct{}{3: {}, 4: {}, 5: {}}
+
+	union := maps.Clone(a)
+	maps.Copy(union, b)
+	var both, onlyA []int
+	for x := range a {
+		if _, ok := b[x]; ok {
+			both = append(both, x)
+		} else {
+			onlyA = append(onlyA, x)
+		}
+	}
+	slices.Sort(both)
+	slices.Sort(onlyA)
+	fmt.Println(slices.Sorted(maps.Keys(union)), both, onlyA)
+
+	seen := map[string]struct{}{}
+	seen["x"] = struct{}{}
+	seen["x"] = struct{}{}
+	_, has3 := a[3]
+	fmt.Println(has3, len(seen))
+
+	unique := slices.Compact(slices.Sorted(slices.Values([]int{3, 1, 3, 2, 1}))) // sort, then drop repeats
+	fmt.Println(unique)
+}
+--- out
+[1 2 3 4 5] [3 4] [1 2]
+true 1
+[1 2 3]
+--- note.en
+struct{} takes no memory, which is why it is used as the value. map[T]bool also works and reads nicely: if seen[x] { ... }.
+--- note.sv
+struct{} tar inget minne, och därför används den som värde. map[T]bool fungerar också och läses smidigt: if seen[x] { ... }.
+
+@@ sets rust
+--- code
+use std::collections::{BTreeSet, HashSet};
+
+fn main() {
+    let a: BTreeSet<i32> = [1, 2, 3, 4].into(); // BTreeSet is sorted; HashSet is faster
+    let b: BTreeSet<i32> = [3, 4, 5].into();
+    let union: Vec<_> = a.union(&b).collect();
+    let both: Vec<_> = a.intersection(&b).collect();
+    let only_a: Vec<_> = a.difference(&b).collect();
+    println!("{union:?} {both:?} {only_a:?}");
+
+    let mut seen = HashSet::new();
+    seen.insert("x");
+    let added_again = seen.insert("x"); // false: it was already there
+    println!("{} {} {added_again}", a.contains(&3), seen.len());
+    let unique: BTreeSet<_> = [3, 1, 3, 2, 1].into_iter().collect();
+    println!("{unique:?}");
+}
+--- out
+[1, 2, 3, 4, 5] [3, 4] [1, 2]
+true 1 false
+{1, 2, 3}
+--- note.en
+insert returns whether the value was new, which makes "have I seen this?" a one-liner. Items of a HashSet need Hash and Eq.
+--- note.sv
+insert returnerar om värdet var nytt, vilket gör "har jag sett det här?" till en enda rad. Element i en HashSet behöver Hash och Eq.
+
+@@ sets c
+--- code
+#include <stdio.h>
+
+// C has no set type. For small whole numbers (0-31 here) the bits of an integer make a fast set.
+typedef unsigned int set32;
+
+static set32 set_of(const int *items, size_t count) {
+    set32 s = 0;
+    for (size_t i = 0; i < count; i++) s |= 1u << items[i];
+    return s;
+}
+
+static void print_set(set32 s) {
+    putchar('[');
+    const char *sep = "";
+    for (unsigned i = 0; i < 32; i++) {
+        if (s & (1u << i)) {
+            printf("%s%u", sep, i);
+            sep = " ";
+        }
+    }
+    putchar(']');
+}
+
+int main(void) {
+    set32 a = set_of((int[]){1, 2, 3, 4}, 4);
+    set32 b = set_of((int[]){3, 4, 5}, 3);
+    print_set(a | b); // union
+    putchar(' ');
+    print_set(a & b); // intersection
+    putchar(' ');
+    print_set(a & ~b); // difference
+    printf("\n%u\n", (a >> 3) & 1u); // is 3 in a?
+    return 0;
+}
+--- out
+[1 2 3 4 5] [3 4] [1 2]
+1
+--- note.en
+Shifting by 32 or more is undefined behaviour, so a real program checks the range first. For other values, use a sorted array with bsearch or a hash table library.
+--- note.sv
+Att skifta 32 steg eller mer är odefinierat beteende, så ett riktigt program kontrollerar intervallet först. För andra värden används en sorterad array med bsearch eller ett hashtabellbibliotek.
+
+@@ sets cpp
+--- code
+#include <algorithm>
+#include <cstddef>
+#include <iostream>
+#include <iterator>
+#include <set>
+#include <string>
+#include <unordered_set>
+#include <vector>
+
+void print(const std::vector<int>& v) {
+    std::cout << '[';
+    for (std::size_t i = 0; i < v.size(); ++i) std::cout << (i ? " " : "") << v[i];
+    std::cout << ']';
+}
+
+int main() {
+    const std::set<int> a{1, 2, 3, 4}; // std::set is sorted; std::unordered_set is a hash set
+    const std::set<int> b{3, 4, 5};
+    std::vector<int> all, both, only_a;
+    std::ranges::set_union(a, b, std::back_inserter(all));
+    std::ranges::set_intersection(a, b, std::back_inserter(both));
+    std::ranges::set_difference(a, b, std::back_inserter(only_a));
+    print(all);
+    std::cout << ' ';
+    print(both);
+    std::cout << ' ';
+    print(only_a);
+    std::cout << '\n';
+
+    std::unordered_set<std::string> seen;
+    seen.insert("x");
+    const bool added_again = seen.insert("x").second; // false: already there
+    std::cout << a.contains(3) << ' ' << seen.size() << ' ' << added_again << '\n';
+}
+--- out
+[1 2 3 4 5] [3 4] [1 2]
+1 1 0
+--- note.en
+The set algorithms need sorted input, which std::set always is. contains needs C++20; before that, use count(x) or find(x).
+--- note.sv
+Mängdalgoritmerna kräver sorterad indata, vilket std::set alltid är. contains kräver C++20; före det används count(x) eller find(x).
+
+@@ sets java
+--- code
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
+
+public class Main {
+    public static void main(String[] args) {
+        Set<Integer> a = new TreeSet<>(List.of(1, 2, 3, 4)); // TreeSet is sorted; HashSet is faster
+        Set<Integer> b = Set.of(3, 4, 5);
+        Set<Integer> union = new TreeSet<>(a);
+        union.addAll(b);
+        Set<Integer> both = new TreeSet<>(a);
+        both.retainAll(b);
+        Set<Integer> onlyA = new TreeSet<>(a);
+        onlyA.removeAll(b);
+        System.out.println(union + " " + both + " " + onlyA);
+
+        Set<String> seen = new HashSet<>();
+        seen.add("x");
+        boolean addedAgain = seen.add("x"); // false: already there
+        System.out.println(a.contains(3) + " " + seen.size() + " " + addedAgain);
+        System.out.println(new TreeSet<>(List.of(3, 1, 3, 2, 1)));
+    }
+}
+--- out
+[1, 2, 3, 4, 5] [3, 4] [1, 2]
+true 1 false
+[1, 2, 3]
+--- note.en
+addAll, retainAll and removeAll change the set they are called on, so copy it first. Your own classes need equals and hashCode to work in a HashSet.
+--- note.sv
+addAll, retainAll och removeAll ändrar mängden de anropas på, så kopiera den först. Egna klasser behöver equals och hashCode för att fungera i en HashSet.
+
+@@ sets csharp
+--- code
+var a = new SortedSet<int> { 1, 2, 3, 4 }; // SortedSet keeps order; HashSet is faster
+var b = new HashSet<int> { 3, 4, 5 };
+var union = new SortedSet<int>(a);
+union.UnionWith(b);
+var both = new SortedSet<int>(a);
+both.IntersectWith(b);
+var onlyA = new SortedSet<int>(a);
+onlyA.ExceptWith(b);
+Console.WriteLine($"[{string.Join(" ", union)}] [{string.Join(" ", both)}] [{string.Join(" ", onlyA)}]");
+
+var seen = new HashSet<string>();
+seen.Add("x");
+bool addedAgain = seen.Add("x"); // false: already there
+Console.WriteLine($"{a.Contains(3)} {seen.Count} {addedAgain}");
+Console.WriteLine(string.Join(" ", new[] { 3, 1, 3, 2, 1 }.Distinct().Order())); // Order: .NET 7+
+--- out
+[1 2 3 4 5] [3 4] [1 2]
+True 1 False
+1 2 3
+--- note.en
+UnionWith and the other *With methods change the set in place. LINQ's Union, Intersect and Except return new sequences instead.
+--- note.sv
+UnionWith och de andra *With-metoderna ändrar mängden på plats. LINQ:s Union, Intersect och Except returnerar i stället nya sekvenser.
+
+@@ sets kotlin
+--- code
+fun main() {
+    val a = setOf(1, 2, 3, 4) // keeps insertion order
+    val b = setOf(3, 4, 5)
+    println("${a union b} ${a intersect b} ${a subtract b}")
+    val seen = mutableSetOf<String>()
+    seen.add("x")
+    val addedAgain = seen.add("x") // false: already there
+    println("${3 in a} ${seen.size} $addedAgain")
+    println(listOf(3, 1, 3, 2, 1).toSortedSet())
+}
+--- out
+[1, 2, 3, 4, 5] [3, 4] [1, 2]
+true 1 false
+[1, 2, 3]
+--- note.en
+union, intersect and subtract are infix functions, so a union b reads like maths. distinct() removes duplicates from a list and keeps it a list.
+--- note.sv
+union, intersect och subtract är infixfunktioner, så a union b läses som matematik. distinct() tar bort dubbletter från en lista och behåller den som lista.
+
+@@ sets swift
+--- code
+let a: Set = [1, 2, 3, 4]
+let b: Set = [3, 4, 5]
+print(a.union(b).sorted(), a.intersection(b).sorted(), a.subtracting(b).sorted()) // sets have no order
+var seen = Set<String>()
+seen.insert("x")
+let (inserted, _) = seen.insert("x") // inserted is false: already there
+print(a.contains(3), seen.count, inserted)
+print(Set([3, 1, 3, 2, 1]).sorted())
+--- out
+[1, 2, 3, 4, 5] [3, 4] [1, 2]
+true 1 false
+[1, 2, 3]
+--- note.en
+Without the : Set annotation, [1, 2, 3] would be an Array. Items must be Hashable; structs get it for free when all their fields are Hashable.
+--- note.sv
+Utan typen : Set skulle [1, 2, 3] bli en Array. Elementen måste vara Hashable; structar får det automatiskt när alla fält är Hashable.
+
+@@ sets php
+--- code
+<?php
+// PHP has no set type: use unique array keys, or array_unique on a list.
+$a = [1, 2, 3, 4];
+$b = [3, 4, 5];
+$union = array_values(array_unique(array_merge($a, $b)));
+$both = array_values(array_intersect($a, $b));
+$onlyA = array_values(array_diff($a, $b));
+echo json_encode($union), " ", json_encode($both), " ", json_encode($onlyA), "\n";
+$seen = [];
+$seen["x"] = true; // keys are unique, and looking up a key is fast
+$seen["x"] = true;
+echo in_array(3, $a, true) ? "true" : "false", " ", count($seen), " ", isset($seen["x"]) ? "true" : "false", "\n";
+$unique = array_unique([3, 1, 3, 2, 1]);
+sort($unique);
+echo json_encode($unique), "\n";
+--- out
+[1,2,3,4,5] [3,4] [1,2]
+true 1 true
+[1,2,3]
+--- note.en
+in_array searches the whole list; for many lookups, store the items as keys and use isset. Pass true to in_array for a strict comparison.
+--- note.sv
+in_array söker igenom hela listan; för många uppslag sparar du elementen som nycklar och använder isset. Skicka true till in_array för en strikt jämförelse.
+
+@@ sets ruby
+--- code
+require "set" # built in from Ruby 3.2; older versions need the require
+
+a = Set[1, 2, 3, 4]
+b = Set[3, 4, 5]
+union = a | b
+both = a & b
+only_a = a - b
+puts "#{union.to_a} #{both.to_a} #{only_a.to_a}"
+seen = Set.new
+seen << "x" << "x"
+added_again = seen.add?("x") # nil: already there
+puts "#{a.include?(3)} #{seen.size} #{added_again.inspect}"
+p [3, 1, 3, 2, 1].uniq.sort
+--- out
+[1, 2, 3, 4, 5] [3, 4] [1, 2]
+true 1 nil
+[1, 2, 3]
+--- note.en
+Arrays also have | & and - with the same meaning, which is often enough. A Set keeps insertion order.
+--- note.sv
+Arrayer har också | & och - med samma betydelse, vilket ofta räcker. En Set behåller insättningsordningen.
+
+@@ sets bash
+--- code
+#!/usr/bin/env bash
+# Bash has no set type: the keys of an associative array work as one.
+declare -A seen=()
+for word in x y x; do
+  seen[$word]=1
+done
+echo "${#seen[@]}"
+[[ -v seen[x] ]] && echo "x is in the set"
+# Set operations on sorted lines; comm needs sorted input.
+a() { printf '%s\n' 1 2 3 4; }
+b() { printf '%s\n' 3 4 5; }
+echo "$(sort -nu <(a) <(b) | paste -sd ' ') | $(comm -12 <(a) <(b) | paste -sd ' ') | $(comm -23 <(a) <(b) | paste -sd ' ')"
+printf '%s\n' 3 1 3 2 1 | sort -nu | paste -sd ' '
+--- out
+2
+x is in the set
+1 2 3 4 5 | 3 4 | 1 2
+1 2 3
+--- note.en
+comm -12 prints lines in both files and comm -23 lines only in the first. sort -u removes duplicate lines.
+--- note.sv
+comm -12 skriver ut rader som finns i båda filerna och comm -23 rader som bara finns i den första. sort -u tar bort dubbletter.
+
+@@ sets lua
+--- code
+-- Lua has no set type: a table whose keys are the members works as one.
+local function Set(list)
+  local s = {}
+  for _, v in ipairs(list) do s[v] = true end
+  return s
+end
+
+local function sorted_keys(s)
+  local keys = {}
+  for k in pairs(s) do keys[#keys + 1] = k end
+  table.sort(keys)
+  return table.concat(keys, " ")
+end
+
+local a, b = Set({ 1, 2, 3, 4 }), Set({ 3, 4, 5 })
+local union, both, only_a = {}, {}, {}
+for k in pairs(a) do
+  union[k] = true
+  if b[k] then both[k] = true else only_a[k] = true end
+end
+for k in pairs(b) do union[k] = true end
+print(sorted_keys(union) .. " | " .. sorted_keys(both) .. " | " .. sorted_keys(only_a))
+print(tostring(a[3] == true) .. " " .. sorted_keys(Set({ 3, 1, 3, 2, 1 })))
+--- out
+1 2 3 4 5 | 3 4 | 1 2
+true 1 2 3
+--- note.en
+Looking up a key is fast, so a[x] is a quick membership test. Keys of different types never match: 1 and "1" are different members.
+--- note.sv
+Att slå upp en nyckel går snabbt, så a[x] är ett snabbt medlemskapstest. Nycklar av olika typ matchar aldrig: 1 och "1" är olika medlemmar.
+
+@@ sets sql
+--- code
+CREATE TABLE a (x INTEGER);
+CREATE TABLE b (x INTEGER);
+INSERT INTO a VALUES (1), (2), (3), (4);
+INSERT INTO b VALUES (3), (4), (5);
+
+SELECT group_concat(x, ' ' ORDER BY x) FROM (SELECT x FROM a UNION SELECT x FROM b);
+SELECT group_concat(x, ' ' ORDER BY x) FROM (SELECT x FROM a INTERSECT SELECT x FROM b);
+SELECT group_concat(x, ' ' ORDER BY x) FROM (SELECT x FROM a EXCEPT SELECT x FROM b);
+SELECT 3 IN (SELECT x FROM a), count(DISTINCT x) FROM (SELECT x FROM a UNION ALL SELECT x FROM b);
+--- out
+1 2 3 4 5
+3 4
+1 2
+1|5
+--- note.en
+UNION removes duplicates and UNION ALL keeps them. A UNIQUE constraint makes a column behave like a set.
+--- note.sv
+UNION tar bort dubbletter och UNION ALL behåller dem. Ett UNIQUE-villkor gör att en kolumn beter sig som en mängd.
+
+@@ tuples python
+--- code
+from dataclasses import dataclass, replace
+from typing import NamedTuple
+
+point = (3, 4)  # a tuple: fixed size, cannot be changed
+x, y = point  # unpacking
+print(point, x + y, len(point))
+
+
+class Pair(NamedTuple):  # a tuple with named fields
+    name: str
+    age: int
+
+
+@dataclass(frozen=True)  # a record: __init__, __repr__ and == come for free
+class User:
+    name: str
+    age: int
+
+
+ada = User("Ada", 36)
+print(Pair("Bob", 25).age, ada, ada == User("Ada", 36))
+print(replace(ada, age=37))  # frozen: make a changed copy instead
+--- out
+(3, 4) 7 2
+25 User(name='Ada', age=36) True
+User(name='Ada', age=37)
+--- note.en
+A one-item tuple needs a comma: (5,). Tuples can be dictionary keys and set members; lists cannot.
+--- note.sv
+En tupel med ett element behöver ett kommatecken: (5,). Tupler kan vara nycklar i ordböcker och medlemmar i mängder; listor kan inte det.
+
+@@ tuples javascript
+--- code
+const point = [3, 4]; // an array used as a tuple
+const [x, y] = point;
+console.log(point, x + y);
+
+const ada = Object.freeze({ name: "Ada", age: 36 }); // a frozen object as a record
+const older = { ...ada, age: ada.age + 1 }; // a changed copy
+console.log(ada, older);
+console.log(ada === { name: "Ada", age: 36 }); // objects compare by reference
+--- out
+[ 3, 4 ] 7
+{ name: 'Ada', age: 36 } { name: 'Ada', age: 37 }
+false
+--- note.en
+JavaScript has no tuples or value equality for objects; compare the fields you care about. Object.freeze is shallow: nested objects can still change.
+--- note.sv
+JavaScript saknar tupler och likhet efter värde för objekt; jämför fälten du bryr dig om. Object.freeze är grund: nästlade objekt kan fortfarande ändras.
+
+@@ tuples typescript
+--- code
+const point: [number, number] = [3, 4]; // a tuple type
+const [x, y] = point;
+console.log(point, x + y);
+
+type User = Readonly<{ name: string; age: number }>; // a record type
+const ada: User = { name: "Ada", age: 36 };
+const older: User = { ...ada, age: ada.age + 1 };
+// ada.age = 40; would not compile: the type is readonly
+console.log(ada, older);
+const entry: readonly [string, number] = ["Bob", 25];
+console.log(entry[0], entry.length);
+--- out
+[ 3, 4 ] 7
+{ name: 'Ada', age: 36 } { name: 'Ada', age: 37 }
+Bob 2
+--- note.en
+Tuple types fix the length and the type at each position. Readonly only exists in the type checker; at run time the objects can still change.
+--- note.sv
+Tupeltyper bestämmer längden och typen på varje position. Readonly finns bara i typkontrollen; när programmet körs kan objekten fortfarande ändras.
+
+@@ tuples go
+--- code
+package main
+
+import "fmt"
+
+type User struct {
+	Name string
+	Age  int
+}
+
+func divmod(a, b int) (int, int) { // several results instead of a tuple
+	return a / b, a % b
+}
+
+func main() {
+	q, r := divmod(17, 5)
+	fmt.Println(q, r)
+
+	ada := User{Name: "Ada", Age: 36}
+	older := ada // assignment copies a struct
+	older.Age++
+	fmt.Println(ada, older)
+	fmt.Printf("%+v %v\n", ada, ada == User{"Ada", 36}) // structs compare field by field
+	point := struct{ X, Y int }{3, 4}                   // an anonymous struct
+	fmt.Println(point.X + point.Y)
+}
+--- out
+3 2
+{Ada 36} {Ada 37}
+{Name:Ada Age:36} true
+7
+--- note.en
+Go has no tuples; functions return several values and structs group named fields. Structs compare with == only if every field is comparable.
+--- note.sv
+Go saknar tupler; funktioner returnerar flera värden och structar grupperar namngivna fält. Structar kan jämföras med == bara om alla fält går att jämföra.
+
+@@ tuples rust
+--- code
+#[derive(Debug, Clone, PartialEq)] // derive printing, cloning and ==
+struct User {
+    name: String,
+    age: u32,
+}
+
+fn divmod(a: i32, b: i32) -> (i32, i32) {
+    (a / b, a % b)
+}
+
+fn main() {
+    let point = (3, 4); // a tuple
+    let (x, y) = point;
+    println!("{point:?} {} {}", x + y, point.0);
+    println!("{:?}", divmod(17, 5));
+
+    let ada = User { name: "Ada".to_string(), age: 36 };
+    let older = User { age: ada.age + 1, ..ada.clone() }; // struct update syntax
+    println!("{ada:?} {} {}", older.name, older.age);
+    println!("{}", ada == User { name: "Ada".into(), age: 36 });
+}
+--- out
+(3, 4) 7 3
+(3, 2)
+User { name: "Ada", age: 36 } Ada 37
+true
+--- note.en
+#[derive] writes Debug, Clone and PartialEq for you. ..ada.clone() fills in the remaining fields from another value.
+--- note.sv
+#[derive] skriver Debug, Clone och PartialEq åt dig. ..ada.clone() fyller i de återstående fälten från ett annat värde.
+
+@@ tuples c
+--- code
+#include <stdio.h>
+#include <string.h>
+
+struct user {
+    const char *name;
+    int age;
+};
+
+struct divmod_result {
+    int quotient, remainder;
+};
+
+static struct divmod_result divmod(int a, int b) {
+    return (struct divmod_result){a / b, a % b}; // a compound literal
+}
+
+int main(void) {
+    struct divmod_result r = divmod(17, 5);
+    printf("%d %d\n", r.quotient, r.remainder);
+
+    struct user ada = {.name = "Ada", .age = 36}; // designated initialisers
+    struct user older = ada; // assignment copies every field
+    older.age++;
+    printf("%s %d %d\n", ada.name, ada.age, older.age);
+    // == does not work on structs: compare the fields
+    int same = strcmp(ada.name, older.name) == 0 && ada.age == older.age;
+    printf("%d\n", same);
+    return 0;
+}
+--- out
+3 2
+Ada 36 37
+0
+--- note.en
+A struct is C's record. Copying one copies pointers, not what they point to, so both copies share the same name string.
+--- note.sv
+En struct är C:s post. När den kopieras kopieras pekarna, inte det de pekar på, så båda kopiorna delar samma namnsträng.
+
+@@ tuples cpp
+--- code
+#include <iostream>
+#include <string>
+#include <tuple>
+
+struct User {
+    std::string name;
+    int age;
+    bool operator==(const User&) const = default; // C++20: compare every field
+};
+
+std::tuple<int, int> divmod(int a, int b) {
+    return {a / b, a % b};
+}
+
+int main() {
+    const auto [q, r] = divmod(17, 5);
+    std::cout << q << ' ' << r << '\n';
+    std::tuple<std::string, int, double> t{"Ada", 36, 1.5};
+    std::cout << std::get<0>(t) << ' ' << std::get<1>(t) << '\n';
+
+    const User ada{"Ada", 36};
+    User older = ada; // copies every field
+    older.age++;
+    std::cout << ada.age << ' ' << older.age << ' ' << (ada == User{"Ada", 36}) << '\n';
+}
+--- out
+3 2
+Ada 36
+36 37 1
+--- note.en
+Prefer a struct with named fields over std::tuple once the meaning of the positions is not obvious. Structured bindings unpack both.
+--- note.sv
+Använd hellre en struct med namngivna fält än std::tuple när positionernas betydelse inte är självklar. Strukturerade bindningar packar upp båda.
+
+@@ tuples java
+version: Java 21
+--- code
+public class Main {
+    record User(String name, int age) { // equals, hashCode and toString come for free
+        User withAge(int newAge) {
+            return new User(name, newAge);
+        }
+    }
+
+    record Point(int x, int y) {}
+
+    public static void main(String[] args) {
+        User ada = new User("Ada", 36);
+        User older = ada.withAge(37); // records cannot change: make a changed copy
+        System.out.println(ada + " " + older.age());
+        System.out.println(ada.equals(new User("Ada", 36)) + " " + (ada == new User("Ada", 36)));
+        Object value = new Point(3, 4);
+        if (value instanceof Point(int x, int y)) { // a record pattern (Java 21)
+            System.out.println(x + y);
+        }
+    }
+}
+--- out
+User[name=Ada, age=36] 37
+true false
+7
+--- note.en
+Records (Java 16) are immutable data carriers. Java has no general tuple type; a small record is the usual answer.
+--- note.sv
+Records (Java 16) är oföränderliga databärare. Java saknar en allmän tupeltyp; en liten record är det vanliga svaret.
+
+@@ tuples csharp
+--- code
+var point = (X: 3, Y: 4); // a tuple with named elements
+var (x, y) = point;
+Console.WriteLine($"{point} {x + y}");
+
+var ada = new User("Ada", 36);
+var older = ada with { Age = 37 }; // a changed copy
+Console.WriteLine($"{ada} {older.Age}");
+Console.WriteLine($"{ada == new User("Ada", 36)} {ReferenceEquals(ada, new User("Ada", 36))}");
+
+record User(string Name, int Age); // a record: value equality and ToString for free
+--- out
+(3, 4) 7
+User { Name = Ada, Age = 36 } 37
+True False
+--- note.en
+Tuples like (X: 3, Y: 4) are value types with named elements; records (C# 9) are classes with value equality, and record struct makes a value-type record.
+--- note.sv
+Tupler som (X: 3, Y: 4) är värdetyper med namngivna element; records (C# 9) är klasser med likhet efter värde, och record struct ger en post som värdetyp.
+
+@@ tuples kotlin
+--- code
+data class User(val name: String, val age: Int) // equals, hashCode, toString and copy for free
+
+fun main() {
+    val point = Pair(3, 4) // Pair and Triple are Kotlin's small tuples
+    val (x, y) = point
+    println("$point ${x + y}")
+
+    val ada = User("Ada", 36)
+    val older = ada.copy(age = 37)
+    println("$ada ${older.age}")
+    println("${ada == User("Ada", 36)} ${ada === User("Ada", 36)}")
+    val (name, age) = ada // data classes can be destructured
+    println("$name $age")
+}
+--- out
+(3, 4) 7
+User(name=Ada, age=36) 37
+true false
+Ada 36
+--- note.en
+Use a data class instead of Pair once the values have meaning: user.age reads better than pair.second.
+--- note.sv
+Använd en data class i stället för Pair när värdena har en betydelse: user.age läses bättre än pair.second.
+
+@@ tuples swift
+--- code
+struct User: Equatable { // structs are value types: assignment copies them
+    var name: String
+    var age: Int
+}
+
+let point = (x: 3, y: 4) // a tuple with labels
+let (x, y) = point
+print(point, x + y, point.x)
+
+let ada = User(name: "Ada", age: 36) // the memberwise initialiser comes for free
+var older = ada
+older.age += 1 // changes only the copy
+print(ada.age, older.age, ada == User(name: "Ada", age: 36))
+print(ada)
+--- out
+(x: 3, y: 4) 7 3
+36 37 true
+User(name: "Ada", age: 36)
+--- note.en
+Declaring Equatable (or Hashable) is enough: the compiler writes == for structs whose fields support it.
+--- note.sv
+Det räcker att deklarera Equatable (eller Hashable): kompilatorn skriver == för structar vars fält stödjer det.
+
+@@ tuples php
+--- code
+<?php
+final class User // readonly properties (PHP 8.1) make a simple record
+{
+    public function __construct(
+        public readonly string $name,
+        public readonly int $age,
+    ) {
+    }
+
+    public function withAge(int $age): self
+    {
+        return new self($this->name, $age);
+    }
+}
+
+[$x, $y] = [3, 4]; // arrays double as tuples
+echo $x + $y, "\n";
+$ada = new User("Ada", 36);
+$older = $ada->withAge(37);
+echo "$ada->name $ada->age {$older->age}\n";
+var_dump($ada == new User("Ada", 36), $ada === new User("Ada", 36)); // == compares properties
+--- out
+7
+Ada 36 37
+bool(true)
+bool(false)
+--- note.en
+Constructor promotion (PHP 8.0) declares and sets the properties in one place. == compares objects property by property; === asks whether it is the same object.
+--- note.sv
+Konstruktorpromotion (PHP 8.0) deklarerar och sätter egenskaperna på ett ställe. == jämför objekt egenskap för egenskap; === frågar om det är samma objekt.
+
+@@ tuples ruby
+--- code
+User = Data.define(:name, :age) # an immutable record (Ruby 3.2)
+
+point = [3, 4] # arrays double as tuples
+x, y = point
+puts x + y
+
+ada = User.new(name: "Ada", age: 36)
+older = ada.with(age: 37) # a changed copy
+p ada
+puts "#{older.age} #{ada == User.new("Ada", 36)}"
+--- out
+7
+#<data User name="Ada", age=36>
+37 true
+--- note.en
+Data objects cannot change; Struct.new(:name, :age) makes a similar record with setters. Both compare by value.
+--- note.sv
+Data-objekt kan inte ändras; Struct.new(:name, :age) ger en liknande post med sättare. Båda jämförs efter värde.
+
+@@ tuples bash na
+--- reason.en
+Bash has no tuples or records. A function can print several words for read to split (read -r a b), and an associative array can hold the named fields of a single record.
+--- reason.sv
+Bash saknar tupler och poster. En funktion kan skriva ut flera ord som read delar upp (read -r a b), och en associativ array kan hålla de namngivna fälten i en enda post.
+
+@@ tuples lua
+--- code
+local point = { 3, 4 } -- a table used as a tuple
+local x, y = table.unpack(point)
+print(x + y)
+
+local function User(name, age) -- a table with named fields works as a record
+  return { name = name, age = age }
+end
+
+local ada = User("Ada", 36)
+local older = User(ada.name, ada.age + 1)
+print(ada.name .. " " .. ada.age .. " " .. older.age)
+print(ada == User("Ada", 36)) -- tables compare by reference
+--- out
+7
+Ada 36 37
+false
+--- note.en
+Tables are compared by reference; a metatable with __eq can define value equality.
+--- note.sv
+Tabeller jämförs via referens; en metatabell med __eq kan definiera likhet efter värde.
+
+@@ tuples sql
+--- code
+SELECT (3, 4) = (3, 4); -- row values (SQLite 3.15+)
+CREATE TABLE users (name TEXT, age INTEGER); -- every row is a record with named fields
+INSERT INTO users VALUES ('Ada', 36), ('Bob', 25);
+SELECT name, age FROM users WHERE (name, age) = ('Ada', 36);
+SELECT * FROM (VALUES (1, 'one'), (2, 'two')); -- VALUES makes rows without a table
+--- out
+1
+Ada|36
+1|one
+2|two
+--- note.en
+A row is SQL's tuple, and a table's column names are its record fields. Row values compare column by column.
+--- note.sv
+En rad är SQL:s tupel, och tabellens kolumnnamn är postens fält. Radvärden jämförs kolumn för kolumn.

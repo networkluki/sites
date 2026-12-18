@@ -1,0 +1,395 @@
+# Organising code: modules and imports. Format: see data.js.
+
+@@ modules python
+--- file greet.py
+"""A small module: any .py file can be imported by its name."""
+
+
+def greet(name: str) -> str:
+    return f"Hello, {name}!"
+
+
+_secret = 42  # a leading underscore means "internal"
+--- code
+import math  # from the standard library
+from greet import greet  # our own module: greet.py next to this file
+
+print(greet("Ada"))
+print(math.sqrt(16))
+
+if __name__ == "__main__":  # true only when this file is run, not imported
+    print("main.py was run directly")
+--- out
+Hello, Ada!
+4.0
+main.py was run directly
+--- note.en
+A folder of modules is a package. Install third-party packages into a virtual environment (python3 -m venv .venv) so projects do not disturb each other.
+--- note.sv
+En mapp med moduler är ett paket. Installera tredjepartspaket i en virtuell miljö (python3 -m venv .venv) så att projekt inte stör varandra.
+
+@@ modules javascript
+--- file greet.mjs
+export function greet(name) {
+  return `Hello, ${name}!`;
+}
+
+export const VERSION = "1.0";
+const secret = 42; // not exported: private to this module
+--- code
+import path from "node:path"; // a built-in module
+import { greet, VERSION } from "./greet.mjs"; // relative imports need the file extension
+
+console.log(greet("Ada"), VERSION);
+console.log(path.join("docs", "notes.txt"));
+--- out
+Hello, Ada! 1.0
+docs/notes.txt
+--- note.en
+These are ES modules (import/export); older Node.js code uses CommonJS (require). npm packages are imported by name: import express from "express".
+--- note.sv
+Det här är ES-moduler (import/export); äldre Node.js-kod använder CommonJS (require). npm-paket importeras med namn: import express from "express".
+
+@@ modules typescript
+--- file greet.ts
+export interface Person {
+  name: string;
+}
+
+export function greet(person: Person): string {
+  return `Hello, ${person.name}!`;
+}
+--- code
+import { basename } from "node:path";
+import { greet, type Person } from "./greet.js"; // the compiled file's name, so .js
+
+const ada: Person = { name: "Ada" };
+console.log(greet(ada));
+console.log(basename("/docs/notes.txt"));
+--- out
+Hello, Ada!
+notes.txt
+--- note.en
+With "module": "nodenext" imports name the output file (./greet.js) even though the source is greet.ts. import type is removed completely when compiled.
+--- note.sv
+Med "module": "nodenext" anger importer utdatafilen (./greet.js) fast källan heter greet.ts. import type tas bort helt vid kompileringen.
+
+@@ modules go
+--- file go.mod
+module example.com/hello
+
+go 1.22
+--- file greet/greet.go
+// Package greet makes greetings.
+package greet
+
+import "fmt"
+
+// Hello is exported because its name starts with a capital letter.
+func Hello(name string) string {
+	return fmt.Sprintf("Hello, %s!", name)
+}
+--- code
+package main
+
+import (
+	"fmt"
+	"strings"
+
+	"example.com/hello/greet" // the module path plus the folder
+)
+
+func main() {
+	fmt.Println(greet.Hello("Ada"))
+	fmt.Println(strings.ToUpper("standard library"))
+}
+--- out
+Hello, Ada!
+STANDARD LIBRARY
+--- note.en
+A package is a folder; every file in it shares one package name. Names starting with a lower-case letter stay inside the package. Run it as: go run .
+--- note.sv
+Ett paket är en mapp; alla filer i den har samma paketnamn. Namn som börjar med liten bokstav stannar inom paketet. Kör så här: go run .
+
+@@ modules rust
+--- file greet.rs
+/// Items are private to their module unless marked pub.
+pub fn hello(name: &str) -> String {
+    format!("Hello, {name}!")
+}
+--- code
+mod greet; // loads greet.rs (or greet/mod.rs)
+
+use std::collections::HashMap; // a path into the standard library
+
+fn main() {
+    println!("{}", greet::hello("Ada"));
+    let mut counts = HashMap::new();
+    counts.insert("modules", 1);
+    println!("{counts:?}");
+}
+--- out
+Hello, Ada!
+{"modules": 1}
+--- note.en
+A crate is a compilation unit (a program or a library); modules organise code inside it. cargo add downloads other crates from crates.io.
+--- note.sv
+En crate är en kompileringsenhet (ett program eller ett bibliotek); moduler organiserar koden inuti den. cargo add hämtar andra crates från crates.io.
+
+@@ modules c
+--- file greet.h
+#ifndef GREET_H // an include guard: the header is only read once
+#define GREET_H
+
+void greet(const char *name);
+
+#endif
+--- file greet.c
+#include "greet.h"
+
+#include <stdio.h>
+
+void greet(const char *name) {
+    printf("Hello, %s!\n", name);
+}
+--- code
+#include <math.h> // the standard library: <...>
+#include <stdio.h>
+
+#include "greet.h" // our own header: "..."
+
+int main(void) {
+    greet("Ada");
+    printf("%.1f\n", sqrt(16.0));
+    return 0;
+}
+--- out
+Hello, Ada!
+4.0
+--- note.en
+A header declares, a .c file defines. Compile all files together: gcc main.c greet.c -o main -lm. static functions stay private to their file.
+--- note.sv
+En headerfil deklarerar, en .c-fil definierar. Kompilera alla filer tillsammans: gcc main.c greet.c -o main -lm. static-funktioner förblir privata för sin fil.
+
+@@ modules cpp
+--- file greet.hpp
+#pragma once // widely supported alternative to an include guard
+
+#include <string>
+
+namespace greetings { // a namespace groups names and avoids clashes
+
+std::string hello(const std::string& name);
+
+}  // namespace greetings
+--- file greet.cpp
+#include "greet.hpp"
+
+namespace greetings {
+
+std::string hello(const std::string& name) {
+    return "Hello, " + name + "!";
+}
+
+}  // namespace greetings
+--- code
+#include <iostream>
+#include <numeric>
+
+#include "greet.hpp"
+
+int main() {
+    std::cout << greetings::hello("Ada") << '\n';
+    std::cout << std::gcd(12, 18) << '\n';
+}
+--- out
+Hello, Ada!
+6
+--- note.en
+Compile all source files together: g++ -std=c++20 main.cpp greet.cpp -o main. C++20 modules (import) exist, but build tool support is still uneven.
+--- note.sv
+Kompilera alla källfiler tillsammans: g++ -std=c++20 main.cpp greet.cpp -o main. C++20-moduler (import) finns, men stödet i byggverktyg är fortfarande ojämnt.
+
+@@ modules java
+--- file greet/Greeter.java
+package greet; // the folder must match the package name
+
+public class Greeter {
+    public static String hello(String name) {
+        return "Hello, " + name + "!";
+    }
+}
+--- code
+import greet.Greeter; // our own package
+import java.util.List; // the standard library
+
+public class Main {
+    public static void main(String[] args) {
+        System.out.println(Greeter.hello("Ada"));
+        System.out.println(List.of("a", "b").size());
+    }
+}
+--- out
+Hello, Ada!
+2
+--- note.en
+Compile both files: javac Main.java greet/Greeter.java && java Main (Java 22+ can also run java Main.java directly). Maven and Gradle download libraries.
+--- note.sv
+Kompilera båda filerna: javac Main.java greet/Greeter.java && java Main (Java 22+ kan också köra java Main.java direkt). Maven och Gradle hämtar bibliotek.
+
+@@ modules csharp
+--- code
+using Greetings; // brings the namespace's types into scope
+
+Console.WriteLine(Greeter.Hello("Ada"));
+Console.WriteLine(Path.GetExtension("notes.txt")); // System.IO comes with the implicit usings
+
+namespace Greetings
+{
+    public static class Greeter
+    {
+        public static string Hello(string name) => $"Hello, {name}!";
+    }
+}
+--- out
+Hello, Ada!
+.txt
+--- note.en
+In a project, every .cs file in the folder is compiled together, so other files' namespaces can be used directly. Assemblies (DLLs) and NuGet packages are the larger units.
+--- note.sv
+I ett projekt kompileras alla .cs-filer i mappen tillsammans, så andra filers namnrymder kan användas direkt. Assemblies (DLL:er) och NuGet-paket är de större enheterna.
+
+@@ modules kotlin
+--- file greet.kt
+package greetings
+
+fun hello(name: String) = "Hello, $name!"
+
+internal fun secret() = 42 // internal: visible only inside this module
+--- code
+import greetings.hello
+import kotlin.math.sqrt
+
+fun main() {
+    println(hello("Ada"))
+    println(sqrt(16.0))
+}
+--- out
+Hello, Ada!
+4.0
+--- note.en
+The package name does not have to match the folder, although it usually does. Compile both files: kotlinc main.kt greet.kt -include-runtime -d main.jar.
+--- note.sv
+Paketnamnet behöver inte motsvara mappen, även om det oftast gör det. Kompilera båda filerna: kotlinc main.kt greet.kt -include-runtime -d main.jar.
+
+@@ modules swift
+--- file greet.swift
+// Every .swift file in the same target (module) sees the others' declarations without an import.
+func hello(_ name: String) -> String {
+    "Hello, \(name)!"
+}
+--- code
+import Foundation // modules outside the target are imported
+
+print(hello("Ada"))
+print(sqrt(16.0))
+--- out
+Hello, Ada!
+4.0
+--- note.en
+A module is a whole target (an app or a library); public and internal control what other modules can see. Compile both files: swiftc main.swift greet.swift -o main.
+--- note.sv
+En modul är ett helt target (en app eller ett bibliotek); public och internal styr vad andra moduler kan se. Kompilera båda filerna: swiftc main.swift greet.swift -o main.
+
+@@ modules php
+--- file greet.php
+<?php
+namespace Greetings;
+
+function hello(string $name): string
+{
+    return "Hello, $name!";
+}
+--- code
+<?php
+require_once __DIR__ . "/greet.php"; // load another file (Composer's autoloader does this for classes)
+
+use function Greetings\hello;
+
+echo hello("Ada"), "\n";
+echo str_contains("standard library", "library") ? "built in" : "missing", "\n";
+--- out
+Hello, Ada!
+built in
+--- note.en
+Composer installs packages into vendor/ and generates an autoloader (require "vendor/autoload.php") that loads classes on first use.
+--- note.sv
+Composer installerar paket i vendor/ och genererar en autoloader (require "vendor/autoload.php") som läser in klasser när de används första gången.
+
+@@ modules ruby
+--- file greet.rb
+module Greetings # a module is a namespace
+  def self.hello(name) = "Hello, #{name}!"
+end
+--- code
+require "json" # the standard library (and installed gems)
+require_relative "greet" # our own file, relative to this one
+
+puts Greetings.hello("Ada")
+puts JSON.generate({ ok: true })
+--- out
+Hello, Ada!
+{"ok":true}
+--- note.en
+require loads a file once, however many times it is called. Bundler (Gemfile, bundle install) pins the gem versions a project uses.
+--- note.sv
+require läser in en fil en gång, hur många gånger det än anropas. Bundler (Gemfile, bundle install) låser vilka gem-versioner ett projekt använder.
+
+@@ modules bash
+--- file greet.sh
+# greet.sh: a library of functions; it is sourced, not run.
+greet() {
+  echo "Hello, $1!"
+}
+--- code
+#!/usr/bin/env bash
+# source (or .) runs another file in this shell, so its functions become available.
+source "$(dirname "${BASH_SOURCE[0]}")/greet.sh"
+
+greet "Ada"
+basename /docs/notes.txt # external programs are the shell's standard library
+--- out
+Hello, Ada!
+notes.txt
+--- note.en
+Build the path from BASH_SOURCE so the script works from any current directory. A sourced file shares all variables with the script that sources it.
+--- note.sv
+Bygg sökvägen från BASH_SOURCE så att skriptet fungerar från vilken aktuell katalog som helst. En inläst fil delar alla variabler med skriptet som läser in den.
+
+@@ modules lua
+--- file greet.lua
+-- greet.lua: a module is a file that returns a table.
+local M = {}
+
+function M.hello(name)
+  return "Hello, " .. name .. "!"
+end
+
+return M
+--- code
+local greet = require("greet") -- finds greet.lua through package.path
+print(greet.hello("Ada"))
+print(math.max(3, 7)) -- the standard library (math, string, table ...) is always loaded
+--- out
+Hello, Ada!
+7
+--- note.en
+require runs a module once and caches the table it returns. package.path decides where it looks; LuaRocks installs third-party modules.
+--- note.sv
+require kör en modul en gång och sparar tabellen den returnerar. package.path bestämmer var den letar; LuaRocks installerar tredjepartsmoduler.
+
+@@ modules sql na
+--- reason.en
+SQL has no modules or imports. Databases group tables in schemas, SQLite can ATTACH another database file, and the sqlite3 shell's .read runs another SQL file.
+--- reason.sv
+SQL saknar moduler och importer. Databaser grupperar tabeller i scheman, SQLite kan koppla in en annan databasfil med ATTACH, och skalet sqlite3:s .read kör en annan SQL-fil.
