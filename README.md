@@ -154,3 +154,7 @@ server (Apache, nginx, GitHub Pages). The dashboard needs `sites/manifest.json`
 to be committed and current, which `make check` and CI enforce. Opening
 `index.html` directly from disk (`file://`) does not work, because browsers
 block reading the manifest there.
+
+On GitHub Pages the empty `.nojekyll` file in the root must stay. Without it Pages runs Jekyll,
+which leaves out every folder whose name starts with `_`, and the sites that load shared files
+from `sites/_kit/` are published without their styles and scripts. A unit test checks this.
