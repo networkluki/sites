@@ -362,10 +362,18 @@ function watchConsole(page) {
   return problems;
 }
 
+// Time budgets for the tests that render the model. WebGL runs in software in headless Chromium,
+// and CI runners are about six times slower at it than a desktop: loading the model alone took
+// 28-32 s per test there (5 s locally), and animations stretch because frames are slow. The
+// budgets below leave room for that; they change how long a test may wait, not what it checks.
+const LOAD_TIMEOUT = 60_000;
+const STEP_TIMEOUT = 30_000;
+const TEST_TIMEOUT = 150_000;
+
 async function open(page, { turntable = false } = {}) {
   await page.goto(URL);
-  await expect(page.locator("body")).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
-  await expect(page.locator("#view")).toHaveAttribute("data-paint", /#/, { timeout: 10_000 });
+  await expect(page.locator("body")).toHaveAttribute("data-state", "ready", { timeout: LOAD_TIMEOUT });
+  await expect(page.locator("#view")).toHaveAttribute("data-paint", /#/, { timeout: STEP_TIMEOUT });
   // Software rendering in headless Chromium is slow; stop the continuous turntable
   // animation unless a test is about it, so the page only renders on changes.
   if (!turntable && (await page.locator("#turntable").isEnabled())) await page.locator("#turntable").uncheck();
@@ -374,7 +382,7 @@ async function open(page, { turntable = false } = {}) {
 const view = (page) => page.locator("#view");
 
 test.describe("page", () => {
-  test.describe.configure({ timeout: 60_000 });
+  test.describe.configure({ timeout: TEST_TIMEOUT });
 
   test("loads the model without console errors", async ({ page }) => {
     const problems = watchConsole(page);
@@ -437,19 +445,19 @@ test.describe("page", () => {
     await doors.click();
     await expect(page.locator("body")).toHaveAttribute("data-doors", "opening");
     await expect(page.getByRole("button", { name: "Close doors" })).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator("body")).toHaveAttribute("data-doors", "open", { timeout: 10_000 });
+    await expect(page.locator("body")).toHaveAttribute("data-doors", "open", { timeout: STEP_TIMEOUT });
     await expect(view(page)).toHaveAttribute("data-door-left", "64");
     await expect(view(page)).toHaveAttribute("data-door-right", "64");
     await page.getByRole("button", { name: "Close doors" }).click();
     await expect(page.locator("body")).toHaveAttribute("data-doors", "closing");
-    await expect(page.locator("body")).toHaveAttribute("data-doors", "closed", { timeout: 10_000 });
+    await expect(page.locator("body")).toHaveAttribute("data-doors", "closed", { timeout: STEP_TIMEOUT });
     await expect(view(page)).toHaveAttribute("data-door-left", "0");
 
     await page.getByRole("button", { name: "Open boot" }).click();
-    await expect(page.locator("body")).toHaveAttribute("data-boot", "open", { timeout: 10_000 });
+    await expect(page.locator("body")).toHaveAttribute("data-boot", "open", { timeout: STEP_TIMEOUT });
     await expect(view(page)).toHaveAttribute("data-boot", "58");
     await page.getByRole("button", { name: "Close boot" }).click();
-    await expect(page.locator("body")).toHaveAttribute("data-boot", "closed", { timeout: 10_000 });
+    await expect(page.locator("body")).toHaveAttribute("data-boot", "closed", { timeout: STEP_TIMEOUT });
   });
 
   test("lights switch emissive lamps and spot lights", async ({ page }) => {
@@ -469,7 +477,7 @@ test.describe("page", () => {
     await expect(view(page)).toHaveAttribute("data-spin", "0");
     await page.getByRole("button", { name: "Drive" }).click();
     await expect(page.locator("body")).toHaveAttribute("data-drive", "on");
-    await expect.poll(async () => Number(await view(page).getAttribute("data-spin")), { timeout: 10_000 }).not.toBe(0);
+    await expect.poll(async () => Number(await view(page).getAttribute("data-spin")), { timeout: STEP_TIMEOUT }).not.toBe(0);
     await page.getByRole("button", { name: "Stop" }).click();
     await page.waitForTimeout(300);
     const stopped = await view(page).getAttribute("data-spin");
@@ -492,10 +500,10 @@ test.describe("page", () => {
   test("exploded view, wireframe and environment presets", async ({ page }) => {
     await open(page);
     await page.getByRole("button", { name: "Exploded view" }).click();
-    await expect(page.locator("body")).toHaveAttribute("data-exploded", "open", { timeout: 10_000 });
+    await expect(page.locator("body")).toHaveAttribute("data-exploded", "open", { timeout: STEP_TIMEOUT });
     await expect(view(page)).toHaveAttribute("data-explode", "0.75");
     await page.getByRole("button", { name: "Assemble" }).click();
-    await expect(page.locator("body")).toHaveAttribute("data-exploded", "closed", { timeout: 10_000 });
+    await expect(page.locator("body")).toHaveAttribute("data-exploded", "closed", { timeout: STEP_TIMEOUT });
     await expect(view(page)).toHaveAttribute("data-explode", "0");
 
     await page.getByLabel("Wireframe").check();
@@ -513,7 +521,7 @@ test.describe("page", () => {
   test("turntable auto-rotates and can be stopped", async ({ page }) => {
     await open(page, { turntable: true });
     await expect(page.getByLabel("Turntable (auto-rotate)")).toBeChecked();
-    await expect.poll(async () => Number(await view(page).getAttribute("data-yaw")), { timeout: 10_000 }).not.toBe(0);
+    await expect.poll(async () => Number(await view(page).getAttribute("data-yaw")), { timeout: STEP_TIMEOUT }).not.toBe(0);
     await page.getByLabel("Turntable (auto-rotate)").uncheck();
     await expect(page.locator("body")).toHaveAttribute("data-turntable", "off");
     await page.waitForTimeout(300);
@@ -527,11 +535,11 @@ test.describe("page", () => {
     await expect(view(page)).toHaveAttribute("data-camera-yaw", "38");
     await view(page).focus();
     await page.keyboard.press("ArrowLeft");
-    await expect(view(page)).toHaveAttribute("data-camera-yaw", "46", { timeout: 10_000 });
+    await expect(view(page)).toHaveAttribute("data-camera-yaw", "46", { timeout: STEP_TIMEOUT });
     await page.keyboard.press("+");
     await expect.poll(async () => Number(await view(page).getAttribute("data-camera-distance"))).toBeLessThan(6.6);
     await page.keyboard.press("Home");
-    await expect(view(page)).toHaveAttribute("data-camera-yaw", "38", { timeout: 10_000 });
+    await expect(view(page)).toHaveAttribute("data-camera-yaw", "38", { timeout: STEP_TIMEOUT });
     const box = await view(page).boundingBox();
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down();
@@ -541,7 +549,7 @@ test.describe("page", () => {
     await page.mouse.wheel(0, 400);
     await expect.poll(async () => Number(await view(page).getAttribute("data-camera-distance"))).toBeGreaterThan(7);
     await page.getByRole("button", { name: "Reset camera" }).click();
-    await expect(view(page)).toHaveAttribute("data-camera-distance", "6.6", { timeout: 10_000 });
+    await expect(view(page)).toHaveAttribute("data-camera-distance", "6.6", { timeout: STEP_TIMEOUT });
   });
 
   test("shows a clear message without WebGL 2 and does not load three.js", async ({ page }) => {
@@ -587,7 +595,7 @@ for (const [width, height] of [
 ]) {
   test.describe(`narrow phone ${width} px`, () => {
     test.use({ viewport: { width, height } });
-    test.describe.configure({ timeout: 60_000 });
+    test.describe.configure({ timeout: TEST_TIMEOUT });
     test("no horizontal scrolling and every control fits", async ({ page }) => {
       const problems = watchConsole(page);
       await open(page);
@@ -599,7 +607,7 @@ for (const [width, height] of [
         expect(box.x + box.width, selector).toBeLessThanOrEqual(width + 0.5);
       }
       await page.getByRole("button", { name: "Open doors" }).click();
-      await expect(page.locator("body")).toHaveAttribute("data-doors", "open", { timeout: 10_000 });
+      await expect(page.locator("body")).toHaveAttribute("data-doors", "open", { timeout: STEP_TIMEOUT });
       expect(problems).toEqual([]);
     });
   });
