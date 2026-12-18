@@ -18,3 +18,15 @@ the kit; `scripts/sites.py check` warns about files loaded from outside a site's
 
 Touch targets in `kit.css` are at least 24 × 24 CSS px, because `tests/smoke.mjs` checks every page
 at phone sizes.
+
+## After changing a stylesheet or script
+
+The published site lets browsers keep CSS and JavaScript for hours. Every `href` and `src` to a
+local `.css` or `.js` file in these sites therefore carries a token made from the file's content
+(`kit.css?v=9f629d5f0e`). After changing such a file, in the kit or in a site that uses it, run:
+
+```bash
+python3 scripts/stamp_assets.py --write
+```
+
+A unit test fails when a token is missing or out of date.
