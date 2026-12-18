@@ -1,0 +1,14 @@
+{
+  "title": "Learn deep learning",
+  "description": "An interactive deep learning course in 14 modules: neurons, activations, loss, backpropagation, optimisers, in-browser training, CNNs, attention and transformers, with demos, verified PyTorch examples, quizzes and a glossary. In Swedish and English.",
+  "status": "done",
+  "tags": [
+    "deep-learning",
+    "neural-networks",
+    "learning",
+    "ai",
+    "interactive",
+    "bilingual"
+  ],
+  "created": "2026-12-18"
+}
