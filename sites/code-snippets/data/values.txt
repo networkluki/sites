@@ -1,0 +1,1946 @@
+# Values: variables, types, numbers, booleans, null. Format: see data.js.
+
+@@ variables python
+--- code
+from typing import Final
+
+name = "Ada"  # the type comes from the value
+age = 36
+age = age + 1  # a variable can be reassigned
+x, y = 1, 2  # several at once
+x, y = y, x  # swap
+MAX_USERS: Final = 100  # a constant by convention; type checkers enforce Final
+
+print(name, age, x, y, MAX_USERS)
+--- out
+Ada 37 2 1 100
+--- note.en
+Python has no real constants: UPPER_CASE names and Final are promises that tools such as mypy check, not the interpreter.
+--- note.sv
+Python har inga riktiga konstanter: namn i VERSALER och Final är löften som verktyg som mypy kontrollerar, inte tolken.
+
+@@ variables javascript
+--- code
+const name = "Ada"; // cannot be reassigned
+let age = 36; // can be reassigned
+age += 1;
+let [x, y] = [1, 2];
+[x, y] = [y, x]; // swap with destructuring
+const user = { name };
+user.name = "Grace"; // const stops reassignment, not changes inside the object
+
+console.log(name, age, x, y, user.name);
+--- out
+Ada 37 2 1 Grace
+--- note.en
+Use const by default and let when the value must change. Avoid the old var: it ignores block scope.
+--- note.sv
+Använd const som standard och let när värdet måste ändras. Undvik det gamla var: det bryr sig inte om blockräckvidd.
+
+@@ variables typescript
+--- code
+const name = "Ada"; // the type is inferred: the literal type "Ada"
+let age: number = 36; // an explicit type
+age += 1;
+let [x, y] = [1, 2];
+[x, y] = [y, x];
+const MAX_USERS = 100;
+const ids: readonly number[] = [1, 2, 3]; // readonly: no push, no assignment to items
+
+console.log(name, age, x, y, MAX_USERS, ids.length);
+--- out
+Ada 37 2 1 100 3
+--- note.en
+let age = 36 would infer number by itself; write the type when it adds information. readonly and as const make values unchangeable at the type level.
+--- note.sv
+let age = 36 skulle få typen number av sig själv; skriv typen när den tillför något. readonly och as const gör värden oföränderliga på typnivå.
+
+@@ variables go
+--- code
+package main
+
+import "fmt"
+
+const maxUsers = 100 // a constant, fixed at compile time
+
+func main() {
+	var name string = "Ada" // the full form
+	age := 36               // the short form: the type is inferred (int)
+	age++
+	var count int // no value given: the zero value, 0
+	x, y := 1, 2
+	x, y = y, x // swap
+
+	fmt.Println(name, age, count, x, y, maxUsers)
+}
+--- out
+Ada 37 0 2 1 100
+--- note.en
+:= only works inside functions. Every type has a zero value (0, "", false, nil), so there are no uninitialised variables. An unused local variable is a compile error.
+--- note.sv
+:= fungerar bara inuti funktioner. Varje typ har ett nollvärde (0, "", false, nil), så det finns inga oinitierade variabler. En oanvänd lokal variabel är ett kompileringsfel.
+
+@@ variables rust
+--- code
+const MAX_USERS: u32 = 100; // a constant: the type is required
+
+fn main() {
+    let name = "Ada"; // immutable by default
+    let mut age = 36; // mut makes it changeable
+    age += 1;
+    let (mut x, mut y) = (1, 2);
+    (x, y) = (y, x); // swap
+    let age = age * 2; // shadowing: a new variable with the same name
+
+    println!("{name} {age} {x} {y} {MAX_USERS}");
+}
+--- out
+Ada 74 2 1 100
+--- note.en
+Variables are immutable unless declared with mut. Shadowing with a new let is common when a value is transformed step by step.
+--- note.sv
+Variabler är oföränderliga om de inte deklareras med mut. Skuggning med ett nytt let är vanligt när ett värde omvandlas steg för steg.
+
+@@ variables c
+--- code
+#include <stdio.h>
+
+#define MAX_USERS 100 // a preprocessor constant: plain text replacement
+
+int main(void) {
+    const char *name = "Ada"; // a pointer to constant characters
+    int age = 36;
+    age += 1;
+    const double pi = 3.14159; // const: cannot be assigned again
+    int count;                 // no value yet: reading it now is undefined behaviour
+    count = 0;
+
+    printf("%s %d %.2f %d %d\n", name, age, pi, count, MAX_USERS);
+    return 0;
+}
+--- out
+Ada 37 3.14 0 100
+--- note.en
+Local variables start with garbage unless you give them a value; always initialise them. Since C99 they can be declared anywhere in a block.
+--- note.sv
+Lokala variabler innehåller skräp tills du ger dem ett värde; initiera dem alltid. Sedan C99 kan de deklareras var som helst i ett block.
+
+@@ variables cpp
+--- code
+#include <iostream>
+#include <string>
+
+constexpr int max_users = 100; // computed at compile time
+
+int main() {
+    std::string name = "Ada";
+    auto age = 36; // auto: the type is inferred (int)
+    age += 1;
+    const double pi = 3.14159;
+    int count{}; // brace initialisation: 0
+
+    std::cout << name << ' ' << age << ' ' << pi << ' ' << count << ' ' << max_users << '\n';
+}
+--- out
+Ada 37 3.14159 0 100
+--- note.en
+Brace initialisation (int count{}) gives a zero value and refuses narrowing conversions such as int x{3.5}.
+--- note.sv
+Initiering med klamrar (int count{}) ger värdet noll och vägrar smalnande omvandlingar som int x{3.5}.
+
+@@ variables java
+--- code
+public class Main {
+    static final int MAX_USERS = 100; // a constant
+
+    public static void main(String[] args) {
+        String name = "Ada";
+        var age = 36; // var: the type is inferred (Java 10+)
+        age += 1;
+        final double pi = 3.14159; // final: cannot be assigned again
+        int count; // must be assigned before it is read
+        count = 0;
+
+        System.out.println(name + " " + age + " " + pi + " " + count + " " + MAX_USERS);
+    }
+}
+--- out
+Ada 37 3.14159 0 100
+--- note.en
+The compiler refuses to read a local variable before it has a value. Fields get default values (0, false, null) instead.
+--- note.sv
+Kompilatorn vägrar läsa en lokal variabel innan den har fått ett värde. Fält får i stället standardvärden (0, false, null).
+
+@@ variables csharp
+--- code
+const int MaxUsers = 100; // a compile-time constant
+
+string name = "Ada";
+var age = 36; // var: the type is inferred (int)
+age += 1;
+var (x, y) = (1, 2);
+(x, y) = (y, x); // swap with a tuple
+
+Console.WriteLine($"{name} {age} {x} {y} {MaxUsers}");
+--- out
+Ada 37 2 1 100
+--- note.en
+const is for compile-time values; readonly fields are set once at run time, in the constructor.
+--- note.sv
+const är för värden som är kända vid kompilering; readonly-fält sätts en gång när programmet körs, i konstruktorn.
+
+@@ variables kotlin
+--- code
+const val MAX_USERS = 100 // a compile-time constant
+
+fun main() {
+    val name = "Ada" // val: read-only
+    var age = 36 // var: can be reassigned
+    age += 1
+    val (x, y) = Pair(1, 2) // destructuring
+
+    println("$name $age $x $y $MAX_USERS")
+}
+--- out
+Ada 37 1 2 100
+--- note.en
+Prefer val; use var only when the value has to change. const val is only allowed at the top level or in an object.
+--- note.sv
+Använd helst val; använd var bara när värdet måste ändras. const val är bara tillåtet på toppnivå eller i ett object.
+
+@@ variables swift
+--- code
+let maxUsers = 100 // let: a constant
+var name = "Ada" // var: a variable
+name += " Lovelace"
+var age: Int = 36 // an explicit type
+age += 1
+var (x, y) = (1, 2)
+(x, y) = (y, x) // swap with a tuple
+
+print(name, age, x, y, maxUsers)
+--- out
+Ada Lovelace 37 2 1 100
+--- note.en
+Use let unless the value changes; the compiler warns about a var that is never changed.
+--- note.sv
+Använd let om värdet inte ändras; kompilatorn varnar för en var som aldrig ändras.
+
+@@ variables php
+--- code
+<?php
+const MAX_USERS = 100; // a constant
+define('APP_NAME', 'Snippets'); // also a constant, defined at run time
+
+$name = "Ada";
+$age = 36;
+$age++;
+[$x, $y] = [1, 2];
+[$x, $y] = [$y, $x]; // swap
+
+echo "$name $age $x $y ", MAX_USERS, " ", APP_NAME, "\n";
+--- out
+Ada 37 2 1 100 Snippets
+--- note.en
+Variables start with $ and need no declaration. Constants have no $ and cannot be put inside a double-quoted string.
+--- note.sv
+Variabler börjar med $ och behöver ingen deklaration. Konstanter har inget $ och kan inte stå inuti en sträng med dubbla citattecken.
+
+@@ variables ruby
+--- code
+MAX_USERS = 100 # a constant: the name starts with a capital letter
+
+name = "Ada"
+age = 36
+age += 1
+x, y = 1, 2
+x, y = y, x # swap
+
+puts "#{name} #{age} #{x} #{y} #{MAX_USERS}"
+--- out
+Ada 37 2 1 100
+--- note.en
+Ruby only warns when a constant is reassigned. freeze makes an object itself unchangeable.
+--- note.sv
+Ruby varnar bara när en konstant tilldelas igen. freeze gör själva objektet oföränderligt.
+
+@@ variables bash
+--- code
+#!/usr/bin/env bash
+name="Ada" # no spaces around =
+age=36
+age=$((age + 1)) # arithmetic expansion
+readonly MAX_USERS=100 # a constant: assigning again is an error
+declare -i count=5 # an integer variable
+count+=1 # with -i, += adds instead of appending text
+
+echo "$name $age $count $MAX_USERS"
+--- out
+Ada 37 6 100
+--- note.en
+name = "Ada" with spaces runs a command called name. Quote variables ("$name") so spaces in the value do not split it into several words.
+--- note.sv
+name = "Ada" med mellanslag kör ett kommando som heter name. Citera variabler ("$name") så att mellanslag i värdet inte delar upp det i flera ord.
+
+@@ variables lua
+--- code
+local name = "Ada" -- local: visible only in this block
+local age = 36
+age = age + 1 -- there is no += in Lua
+local x, y = 1, 2
+x, y = y, x -- swap
+local MAX_USERS <const> = 100 -- Lua 5.4: cannot be assigned again
+
+print(string.format("%s %d %d %d %d", name, age, x, y, MAX_USERS))
+--- out
+Ada 37 2 1 100
+--- note.en
+Without local a variable is global, even inside a function. print(a, b) separates the values with tabs, so string.format is used here.
+--- note.sv
+Utan local blir en variabel global, även inuti en funktion. print(a, b) skiljer värdena med tabbar, därför används string.format här.
+
+@@ variables sql na
+--- reason.en
+SQLite has no variables. A query can name values in a WITH clause, and procedural dialects (PL/pgSQL, T-SQL) have DECLARE, but plain SQL has no equivalent.
+--- reason.sv
+SQLite har inga variabler. En fråga kan namnge värden i en WITH-sats, och procedurella dialekter (PL/pgSQL, T-SQL) har DECLARE, men vanlig SQL har ingen motsvarighet.
+
+@@ types python
+--- code
+n = 42  # int (any size)
+pi = 3.14  # float (64-bit)
+ok = True  # bool
+s = "42"  # str
+
+print(type(n).__name__, type(pi).__name__, type(ok).__name__, type(s).__name__)
+print(int(s) + 1, float("2.5") * 2, str(n) + "!", int(3.99))
+print(isinstance(ok, int))  # bool is a subclass of int
+
+try:
+    int("4x2")
+except ValueError as e:
+    print("Not a number:", e)
+--- out
+int float bool str
+43 5.0 42! 3
+True
+Not a number: invalid literal for int() with base 10: '4x2'
+--- note.en
+int() cuts off the decimals (towards zero); it does not round. "1" + 1 is a TypeError: Python never mixes text and numbers by itself.
+--- note.sv
+int() kapar decimalerna (mot noll); det avrundar inte. "1" + 1 ger TypeError: Python blandar aldrig text och tal av sig själv.
+
+@@ types javascript
+--- code
+const n = 42; // number: a 64-bit float, integers are exact up to 2^53 - 1
+const big = 2n ** 64n; // bigint: whole numbers of any size
+const s = "42";
+
+console.log(typeof n, typeof big, typeof true, typeof s, typeof null);
+console.log(Number(s) + 1, parseInt("42px", 10), parseFloat("2.5") * 2, String(n) + "!");
+console.log(Number("4x2"), Number.isNaN(Number("4x2")));
+console.log("5" * 2, "5" + 2, Math.trunc(3.99));
+console.log(big.toString());
+--- out
+number bigint boolean string object
+43 42 5 42!
+NaN true
+10 52 3
+18446744073709551616
+--- note.en
+typeof null is "object" – a historical bug that cannot be fixed. + with a string joins text, while * converts to numbers; convert explicitly with Number().
+--- note.sv
+typeof null är "object" – ett historiskt fel som inte går att rätta. + med en sträng fogar ihop text, medan * omvandlar till tal; omvandla uttryckligen med Number().
+
+@@ types typescript
+--- code
+const n: number = 42;
+const s: string = "42";
+const ok: boolean = true;
+const big: bigint = 2n ** 64n;
+
+function describe(value: number | string | boolean): string {
+  return typeof value; // typeof also narrows the type inside if-statements
+}
+
+console.log(describe(n), describe(s), describe(ok), typeof big);
+console.log(Number(s) + 1, parseInt("42px", 10), String(n) + "!", Math.trunc(3.99));
+const parsed = Number("4x2");
+console.log(Number.isNaN(parsed) ? "Not a number" : parsed);
+--- out
+number string boolean bigint
+43 42 42! 3
+Not a number
+--- note.en
+The types only exist while compiling. Converting text still happens at run time, and Number("4x2") is NaN with type number, so check it.
+--- note.sv
+Typerna finns bara vid kompileringen. Att omvandla text sker fortfarande när programmet körs, och Number("4x2") är NaN med typen number, så kontrollera det.
+
+@@ types go
+--- code
+package main
+
+import (
+	"fmt"
+	"strconv"
+)
+
+func main() {
+	i := 42   // int
+	f := 3.99 // float64
+	b := true // bool
+	s := "42" // string
+	r := 'A'  // rune: a Unicode code point (int32)
+	var u uint8 = 200
+
+	fmt.Printf("%T %T %T %T %T %T\n", i, f, b, s, r, u)
+	fmt.Println(float64(i)/5, int(f), string(r)) // conversions are always explicit
+
+	n, err := strconv.Atoi(s)
+	fmt.Println(n+1, err)
+	fmt.Println(strconv.Itoa(i)+"!", strconv.FormatFloat(f, 'f', 1, 64))
+
+	if _, err := strconv.Atoi("4x2"); err != nil {
+		fmt.Println("Not a number:", err)
+	}
+}
+--- out
+int float64 bool string int32 uint8
+8.4 3 A
+43 <nil>
+42! 4.0
+Not a number: strconv.Atoi: parsing "4x2": invalid syntax
+--- note.en
+Go never converts between number types by itself: int + float64 does not compile. string(65) gives "A", not "65"; use strconv.Itoa for that.
+--- note.sv
+Go omvandlar aldrig mellan taltyper av sig själv: int + float64 kompileras inte. string(65) ger "A", inte "65"; använd strconv.Itoa för det.
+
+@@ types rust
+--- code
+fn main() {
+    let i: i32 = 42; // also i8..i128, u8..u128, isize, usize
+    let f: f64 = 3.99;
+    let b: bool = true;
+    let c: char = 'A'; // a Unicode scalar value
+    let s: &str = "42";
+
+    println!("{} {} {} {} {}", i, f, b, c, s);
+    println!("{} {} {}", i as f64 / 5.0, f as i32, i as u8 as char); // `as` converts numbers
+
+    let n: i32 = s.parse().unwrap(); // parse returns a Result
+    println!("{}", n + 1);
+    println!("{}", i.to_string() + "!");
+    match "4x2".parse::<i32>() {
+        Ok(v) => println!("{v}"),
+        Err(e) => println!("Not a number: {e}"),
+    }
+    let small = u8::try_from(300_i32).ok(); // a checked conversion: None if it does not fit
+    println!("{small:?}");
+}
+--- out
+42 3.99 true A 42
+8.4 3 *
+43
+42!
+Not a number: invalid digit found in string
+None
+--- note.en
+as never fails: it truncates and wraps (300 as u8 is 44). Use try_from or the From trait when a value might not fit.
+--- note.sv
+as misslyckas aldrig: det kapar och slår runt (300 as u8 blir 44). Använd try_from eller traiten From när ett värde kanske inte får plats.
+
+@@ types c
+--- code
+#include <stdbool.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int i = 42;
+    double d = 3.99;
+    char c = 'A'; // a small integer holding a character code
+    bool ok = true;
+
+    printf("%d %.2f %c %d\n", i, d, c, ok);
+    printf("%d %.1f %d\n", (int)d, (double)i / 5, c + 1); // casts; char is a number
+
+    char *end;
+    long n = strtol("42", &end, 10);
+    printf("%ld\n", n + 1);
+
+    n = strtol("4x2", &end, 10);
+    if (*end != '\0') {
+        printf("Not a number: stopped at \"%s\"\n", end);
+    }
+
+    char buf[32];
+    snprintf(buf, sizeof buf, "%d!", i); // number to text
+    printf("%s\n", buf);
+    return 0;
+}
+--- out
+42 3.99 A 1
+3 8.4 66
+43
+Not a number: stopped at "x2"
+42!
+--- note.en
+Use strtol, not atoi: atoi cannot report errors. The size of int and long depends on the platform; <stdint.h> has exact sizes such as int32_t.
+--- note.sv
+Använd strtol, inte atoi: atoi kan inte rapportera fel. Storleken på int och long beror på plattformen; <stdint.h> har exakta storlekar som int32_t.
+
+@@ types cpp
+--- code
+#include <iostream>
+#include <stdexcept>
+#include <string>
+
+int main() {
+    int i = 42;
+    double d = 3.99;
+    char c = 'A';
+    bool ok = true;
+    std::string s = "42";
+
+    std::cout << i << ' ' << d << ' ' << c << ' ' << std::boolalpha << ok << '\n';
+    std::cout << static_cast<int>(d) << ' ' << static_cast<double>(i) / 5 << ' ' << c + 1 << '\n';
+    std::cout << std::stoi(s) + 1 << ' ' << std::to_string(i) + "!" << '\n';
+    try {
+        std::cout << std::stoi("x42") << '\n';
+    } catch (const std::invalid_argument&) {
+        std::cout << "Not a number\n";
+    }
+    std::cout << std::stoi("4x2") << '\n'; // stops at the first non-digit
+}
+--- out
+42 3.99 A true
+3 8.4 66
+43 42!
+Not a number
+4
+--- note.en
+static_cast makes conversions visible and searchable; avoid C-style casts. std::from_chars (in <charconv>) parses without exceptions and tells you where it stopped.
+--- note.sv
+static_cast gör omvandlingar synliga och sökbara; undvik C-liknande typomvandlingar. std::from_chars (i <charconv>) tolkar utan undantag och talar om var den stannade.
+
+@@ types java
+--- code
+public class Main {
+    public static void main(String[] args) {
+        int i = 42; // also byte, short, long
+        double d = 3.99; // also float
+        boolean ok = true;
+        char c = 'A'; // a UTF-16 code unit
+        String s = "42"; // a class, not a primitive
+        Integer boxed = i; // the wrapper class, used in collections
+
+        System.out.println(i + " " + d + " " + ok + " " + c + " " + boxed.getClass().getSimpleName());
+        System.out.println((int) d + " " + (double) i / 5 + " " + (c + 1));
+        System.out.println(Integer.parseInt(s) + 1 + " " + String.valueOf(i) + "!");
+        try {
+            Integer.parseInt("4x2");
+        } catch (NumberFormatException e) {
+            System.out.println("Not a number: " + e.getMessage());
+        }
+    }
+}
+--- out
+42 3.99 true A Integer
+3 8.4 66
+43 42!
+Not a number: For input string: "4x2"
+--- note.en
+Primitives (int, double, boolean, char) are not objects; each has a wrapper class (Integer, Double ...). A wrapper can be null, and unboxing null throws a NullPointerException.
+--- note.sv
+Primitiva typer (int, double, boolean, char) är inte objekt; var och en har en omslagsklass (Integer, Double ...). En omslagsklass kan vara null, och att packa upp null ger NullPointerException.
+
+@@ types csharp
+--- code
+int i = 42; // also long, short, byte
+double d = 3.99; // also float, and decimal for money
+bool ok = true;
+char c = 'A'; // a UTF-16 code unit
+string s = "42";
+
+Console.WriteLine($"{i} {d} {ok} {c} {i.GetType().Name}");
+Console.WriteLine($"{(int)d} {(double)i / 5} {c + 1}");
+Console.WriteLine($"{int.Parse(s) + 1} {i}!");
+Console.WriteLine(int.TryParse("4x2", out int n) ? n.ToString() : "Not a number");
+Console.WriteLine($"{Convert.ToInt32(3.5)} {Convert.ToInt32(4.5)}"); // rounds half to even
+--- out
+42 3.99 True A Int32
+3 8.4 66
+43 42!
+Not a number
+4 4
+--- note.en
+Parsing and printing use the current culture: with Swedish settings 3.99 is written 3,99. Pass CultureInfo.InvariantCulture for data files. bool prints as True and False.
+--- note.sv
+Tolkning och utskrift följer aktuell kultur: med svenska inställningar skrivs 3.99 som 3,99. Skicka med CultureInfo.InvariantCulture för datafiler. bool skrivs ut som True och False.
+
+@@ types kotlin
+--- code
+fun main() {
+    val i: Int = 42 // also Byte, Short, Long
+    val d: Double = 3.99 // also Float
+    val ok: Boolean = true
+    val c: Char = 'A'
+    val s: String = "42"
+
+    println("$i $d $ok $c ${i::class.simpleName}")
+    println("${d.toInt()} ${i.toDouble() / 5} ${c.code + 1}") // no implicit number conversions
+    println("${s.toInt() + 1} $i!")
+    println("4x2".toIntOrNull() ?: "Not a number")
+}
+--- out
+42 3.99 true A Int
+3 8.4 66
+43 42!
+Not a number
+--- note.en
+toInt() throws NumberFormatException for bad text; toIntOrNull() returns null instead, which pairs well with ?:.
+--- note.sv
+toInt() kastar NumberFormatException för felaktig text; toIntOrNull() returnerar null i stället, vilket passar bra ihop med ?:.
+
+@@ types swift
+--- code
+let i: Int = 42 // 64 bits on current platforms
+let d: Double = 3.99
+let ok: Bool = true
+let c: Character = "A" // a character as the user sees it
+let s: String = "42"
+
+print(i, d, ok, c, type(of: i))
+print(Int(d), Double(i) / 5, String(i) + "!")
+if let n = Int(s) {
+    print(n + 1)
+}
+print(Int("4x2") ?? -1) // Int(String) is nil when the text is not a number
+--- out
+42 3.99 true A Int
+3 8.4 42!
+43
+-1
+--- note.en
+Swift never converts between number types by itself: Int + Double does not compile. Int(text) returns an optional (Int?).
+--- note.sv
+Swift omvandlar aldrig mellan taltyper av sig själv: Int + Double kompileras inte. Int(text) returnerar en optional (Int?).
+
+@@ types php
+--- code
+<?php
+$i = 42;
+$f = 3.99;
+$ok = true;
+$s = "42";
+
+echo gettype($i), " ", gettype($f), " ", gettype($ok), " ", gettype($s), "\n";
+echo (int) $f, " ", intdiv($i, 5), " ", $i / 5, "\n";
+echo (int) "42" + 1, " ", "5" + 2, " ", "5" . 2, "\n"; // + converts strings to numbers, . joins
+var_dump(is_numeric("4x2"), (int) "4x2");
+var_dump(filter_var("4x2", FILTER_VALIDATE_INT));
+--- out
+integer double boolean string
+3 8 8.4
+43 7 52
+bool(false)
+int(4)
+bool(false)
+--- note.en
+gettype says "double" for floats for historical reasons. (int) "4x2" quietly gives 4; filter_var or is_numeric tell you when text is not a number.
+--- note.sv
+gettype säger "double" för flyttal av historiska skäl. (int) "4x2" ger tyst 4; filter_var eller is_numeric talar om när text inte är ett tal.
+
+@@ types ruby
+--- code
+i = 42
+f = 3.99
+ok = true
+s = "42"
+
+puts [i.class, f.class, ok.class, s.class, nil.class].join(" ")
+puts [f.to_i, i.to_f / 5, i.to_s + "!"].join(" ")
+puts s.to_i + 1
+puts "4x2".to_i # to_i stops at the first non-digit: 4
+puts Integer("42") + 1 # Integer() is strict
+begin
+  Integer("4x2")
+rescue ArgumentError => e
+  puts "Not a number: #{e.message}"
+end
+--- out
+Integer Float TrueClass String NilClass
+3 8.4 42!
+43
+4
+43
+Not a number: invalid value for Integer(): "4x2"
+--- note.en
+to_i and to_f never fail ("abc".to_i is 0); Integer() and Float() raise an error for bad text.
+--- note.sv
+to_i och to_f misslyckas aldrig ("abc".to_i blir 0); Integer() och Float() ger ett fel för felaktig text.
+
+@@ types bash
+--- code
+#!/usr/bin/env bash
+# Every value is a string; arithmetic reads strings as integers.
+n="42"
+echo $((n + 1))
+
+declare -i i="10 * 2" # -i evaluates the value as arithmetic
+echo "$i"
+
+input="4x2"
+if [[ $input =~ ^-?[0-9]+$ ]]; then
+  echo "number"
+else
+  echo "Not a number: $input"
+fi
+
+# Bash has no floating point; printf, awk or bc handle decimals.
+printf '%.2f\n' 3.14159
+echo $((7 / 2))
+--- out
+43
+20
+Not a number: 4x2
+3.14
+3
+--- note.en
+printf '%.2f' uses the locale's decimal separator, so a Swedish locale expects 3,14159. Arithmetic only knows whole numbers.
+--- note.sv
+printf '%.2f' använder språkinställningens decimaltecken, så en svensk inställning väntar sig 3,14159. Aritmetiken kan bara heltal.
+
+@@ types lua
+--- code
+local i = 42 -- an integer (Lua 5.3+ has integers and floats)
+local f = 3.99
+local s = "42"
+
+print(type(i) .. " " .. type(s) .. " " .. type(true) .. " " .. type(nil))
+print(math.type(i) .. " " .. math.type(f))
+print(string.format("%s %s %s", math.floor(f), i / 5, i // 5)) -- / always gives a float
+print(string.format("%s %s", tonumber(s) + 1, tostring(i) .. "!"))
+print(tonumber("4x2")) -- nil when the text is not a number
+print(string.format("%s %s", "10" + 1, 10 .. "")) -- automatic conversion
+--- out
+number string boolean nil
+integer float
+3 8.4 8
+43 42!
+nil
+11 10
+--- note.en
+type() only says "number"; math.type() tells integers from floats. Arithmetic on strings converts them, but == does not: "1" == 1 is false.
+--- note.sv
+type() säger bara "number"; math.type() skiljer heltal från flyttal. Aritmetik på strängar omvandlar dem, men == gör det inte: "1" == 1 är false.
+
+@@ types sql
+--- code
+SELECT typeof(42), typeof(3.14), typeof('42'), typeof(NULL), typeof(x'00');
+SELECT CAST('42' AS INTEGER) + 1, CAST(3.99 AS INTEGER), CAST(42 AS TEXT) || '!';
+SELECT '5' + 2, '4x2' + 0; -- text in arithmetic: its leading number, or 0
+SELECT 7 / 2, 7 / 2.0; -- integer division when both sides are integers
+--- out
+integer|real|text|null|blob
+43|3|42!
+7|4
+3|3.5
+--- note.en
+SQLite stores a type with each value, not each column (unless the table is declared STRICT). Other databases reject '4x2' + 0 instead of reading 4.
+--- note.sv
+SQLite sparar en typ med varje värde, inte varje kolumn (om inte tabellen deklareras STRICT). Andra databaser avvisar '4x2' + 0 i stället för att läsa 4.
+
+@@ numbers python
+--- code
+import math
+
+print(7 / 2, 7 // 2, 7 % 2)  # / always gives a float
+print(-7 // 2, -7 % 2)  # // rounds down; % takes the divisor's sign
+print(2**10, math.sqrt(16), abs(-3))
+print(round(2.5), round(3.5), round(2.675, 2))  # half to even; 2.675 is really 2.67499...
+print(math.floor(-2.5), math.ceil(-2.5), math.trunc(-2.5))
+print(0.1 + 0.2, math.isclose(0.1 + 0.2, 0.3))
+print(2**100)  # ints never overflow
+--- out
+3.5 3 1
+-4 1
+1024 4.0 3
+2 4 2.67
+-3 -2 -2
+0.30000000000000004 True
+1267650600228229401496703205376
+--- note.en
+round() rounds halves to the even neighbour ("banker's rounding"). Use the decimal module when exact decimal arithmetic matters, such as for money.
+--- note.sv
+round() avrundar halvor till närmaste jämna tal ("bankavrundning"). Använd modulen decimal när exakt decimal aritmetik behövs, till exempel för pengar.
+
+@@ numbers javascript
+--- code
+console.log(7 / 2, Math.trunc(7 / 2), 7 % 2);
+console.log(Math.floor(-7 / 2), -7 % 2); // % keeps the sign of the dividend
+console.log(2 ** 10, Math.sqrt(16), Math.abs(-3));
+console.log(Math.round(2.5), Math.round(-2.5), (2.675).toFixed(2)); // round: halves go up
+console.log(0.1 + 0.2, Math.abs(0.1 + 0.2 - 0.3) < Number.EPSILON);
+console.log(Number.MAX_SAFE_INTEGER + 2, 2n ** 64n); // above 2^53 integers lose precision
+console.log(1 / 0, 0 / 0);
+--- out
+3.5 3 1
+-4 -1
+1024 4 3
+3 -2 2.67
+0.30000000000000004 true
+9007199254740992 18446744073709551616n
+Infinity NaN
+--- note.en
+All numbers are 64-bit floats, so there is no integer division operator: use Math.trunc or Math.floor. Dividing by zero gives Infinity, not an error.
+--- note.sv
+Alla tal är 64-bitars flyttal, så det finns ingen operator för heltalsdivision: använd Math.trunc eller Math.floor. Division med noll ger Infinity, inte ett fel.
+
+@@ numbers typescript
+--- code
+function divmod(a: number, b: number): [number, number] {
+  return [Math.trunc(a / b), a % b];
+}
+
+console.log(divmod(7, 2), divmod(-7, 2));
+console.log(Math.floor(-7 / 2), 2 ** 10, Math.sqrt(16));
+console.log(Math.round(2.5), Math.round(-2.5), (2.675).toFixed(2));
+console.log(0.1 + 0.2);
+const big: bigint = 2n ** 64n;
+console.log(Number.MAX_SAFE_INTEGER, big);
+--- out
+[ 3, 1 ] [ -3, -1 ]
+-4 1024 4
+3 -2 2.67
+0.30000000000000004
+9007199254740991 18446744073709551616n
+--- note.en
+TypeScript has the same numbers as JavaScript: number is a 64-bit float. number and bigint cannot be mixed in arithmetic without converting.
+--- note.sv
+TypeScript har samma tal som JavaScript: number är ett 64-bitars flyttal. number och bigint kan inte blandas i aritmetik utan omvandling.
+
+@@ numbers go
+--- code
+package main
+
+import (
+	"fmt"
+	"math"
+)
+
+func main() {
+	fmt.Println(7/2, 7%2, 7.0/2) // int / int is integer division
+	fmt.Println(-7/2, -7%2)      // truncates toward zero; % has the dividend's sign
+	fmt.Println(math.Pow(2, 10), math.Sqrt(16), math.Abs(-3))
+	fmt.Println(math.Round(2.5), math.RoundToEven(2.5), math.Floor(-2.5), math.Trunc(-2.5))
+
+	a, b := 0.1, 0.2
+	fmt.Println(a+b, a+b == 0.3)
+
+	var x int8 = 127
+	x++ // integers wrap around silently
+	fmt.Println(x, math.MaxInt64)
+}
+--- out
+3 1 3.5
+-3 -1
+1024 4 3
+3 2 -3 -2
+0.30000000000000004 false
+-128 9223372036854775807
+--- note.en
+Constant expressions are exact: the constant 0.1 + 0.2 == 0.3 is true, but the same sum of float64 variables is not. math/big handles numbers of any size.
+--- note.sv
+Konstanta uttryck är exakta: konstanten 0.1 + 0.2 == 0.3 är sann, men samma summa av float64-variabler är det inte. math/big klarar tal av alla storlekar.
+
+@@ numbers rust
+--- code
+fn main() {
+    println!("{} {} {}", 7 / 2, 7 % 2, 7.0 / 2.0); // integers and floats never mix
+    println!("{} {}", -7 / 2, -7 % 2); // truncates toward zero
+    println!("{} {}", (-7_i32).div_euclid(2), (-7_i32).rem_euclid(2));
+    println!("{} {} {}", 2_i32.pow(10), 16_f64.sqrt(), (-3_i32).abs());
+    println!("{} {} {}", 2.5_f64.round(), 2.5_f64.round_ties_even(), (-2.5_f64).floor());
+    println!("{}", 0.1 + 0.2);
+
+    let x: u8 = 255;
+    println!("{:?} {} {}", x.checked_add(1), x.wrapping_add(1), x.saturating_add(1));
+    // x + 1 panics in a debug build and wraps in a release build
+}
+--- out
+3 1 3.5
+-3 -1
+-4 1
+1024 4 3
+3 2 -3
+0.30000000000000004
+None 0 255
+--- note.en
+Overflow is a bug in Rust: debug builds stop with a panic. Say what you want with checked_, wrapping_ or saturating_ methods.
+--- note.sv
+Spill är ett fel i Rust: debugbyggen stoppar med panik. Säg vad du vill ha med metoderna checked_, wrapping_ eller saturating_.
+
+@@ numbers c
+--- code
+#include <limits.h>
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    printf("%d %d %.1f\n", 7 / 2, 7 % 2, 7 / 2.0); // int / int is integer division
+    printf("%d %d\n", -7 / 2, -7 % 2);              // truncates toward zero (C99)
+    printf("%.0f %.0f %d\n", pow(2, 10), sqrt(16), abs(-3));
+    printf("%.0f %.0f %.0f\n", round(2.5), floor(-2.5), trunc(-2.5));
+    printf("%.17g\n", 0.1 + 0.2);
+
+    unsigned int u = UINT_MAX;
+    u = u + 1; // unsigned arithmetic wraps around: well defined
+    printf("%u %d\n", u, INT_MAX);
+    // INT_MAX + 1 is undefined behaviour for signed int: check before adding
+    return 0;
+}
+--- out
+3 1 3.5
+-3 -1
+1024 4 3
+3 -3 -2
+0.30000000000000004
+0 2147483647
+--- note.en
+Signed overflow is undefined behaviour: the compiler may assume it never happens. Link with -lm for the math functions on Linux.
+--- note.sv
+Spill i tal med tecken är odefinierat beteende: kompilatorn får anta att det aldrig händer. Länka med -lm för mattefunktionerna på Linux.
+
+@@ numbers cpp
+--- code
+#include <cmath>
+#include <cstdint>
+#include <iostream>
+#include <limits>
+
+int main() {
+    std::cout << 7 / 2 << ' ' << 7 % 2 << ' ' << 7 / 2.0 << '\n';
+    std::cout << -7 / 2 << ' ' << -7 % 2 << '\n'; // truncates toward zero
+    std::cout << std::pow(2, 10) << ' ' << std::sqrt(16.0) << ' ' << std::abs(-3) << '\n';
+    std::cout << std::round(2.5) << ' ' << std::floor(-2.5) << ' ' << std::trunc(-2.5) << '\n';
+    std::cout.precision(17);
+    std::cout << 0.1 + 0.2 << '\n';
+
+    std::uint8_t small = 255;
+    small = static_cast<std::uint8_t>(small + 1); // unsigned values wrap around
+    std::cout << static_cast<int>(small) << ' ' << std::numeric_limits<int>::max() << '\n';
+}
+--- out
+3 1 3.5
+-3 -1
+1024 4 3
+3 -3 -2
+0.30000000000000004
+0 2147483647
+--- note.en
+As in C, signed overflow is undefined behaviour. std::uint8_t prints as a character unless you convert it to int first.
+--- note.sv
+Som i C är spill i tal med tecken odefinierat beteende. std::uint8_t skrivs ut som ett tecken om du inte först omvandlar det till int.
+
+@@ numbers java
+--- code
+import java.math.BigInteger;
+
+public class Main {
+    public static void main(String[] args) {
+        System.out.println(7 / 2 + " " + 7 % 2 + " " + 7 / 2.0);
+        System.out.println(-7 / 2 + " " + -7 % 2 + " " + Math.floorDiv(-7, 2) + " " + Math.floorMod(-7, 2));
+        System.out.println(Math.pow(2, 10) + " " + Math.sqrt(16) + " " + Math.abs(-3));
+        System.out.println(Math.round(2.5) + " " + Math.round(-2.5) + " " + Math.floor(-2.5));
+        System.out.println(0.1 + 0.2);
+
+        int max = Integer.MAX_VALUE;
+        System.out.println(max + 1); // int wraps around silently
+        try {
+            Math.addExact(max, 1);
+        } catch (ArithmeticException e) {
+            System.out.println("overflow: " + e.getMessage());
+        }
+        System.out.println(BigInteger.TWO.pow(100));
+    }
+}
+--- out
+3 1 3.5
+-3 -1 -4 1
+1024.0 4.0 3
+3 -2 -3.0
+0.30000000000000004
+-2147483648
+overflow: integer overflow
+1267650600228229401496703205376
+--- note.en
+Math.round rounds halves up (towards positive infinity), so -2.5 becomes -2. Use BigDecimal for money.
+--- note.sv
+Math.round avrundar halvor uppåt (mot positiv oändlighet), så -2.5 blir -2. Använd BigDecimal för pengar.
+
+@@ numbers csharp
+--- code
+Console.WriteLine($"{7 / 2} {7 % 2} {7 / 2.0}");
+Console.WriteLine($"{-7 / 2} {-7 % 2}");
+Console.WriteLine($"{Math.Pow(2, 10)} {Math.Sqrt(16)} {Math.Abs(-3)}");
+Console.WriteLine($"{Math.Round(2.5)} {Math.Round(2.5, MidpointRounding.AwayFromZero)} {Math.Floor(-2.5)}");
+Console.WriteLine(0.1 + 0.2);
+Console.WriteLine(0.1m + 0.2m); // decimal: exact base-10 arithmetic
+
+int max = int.MaxValue;
+Console.WriteLine(unchecked(max + 1)); // wraps around (the default)
+try
+{
+    Console.WriteLine(checked(max + 1));
+}
+catch (OverflowException)
+{
+    Console.WriteLine("overflow");
+}
+--- out
+3 1 3.5
+-3 -1
+1024 4 3
+2 3 -3
+0.30000000000000004
+0.3
+-2147483648
+overflow
+--- note.en
+Math.Round rounds halves to even by default. decimal (with the m suffix) is the type for money.
+--- note.sv
+Math.Round avrundar halvor till jämnt tal som standard. decimal (med suffixet m) är typen för pengar.
+
+@@ numbers kotlin
+--- code
+import kotlin.math.abs
+import kotlin.math.floor
+import kotlin.math.pow
+import kotlin.math.round
+import kotlin.math.roundToInt
+import kotlin.math.sqrt
+
+fun main() {
+    println("${7 / 2} ${7 % 2} ${7 / 2.0}")
+    println("${-7 / 2} ${-7 % 2} ${(-7).floorDiv(2)} ${(-7).mod(2)}")
+    println("${2.0.pow(10)} ${sqrt(16.0)} ${abs(-3)}")
+    println("${round(2.5)} ${2.5.roundToInt()} ${floor(-2.5)}")
+    println(0.1 + 0.2)
+
+    val max = Int.MAX_VALUE
+    println(max + 1) // Int wraps around silently
+    println("2".toBigInteger().pow(100))
+}
+--- out
+3 1 3.5
+-3 -1 -4 1
+1024.0 4.0 3
+2.0 3 -3.0
+0.30000000000000004
+-2147483648
+1267650600228229401496703205376
+--- note.en
+round() rounds halves to even, roundToInt() rounds them up. Int and Long wrap around on overflow; Math.addExact throws instead.
+--- note.sv
+round() avrundar halvor till jämnt tal, roundToInt() avrundar dem uppåt. Int och Long slår runt vid spill; Math.addExact kastar ett undantag i stället.
+
+@@ numbers swift
+--- code
+import Foundation
+
+print(7 / 2, 7 % 2, 7.0 / 2)
+print(-7 / 2, -7 % 2) // truncates toward zero
+print(pow(2.0, 10), (16.0).squareRoot(), abs(-3))
+print((2.5).rounded(), (2.5).rounded(.toNearestOrEven), (-2.5).rounded(.down))
+print(0.1 + 0.2)
+
+let max = Int.max
+let (sum, overflow) = max.addingReportingOverflow(1)
+print(sum, overflow)
+print(max &+ 1 == Int.min) // &+ wraps; a plain + stops the program on overflow
+--- out
+3 1 3.5
+-3 -1
+1024.0 4.0 3
+3.0 2.0 -3.0
+0.30000000000000004
+-9223372036854775808 true
+true
+--- note.en
+Overflow with + - * stops the program instead of giving a wrong answer; the &+ &- &* operators wrap on purpose.
+--- note.sv
+Spill med + - * stoppar programmet i stället för att ge fel svar; operatorerna &+ &- &* slår runt med avsikt.
+
+@@ numbers php
+--- code
+<?php
+echo 7 / 2, " ", intdiv(7, 2), " ", 7 % 2, "\n"; // / gives a float unless it divides evenly
+echo intdiv(-7, 2), " ", -7 % 2, " ", fmod(-7, 2), "\n";
+echo 2 ** 10, " ", sqrt(16), " ", abs(-3), "\n";
+echo round(2.5), " ", round(-2.5), " ", floor(-2.5), "\n"; // halves go away from zero
+echo 0.1 + 0.2 == 0.3 ? "equal" : "not equal", "\n";
+var_dump(PHP_INT_MAX + 1); // overflows into a float
+--- out
+3.5 3 1
+-3 -1 -1
+1024 4 3
+3 -3 -3
+not equal
+float(9.223372036854776E+18)
+--- note.en
+Integers that overflow silently become floats and lose precision. bcmath and gmp handle big numbers; never compare floats with ==.
+--- note.sv
+Heltal som spiller över blir tyst flyttal och tappar precision. bcmath och gmp klarar stora tal; jämför aldrig flyttal med ==.
+
+@@ numbers ruby
+--- code
+puts "#{7 / 2} #{7 % 2} #{7 / 2.0} #{7.fdiv(2)}"
+puts "#{-7 / 2} #{-7 % 2} #{-7.remainder(2)}" # / rounds down; % has the divisor's sign
+puts "#{2**10} #{Math.sqrt(16)} #{-3.abs}"
+puts "#{2.5.round} #{2.5.round(half: :even)} #{-2.5.floor} #{-2.5.truncate}"
+puts 0.1 + 0.2
+puts 2**100 # integers grow as needed
+--- out
+3 1 3.5 3.5
+-4 1 -1
+1024 4.0 3
+3 2 -3 -2
+0.30000000000000004
+1267650600228229401496703205376
+--- note.en
+Integer division rounds down (towards negative infinity), like Python: -7 / 2 is -4. round rounds halves away from zero unless you pass half: :even.
+--- note.sv
+Heltalsdivision avrundar nedåt (mot negativ oändlighet), som i Python: -7 / 2 blir -4. round avrundar halvor bort från noll om du inte anger half: :even.
+
+@@ numbers bash
+--- code
+#!/usr/bin/env bash
+echo $((7 / 2)) $((7 % 2)) # integers only; division truncates
+echo $((-7 / 2)) $((-7 % 2))
+echo $((2 ** 10))
+echo $((9223372036854775807 + 1)) # 64-bit integers wrap around
+awk 'BEGIN { printf "%.2f %.4f\n", 7 / 2, sqrt(2) }' # decimals: use awk or bc
+--- out
+3 1
+-3 -1
+1024
+-9223372036854775808
+3.50 1.4142
+--- note.en
+$(( )) only does whole numbers; 7 / 2 gives 3 without a warning.
+--- note.sv
+$(( )) räknar bara med heltal; 7 / 2 ger 3 utan någon varning.
+
+@@ numbers lua
+--- code
+print(string.format("%s %s %s", 7 / 2, 7 // 2, 7 % 2)) -- / always gives a float
+print(string.format("%s %s", -7 // 2, -7 % 2)) -- // rounds down; % has the divisor's sign
+print(string.format("%s %s %s", 2 ^ 10, math.sqrt(16), math.abs(-3)))
+print(string.format("%s %s", math.floor(-2.5), math.ceil(-2.5)))
+print(string.format("%.0f %.17g", 2.5, 0.1 + 0.2)) -- there is no math.round
+print(math.maxinteger + 1 == math.mininteger) -- integers wrap around
+print(math.tointeger(3.0))
+--- out
+3.5 3 1
+-4 1
+1024.0 4.0 3
+-3 -2
+2 0.30000000000000004
+true
+3
+--- note.en
+^ always gives a float (2 ^ 10 is 1024.0). To round to the nearest integer, use math.floor(x + 0.5).
+--- note.sv
+^ ger alltid ett flyttal (2 ^ 10 blir 1024.0). För att avrunda till närmaste heltal används math.floor(x + 0.5).
+
+@@ numbers sql
+--- code
+SELECT 7 / 2, 7 % 2, 7 / 2.0, -7 / 2, -7 % 2;
+SELECT round(2.5), round(-2.5), round(3.14159, 2), abs(-3);
+SELECT 0.1 + 0.2 = 0.3, 0.1 + 0.2 - 0.3; -- the sum alone would print as 0.3
+SELECT 9223372036854775807 + 1; -- integer overflow turns into a real
+SELECT power(2, 10), sqrt(16); -- math functions: SQLite 3.35+
+--- out
+3|1|3.5|-3|-1
+3.0|-3.0|3.14|3
+0|5.55111512312578e-17
+9.22337203685478e+18
+1024.0|4.0
+--- note.en
+SQLite prints at most 15 significant digits, so 0.1 + 0.2 looks like 0.3 although it is not. For money, use whole cents in an INTEGER column. The math functions are only there if SQLite was built with them.
+--- note.sv
+SQLite skriver ut högst 15 värdesiffror, så 0.1 + 0.2 ser ut som 0.3 fast det inte är det. Använd hela ören i en INTEGER-kolumn för pengar. Mattefunktionerna finns bara om SQLite byggdes med dem.
+
+@@ booleans python
+--- code
+a, b = True, False
+print(a and b, a or b, not a)
+print(3 > 2, 3 == 3.0, "a" < "b", 1 < 2 < 3)  # comparisons can be chained
+print(bool(0), bool(""), bool([]), bool("0"), bool([0]))  # empty and zero are falsy
+x = [1, 2]
+y = [1, 2]
+print(x == y, x is y)  # == compares values, is compares identity
+name = "" or "anonymous"  # or returns the first truthy value
+print(name)
+--- out
+False True False
+True True True True
+False False False True True
+True False
+anonymous
+--- note.en
+Use is only for None (x is None). and/or return one of their operands, not necessarily True or False.
+--- note.sv
+Använd is bara för None (x is None). and/or returnerar en av sina operander, inte nödvändigtvis True eller False.
+
+@@ booleans javascript
+--- code
+const a = true;
+const b = false;
+console.log(a && b, a || b, !a);
+console.log(1 == "1", 1 === "1", null == undefined, NaN === NaN); // prefer ===
+console.log(Boolean(0), Boolean(""), Boolean([]), Boolean("0")); // [] and "0" are truthy
+console.log([1, 2] === [1, 2]); // objects compare by reference
+const name = "" || "anonymous";
+const count = 0 ?? 10; // ?? only replaces null and undefined
+console.log(name, count);
+--- out
+false true false
+true false true false
+false false true true
+false
+anonymous 0
+--- note.en
+== converts types before comparing (1 == "1" is true); === does not. Falsy values: false, 0, "", null, undefined and NaN – everything else is truthy.
+--- note.sv
+== omvandlar typer före jämförelsen (1 == "1" är sant); === gör det inte. Falska värden: false, 0, "", null, undefined och NaN – allt annat räknas som sant.
+
+@@ booleans typescript
+--- code
+function check(a: boolean, b: boolean): string {
+  return [a && b, a || b, !a].join(" ");
+}
+
+function orDefault(count: number | null): number {
+  return count ?? 10; // only null and undefined are replaced, not 0
+}
+
+console.log(check(true, false));
+// 1 == "1" does not compile: number and string have no overlap
+const input: unknown = "1";
+console.log(input === 1, input === "1");
+console.log(Boolean(0), Boolean(""), Boolean([]), Boolean("0"));
+console.log(orDefault(0), orDefault(null));
+--- out
+false true false
+false true
+false false true true
+0 10
+--- note.en
+TypeScript rejects comparisons between types that cannot be equal, which catches many == mistakes. Truthiness works as in JavaScript.
+--- note.sv
+TypeScript avvisar jämförelser mellan typer som aldrig kan vara lika, vilket fångar många misstag med ==. Sanningsvärden fungerar som i JavaScript.
+
+@@ booleans go
+--- code
+package main
+
+import (
+	"fmt"
+	"slices"
+)
+
+func main() {
+	a, b := true, false
+	fmt.Println(a && b, a || b, !a)
+	fmt.Println(3 > 2, "a" < "b")
+	// Only bool values can be conditions: if 1 { } does not compile.
+	x, y := []int{1, 2}, []int{1, 2}
+	fmt.Println(slices.Equal(x, y)) // slices cannot be compared with ==
+	p, q := [2]int{1, 2}, [2]int{1, 2}
+	fmt.Println(p == q) // arrays and structs compare by value
+}
+--- out
+false true false
+true true
+true
+true
+--- note.en
+There is no truthiness: write n != 0 or s != "" explicitly. slices.Equal needs Go 1.21 or newer.
+--- note.sv
+Det finns inga "sanna" och "falska" värden utöver bool: skriv n != 0 eller s != "" uttryckligen. slices.Equal kräver Go 1.21 eller nyare.
+
+@@ booleans rust
+--- code
+fn main() {
+    let (a, b) = (true, false);
+    println!("{} {} {}", a && b, a || b, !a);
+    println!("{} {} {}", 3 > 2, "a" < "b", [1, 2] == [1, 2]); // == compares values
+    // Only bool can be a condition: if 1 { } does not compile.
+    let n = 0;
+    println!("{}", n != 0); // be explicit instead of relying on "truthy" values
+    println!("{:?}", 1.cmp(&2)); // an Ordering: Less, Equal or Greater
+    let x = f64::NAN;
+    println!("{}", x.is_nan());
+}
+--- out
+false true false
+true true true
+false
+Less
+true
+--- note.en
+== works for every type that implements PartialEq. NaN is never equal to anything, itself included, so floats only implement PartialEq, not Eq.
+--- note.sv
+== fungerar för alla typer som implementerar PartialEq. NaN är aldrig lika med något, inte ens sig själv, så flyttal implementerar bara PartialEq, inte Eq.
+
+@@ booleans c
+--- code
+#include <stdbool.h>
+#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    bool a = true, b = false;
+    printf("%d %d %d\n", a && b, a || b, !a); // bool prints as 0 or 1
+    printf("%d %d\n", 3 > 2, 0.1 + 0.2 == 0.3);
+    if (42) printf("any non-zero value is true\n");
+    printf("%d\n", strcmp("apple", "banana") < 0); // compare strings with strcmp, not ==
+    return 0;
+}
+--- out
+0 1 0
+1 0
+any non-zero value is true
+1
+--- note.en
+== on two strings compares their addresses, not their text. bool needs <stdbool.h> before C23.
+--- note.sv
+== på två strängar jämför deras adresser, inte texten. bool kräver <stdbool.h> före C23.
+
+@@ booleans cpp
+--- code
+#include <compare>
+#include <iostream>
+#include <string>
+
+int main() {
+    bool a = true, b = false;
+    std::cout << std::boolalpha; // print true and false instead of 1 and 0
+    std::cout << (a && b) << ' ' << (a || b) << ' ' << !a << '\n';
+    std::string s1 = "apple", s2 = "apple";
+    std::cout << (s1 == s2) << ' ' << (s1 < "banana") << '\n'; // std::string compares text
+    std::cout << ((3 <=> 2) > 0) << '\n'; // three-way comparison (C++20)
+    std::cout << static_cast<bool>(0) << ' ' << static_cast<bool>(-1) << '\n';
+}
+--- out
+false true false
+true true
+true
+false true
+--- note.en
+std::string compares its text with ==, but two C strings (const char*) compare their addresses.
+--- note.sv
+std::string jämför texten med ==, men två C-strängar (const char*) jämför sina adresser.
+
+@@ booleans java
+--- code
+public class Main {
+    public static void main(String[] args) {
+        boolean a = true, b = false;
+        System.out.println((a && b) + " " + (a || b) + " " + !a);
+        String s1 = "apple";
+        String s2 = new String("apple");
+        System.out.println((s1 == s2) + " " + s1.equals(s2)); // == compares references
+        System.out.println(s1.compareTo("banana") < 0);
+        // Only boolean can be a condition: if (1) does not compile.
+    }
+}
+--- out
+false true false
+false true
+true
+--- note.en
+Always compare strings and other objects with equals(). == on objects asks whether they are the same object.
+--- note.sv
+Jämför alltid strängar och andra objekt med equals(). == på objekt frågar om de är samma objekt.
+
+@@ booleans csharp
+--- code
+bool a = true, b = false;
+Console.WriteLine($"{a && b} {a || b} {!a}");
+string s1 = "apple";
+string s2 = string.Concat("app", "le");
+Console.WriteLine($"{s1 == s2} {ReferenceEquals(s1, s2)}"); // == compares string contents
+Console.WriteLine(string.Compare("apple", "banana", StringComparison.Ordinal) < 0);
+// Only bool can be a condition: if (1) does not compile.
+--- out
+False True False
+True False
+True
+--- note.en
+For strings, == compares the text; for most other classes it compares references unless the class overloads ==.
+--- note.sv
+För strängar jämför == texten; för de flesta andra klasser jämförs referenser om inte klassen definierar om ==.
+
+@@ booleans kotlin
+--- code
+fun main() {
+    val a = true
+    val b = false
+    println("${a && b} ${a || b} ${!a}")
+    val s1 = "apple"
+    val s2 = String(charArrayOf('a', 'p', 'p', 'l', 'e'))
+    println("${s1 == s2} ${s1 === s2}") // == calls equals, === compares references
+    println("apple" < "banana")
+    println(listOf(1, 2) == listOf(1, 2))
+}
+--- out
+false true false
+true false
+true
+true
+--- note.en
+Unlike Java, == compares values (it calls equals), so it is the right choice for strings.
+--- note.sv
+Till skillnad från Java jämför == värden (det anropar equals), så det är rätt val för strängar.
+
+@@ booleans swift
+--- code
+let a = true, b = false
+print(a && b, a || b, !a)
+print("apple" == "apple", "apple" < "banana", [1, 2] == [1, 2])
+// Only Bool can be a condition: if 1 { } does not compile.
+let count = 0
+print(count != 0)
+var flag = true
+flag.toggle()
+print(flag)
+--- out
+false true false
+true true true
+false
+false
+--- note.en
+=== exists too, but only for class instances: it asks whether two references point to the same object.
+--- note.sv
+=== finns också, men bara för klassinstanser: det frågar om två referenser pekar på samma objekt.
+
+@@ booleans php
+--- code
+<?php
+$a = true;
+$b = false;
+echo json_encode([$a && $b, $a || $b, !$a]), "\n";
+echo json_encode([1 == "1", 1 === "1", "abc" == 0, null == false]), "\n"; // == converts types
+echo json_encode([(bool) "0", (bool) "", (bool) [], (bool) "0.0"]), "\n"; // "0" is falsy
+echo 1 <=> 2, "\n"; // the spaceship operator gives -1, 0 or 1
+--- out
+[false,true,false]
+[true,false,false,true]
+[false,false,false,true]
+-1
+--- note.en
+Prefer === and !==. Since PHP 8, comparing a number with non-numeric text compares them as strings, so "abc" == 0 is false (it was true in PHP 7).
+--- note.sv
+Använd helst === och !==. Sedan PHP 8 jämförs ett tal med icke-numerisk text som strängar, så "abc" == 0 är false (det var true i PHP 7).
+
+@@ booleans ruby
+--- code
+a, b = true, false
+p [a && b, a || b, !a]
+p [1 == 1.0, 1.eql?(1.0), "a" < "b", [1, 2] == [1, 2]]
+p [!!0, !!"", !![]] # only nil and false are falsy: 0 and "" are truthy
+p 1 <=> 2
+--- out
+[false, true, false]
+[true, false, true, true]
+[true, true, true]
+-1
+--- note.en
+Only nil and false count as false. == compares values; eql? also requires the same type; equal? asks whether it is the same object.
+--- note.sv
+Bara nil och false räknas som falska. == jämför värden; eql? kräver också samma typ; equal? frågar om det är samma objekt.
+
+@@ booleans bash
+--- code
+#!/usr/bin/env bash
+# A command succeeds (exit status 0, "true") or fails (non-zero, "false").
+if true && ! false; then echo "and, not"; fi
+a=5
+b=10
+if ((a < b)); then echo "numbers: (( a < b ))"; fi
+if [[ "apple" < "banana" ]]; then echo "strings: [[ ]]"; fi
+if [[ $a -eq 5 || $b -eq 0 ]]; then echo "or"; fi
+[[ -z "" ]] && echo "empty string"
+false
+echo "exit status of false: $?"
+--- out
+and, not
+numbers: (( a < b ))
+strings: [[ ]]
+or
+empty string
+exit status of false: 1
+--- note.en
+Inside [[ ]], < compares text; use -lt, -eq and so on, or (( )), for numbers: [[ 10 < 9 ]] is true because "1" sorts before "9".
+--- note.sv
+Inuti [[ ]] jämför < text; använd -lt, -eq och så vidare, eller (( )), för tal: [[ 10 < 9 ]] är sant eftersom "1" sorteras före "9".
+
+@@ booleans lua
+--- code
+local a, b = true, false
+print(string.format("%s %s %s", a and b, a or b, not a))
+print(string.format("%s %s %s", 1 == 1.0, "a" < "b", "1" == 1)) -- == never converts
+print(string.format("%s %s", not not 0, not not "")) -- only nil and false are falsy
+print(string.format("%s %s", nil or "default", false and "never"))
+print(1 ~= 2) -- ~= means "not equal"
+--- out
+false true false
+true true false
+true true
+default false
+true
+--- note.en
+0 and "" are true in conditions. "Not equal" is written ~=, not !=.
+--- note.sv
+0 och "" räknas som sanna i villkor. "Inte lika med" skrivs ~=, inte !=.
+
+@@ booleans sql
+--- code
+SELECT 1 AND 0, 1 OR 0, NOT 1; -- SQLite has no separate boolean type: 1 and 0
+SELECT 3 > 2, 'a' < 'b', 'abc' = 'ABC';
+SELECT NULL = NULL, NULL IS NULL, 1 IS NOT NULL; -- a comparison with NULL gives NULL
+SELECT TRUE, FALSE; -- other names for 1 and 0 (SQLite 3.23+)
+--- out
+0|1|0
+1|1|0
+|1|1
+1|0
+--- note.en
+SQL has three truth values: true, false and unknown (NULL). WHERE keeps only rows where the condition is true, so a NULL comparison drops the row.
+--- note.sv
+SQL har tre sanningsvärden: sant, falskt och okänt (NULL). WHERE behåller bara rader där villkoret är sant, så en jämförelse med NULL tar bort raden.
+
+@@ null python
+--- code
+def find_user(user_id: int) -> str | None:
+    users = {1: "Ada"}
+    return users.get(user_id)  # None when the key is missing
+
+
+name = find_user(2)
+if name is None:  # compare with None using "is"
+    print("no user")
+print(find_user(1) or "anonymous", find_user(2) or "anonymous")
+user = find_user(1)
+print(user.upper() if user is not None else None)
+--- out
+no user
+Ada anonymous
+ADA
+--- note.en
+str | None in a type hint needs Python 3.10; older versions write Optional[str]. Calling a method on None raises AttributeError.
+--- note.sv
+str | None i en typanvisning kräver Python 3.10; äldre versioner skriver Optional[str]. Att anropa en metod på None ger AttributeError.
+
+@@ null javascript
+--- code
+const user = { name: "Ada", address: null };
+console.log(user.address, user.phone); // null (set on purpose), undefined (missing)
+console.log(user.address?.city); // optional chaining: undefined instead of a TypeError
+console.log(user.phone ?? "no phone"); // ?? replaces only null and undefined
+console.log(user.address == undefined, user.address === undefined); // == treats them as equal
+--- out
+null undefined
+undefined
+no phone
+true false
+--- note.en
+JavaScript has two "empty" values: undefined (never set) and null (set to nothing on purpose). ?. and ?? need ES2020.
+--- note.sv
+JavaScript har två "tomma" värden: undefined (aldrig satt) och null (avsiktligt satt till ingenting). ?. och ?? kräver ES2020.
+
+@@ null typescript
+--- code
+interface Address {
+  city: string;
+}
+
+interface User {
+  name: string;
+  phone?: string; // optional: string | undefined
+  address: Address | null;
+}
+
+function describe(user: User): string {
+  // user.address.city would not compile: address may be null
+  const city = user.address?.city ?? "unknown city";
+  const phone = user.phone ?? "no phone";
+  return `${user.name}, ${city}, ${phone}`;
+}
+
+console.log(describe({ name: "Ada", address: null }));
+console.log(describe({ name: "Grace", phone: "555", address: { city: "Arlington" } }));
+--- out
+Ada, unknown city, no phone
+Grace, Arlington, 555
+--- note.en
+With strict (strictNullChecks), null and undefined are only allowed where the type says so, and the compiler makes you check before use.
+--- note.sv
+Med strict (strictNullChecks) är null och undefined bara tillåtna där typen säger det, och kompilatorn tvingar dig att kontrollera före användning.
+
+@@ null go
+--- code
+package main
+
+import "fmt"
+
+type User struct {
+	Name string
+}
+
+func find(id int) (*User, bool) {
+	if id == 1 {
+		return &User{Name: "Ada"}, true
+	}
+	return nil, false
+}
+
+func main() {
+	if u, ok := find(1); ok {
+		fmt.Println(u.Name)
+	}
+	u, _ := find(2)
+	fmt.Println(u == nil) // pointers, maps, slices, interfaces, channels and funcs can be nil
+
+	ages := map[string]int{"Ada": 36}
+	age, found := ages["Bob"] // a missing key gives the zero value and false
+	fmt.Println(age, found)
+
+	var names []string // a nil slice works like an empty one
+	fmt.Println(len(names), names == nil)
+}
+--- out
+Ada
+true
+0 false
+0 true
+--- note.en
+Plain values (int, string, structs) are never nil; they have zero values. The "comma ok" form tells a missing key from a stored zero.
+--- note.sv
+Vanliga värden (int, string, structar) är aldrig nil; de har nollvärden. Formen "comma ok" skiljer en saknad nyckel från en sparad nolla.
+
+@@ null rust
+--- code
+fn find(id: u32) -> Option<&'static str> {
+    if id == 1 { Some("Ada") } else { None }
+}
+
+fn main() {
+    if let Some(name) = find(1) {
+        println!("{name}");
+    }
+    match find(2) {
+        Some(name) => println!("{name}"),
+        None => println!("no user"),
+    }
+    println!("{}", find(2).unwrap_or("anonymous"));
+    println!("{:?}", find(1).map(|n| n.len()));
+    // There is no null: a value that may be missing has the type Option<T>.
+}
+--- out
+Ada
+no user
+anonymous
+Some(3)
+--- note.en
+The compiler will not let you use an Option<T> as a T: you must handle None first. unwrap() panics on None; prefer unwrap_or, ? or match.
+--- note.sv
+Kompilatorn låter dig inte använda en Option<T> som en T: du måste hantera None först. unwrap() ger panik vid None; använd hellre unwrap_or, ? eller match.
+
+@@ null c
+--- code
+#include <stddef.h>
+#include <stdio.h>
+#include <string.h>
+
+static const char *find(int id) {
+    return id == 1 ? "Ada" : NULL;
+}
+
+int main(void) {
+    const char *name = find(2);
+    if (name == NULL) {
+        printf("no user\n");
+    }
+    name = find(1);
+    if (name) { // a null pointer counts as false
+        printf("%s has %zu letters\n", name, strlen(name));
+    }
+    // Dereferencing NULL is undefined behaviour, usually a crash.
+    return 0;
+}
+--- out
+no user
+Ada has 3 letters
+--- note.en
+Only pointers can be NULL. Check every pointer from a function that can fail (malloc, fopen, getenv) before using it.
+--- note.sv
+Bara pekare kan vara NULL. Kontrollera varje pekare från en funktion som kan misslyckas (malloc, fopen, getenv) innan du använder den.
+
+@@ null cpp
+--- code
+#include <iostream>
+#include <optional>
+#include <string>
+
+std::optional<std::string> find(int id) {
+    if (id == 1) return "Ada";
+    return std::nullopt;
+}
+
+int main() {
+    if (auto name = find(1)) {
+        std::cout << *name << '\n';
+    }
+    std::cout << find(2).value_or("anonymous") << '\n';
+    std::cout << std::boolalpha << find(2).has_value() << '\n';
+    int* ptr = nullptr; // pointers use nullptr (not NULL or 0)
+    std::cout << (ptr == nullptr) << '\n';
+}
+--- out
+Ada
+anonymous
+false
+true
+--- note.en
+std::optional (C++17) holds a value or nothing. *opt on an empty optional is undefined behaviour; value() throws std::bad_optional_access instead.
+--- note.sv
+std::optional (C++17) innehåller ett värde eller ingenting. *opt på en tom optional är odefinierat beteende; value() kastar i stället std::bad_optional_access.
+
+@@ null java
+--- code
+import java.util.Map;
+import java.util.Optional;
+
+public class Main {
+    static Optional<String> find(int id) {
+        return id == 1 ? Optional.of("Ada") : Optional.empty();
+    }
+
+    public static void main(String[] args) {
+        System.out.println(find(1).orElse("anonymous") + " " + find(2).orElse("anonymous"));
+        find(1).ifPresent(name -> System.out.println(name.length()));
+
+        Map<String, Integer> ages = Map.of("Ada", 36);
+        Integer age = ages.get("Bob"); // null when the key is missing
+        System.out.println(age == null ? "unknown" : age);
+        System.out.println(ages.getOrDefault("Bob", 0));
+        // age.intValue() here would throw a NullPointerException
+    }
+}
+--- out
+Ada anonymous
+3
+unknown
+0
+--- note.en
+Any object reference can be null. Optional is meant for return values that may be missing, not for fields or parameters.
+--- note.sv
+Alla objektreferenser kan vara null. Optional är tänkt för returvärden som kan saknas, inte för fält eller parametrar.
+
+@@ null csharp
+--- code
+// With nullable reference types (on by default), string? may be null and string may not.
+string? Find(int id) => id == 1 ? "Ada" : null;
+
+string? name = Find(2);
+Console.WriteLine(name ?? "anonymous");
+Console.WriteLine(name?.Length); // null: prints an empty line
+Console.WriteLine(Find(1)?.Length);
+
+int? age = null; // a nullable value type
+Console.WriteLine(age.HasValue);
+age ??= 36; // assign only if null
+Console.WriteLine(age);
+--- out
+anonymous
+
+3
+False
+36
+--- note.en
+The nullable warnings are compile-time help only: a string can still be null at run time if a warning is ignored.
+--- note.sv
+Varningarna om null är bara hjälp vid kompileringen: en string kan fortfarande vara null när programmet körs om en varning ignoreras.
+
+@@ null kotlin
+--- code
+fun find(id: Int): String? = if (id == 1) "Ada" else null
+
+fun main() {
+    val name: String? = find(2) // String? may be null; String may not
+    println(name ?: "anonymous") // the Elvis operator gives a default
+    println(name?.length) // a safe call gives null instead of a crash
+    println(find(1)?.length)
+    val sure: String = find(1)!! // !! throws if the value is null: use it sparingly
+    println(sure.uppercase())
+    find(1)?.let { println("found $it") }
+}
+--- out
+anonymous
+null
+3
+ADA
+found Ada
+--- note.en
+Null safety is part of the type system: a String can never be null, so the compiler only asks for checks on String?.
+--- note.sv
+Null-säkerheten är en del av typsystemet: en String kan aldrig vara null, så kompilatorn kräver bara kontroller för String?.
+
+@@ null swift
+--- code
+func find(_ id: Int) -> String? {
+    id == 1 ? "Ada" : nil
+}
+
+let name = find(2)
+print(name ?? "anonymous")
+if let name = find(1) { // unwrap safely
+    print(name.count)
+}
+print(find(2)?.count ?? 0) // optional chaining gives nil
+guard let user = find(1) else {
+    fatalError("no user")
+}
+print(user.uppercased())
+--- out
+anonymous
+3
+0
+ADA
+--- note.en
+Only optionals (String?) can be nil. Force-unwrapping with ! stops the program when the value is nil.
+--- note.sv
+Bara optionals (String?) kan vara nil. Att tvinga fram värdet med ! stoppar programmet när värdet är nil.
+
+@@ null php
+--- code
+<?php
+function find(int $id): ?string // ?string: a string or null
+{
+    return $id === 1 ? "Ada" : null;
+}
+
+$name = find(2);
+echo $name ?? "anonymous", "\n";
+var_dump(is_null($name), isset($name));
+$user = ["name" => "Ada"];
+echo $user["email"] ?? "no email", "\n"; // ?? also works for missing keys
+echo strlen(find(1) ?? ""), "\n";
+$obj = null;
+var_dump($obj?->name); // the nullsafe operator (PHP 8.0)
+--- out
+anonymous
+bool(true)
+bool(false)
+no email
+3
+NULL
+--- note.en
+Reading a missing array key without ?? gives a warning and null. isset() is false both for missing keys and for null values.
+--- note.sv
+Att läsa en saknad nyckel i en array utan ?? ger en varning och null. isset() är false både för saknade nycklar och för null-värden.
+
+@@ null ruby
+--- code
+def find(id)
+  id == 1 ? "Ada" : nil
+end
+
+name = find(2)
+puts name.nil?
+puts name || "anonymous"
+p name&.length # safe navigation: nil instead of NoMethodError
+p find(1)&.length
+ages = { "Ada" => 36 }
+p ages["Bob"], ages.fetch("Bob", 0)
+--- out
+true
+anonymous
+nil
+3
+nil
+0
+--- note.en
+nil is an object (of class NilClass). hash.fetch(key) without a default raises KeyError, which catches typos in keys.
+--- note.sv
+nil är ett objekt (av klassen NilClass). hash.fetch(key) utan standardvärde ger KeyError, vilket fångar felstavade nycklar.
+
+@@ null bash
+--- code
+#!/usr/bin/env bash
+# Bash has no null: a variable is unset or holds a string, perhaps an empty one.
+unset name
+echo "${name:-anonymous}" # a default if unset or empty
+name=""
+echo "${name-unset}|${name:-empty}" # - only for unset, :- also for empty
+if [[ -z $name ]]; then echo "empty"; fi
+if [[ ! -v other ]]; then echo "other is not set"; fi
+: "${port:=8080}" # assign a default if unset or empty
+echo "$port"
+--- out
+anonymous
+|empty
+empty
+other is not set
+8080
+--- note.en
+set -u makes reading an unset variable an error, which catches typos in names. [[ -v name ]] needs Bash 4.2.
+--- note.sv
+set -u gör det till ett fel att läsa en variabel som inte är satt, vilket fångar felstavade namn. [[ -v name ]] kräver Bash 4.2.
+
+@@ null lua
+--- code
+local user = { name = "Ada" }
+print(user.email) -- a missing field is nil
+print(user.email or "no email") -- or gives a default
+print(user.email == nil)
+local address = nil
+print(address and address.city) -- and avoids indexing nil
+-- address.city would raise "attempt to index a nil value"
+user.name = nil -- assigning nil removes the field
+print(next(user) == nil) -- the table is now empty
+--- out
+nil
+no email
+true
+nil
+true
+--- note.en
+A table cannot store nil: assigning nil removes the key. That is also why # (length) is unreliable on lists with holes.
+--- note.sv
+En tabell kan inte lagra nil: att tilldela nil tar bort nyckeln. Det är också därför # (längd) är opålitlig för listor med hål.
+
+@@ null sql
+--- code
+CREATE TABLE users (name TEXT NOT NULL, email TEXT);
+INSERT INTO users VALUES ('Ada', NULL), ('Grace', 'grace@example.com');
+
+SELECT name, coalesce(email, 'no email') FROM users;
+SELECT count(*), count(email) FROM users; -- count(column) skips NULL
+SELECT name FROM users WHERE email IS NULL; -- = NULL would match nothing
+SELECT NULL + 1, NULL || 'x', ifnull(NULL, 0);
+--- out
+Ada|no email
+Grace|grace@example.com
+2|1
+Ada
+||0
+--- note.en
+NULL means "unknown": almost any expression with NULL gives NULL. Use IS NULL, coalesce and NOT NULL constraints.
+--- note.sv
+NULL betyder "okänt": nästan alla uttryck med NULL ger NULL. Använd IS NULL, coalesce och NOT NULL-villkor.

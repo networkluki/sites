@@ -1,0 +1,1393 @@
+# Functions: definitions and parameters, recursion, lambdas and closures. Format: see data.js.
+
+@@ functions python
+--- code
+def greet(name: str, greeting: str = "Hello") -> str:
+    return f"{greeting}, {name}!"
+
+
+def min_max(numbers: list[int]) -> tuple[int, int]:
+    return min(numbers), max(numbers)  # a tuple: several values at once
+
+
+def total(*numbers: int) -> int:  # any number of arguments
+    return sum(numbers)
+
+
+print(greet("Ada"))
+print(greet("Grace", greeting="Hi"))  # a keyword argument
+low, high = min_max([3, 9, 1])
+print(low, high, total(1, 2, 3))
+--- out
+Hello, Ada!
+Hi, Grace!
+1 9 6
+--- note.en
+Never use a mutable default such as def f(items=[]): the same list is shared by every call. Use None and create the list inside.
+--- note.sv
+Använd aldrig ett föränderligt standardvärde som def f(items=[]): samma lista delas av alla anrop. Använd None och skapa listan inuti.
+
+@@ functions javascript
+--- code
+function greet(name, greeting = "Hello") {
+  return `${greeting}, ${name}!`;
+}
+
+function minMax(numbers) {
+  return [Math.min(...numbers), Math.max(...numbers)]; // several values in an array
+}
+
+function total(...numbers) {
+  // a rest parameter collects the remaining arguments
+  return numbers.reduce((sum, n) => sum + n, 0);
+}
+
+function area({ width = 1, height = 1 } = {}) {
+  // named options through an object
+  return width * height;
+}
+
+console.log(greet("Ada"));
+console.log(greet("Grace", "Hi"));
+const [low, high] = minMax([3, 9, 1]);
+console.log(low, high, total(1, 2, 3), area({ height: 5 }));
+--- out
+Hello, Ada!
+Hi, Grace!
+1 9 6 5
+--- note.en
+Missing arguments are undefined and extra ones are ignored – no error either way. Function declarations are hoisted, so they can be called before the line that defines them.
+--- note.sv
+Saknade argument blir undefined och extra argument ignoreras – inget fel i något av fallen. Funktionsdeklarationer lyfts upp (hoisting), så de kan anropas före raden som definierar dem.
+
+@@ functions typescript
+--- code
+function greet(name: string, greeting: string = "Hello"): string {
+  return `${greeting}, ${name}!`;
+}
+
+function minMax(numbers: number[]): [min: number, max: number] {
+  return [Math.min(...numbers), Math.max(...numbers)]; // a labelled tuple type
+}
+
+function total(...numbers: number[]): number {
+  return numbers.reduce((sum, n) => sum + n, 0);
+}
+
+function label(text: string, suffix?: string): string {
+  // suffix? is optional: string | undefined
+  return suffix === undefined ? text : `${text} ${suffix}`;
+}
+
+console.log(greet("Ada"));
+console.log(greet("Grace", "Hi"));
+const [low, high] = minMax([3, 9, 1]);
+console.log(low, high, total(1, 2, 3), label("v1"), label("v1", "beta"));
+--- out
+Hello, Ada!
+Hi, Grace!
+1 9 6 v1 v1 beta
+--- note.en
+Unlike JavaScript, a call with too few or too many arguments is a compile error. A parameter with a default value is optional automatically.
+--- note.sv
+Till skillnad från JavaScript är ett anrop med för få eller för många argument ett kompileringsfel. En parameter med standardvärde blir automatiskt valfri.
+
+@@ functions go
+--- code
+package main
+
+import "fmt"
+
+func greet(name string) string {
+	return "Hello, " + name + "!"
+}
+
+// Go has no default arguments: write a second function or pass an options struct.
+func greetWith(greeting, name string) string {
+	return greeting + ", " + name + "!"
+}
+
+func minMax(numbers []int) (low, high int) { // named results
+	low, high = numbers[0], numbers[0]
+	for _, n := range numbers[1:] {
+		low = min(low, n) // min and max are built in since Go 1.21
+		high = max(high, n)
+	}
+	return low, high
+}
+
+func total(numbers ...int) int { // variadic
+	sum := 0
+	for _, n := range numbers {
+		sum += n
+	}
+	return sum
+}
+
+func main() {
+	fmt.Println(greet("Ada"))
+	fmt.Println(greetWith("Hi", "Grace"))
+	low, high := minMax([]int{3, 9, 1})
+	fmt.Println(low, high, total(1, 2, 3))
+}
+--- out
+Hello, Ada!
+Hi, Grace!
+1 9 6
+--- note.en
+Multiple return values are idiomatic, most often (result, error). There is no overloading: each function name is used once per package.
+--- note.sv
+Flera returvärden är idiomatiskt, oftast (resultat, fel). Det finns ingen överlagring: varje funktionsnamn används en gång per paket.
+
+@@ functions rust
+--- code
+fn greet(name: &str, greeting: Option<&str>) -> String {
+    // Rust has no default arguments: Option (or a builder) plays that role
+    format!("{}, {name}!", greeting.unwrap_or("Hello"))
+}
+
+fn min_max(numbers: &[i32]) -> (i32, i32) {
+    let low = *numbers.iter().min().unwrap();
+    let high = *numbers.iter().max().unwrap();
+    (low, high) // the last expression is the return value
+}
+
+fn total(numbers: &[i32]) -> i32 {
+    numbers.iter().sum()
+}
+
+fn main() {
+    println!("{}", greet("Ada", None));
+    println!("{}", greet("Grace", Some("Hi")));
+    let (low, high) = min_max(&[3, 9, 1]);
+    println!("{low} {high} {}", total(&[1, 2, 3]));
+}
+--- out
+Hello, Ada!
+Hi, Grace!
+1 9 6
+--- note.en
+Parameter and return types are always written out. &str and &[i32] borrow the data instead of taking ownership of it.
+--- note.sv
+Parameter- och returtyper skrivs alltid ut. &str och &[i32] lånar data i stället för att ta över ägarskapet.
+
+@@ functions c
+--- code
+#include <stdio.h>
+
+// C has no default arguments, no overloading and only one return value.
+static void greet(const char *name, const char *greeting) {
+    printf("%s, %s!\n", greeting ? greeting : "Hello", name); // NULL means "use the default"
+}
+
+// Gives back two values through pointers.
+static void min_max(const int *numbers, size_t count, int *low, int *high) {
+    *low = *high = numbers[0];
+    for (size_t i = 1; i < count; i++) {
+        if (numbers[i] < *low) *low = numbers[i];
+        if (numbers[i] > *high) *high = numbers[i];
+    }
+}
+
+static int total(const int *numbers, size_t count) {
+    int sum = 0;
+    for (size_t i = 0; i < count; i++) sum += numbers[i];
+    return sum;
+}
+
+int main(void) {
+    greet("Ada", NULL);
+    greet("Grace", "Hi");
+    int numbers[] = {3, 9, 1};
+    int low, high;
+    min_max(numbers, 3, &low, &high);
+    printf("%d %d %d\n", low, high, total((int[]){1, 2, 3}, 3)); // a compound literal
+    return 0;
+}
+--- out
+Hello, Ada!
+Hi, Grace!
+1 9 6
+--- note.en
+Arguments are copied; pass a pointer to let a function change the caller's variable. An array parameter is really a pointer, so pass its length too.
+--- note.sv
+Argument kopieras; skicka en pekare för att låta en funktion ändra anroparens variabel. En arrayparameter är egentligen en pekare, så skicka med längden också.
+
+@@ functions cpp
+--- code
+#include <algorithm>
+#include <initializer_list>
+#include <iostream>
+#include <numeric>
+#include <string>
+#include <utility>
+#include <vector>
+
+std::string greet(const std::string& name, const std::string& greeting = "Hello") {
+    return greeting + ", " + name + "!";
+}
+
+std::pair<int, int> min_max(const std::vector<int>& numbers) {
+    const auto [low, high] = std::ranges::minmax_element(numbers);
+    return {*low, *high};
+}
+
+int total(std::initializer_list<int> numbers) {
+    return std::accumulate(numbers.begin(), numbers.end(), 0);
+}
+
+int main() {
+    std::cout << greet("Ada") << '\n';
+    std::cout << greet("Grace", "Hi") << '\n';
+    const auto [low, high] = min_max({3, 9, 1}); // structured bindings (C++17)
+    std::cout << low << ' ' << high << ' ' << total({1, 2, 3}) << '\n';
+}
+--- out
+Hello, Ada!
+Hi, Grace!
+1 9 6
+--- note.en
+Pass big objects as const& to avoid copies, and by value when the function keeps its own copy. Default arguments go in the declaration, not again in the definition.
+--- note.sv
+Skicka stora objekt som const& för att slippa kopior, och som värde när funktionen behåller en egen kopia. Standardargument skrivs i deklarationen, inte en gång till i definitionen.
+
+@@ functions java
+--- code
+public class Main {
+    static String greet(String name) {
+        return greet(name, "Hello"); // overloading instead of default arguments
+    }
+
+    static String greet(String name, String greeting) {
+        return greeting + ", " + name + "!";
+    }
+
+    record MinMax(int low, int high) {} // a small type for returning two values
+
+    static MinMax minMax(int... numbers) {
+        int low = numbers[0], high = numbers[0];
+        for (int n : numbers) {
+            low = Math.min(low, n);
+            high = Math.max(high, n);
+        }
+        return new MinMax(low, high);
+    }
+
+    static int total(int... numbers) { // varargs
+        int sum = 0;
+        for (int n : numbers) sum += n;
+        return sum;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(greet("Ada"));
+        System.out.println(greet("Grace", "Hi"));
+        MinMax result = minMax(3, 9, 1);
+        System.out.println(result.low() + " " + result.high() + " " + total(1, 2, 3));
+    }
+}
+--- out
+Hello, Ada!
+Hi, Grace!
+1 9 6
+--- note.en
+Every function is a method inside a class. Java passes everything by value – for objects the value is a reference, so the method can change the object but not the caller's variable.
+--- note.sv
+Varje funktion är en metod i en klass. Java skickar allt som värde – för objekt är värdet en referens, så metoden kan ändra objektet men inte anroparens variabel.
+
+@@ functions csharp
+--- code
+static string Greet(string name, string greeting = "Hello") => $"{greeting}, {name}!";
+
+static (int Low, int High) MinMax(params int[] numbers) => (numbers.Min(), numbers.Max());
+
+static int Total(params int[] numbers) => numbers.Sum();
+
+Console.WriteLine(Greet("Ada"));
+Console.WriteLine(Greet(greeting: "Hi", name: "Grace")); // named arguments
+var (low, high) = MinMax(3, 9, 1);
+Console.WriteLine($"{low} {high} {Total(1, 2, 3)}");
+--- out
+Hello, Ada!
+Hi, Grace!
+1 9 6
+--- note.en
+Tuples with named elements are the easy way to return several values; out parameters (as in int.TryParse) are the older one.
+--- note.sv
+Tupler med namngivna element är det enkla sättet att returnera flera värden; out-parametrar (som i int.TryParse) är det äldre.
+
+@@ functions kotlin
+--- code
+fun greet(name: String, greeting: String = "Hello"): String = "$greeting, $name!"
+
+fun minMax(numbers: List<Int>): Pair<Int, Int> = numbers.min() to numbers.max()
+
+fun total(vararg numbers: Int): Int = numbers.sum()
+
+fun main() {
+    println(greet("Ada"))
+    println(greet(greeting = "Hi", name = "Grace")) // named arguments
+    val (low, high) = minMax(listOf(3, 9, 1))
+    println("$low $high ${total(1, 2, 3)}")
+}
+--- out
+Hello, Ada!
+Hi, Grace!
+1 9 6
+--- note.en
+Default and named arguments replace most overloads. For more than two values, return a data class rather than a Pair or Triple.
+--- note.sv
+Standardvärden och namngivna argument ersätter de flesta överlagringar. För fler än två värden returnerar du hellre en data class än ett Pair eller Triple.
+
+@@ functions swift
+--- code
+func greet(_ name: String, greeting: String = "Hello") -> String {
+    "\(greeting), \(name)!"
+}
+
+func minMax(_ numbers: [Int]) -> (low: Int, high: Int) {
+    (numbers.min()!, numbers.max()!)
+}
+
+func total(_ numbers: Int...) -> Int { // variadic
+    numbers.reduce(0, +)
+}
+
+print(greet("Ada"))
+print(greet("Grace", greeting: "Hi")) // argument labels are part of the call
+let result = minMax([3, 9, 1])
+print(result.low, result.high, total(1, 2, 3))
+--- out
+Hello, Ada!
+Hi, Grace!
+1 9 6
+--- note.en
+Each parameter has an argument label used in calls; _ removes it. Parameters are constants; use inout to let a function change the caller's variable.
+--- note.sv
+Varje parameter har en argumentetikett som används i anropet; _ tar bort den. Parametrar är konstanter; använd inout för att låta en funktion ändra anroparens variabel.
+
+@@ functions php
+--- code
+<?php
+function greet(string $name, string $greeting = "Hello"): string
+{
+    return "$greeting, $name!";
+}
+
+function minMax(array $numbers): array
+{
+    return [min($numbers), max($numbers)];
+}
+
+function total(int ...$numbers): int // variadic
+{
+    return array_sum($numbers);
+}
+
+echo greet("Ada"), "\n";
+echo greet(greeting: "Hi", name: "Grace"), "\n"; // named arguments (PHP 8)
+[$low, $high] = minMax([3, 9, 1]);
+echo "$low $high ", total(1, 2, 3), "\n";
+--- out
+Hello, Ada!
+Hi, Grace!
+1 9 6
+--- note.en
+Arrays are passed as copies (copy-on-write); write &$param to pass a reference. Add declare(strict_types=1) to stop "5" from being accepted as an int.
+--- note.sv
+Arrayer skickas som kopior (kopiering vid skrivning); skriv &$param för att skicka en referens. Lägg till declare(strict_types=1) så att "5" inte godtas som int.
+
+@@ functions ruby
+--- code
+def greet(name, greeting: "Hello") # a keyword argument with a default
+  "#{greeting}, #{name}!"
+end
+
+def min_max(numbers)
+  [numbers.min, numbers.max] # or numbers.minmax
+end
+
+def total(*numbers) # any number of arguments
+  numbers.sum
+end
+
+puts greet("Ada")
+puts greet("Grace", greeting: "Hi")
+low, high = min_max([3, 9, 1])
+puts "#{low} #{high} #{total(1, 2, 3)}"
+--- out
+Hello, Ada!
+Hi, Grace!
+1 9 6
+--- note.en
+Methods return their last expression. Methods ending in ? return true or false, and methods ending in ! change the object or are "dangerous".
+--- note.sv
+Metoder returnerar sitt sista uttryck. Metoder som slutar på ? returnerar true eller false, och metoder som slutar på ! ändrar objektet eller är "farliga".
+
+@@ functions bash
+--- code
+#!/usr/bin/env bash
+greet() {
+  local name=$1
+  local greeting=${2:-Hello} # a default for a missing argument
+  echo "$greeting, $name!"
+}
+
+min_max() {
+  local low=$1 high=$1 n
+  for n in "$@"; do
+    ((n < low)) && low=$n
+    ((n > high)) && high=$n
+  done
+  echo "$low $high" # "return" values by printing them
+}
+
+total() {
+  local sum=0 n
+  for n in "$@"; do ((sum += n)); done
+  echo "$sum"
+}
+
+greet "Ada"
+greet "Grace" "Hi"
+read -r low high < <(min_max 3 9 1)
+echo "$low $high $(total 1 2 3)"
+--- out
+Hello, Ada!
+Hi, Grace!
+1 9 6
+--- note.en
+return only sets the exit status (0-255); real results are printed and captured with $( ). Use local, or variables leak out of the function.
+--- note.sv
+return sätter bara slutstatusen (0-255); riktiga resultat skrivs ut och fångas med $( ). Använd local, annars läcker variablerna ut ur funktionen.
+
+@@ functions lua
+--- code
+local function greet(name, greeting)
+  greeting = greeting or "Hello" -- a missing argument is nil
+  return greeting .. ", " .. name .. "!"
+end
+
+local function min_max(numbers)
+  return math.min(table.unpack(numbers)), math.max(table.unpack(numbers)) -- several values
+end
+
+local function total(...) -- varargs
+  local sum = 0
+  for _, n in ipairs({ ... }) do
+    sum = sum + n
+  end
+  return sum
+end
+
+print(greet("Ada"))
+print(greet("Grace", "Hi"))
+local low, high = min_max({ 3, 9, 1 })
+print(low .. " " .. high .. " " .. total(1, 2, 3))
+--- out
+Hello, Ada!
+Hi, Grace!
+1 9 6
+--- note.en
+Missing arguments are nil and extra ones are dropped. A function can return several values without packing them in a table.
+--- note.sv
+Saknade argument blir nil och extra argument släpps. En funktion kan returnera flera värden utan att packa dem i en tabell.
+
+@@ functions sql na
+--- reason.en
+SQLite cannot define functions in SQL; they are added from the host program (for example create_function in Python's sqlite3 module). PostgreSQL and other databases have CREATE FUNCTION.
+--- reason.sv
+SQLite kan inte definiera funktioner i SQL; de läggs till från värdprogrammet (till exempel create_function i Pythons sqlite3-modul). PostgreSQL och andra databaser har CREATE FUNCTION.
+
+@@ recursion python
+--- code
+from functools import cache
+
+
+def factorial(n: int) -> int:
+    if n <= 1:  # the base case stops the recursion
+        return 1
+    return n * factorial(n - 1)
+
+
+@cache  # remembers results, so each fib(n) is computed only once
+def fib(n: int) -> int:
+    return n if n < 2 else fib(n - 1) + fib(n - 2)
+
+
+print(factorial(5), factorial(20))
+print(*(fib(n) for n in range(10)))
+print(fib(80))
+--- out
+120 2432902008176640000
+0 1 1 2 3 5 8 13 21 34
+23416728348467685
+--- note.en
+Python stops deep recursion at about 1000 calls (RecursionError) and does not optimise tail calls, so use a loop for long inputs.
+--- note.sv
+Python stoppar djup rekursion vid ungefär 1000 anrop (RecursionError) och optimerar inte svansanrop, så använd en loop för långa indata.
+
+@@ recursion javascript
+--- code
+function factorial(n) {
+  if (n <= 1) return 1; // the base case stops the recursion
+  return n * factorial(n - 1);
+}
+
+const fib = (n) => (n < 2 ? n : fib(n - 1) + fib(n - 2));
+const bigFactorial = (n) => (n <= 1n ? 1n : n * bigFactorial(n - 1n)); // BigInt
+
+console.log(factorial(5), factorial(20));
+console.log(Array.from({ length: 10 }, (_, n) => fib(n)).join(" "));
+console.log(factorial(25), bigFactorial(25n));
+--- out
+120 2432902008176640000
+0 1 1 2 3 5 8 13 21 34
+1.5511210043330986e+25 15511210043330985984000000n
+--- note.en
+Above 2^53 a number is no longer exact, so 25! needs BigInt. Very deep recursion throws RangeError: Maximum call stack size exceeded.
+--- note.sv
+Över 2^53 är ett tal inte längre exakt, så 25! kräver BigInt. Mycket djup rekursion kastar RangeError: Maximum call stack size exceeded.
+
+@@ recursion typescript
+--- code
+function factorial(n: number): number {
+  return n <= 1 ? 1 : n * factorial(n - 1);
+}
+
+function fib(n: number): number {
+  return n < 2 ? n : fib(n - 1) + fib(n - 2);
+}
+
+type Tree = { value: number; children: Tree[] };
+
+function sumTree(tree: Tree): number {
+  // recursion fits nested data
+  return tree.value + tree.children.reduce((sum, child) => sum + sumTree(child), 0);
+}
+
+const tree: Tree = { value: 1, children: [{ value: 2, children: [] }, { value: 3, children: [{ value: 4, children: [] }] }] };
+console.log(factorial(5), factorial(20));
+console.log(Array.from({ length: 10 }, (_, n) => fib(n)).join(" "));
+console.log(sumTree(tree));
+--- out
+120 2432902008176640000
+0 1 1 2 3 5 8 13 21 34
+10
+--- note.en
+A recursive function needs an explicit return type annotation when TypeScript cannot infer it from the base case.
+--- note.sv
+En rekursiv funktion behöver en uttrycklig returtyp när TypeScript inte kan härleda den från basfallet.
+
+@@ recursion go
+--- code
+package main
+
+import "fmt"
+
+func factorial(n uint64) uint64 {
+	if n <= 1 {
+		return 1
+	}
+	return n * factorial(n-1)
+}
+
+func fib(n int) int {
+	if n < 2 {
+		return n
+	}
+	return fib(n-1) + fib(n-2)
+}
+
+func main() {
+	fmt.Println(factorial(5), factorial(20))
+	fibs := make([]int, 10)
+	for n := range fibs {
+		fibs[n] = fib(n)
+	}
+	fmt.Println(fibs)
+}
+--- out
+120 2432902008176640000
+[0 1 1 2 3 5 8 13 21 34]
+--- note.en
+Goroutine stacks grow as needed, so deep recursion works much longer than in most languages, but Go does not optimise tail calls.
+--- note.sv
+Goroutiners stackar växer vid behov, så djup rekursion fungerar mycket längre än i de flesta språk, men Go optimerar inte svansanrop.
+
+@@ recursion rust
+--- code
+fn factorial(n: u64) -> u64 {
+    if n <= 1 { 1 } else { n * factorial(n - 1) }
+}
+
+fn fib(n: u32) -> u64 {
+    match n {
+        0 => 0,
+        1 => 1,
+        _ => fib(n - 1) + fib(n - 2),
+    }
+}
+
+fn main() {
+    println!("{} {}", factorial(5), factorial(20));
+    let fibs: Vec<u64> = (0..10).map(fib).collect();
+    println!("{fibs:?}");
+}
+--- out
+120 2432902008176640000
+[0, 1, 1, 2, 3, 5, 8, 13, 21, 34]
+--- note.en
+factorial(21) overflows a u64 and panics in a debug build. Too deep recursion overflows the stack and aborts the program.
+--- note.sv
+factorial(21) spiller över en u64 och ger panik i ett debugbygge. För djup rekursion fyller stacken och avbryter programmet.
+
+@@ recursion c
+--- code
+#include <stdio.h>
+
+static unsigned long long factorial(unsigned n) {
+    return n <= 1 ? 1 : n * factorial(n - 1);
+}
+
+static int fib(int n) {
+    return n < 2 ? n : fib(n - 1) + fib(n - 2);
+}
+
+int main(void) {
+    printf("%llu %llu\n", factorial(5), factorial(20));
+    for (int n = 0; n < 10; n++) {
+        printf("%d%c", fib(n), n < 9 ? ' ' : '\n');
+    }
+    return 0;
+}
+--- out
+120 2432902008176640000
+0 1 1 2 3 5 8 13 21 34
+--- note.en
+A stack overflow is a crash with no error message you can catch. Optimising compilers often turn tail calls into loops, but the standard does not promise it.
+--- note.sv
+Ett stackspill är en krasch utan felmeddelande som går att fånga. Optimerande kompilatorer gör ofta om svansanrop till loopar, men standarden lovar det inte.
+
+@@ recursion cpp
+--- code
+#include <cstdint>
+#include <iostream>
+
+constexpr std::uint64_t factorial(unsigned n) {
+    return n <= 1 ? 1 : n * factorial(n - 1);
+}
+
+int fib(int n) {
+    return n < 2 ? n : fib(n - 1) + fib(n - 2);
+}
+
+int main() {
+    static_assert(factorial(5) == 120); // a constexpr function can run at compile time
+    std::cout << factorial(5) << ' ' << factorial(20) << '\n';
+    for (int n = 0; n < 10; ++n) std::cout << fib(n) << (n < 9 ? ' ' : '\n');
+}
+--- out
+120 2432902008176640000
+0 1 1 2 3 5 8 13 21 34
+--- note.en
+constexpr lets the compiler evaluate the recursion while compiling; a static_assert proves it happened.
+--- note.sv
+constexpr låter kompilatorn räkna ut rekursionen vid kompileringen; en static_assert bevisar att det skedde.
+
+@@ recursion java
+--- code
+import java.math.BigInteger;
+
+public class Main {
+    static long factorial(int n) {
+        return n <= 1 ? 1 : n * factorial(n - 1);
+    }
+
+    static int fib(int n) {
+        return n < 2 ? n : fib(n - 1) + fib(n - 2);
+    }
+
+    static BigInteger bigFactorial(int n) {
+        return n <= 1 ? BigInteger.ONE : BigInteger.valueOf(n).multiply(bigFactorial(n - 1));
+    }
+
+    public static void main(String[] args) {
+        System.out.println(factorial(5) + " " + factorial(20));
+        StringBuilder fibs = new StringBuilder();
+        for (int n = 0; n < 10; n++) fibs.append(fib(n)).append(n < 9 ? " " : "");
+        System.out.println(fibs);
+        System.out.println(bigFactorial(25)); // 25! does not fit in a long
+    }
+}
+--- out
+120 2432902008176640000
+0 1 1 2 3 5 8 13 21 34
+15511210043330985984000000
+--- note.en
+Too deep recursion throws StackOverflowError, typically after some thousands of calls depending on the stack size (java -Xss).
+--- note.sv
+För djup rekursion kastar StackOverflowError, oftast efter några tusen anrop beroende på stackstorleken (java -Xss).
+
+@@ recursion csharp
+--- code
+using System.Numerics;
+
+static long Factorial(int n) => n <= 1 ? 1 : n * Factorial(n - 1);
+static int Fib(int n) => n < 2 ? n : Fib(n - 1) + Fib(n - 2);
+static BigInteger BigFactorial(int n) => n <= 1 ? BigInteger.One : n * BigFactorial(n - 1);
+
+Console.WriteLine($"{Factorial(5)} {Factorial(20)}");
+Console.WriteLine(string.Join(" ", Enumerable.Range(0, 10).Select(Fib)));
+Console.WriteLine(BigFactorial(25)); // 25! does not fit in a long
+--- out
+120 2432902008176640000
+0 1 1 2 3 5 8 13 21 34
+15511210043330985984000000
+--- note.en
+A StackOverflowException cannot be caught: the process ends. Convert deep recursion to a loop or an explicit Stack<T>.
+--- note.sv
+Ett StackOverflowException kan inte fångas: processen avslutas. Gör om djup rekursion till en loop eller en uttrycklig Stack<T>.
+
+@@ recursion kotlin
+--- code
+fun factorial(n: Int): Long = if (n <= 1) 1 else n * factorial(n - 1)
+
+fun fib(n: Int): Int = if (n < 2) n else fib(n - 1) + fib(n - 2)
+
+// tailrec: the compiler turns the recursion into a loop, so the stack does not grow
+tailrec fun sumTo(n: Long, acc: Long = 0): Long = if (n == 0L) acc else sumTo(n - 1, acc + n)
+
+fun main() {
+    println("${factorial(5)} ${factorial(20)}")
+    println((0 until 10).joinToString(" ") { fib(it).toString() })
+    println(sumTo(1_000_000))
+}
+--- out
+120 2432902008176640000
+0 1 1 2 3 5 8 13 21 34
+500000500000
+--- note.en
+tailrec only works when the recursive call is the very last operation; the compiler warns when it is not.
+--- note.sv
+tailrec fungerar bara när det rekursiva anropet är allra sista operationen; kompilatorn varnar när det inte är så.
+
+@@ recursion swift
+--- code
+func factorial(_ n: Int) -> Int {
+    n <= 1 ? 1 : n * factorial(n - 1)
+}
+
+func fib(_ n: Int) -> Int {
+    n < 2 ? n : fib(n - 1) + fib(n - 2)
+}
+
+print(factorial(5), factorial(20))
+print((0..<10).map { String(fib($0)) }.joined(separator: " "))
+--- out
+120 2432902008176640000
+0 1 1 2 3 5 8 13 21 34
+--- note.en
+factorial(21) overflows Int and stops the program. Nested functions can be recursive and use the variables around them.
+--- note.sv
+factorial(21) spiller över Int och stoppar programmet. Nästlade funktioner kan vara rekursiva och använda variablerna runt omkring.
+
+@@ recursion php
+--- code
+<?php
+function factorial(int $n): int
+{
+    return $n <= 1 ? 1 : $n * factorial($n - 1);
+}
+
+function fib(int $n): int
+{
+    return $n < 2 ? $n : fib($n - 1) + fib($n - 2);
+}
+
+echo factorial(5), " ", factorial(20), "\n";
+echo implode(" ", array_map('fib', range(0, 9))), "\n";
+--- out
+120 2432902008176640000
+0 1 1 2 3 5 8 13 21 34
+--- note.en
+PHP has no fixed recursion limit; very deep recursion runs out of memory or crashes. factorial(21) overflows int and returns a float, which the int return type rejects.
+--- note.sv
+PHP har ingen fast gräns för rekursion; mycket djup rekursion tar slut på minne eller kraschar. factorial(21) spiller över int och ger ett flyttal, som returtypen int avvisar.
+
+@@ recursion ruby
+--- code
+def factorial(n)
+  n <= 1 ? 1 : n * factorial(n - 1)
+end
+
+def fib(n, memo = {})
+  return n if n < 2
+
+  memo[n] ||= fib(n - 1, memo) + fib(n - 2, memo) # remember results
+end
+
+puts "#{factorial(5)} #{factorial(20)} #{factorial(25)}"
+puts((0...10).map { |n| fib(n) }.join(" "))
+puts fib(80)
+--- out
+120 2432902008176640000 15511210043330985984000000
+0 1 1 2 3 5 8 13 21 34
+23416728348467685
+--- note.en
+Integers grow without overflowing, so factorial(25) just works. Deep recursion raises SystemStackError.
+--- note.sv
+Heltal växer utan att spilla över, så factorial(25) fungerar direkt. Djup rekursion ger SystemStackError.
+
+@@ recursion bash
+--- code
+#!/usr/bin/env bash
+factorial() {
+  local n=$1
+  if ((n <= 1)); then
+    echo 1
+  else
+    echo $((n * $(factorial $((n - 1)))))
+  fi
+}
+
+fib() {
+  local n=$1
+  if ((n < 2)); then
+    echo "$n"
+  else
+    echo $(($(fib $((n - 1))) + $(fib $((n - 2)))))
+  fi
+}
+
+echo "$(factorial 5) $(factorial 20)"
+fibs=()
+for n in {0..9}; do fibs+=("$(fib "$n")"); done
+echo "${fibs[*]}"
+--- out
+120 2432902008176640000
+0 1 1 2 3 5 8 13 21 34
+--- note.en
+Every $( ) starts a subshell, so recursion like this is very slow; it works, but a loop is better in Bash.
+--- note.sv
+Varje $( ) startar ett underskal, så rekursion på det här sättet är mycket långsam; det fungerar, men en loop är bättre i Bash.
+
+@@ recursion lua
+--- code
+local function factorial(n)
+  if n <= 1 then return 1 end
+  return n * factorial(n - 1)
+end
+
+local function fib(n)
+  if n < 2 then return n end
+  return fib(n - 1) + fib(n - 2)
+end
+
+local fibs = {}
+for n = 0, 9 do fibs[#fibs + 1] = fib(n) end
+print(factorial(5) .. " " .. factorial(20))
+print(table.concat(fibs, " "))
+--- out
+120 2432902008176640000
+0 1 1 2 3 5 8 13 21 34
+--- note.en
+local function f is needed for recursion: local f = function() ... f() ... end would call a global f. Lua does optimise proper tail calls (return f(x)).
+--- note.sv
+local function f behövs för rekursion: local f = function() ... f() ... end skulle anropa en global f. Lua optimerar äkta svansanrop (return f(x)).
+
+@@ recursion sql
+--- code
+WITH RECURSIVE fact(n, value) AS (
+  SELECT 1, 1
+  UNION ALL
+  SELECT n + 1, value * (n + 1) FROM fact WHERE n < 20
+)
+SELECT value FROM fact WHERE n IN (5, 20) ORDER BY n;
+
+WITH RECURSIVE fib(i, a, b) AS (
+  SELECT 0, 0, 1
+  UNION ALL
+  SELECT i + 1, b, a + b FROM fib WHERE i < 9
+)
+SELECT group_concat(a, ' ' ORDER BY i) FROM fib;
+--- out
+120
+2432902008176640000
+0 1 1 2 3 5 8 13 21 34
+--- note.en
+A recursive common table expression (WITH RECURSIVE) starts from the first SELECT and adds rows from the second until it gives no more. Always include a stop condition.
+--- note.sv
+Ett rekursivt tabelluttryck (WITH RECURSIVE) börjar med första SELECT och lägger till rader från den andra tills den inte ger fler. Ha alltid ett stoppvillkor.
+
+@@ closures python
+--- code
+from collections.abc import Callable
+
+
+def apply_twice(f: Callable[[int], int], x: int) -> int:
+    return f(f(x))  # functions are values: pass them in like any other
+
+
+def make_counter() -> Callable[[], int]:
+    count = 0
+
+    def increment() -> int:
+        nonlocal count  # needed to change the outer variable
+        count += 1
+        return count
+
+    return increment  # the inner function keeps count alive: a closure
+
+
+print(apply_twice(lambda x: x * x, 3))
+counter = make_counter()
+print(counter(), counter(), counter())
+print(sorted(["banana", "Apple", "cherry"], key=lambda s: s.lower()))
+--- out
+81
+1 2 3
+['Apple', 'banana', 'cherry']
+--- note.en
+A lambda can only hold one expression; use def for anything longer. Closures capture variables, not values: lambdas made in a loop all see the loop variable's last value.
+--- note.sv
+En lambda kan bara innehålla ett uttryck; använd def för allt längre. Closures fångar variabler, inte värden: lambdor som skapas i en loop ser alla loopvariabelns sista värde.
+
+@@ closures javascript
+--- code
+const applyTwice = (f, x) => f(f(x)); // an arrow function
+
+function makeCounter() {
+  let count = 0;
+  return () => ++count; // the arrow function closes over count
+}
+
+console.log(applyTwice((x) => x * x, 3));
+const counter = makeCounter();
+console.log(counter(), counter(), counter());
+console.log(["banana", "Apple", "cherry"].sort((a, b) => a.localeCompare(b)));
+--- out
+81
+1 2 3
+[ 'Apple', 'banana', 'cherry' ]
+--- note.en
+Arrow functions have no this of their own; they use the surrounding one, which is usually what callbacks want.
+--- note.sv
+Pilfunktioner har inget eget this; de använder det omgivande, vilket oftast är vad callbacks vill ha.
+
+@@ closures typescript
+--- code
+type Transform = (x: number) => number;
+
+const applyTwice = (f: Transform, x: number): number => f(f(x));
+
+function makeCounter(): () => number {
+  let count = 0;
+  return () => ++count;
+}
+
+console.log(applyTwice((x) => x * x, 3)); // x gets the type number from Transform
+const counter = makeCounter();
+console.log(counter(), counter(), counter());
+const words = ["banana", "Apple", "cherry"];
+console.log([...words].sort((a, b) => a.localeCompare(b)));
+--- out
+81
+1 2 3
+[ 'Apple', 'banana', 'cherry' ]
+--- note.en
+Function types are written (x: number) => number. Parameters of an inline lambda get their types from where it is passed.
+--- note.sv
+Funktionstyper skrivs (x: number) => number. Parametrarna i en lambda som skrivs på plats får sina typer från där den skickas.
+
+@@ closures go
+--- code
+package main
+
+import (
+	"fmt"
+	"slices"
+	"strings"
+)
+
+func applyTwice(f func(int) int, x int) int {
+	return f(f(x))
+}
+
+func makeCounter() func() int {
+	count := 0
+	return func() int { // a function literal that captures count
+		count++
+		return count
+	}
+}
+
+func main() {
+	square := func(x int) int { return x * x }
+	fmt.Println(applyTwice(square, 3))
+	counter := makeCounter()
+	fmt.Println(counter(), counter(), counter())
+	words := []string{"banana", "Apple", "cherry"}
+	slices.SortFunc(words, func(a, b string) int {
+		return strings.Compare(strings.ToLower(a), strings.ToLower(b))
+	})
+	fmt.Println(words)
+}
+--- out
+81
+1 2 3
+[Apple banana cherry]
+--- note.en
+Function literals capture variables by reference. Before Go 1.22 all closures made in one loop shared the loop variable.
+--- note.sv
+Funktionslitteraler fångar variabler via referens. Före Go 1.22 delade alla closures som skapades i samma loop på loopvariabeln.
+
+@@ closures rust
+--- code
+fn apply_twice(f: impl Fn(i32) -> i32, x: i32) -> i32 {
+    f(f(x))
+}
+
+fn make_counter() -> impl FnMut() -> i32 {
+    let mut count = 0;
+    move || {
+        // move: the closure takes ownership of count
+        count += 1;
+        count
+    }
+}
+
+fn main() {
+    println!("{}", apply_twice(|x| x * x, 3));
+    let mut counter = make_counter();
+    let (a, b, c) = (counter(), counter(), counter());
+    println!("{a} {b} {c}");
+    let mut words = vec!["banana", "Apple", "cherry"];
+    words.sort_by_key(|s| s.to_lowercase());
+    println!("{words:?}");
+}
+--- out
+81
+1 2 3
+["Apple", "banana", "cherry"]
+--- note.en
+Closures implement Fn (only reads), FnMut (changes its captures) or FnOnce (consumes them), and the compiler picks the right one.
+--- note.sv
+Closures implementerar Fn (läser bara), FnMut (ändrar det den fångat) eller FnOnce (förbrukar det), och kompilatorn väljer rätt.
+
+@@ closures c
+--- code
+#define _POSIX_C_SOURCE 200809L // for strcasecmp
+#include <stdio.h>
+#include <stdlib.h>
+#include <strings.h>
+
+// C has no lambdas or closures: pass a function pointer, plus a pointer to any state.
+static int square(int x) { return x * x; }
+
+static int apply_twice(int (*f)(int), int x) {
+    return f(f(x));
+}
+
+struct counter {
+    int count;
+};
+
+static int next(struct counter *c) {
+    return ++c->count;
+}
+
+static int compare_ignore_case(const void *a, const void *b) {
+    return strcasecmp(*(const char *const *)a, *(const char *const *)b);
+}
+
+int main(void) {
+    printf("%d\n", apply_twice(square, 3));
+    struct counter c = {0};
+    int first = next(&c), second = next(&c), third = next(&c);
+    printf("%d %d %d\n", first, second, third);
+    const char *words[] = {"banana", "Apple", "cherry"};
+    qsort(words, 3, sizeof words[0], compare_ignore_case);
+    printf("%s %s %s\n", words[0], words[1], words[2]);
+    return 0;
+}
+--- out
+81
+1 2 3
+Apple banana cherry
+--- note.en
+Library functions that take a callback, such as qsort, often also take a void * "context" pointer: that is how C passes state to a callback.
+--- note.sv
+Biblioteksfunktioner som tar en callback, som qsort, tar ofta också en void *-pekare för "sammanhang": det är så C skickar tillstånd till en callback.
+
+@@ closures cpp
+--- code
+#include <algorithm>
+#include <cctype>
+#include <functional>
+#include <iostream>
+#include <string>
+#include <vector>
+
+int apply_twice(const std::function<int(int)>& f, int x) {
+    return f(f(x));
+}
+
+auto make_counter() {
+    return [count = 0]() mutable { return ++count; }; // the lambda owns its own count
+}
+
+std::string lower(std::string s) {
+    std::ranges::transform(s, s.begin(), [](unsigned char c) { return std::tolower(c); });
+    return s;
+}
+
+int main() {
+    std::cout << apply_twice([](int x) { return x * x; }, 3) << '\n';
+    auto counter = make_counter();
+    const int a = counter(), b = counter(), c = counter();
+    std::cout << a << ' ' << b << ' ' << c << '\n';
+    std::vector<std::string> words{"banana", "Apple", "cherry"};
+    std::ranges::sort(words, {}, lower); // sort by a projection
+    std::cout << words[0] << ' ' << words[1] << ' ' << words[2] << '\n';
+}
+--- out
+81
+1 2 3
+Apple banana cherry
+--- note.en
+[=] copies captured variables and [&] refers to them; a lambda that outlives a variable captured by reference reads freed memory.
+--- note.sv
+[=] kopierar fångade variabler och [&] refererar till dem; en lambda som lever längre än en variabel fångad via referens läser frigjort minne.
+
+@@ closures java
+--- code
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.IntSupplier;
+import java.util.function.IntUnaryOperator;
+
+public class Main {
+    static int applyTwice(IntUnaryOperator f, int x) {
+        return f.applyAsInt(f.applyAsInt(x));
+    }
+
+    static IntSupplier makeCounter() {
+        int[] count = {0}; // captured variables must be effectively final, so wrap the state
+        return () -> ++count[0];
+    }
+
+    public static void main(String[] args) {
+        System.out.println(applyTwice(x -> x * x, 3));
+        IntSupplier counter = makeCounter();
+        System.out.println(counter.getAsInt() + " " + counter.getAsInt() + " " + counter.getAsInt());
+        List<String> words = new ArrayList<>(List.of("banana", "Apple", "cherry"));
+        words.sort(String.CASE_INSENSITIVE_ORDER);
+        System.out.println(words);
+    }
+}
+--- out
+81
+1 2 3
+[Apple, banana, cherry]
+--- note.en
+A lambda implements a functional interface (one abstract method), such as Function, Supplier or Comparator. Method references (String::length) are a shorter form.
+--- note.sv
+En lambda implementerar ett funktionellt gränssnitt (en abstrakt metod), som Function, Supplier eller Comparator. Metodreferenser (String::length) är en kortare form.
+
+@@ closures csharp
+--- code
+static int ApplyTwice(Func<int, int> f, int x) => f(f(x));
+
+static Func<int> MakeCounter()
+{
+    int count = 0;
+    return () => ++count; // the lambda captures the variable itself, not a copy
+}
+
+Console.WriteLine(ApplyTwice(x => x * x, 3));
+var counter = MakeCounter();
+Console.WriteLine($"{counter()} {counter()} {counter()}");
+var words = new List<string> { "banana", "Apple", "cherry" };
+words.Sort(StringComparer.OrdinalIgnoreCase);
+Console.WriteLine(string.Join(", ", words));
+--- out
+81
+1 2 3
+Apple, banana, cherry
+--- note.en
+Func<T, TResult> and Action<T> are the built-in delegate types for lambdas; LINQ methods take them as arguments.
+--- note.sv
+Func<T, TResult> och Action<T> är de inbyggda delegattyperna för lambdor; LINQ-metoderna tar dem som argument.
+
+@@ closures kotlin
+--- code
+fun applyTwice(f: (Int) -> Int, x: Int): Int = f(f(x))
+
+fun makeCounter(): () -> Int {
+    var count = 0
+    return { ++count } // the lambda captures count and can change it
+}
+
+fun main() {
+    println(applyTwice({ x -> x * x }, 3))
+    val counter = makeCounter()
+    println("${counter()} ${counter()} ${counter()}")
+    println(listOf("banana", "Apple", "cherry").sortedBy { it.lowercase() })
+}
+--- out
+81
+1 2 3
+[Apple, banana, cherry]
+--- note.en
+A lambda with one parameter can call it it. When the last parameter is a function, the lambda goes outside the parentheses: list.map { it * 2 }.
+--- note.sv
+En lambda med en parameter kan kalla den it. När sista parametern är en funktion skrivs lambdan utanför parenteserna: list.map { it * 2 }.
+
+@@ closures swift
+--- code
+func applyTwice(_ f: (Int) -> Int, _ x: Int) -> Int {
+    f(f(x))
+}
+
+func makeCounter() -> () -> Int {
+    var count = 0
+    return { // an escaping closure that captures count
+        count += 1
+        return count
+    }
+}
+
+print(applyTwice({ $0 * $0 }, 3))
+let counter = makeCounter()
+print(counter(), counter(), counter())
+print(["banana", "Apple", "cherry"].sorted { $0.lowercased() < $1.lowercased() })
+--- out
+81
+1 2 3
+["Apple", "banana", "cherry"]
+--- note.en
+$0 and $1 name the parameters of a short closure. A closure parameter that is stored for later must be marked @escaping; inside classes, capture [weak self] to avoid reference cycles.
+--- note.sv
+$0 och $1 namnger parametrarna i en kort closure. En closure-parameter som sparas till senare måste märkas @escaping; i klasser fångar du [weak self] för att undvika referenscykler.
+
+@@ closures php
+--- code
+<?php
+function applyTwice(callable $f, int $x): int
+{
+    return $f($f($x));
+}
+
+function makeCounter(): Closure
+{
+    $count = 0;
+    return function () use (&$count): int { // use (&$count) captures by reference
+        return ++$count;
+    };
+}
+
+echo applyTwice(fn($x) => $x * $x, 3), "\n"; // an arrow function captures automatically
+$counter = makeCounter();
+echo $counter(), " ", $counter(), " ", $counter(), "\n";
+$words = ["banana", "Apple", "cherry"];
+usort($words, fn($a, $b) => strcasecmp($a, $b));
+echo implode(", ", $words), "\n";
+--- out
+81
+1 2 3
+Apple, banana, cherry
+--- note.en
+function () use ($x) copies $x when the closure is created; fn() => (PHP 7.4) captures by value automatically but cannot change outer variables.
+--- note.sv
+function () use ($x) kopierar $x när closuren skapas; fn() => (PHP 7.4) fångar automatiskt som värde men kan inte ändra yttre variabler.
+
+@@ closures ruby
+--- code
+def apply_twice(f, x)
+  f.call(f.call(x))
+end
+
+def make_counter
+  count = 0
+  -> { count += 1 } # a lambda captures the local variable
+end
+
+square = ->(x) { x * x }
+puts apply_twice(square, 3)
+counter = make_counter
+puts [counter.call, counter.call, counter.call].join(" ")
+p %w[banana Apple cherry].sort_by(&:downcase)
+--- out
+81
+1 2 3
+["Apple", "banana", "cherry"]
+--- note.en
+Most code passes blocks ({ |x| ... } or do ... end) rather than lambdas. &:downcase turns a method name into a block.
+--- note.sv
+Det mesta av koden skickar block ({ |x| ... } eller do ... end) i stället för lambdor. &:downcase gör om ett metodnamn till ett block.
+
+@@ closures bash
+--- code
+#!/usr/bin/env bash
+# Bash has no lambdas or closures. A function's name can be passed as a string.
+square() { echo $(($1 * $1)); }
+
+apply_twice() {
+  local f=$1 x=$2
+  "$f" "$("$f" "$x")"
+}
+
+apply_twice square 3
+count=0
+next() { ((count += 1)); } # functions share global variables instead
+next
+next
+next
+echo "$count"
+printf '%s\n' banana Apple cherry | sort -f | paste -sd ' '
+--- out
+81
+3
+Apple banana cherry
+--- note.en
+Calling next inside $( ) would run it in a subshell, and the change to count would be lost. Pipelines like sort -f do the work that callbacks do elsewhere.
+--- note.sv
+Att anropa next inuti $( ) skulle köra den i ett underskal, och ändringen av count skulle försvinna. Rör som sort -f gör jobbet som callbacks gör i andra språk.
+
+@@ closures lua
+--- code
+local function apply_twice(f, x)
+  return f(f(x))
+end
+
+local function make_counter()
+  local count = 0
+  return function() -- an anonymous function that captures count (an "upvalue")
+    count = count + 1
+    return count
+  end
+end
+
+print(apply_twice(function(x) return x * x end, 3))
+local counter = make_counter()
+local a = counter()
+local b = counter()
+print(a .. " " .. b .. " " .. counter())
+local words = { "banana", "Apple", "cherry" }
+table.sort(words, function(x, y) return x:lower() < y:lower() end)
+print(table.concat(words, " "))
+--- out
+81
+1 2 3
+Apple banana cherry
+--- note.en
+Functions are ordinary values, and every function can be a closure. The comparison function for table.sort must be a strict "less than".
+--- note.sv
+Funktioner är vanliga värden, och alla funktioner kan vara closures. Jämförelsefunktionen till table.sort måste vara ett strikt "mindre än".
+
+@@ closures sql na
+--- reason.en
+SQL has no functions as values, no lambdas and no closures. The closest ideas are views and subqueries, which name a query rather than a function.
+--- reason.sv
+SQL har inga funktioner som värden, inga lambdor och inga closures. Det närmaste är vyer och underfrågor, som namnger en fråga snarare än en funktion.

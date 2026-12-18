@@ -1,0 +1,370 @@
+# Getting started: hello world and comments. Format: see data.js.
+
+@@ hello python
+--- code
+# A comment starts with # and runs to the end of the line.
+# Python has no block comments: put # on every line.
+
+
+def greet(name: str) -> str:
+    """A docstring: the first string in a function documents it."""
+    return f"Hello, {name}!"
+
+
+print("Hello, World!")
+print(greet("Ada"))  # a comment after code
+--- out
+Hello, World!
+Hello, Ada!
+--- note.en
+A docstring is a real string, not a comment: it is kept at run time and shown by help(greet). Indentation is part of the syntax, so blocks have no braces.
+--- note.sv
+En docstring är en riktig sträng, inte en kommentar: den finns kvar när programmet körs och visas av help(greet). Indraget är en del av syntaxen, så block har inga klammerparenteser.
+
+@@ hello javascript
+--- code
+// A line comment.
+/* A block comment
+   can span several lines. */
+
+/**
+ * A JSDoc comment documents the function below.
+ * @param {string} name
+ */
+function greet(name) {
+  return `Hello, ${name}!`;
+}
+
+console.log("Hello, World!");
+console.log(greet("Ada")); // a comment after code
+--- out
+Hello, World!
+Hello, Ada!
+--- note.en
+The .mjs ending makes Node.js treat the file as an ES module (import/export). In a browser, console.log writes to the developer console.
+--- note.sv
+Filändelsen .mjs gör att Node.js läser filen som en ES-modul (import/export). I en webbläsare skriver console.log till utvecklarkonsolen.
+
+@@ hello typescript
+--- code
+// A line comment.
+/* A block comment
+   can span several lines. */
+
+/** A TSDoc comment documents the function below. */
+function greet(name: string): string {
+  return `Hello, ${name}!`;
+}
+
+console.log("Hello, World!");
+console.log(greet("Ada")); // a comment after code
+--- out
+Hello, World!
+Hello, Ada!
+--- note.en
+tsc checks the types and writes plain JavaScript; Node.js runs that. The types are gone at run time.
+--- note.sv
+tsc kontrollerar typerna och skriver vanlig JavaScript som Node.js kör. Typerna finns inte kvar när programmet körs.
+
+@@ hello go
+--- code
+// Package main is where a program starts. A comment right before a
+// declaration documents it; go doc shows it.
+package main
+
+import "fmt"
+
+/* A block comment
+   can span several lines. */
+
+// greet returns a greeting for name.
+func greet(name string) string {
+	return "Hello, " + name + "!"
+}
+
+func main() {
+	fmt.Println("Hello, World!")
+	fmt.Println(greet("Ada")) // a comment after code
+}
+--- out
+Hello, World!
+Hello, Ada!
+--- note.en
+Every program starts in func main in package main. gofmt formats the code the one standard way (tabs for indentation).
+--- note.sv
+Varje program startar i func main i paketet main. gofmt formaterar koden på det enda standardsättet (tabbar för indrag).
+
+@@ hello rust
+--- code
+//! An inner doc comment documents the enclosing item (here, the crate).
+
+// A line comment.
+/* A block comment;
+/* in Rust, block comments can be nested. */ */
+
+/// A doc comment documents the item below; rustdoc turns it into HTML.
+fn greet(name: &str) -> String {
+    format!("Hello, {name}!")
+}
+
+fn main() {
+    println!("Hello, World!");
+    println!("{}", greet("Ada")); // a comment after code
+}
+--- out
+Hello, World!
+Hello, Ada!
+--- note.en
+println! and format! end in ! because they are macros, not functions: the compiler checks the format string.
+--- note.sv
+println! och format! slutar på ! eftersom de är makron, inte funktioner: kompilatorn kontrollerar formatsträngen.
+
+@@ hello c
+--- code
+#include <stdio.h>
+
+// A line comment (C99 and later).
+/* A block comment
+   can span several lines. */
+
+/**
+ * A documentation comment for tools such as Doxygen.
+ */
+static void greet(const char *name) {
+    printf("Hello, %s!\n", name);
+}
+
+int main(void) {
+    printf("Hello, World!\n");
+    greet("Ada"); // a comment after code
+    return 0;
+}
+--- out
+Hello, World!
+Hello, Ada!
+--- note.en
+Block comments do not nest in C: the first */ ends the comment.
+--- note.sv
+Blockkommentarer kan inte nästlas i C: första */ avslutar kommentaren.
+
+@@ hello cpp
+--- code
+#include <iostream>
+#include <string>
+
+// A line comment.
+/* A block comment
+   can span several lines. */
+
+/// A documentation comment for tools such as Doxygen.
+std::string greet(const std::string& name) {
+    return "Hello, " + name + "!";
+}
+
+int main() {
+    std::cout << "Hello, World!\n";
+    std::cout << greet("Ada") << '\n'; // a comment after code
+}
+--- out
+Hello, World!
+Hello, Ada!
+--- note.en
+main may leave out return: reaching its end returns 0. Prefer '\n' to std::endl, which also flushes the output every time.
+--- note.sv
+main får hoppa över return: när slutet nås returneras 0. Använd hellre '\n' än std::endl, som dessutom tömmer utbufferten varje gång.
+
+@@ hello java
+--- code
+// A line comment.
+/* A block comment
+   can span several lines. */
+
+/** A Javadoc comment documents the class or method below it. */
+public class Main {
+    /** Returns a greeting for {@code name}. */
+    static String greet(String name) {
+        return "Hello, " + name + "!";
+    }
+
+    public static void main(String[] args) {
+        System.out.println("Hello, World!");
+        System.out.println(greet("Ada")); // a comment after code
+    }
+}
+--- out
+Hello, World!
+Hello, Ada!
+--- note.en
+A public class must live in a file with the same name, so this is Main.java. java Main.java compiles and runs a single file in one step (Java 11+).
+--- note.sv
+En publik klass måste ligga i en fil med samma namn, så den här heter Main.java. java Main.java kompilerar och kör en enda fil i ett steg (Java 11+).
+
+@@ hello csharp
+--- code
+// A line comment.
+/* A block comment
+   can span several lines. */
+
+Console.WriteLine("Hello, World!");
+Console.WriteLine(Greeter.Greet("Ada")); // a comment after code
+
+static class Greeter
+{
+    /// <summary>An XML documentation comment.</summary>
+    public static string Greet(string name) => $"Hello, {name}!";
+}
+--- out
+Hello, World!
+Hello, Ada!
+--- note.en
+Top-level statements replace the Main method; types such as Greeter come after them. In a project made with dotnet new console the code goes in Program.cs.
+--- note.sv
+Satser på toppnivå ersätter metoden Main; typer som Greeter kommer efter dem. I ett projekt från dotnet new console ligger koden i Program.cs.
+
+@@ hello kotlin
+--- code
+// A line comment.
+/* A block comment;
+/* in Kotlin, block comments can be nested. */ */
+
+/** A KDoc comment documents the function below. */
+fun greet(name: String): String = "Hello, $name!"
+
+fun main() {
+    println("Hello, World!")
+    println(greet("Ada")) // a comment after code
+}
+--- out
+Hello, World!
+Hello, Ada!
+--- note.en
+A function whose body is one expression can use = instead of braces and return.
+--- note.sv
+En funktion vars kropp är ett enda uttryck kan använda = i stället för klamrar och return.
+
+@@ hello swift
+--- code
+// A line comment.
+/* A block comment;
+/* in Swift, block comments can be nested. */ */
+
+/// A documentation comment (Markdown) for the function below.
+func greet(_ name: String) -> String {
+    "Hello, \(name)!"
+}
+
+print("Hello, World!")
+print(greet("Ada")) // a comment after code
+--- out
+Hello, World!
+Hello, Ada!
+--- note.en
+Code at the top level of main.swift runs from top to bottom; there is no main function. A one-expression function body returns its value without return.
+--- note.sv
+Kod på toppnivå i main.swift körs uppifrån och ned; det finns ingen main-funktion. En funktionskropp med ett enda uttryck returnerar värdet utan return.
+
+@@ hello php
+--- code
+<?php
+// A line comment.
+# Also a line comment.
+/* A block comment
+   can span several lines. */
+
+/**
+ * A PHPDoc comment documents the function below.
+ */
+function greet(string $name): string
+{
+    return "Hello, $name!";
+}
+
+echo "Hello, World!\n";
+echo greet("Ada"), "\n"; // a comment after code
+--- out
+Hello, World!
+Hello, Ada!
+--- note.en
+PHP code starts after <?php. Anything outside the PHP tags is printed as it is, which is how PHP mixes code into HTML pages. Variable names start with $.
+--- note.sv
+PHP-koden börjar efter <?php. Allt utanför PHP-taggarna skrivs ut som det är, och det är så PHP blandar kod med HTML-sidor. Variabelnamn börjar med $.
+
+@@ hello ruby
+--- code
+# A line comment.
+=begin
+A block comment: =begin and =end
+must start at the beginning of a line.
+=end
+
+# A comment right before a method documents it (RDoc and YARD read it).
+def greet(name)
+  "Hello, #{name}!"
+end
+
+puts "Hello, World!"
+puts greet("Ada") # a comment after code
+--- out
+Hello, World!
+Hello, Ada!
+--- note.en
+A method returns the value of its last expression, so return is often left out. Parentheses around arguments are optional: puts greet("Ada").
+--- note.sv
+En metod returnerar värdet av sitt sista uttryck, så return utelämnas ofta. Parenteser runt argument är frivilliga: puts greet("Ada").
+
+@@ hello bash
+--- code
+#!/usr/bin/env bash
+# The first line (the "shebang") says which program runs the script.
+# A comment starts with # and runs to the end of the line.
+# Bash has no block comments: put # on every line.
+
+greet() {
+  echo "Hello, $1!"
+}
+
+echo "Hello, World!"
+greet "Ada" # a comment after code
+--- out
+Hello, World!
+Hello, Ada!
+--- note.en
+With the shebang line you can also make the file executable (chmod +x main.sh) and run it as ./main.sh. Function arguments arrive as $1, $2 and so on.
+--- note.sv
+Med shebang-raden kan du också göra filen körbar (chmod +x main.sh) och köra den som ./main.sh. Funktionsargument kommer som $1, $2 och så vidare.
+
+@@ hello lua
+--- code
+-- A line comment.
+--[[ A block comment
+     can span several lines. ]]
+
+--- Three dashes start a comment for documentation tools such as LDoc.
+local function greet(name)
+  return "Hello, " .. name .. "!"
+end
+
+print("Hello, World!")
+print(greet("Ada")) -- a comment after code
+--- out
+Hello, World!
+Hello, Ada!
+--- note.en
+.. joins strings. Mark variables and functions local: without it they are global.
+--- note.sv
+.. fogar ihop strängar. Markera variabler och funktioner med local: utan det blir de globala.
+
+@@ hello sql
+--- code
+-- A line comment.
+/* A block comment
+   can span several lines. */
+SELECT 'Hello, World!';
+SELECT 'Hello, ' || 'Ada' || '!'; -- a comment after code
+--- out
+Hello, World!
+Hello, Ada!
+--- note.en
+Strings use single quotes; double quotes are for names of tables and columns. || joins strings. A statement ends with a semicolon.
+--- note.sv
+Strängar har enkla citattecken; dubbla citattecken är för namn på tabeller och kolumner. || fogar ihop strängar. En sats avslutas med semikolon.

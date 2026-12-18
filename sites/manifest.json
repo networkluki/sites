@@ -76,6 +76,21 @@
       "created": "2026-12-16"
     },
     {
+      "slug": "code-snippets",
+      "path": "sites/code-snippets/",
+      "title": "Code snippets",
+      "description": "The programming basics side by side in 16 languages – from hello world to JSON, regex and concurrency – with search, comparison, favourites and snippets checked by running them. In Swedish and English.",
+      "status": "done",
+      "tags": [
+        "programming",
+        "reference",
+        "snippets",
+        "code",
+        "bilingual"
+      ],
+      "created": "2026-12-18"
+    },
+    {
       "slug": "color-type-pairings",
       "path": "sites/color-type-pairings/",
       "title": "Rainbow colour & type pairings",
