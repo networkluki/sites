@@ -1,0 +1,19 @@
+.k-main{display:grid;gap:1rem}
+.k-main>*{margin:0}
+.hero h1{margin-top:0}
+.dir{justify-content:center;gap:.8rem;margin-bottom:.7rem}
+.dir .lang{font-weight:700;min-width:7em;text-align:center}
+#swap{font-size:1.2rem;padding:.3rem .8rem}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.panes textarea{width:100%;font-size:16px;line-height:1.55;resize:vertical;min-height:220px}
+#dst{background:var(--pn2)}
+.acts{margin-top:.7rem;gap:.5rem}
+.prog{margin-top:.6rem;display:grid;gap:.3rem}
+.bar{height:8px;border-radius:99px;background:var(--well);border:1px solid var(--ln);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ac);transition:width .2s}
+.ex{margin-top:.7rem;gap:.4rem}
+.roundtrip{margin-top:.9rem;border:1px dashed var(--ln);border-radius:10px;padding:.6rem .8rem;background:var(--pn2)}
+.roundtrip h3{margin:0 0 .3rem;font-size:.95rem;color:var(--mu)}
+.roundtrip p{margin:0;white-space:pre-wrap}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.2rem}
+@media (max-width:700px){.panes{grid-template-columns:1fr}}

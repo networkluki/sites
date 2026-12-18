@@ -1,0 +1,11 @@
+{
+  "title": "Network Control Plane Admin",
+  "description": "Interactive admin dashboard for an example network control plane: topology, live traffic, devices, policies, alerts and audit log.",
+  "status": "wip",
+  "tags": [
+    "dashboard",
+    "network",
+    "admin"
+  ],
+  "created": "2026-12-14"
+}

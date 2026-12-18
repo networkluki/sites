@@ -1,0 +1,12 @@
+{
+  "title": "TLS 1.3 handshake",
+  "description": "Step through how HTTPS agrees on keys, with real cryptography in your browser: key exchange, key schedule, certificate check, encryption – and a man-in-the-middle attempt.",
+  "status": "wip",
+  "tags": [
+    "security",
+    "crypto",
+    "network",
+    "learning"
+  ],
+  "created": "2026-12-17"
+}

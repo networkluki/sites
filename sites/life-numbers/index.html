@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Livet i siffror</title>
+<meta name="description" content="Din ålder på andra planeter, ungefär hur många hjärtslag, andetag och timmar sömn du har hunnit med, och när du fyller jämnt i dagar, timmar och sekunder.">
+<meta name="theme-color" content="#070b14">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">Livet i siffror</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+<section class="card">
+  <h1 data-t="h1">Ditt liv i siffror</h1>
+  <p class="muted" data-t="lead">Skriv in när du föddes. Då räknar sidan ut din ålder på andra planeter, ungefär hur många hjärtslag och andetag du har hunnit med och när du fyller jämnt i dagar, timmar eller sekunder.</p>
+  <form id="f" class="row form" autocomplete="off">
+    <label><span data-t="dateL">Födelsedag</span><input type="date" id="bd" min="1900-01-01" required></label>
+    <label><span data-t="timeL">Klockslag (om du vet)</span><input type="time" id="bt"></label>
+    <button type="button" id="ex" data-t="ex">Prova med ett exempel</button>
+  </form>
+  <label class="chk"><input type="checkbox" id="remember" checked> <span data-t="remember">Kom ihåg datumet i den här webbläsaren</span></label>
+  <p class="muted small" data-t="privacy">Datumet skickas aldrig någonstans. Allt räknas ut i din webbläsare.</p>
+  <p class="bad small" id="err" hidden></p>
+</section>
+<div id="out" hidden>
+  <section class="card hero">
+    <p class="muted" data-t="aliveFor">Du har levt i</p>
+    <p class="big"><b id="days"></b> <span data-t="daysW">dagar</span></p>
+    <p class="ticker"><b id="secs"></b> <span data-t="secsW">sekunder</span></p>
+    <p id="ageLine"></p>
+    <p class="muted small" id="bornLine"></p>
+  </section>
+  <section class="card">
+    <h2 data-t="unitsH">Din ålder i olika enheter</h2>
+    <div class="units" id="units"></div>
+  </section>
+  <section class="card">
+    <h2 data-t="planetsH">Din ålder på andra planeter</h2>
+    <p class="muted small" data-t="planetsLead">Ett år är tiden det tar för en planet att gå ett varv runt solen. Stapeln visar hur långt det är kvar till nästa födelsedag på varje planet.</p>
+    <div class="planets" id="planets"></div>
+  </section>
+  <section class="card">
+    <h2 data-t="msH">Jämna dagar framåt</h2>
+    <p class="muted small" data-t="msLead">Jämna tal i dagar, veckor, timmar, minuter och sekunder, och födelsedagar på andra planeter. Lägg in dem i kalendern så missar du inte dag 10 000.</p>
+    <ol class="ms" id="ms"></ol>
+    <details class="past"><summary data-t="pastH">Jämna dagar du redan har passerat</summary><ol class="ms" id="past"></ol></details>
+  </section>
+  <div class="grid2">
+    <section class="card">
+      <h2 data-t="bodyH">Kroppen (ungefär)</h2>
+      <div class="units" id="body"></div>
+      <details class="how"><summary data-t="bodyHow">Så räknar sidan</summary><p class="small muted" data-t="bodyHowP">Siffrorna är uppskattningar som bygger på typiska genomsnitt för varje ålder. Din egen puls, andning och sömn kan skilja sig mycket.</p><div class="tablewrap"><table class="rates" id="rates"></table></div></details>
+    </section>
+    <section class="card">
+      <h2 data-t="spaceH">Resan genom rymden</h2>
+      <div class="units" id="space"></div>
+      <p class="muted small" data-t="spaceNote">Jorden går runt solen i cirka 29,8 km/s, och solsystemet går runt Vintergatans mitt i cirka 230 km/s.</p>
+    </section>
+  </div>
+  <section class="card" id="worldCard">
+    <h2 data-t="worldH">Världen sedan du föddes</h2>
+    <p id="world"></p>
+    <p class="muted small" data-t="worldSrc">Jordens befolkning enligt FN:s uppskattningar, avrundat. Åren mellan uppgifterna är interpolerade.</p>
+  </section>
+</div>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

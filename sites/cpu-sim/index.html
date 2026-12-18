@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bygg en dator</title>
+<meta name="description" content="En liten 8-bitars processor i webbläsaren: skriv assembler, stega igenom programmet och se register, minne, flaggor och en pixelskärm ändras instruktion för instruktion.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">Bygg en dator</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+<section class="card">
+  <h1 data-t="h1">Bygg en dator</h1>
+  <p class="muted" data-t="lead">Det här är en påhittad men komplett 8-bitars processor. Den har fyra register, 256 byte minne och en pixelskärm på 16 × 16 punkter. Skriv ett program i assembler, översätt det till maskinkod och stega igenom det, en instruktion i taget.</p>
+</section>
+<div class="cpu">
+  <section class="card code">
+    <div class="row"><label for="ex" data-t="exL">Exempel</label><select id="ex"></select></div>
+    <label class="sr" for="src" data-t="srcL">Assemblerkod</label>
+    <textarea id="src" spellcheck="false" autocomplete="off" rows="18"></textarea>
+    <div class="row btns">
+      <button type="button" class="primary" id="asm" data-t="asm">Översätt</button>
+      <button type="button" id="step" data-t="step">Steg</button>
+      <button type="button" id="run" data-t="run">Kör</button>
+      <button type="button" id="reset" data-t="reset">Nollställ</button>
+      <label class="speed"><span data-t="speed">Fart</span> <input type="range" id="speed" min="0" max="6" value="3"></label>
+    </div>
+    <p class="msg" id="msg" aria-live="polite"></p>
+    <h2 data-t="listH">Maskinkod</h2>
+    <div class="listing" id="listing" tabindex="0"></div>
+  </section>
+  <div class="side">
+    <section class="card">
+      <h2 data-t="cpuH">Processorn</h2>
+      <div class="regs" id="regs"></div>
+      <div class="phase" id="phase" aria-live="polite"></div>
+    </section>
+    <div class="grid2 io">
+      <section class="card"><h2 data-t="screenH">Skärm</h2><canvas id="screen" width="160" height="160" role="img" data-ta="screenA"></canvas><p class="muted small" data-t="screenNote">Adress E0–FF: varje bit är en pixel.</p></section>
+      <section class="card"><h2 data-t="outH">Utskrift</h2><pre class="out" id="out" aria-live="polite"></pre></section>
+    </div>
+    <section class="card">
+      <h2 data-t="memH">Minne</h2>
+      <div class="legend small"><span><i class="m-code"></i><span data-t="lgCode">program</span></span><span><i class="m-pc"></i>PC</span><span><i class="m-sp"></i>SP</span><span><i class="m-scr"></i><span data-t="lgScr">skärm</span></span><span><i class="m-w"></i><span data-t="lgW">nyss skrivet</span></span></div>
+      <div class="mem" id="mem" role="grid" data-ta="memA"></div>
+    </section>
+  </div>
+</div>
+<section class="card small">
+  <h2 data-t="isaH">Instruktioner</h2>
+  <div class="tablewrap"><table class="isa" id="isa"></table></div>
+  <p class="muted" data-t="isaNote">Register: A, B, C, D. Tal kan skrivas decimalt (42), hexadecimalt (0x2A), binärt (0b101010) eller som tecken ('A'). Etiketter slutar med kolon. Kommentarer börjar med semikolon. Flaggor: Z (resultatet blev noll), C (minnessiffra/lån), N (bit 7 är satt).</p>
+</section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "title": "Bakgrundsborttagaren",
+  "description": "Ta bort bakgrunden från ett foto med en AI-modell som körs i webbläsaren. Bilden laddas aldrig upp. Välj ny bakgrund och spara som PNG.",
+  "status": "wip",
+  "tags": [
+    "ai",
+    "bild",
+    "verktyg"
+  ],
+  "created": "2026-12-18"
+}

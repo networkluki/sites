@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network Control Plane Admin</title>
+<meta name="description" content="Interactive admin dashboard for an example network control plane (simulated data).">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="back" href="../../" data-t="back">← Alla sidor</a>
+  <h1 class="logo">◈ NetCP <small>admin</small></h1>
+  <span class="pill" id="health">●</span>
+  <label class="sw"><input type="checkbox" id="live" checked> <span data-t="live">Live</span></label>
+  <button id="lang" type="button">EN</button>
+</header>
+<nav class="tabs" id="tabs">
+  <button class="on" data-v="ov" data-t="tOv">Översikt</button>
+  <button data-v="dev" data-t="tDev">Enheter</button>
+  <button data-v="pol" data-t="tPol">Policyer</button>
+  <button data-v="alr" data-t="tAlr">Larm</button>
+  <button data-v="aud" data-t="tAud">Granskningslogg</button>
+</nav>
+<main>
+  <section class="view on" data-view="ov">
+    <div class="kpis" id="kpis"></div>
+    <div class="grid">
+      <div class="card"><h2 data-t="topo">Topologi</h2><svg id="topo" viewBox="0 0 600 340" role="img" aria-label="topology"></svg><p class="muted" data-t="topoHint">Klicka på en nod för detaljer.</p></div>
+      <div class="card"><h2 data-t="traffic">Trafik (Gbit/s)</h2><canvas id="chart" width="600" height="300"></canvas><div class="legend"><span class="in" data-t="in">In</span><span class="out" data-t="out">Ut</span></div></div>
+    </div>
+    <div class="card" id="nodeInfo" hidden></div>
+  </section>
+  <section class="view" data-view="dev">
+    <div class="row"><input id="dq" data-tp="search" placeholder="Sök…"><select id="df"><option value="" data-t="all">Alla</option><option>up</option><option>degraded</option><option>down</option><option>maint</option></select></div>
+    <div class="tw"><table><thead><tr><th data-t="name">Namn</th><th data-t="role">Roll</th><th>IP</th><th>Status</th><th>CPU</th><th data-t="ver">Version</th><th></th></tr></thead><tbody id="dt"></tbody></table></div>
+  </section>
+  <section class="view" data-view="pol">
+    <form id="pf" class="row">
+      <select name="action"><option>allow</option><option>deny</option><option>rate-limit</option></select>
+      <input name="src" required maxlength="40" placeholder="src (10.0.0.0/8)">
+      <input name="dst" required maxlength="40" placeholder="dst (any)">
+      <input name="port" maxlength="11" placeholder="port (443)">
+      <button data-t="add">Lägg till</button>
+    </form>
+    <p id="pErr" class="bad"></p>
+    <div class="tw"><table><thead><tr><th>#</th><th data-t="action">Åtgärd</th><th>src</th><th>dst</th><th>port</th><th data-t="hits">Träffar</th><th></th></tr></thead><tbody id="pt"></tbody></table></div>
+    <div class="row"><button id="push" type="button" data-t="push">Skicka konfiguration till alla enheter</button><span id="pushSt" class="muted"></span></div>
+    <div class="prog"><i id="pushBar"></i></div>
+  </section>
+  <section class="view" data-view="alr">
+    <div class="row"><button id="ackAll" type="button" data-t="ackAll">Kvittera alla</button></div>
+    <ul id="al" class="alerts"></ul>
+  </section>
+  <section class="view" data-view="aud">
+    <pre id="audit" class="log"></pre>
+  </section>
+</main>
+<script src="script.js"></script>
+<script src="../_kit/nav.js" defer></script>
+</body>
+</html>

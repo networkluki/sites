@@ -1,0 +1,11 @@
+{
+  "title": "Game of Life",
+  "description": "Cellular automata: Conway's Game of Life, other rules and Langton's ant, with patterns",
+  "status": "wip",
+  "tags": [
+    "science",
+    "sim",
+    "sv-en"
+  ],
+  "created": "2026-12-16"
+}

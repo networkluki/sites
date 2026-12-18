@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windows History Desktop</title>
+<meta name="description" content="Desktop-style web app about the DOS-based and NT-based Windows versions, 1985–2009.">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../_kit/nav.css">
+</head>
+<body class="era-90">
+<a class="k-hub" id="k-hub" href="../../" title="Alla sidor" aria-label="Alla sidor">🕸️</a>
+<h1 class="vh" id="pgTitle">Windows-historia</h1>
+<div id="desk">
+  <div id="icons"></div>
+</div>
+<div id="wins"></div>
+<footer id="bar">
+  <button id="startBtn" type="button" aria-haspopup="true">▦ <span data-t="start">Meny</span></button>
+  <div id="tasks"></div>
+  <select id="era" aria-label="Tema"></select>
+  <button id="lang" type="button">EN</button>
+  <span id="clock"></span>
+</footer>
+<div id="menu" hidden></div>
+<script src="script.js"></script>
+<script src="../_kit/nav.js" defer></script>
+</body>
+</html>

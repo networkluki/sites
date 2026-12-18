@@ -251,6 +251,13 @@ class DevServerTests(TempRepo):
         self.assertEqual(self.get("/")[0], 200)
         self.assertEqual(self.get("/sites/demo/")[0], 200)
 
+    def test_wasm_mime_type(self) -> None:
+        # Browsers refuse to stream-compile WebAssembly served as anything else.
+        (self.layout.sites / "demo" / "engine.wasm").write_bytes(b"\0asm\x01\0\0\0")
+        status, _, headers = self.get("/sites/demo/engine.wasm")
+        self.assertEqual(status, 200)
+        self.assertEqual({k.lower(): v for k, v in headers.items()}.get("content-type"), "application/wasm")
+
     def test_blocks_dotfiles(self) -> None:
         for path in ("/.git/config", "/%2egit/config", "/sites/../.git/config"):
             with self.subTest(path=path):

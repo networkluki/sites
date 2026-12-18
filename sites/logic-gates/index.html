@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logikgrindar</title>
+<meta name="description" content="Drag-and-drop logic circuit builder with live simulation and truth tables.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><h1 class="k-title" data-t="h">Logikgrindar</h1><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+  <section class="card ctl">
+    <div class="row palette" id="palette"></div>
+    <div class="row"><select id="preset" aria-label="preset"></select><button type="button" id="clear" data-t="clear">🗑 Rensa</button><button type="button" id="del" data-t="del" disabled>Ta bort vald</button></div>
+  </section>
+  <section class="card board"><svg id="svg" viewBox="0 0 1000 560" data-ta="h"><g id="wires"></g><path id="temp" class="wire temp"/><g id="gates"></g></svg>
+    <p class="muted small" data-t="help">Klicka på en grind i paletten för att lägga till den. Dra grindar för att flytta. Koppla genom att klicka på en utgång (höger) och sedan en ingång (vänster). Klicka på en brytare för att slå på/av. Klicka på en ledning för att ta bort den.</p></section>
+  <div class="grid2">
+    <section class="card"><h2 data-t="ttH">Sanningstabell</h2><div class="tw" id="tt"></div></section>
+    <section class="card"><h2 data-t="gatesH">Grindarna</h2><div class="tw"><table class="tbl" id="ref"></table></div></section>
+  </div>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

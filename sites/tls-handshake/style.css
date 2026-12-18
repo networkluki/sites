@@ -1,0 +1,36 @@
+.ctrl{margin-top:.6rem}
+.tog{display:inline-flex;align-items:center;gap:.35rem;font-size:14px}
+.prog{display:flex;flex-wrap:wrap;gap:.35rem;list-style:none;padding:0;margin:.8rem 0 0;counter-reset:s}
+.prog li{counter-increment:s;font-size:12px;border:1px solid var(--ln);border-radius:99px;padding:.15rem .55rem;color:var(--mu)}
+.prog li::before{content:counter(s) ". "}
+.prog li.done{border-color:#2dd4bf;color:var(--tx)}
+.prog li.now{border-color:var(--ac);color:var(--ac);font-weight:700}
+.prog li.off{opacity:.35;text-decoration:line-through}
+.explain{min-height:7rem}
+.explain h2{margin:0 0 .3rem;font-size:1.15rem}
+.explain p{margin:.3rem 0;line-height:1.6;max-width:75ch}
+.explain code,.lead code{background:var(--pn2);border:1px solid var(--ln);border-radius:5px;padding:0 .3rem;font-size:.92em}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.stage{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:1rem;align-items:start}
+.stage h2{font-size:1rem;margin:0 0 .6rem}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:.3rem .7rem;margin:0;font-size:13px}
+.kv dt{color:var(--mu)}
+.kv dd{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all}
+.kv dd.key{color:#fbbf24}.kv dd.sec{color:var(--mu);font-family:inherit;font-style:italic;word-break:normal}
+.kv dd.ok{color:var(--ok)}.kv dd.bad{color:var(--bad);font-weight:700}
+html[data-theme=light] .kv dd.key{color:#b45309}
+.msgs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.45rem}
+.msgs li{border:1px solid var(--ln);border-radius:10px;padding:.4rem .55rem;background:var(--pn2);display:flex;flex-wrap:wrap;gap:.2rem .5rem;align-items:baseline;font-size:13px;width:92%;animation:in .25s ease-out}
+.msgs li.c2s{align-self:flex-start;border-left:4px solid #2dd4bf}
+.msgs li.s2c{align-self:flex-end;border-right:4px solid #818cf8}
+.msgs li.fail{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--pn2))}
+.msgs code{font:11.5px ui-monospace,monospace;color:var(--mu);word-break:break-all;flex-basis:100%}
+.msgs small{color:var(--mu)}
+.badge{font-size:11px;border:1px solid var(--ln);border-radius:99px;padding:0 .45rem;color:var(--mu)}
+.msgs li.enc .badge{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 50%,transparent)}
+@keyframes in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.msgs li{animation:none}}
+.eve{margin:0;padding-left:1.1rem;display:grid;gap:.2rem;font-size:12.5px}
+.eve code{word-break:break-all}
+.small{font-size:13px}.muted{color:var(--mu)}
+@media(max-width:900px){.stage{grid-template-columns:1fr}.msgs li{width:100%}}

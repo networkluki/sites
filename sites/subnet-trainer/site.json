@@ -1,0 +1,11 @@
+{
+  "title": "Subnet trainer",
+  "description": "CIDR/subnet quiz with levels, score and a calculator",
+  "status": "wip",
+  "tags": [
+    "network",
+    "quiz",
+    "sv-en"
+  ],
+  "created": "2026-12-16"
+}

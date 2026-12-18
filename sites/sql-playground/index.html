@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL-lekplatsen</title>
+<meta name="description" content="Lär dig SQL med riktig SQLite i webbläsaren och riktiga data om Sveriges kommuner, län och riksdagsvalet.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">SQL-lekplatsen</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+<section class="card hero">
+  <h1 data-t="h1">SQL-lekplatsen</h1>
+  <p class="muted" data-t="lead">SQL är språket för att ställa frågor till databaser. Här körs en riktig SQLite-databas i din webbläsare med data om Sveriges 290 kommuner, 21 län och riksdagsvalet 2026. Lös uppgifterna eller skriv egna frågor.</p>
+  <p class="muted small" id="dbStatus" role="status" data-t="loading">Laddar databasen …</p>
+</section>
+<div class="lay">
+  <section class="card tasks" aria-labelledby="tH">
+    <h2 id="tH" data-t="tH">Uppgifter</h2>
+    <p class="muted small" id="prog"></p>
+    <ol id="taskList" class="tlist"></ol>
+  </section>
+  <div class="work">
+    <section class="card task" aria-labelledby="curH">
+      <h2 id="curH"></h2>
+      <p id="curText"></p>
+      <details id="hintBox"><summary data-t="hint">Ledtråd</summary><p id="curHint"></p></details>
+      <details id="solBox"><summary data-t="sol">Visa en lösning</summary><pre class="code" id="curSol"></pre></details>
+    </section>
+    <section class="card" aria-labelledby="edH">
+      <h2 id="edH"><label for="sql" data-t="edH">Din fråga</label></h2>
+      <textarea id="sql" rows="7" spellcheck="false" autocapitalize="off"></textarea>
+      <div class="row acts">
+        <button type="button" class="primary" id="run" data-t="run">▶ Kör (Ctrl+Enter)</button>
+        <button type="button" id="check" data-t="check">✓ Rätta</button>
+        <button type="button" id="resetDb" data-t="resetDb">↺ Återställ databasen</button>
+        <span class="muted small" id="timing" aria-live="polite"></span>
+      </div>
+      <div id="verdict" class="verdict" role="status" hidden></div>
+      <div id="out" class="out" aria-live="polite"></div>
+    </section>
+    <section class="card small" aria-labelledby="schH">
+      <h2 id="schH" data-t="schH">Tabellerna</h2>
+      <div id="schema" class="schema"></div>
+      <p class="muted" data-t="src">Källor: SCB (folkmängd 31 december 2014 och 2024, landareal 2025) och Valmyndigheten (slutligt resultat i riksdagsvalet 2026). Procent avser andel av de giltiga rösterna i kommunen.</p>
+    </section>
+  </div>
+</div>
+<section class="card small" aria-labelledby="aboutH">
+  <h2 id="aboutH" data-t="aboutH">Om lekplatsen</h2>
+  <p data-t="about1">Databasen är SQLite kompilerad till WebAssembly (sql.js). Allt körs i din webbläsare och ingenting sparas på någon server. Du kan ändra och ta bort data som du vill, och knappen Återställ ger dig originalet tillbaka.</p>
+  <p data-t="about2">Rättningen jämför ditt svar med en facitfråga. Kolumnernas namn spelar ingen roll, men antal kolumner, värdena och, när uppgiften säger det, ordningen måste stämma. Decimaltal jämförs med en liten marginal.</p>
+</section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="../_kit/vendor/sqljs/sql-wasm.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

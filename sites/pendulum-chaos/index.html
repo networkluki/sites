@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaospendeln</title>
+<meta name="description" content="Double pendulums and chaos theory.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><h1 class="k-title" data-t="h">Kaospendeln</h1><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+  <div class="layout">
+    <section class="card stage"><canvas id="cv" data-ta="h"></canvas><p class="hint" data-t="hint">Dra i den första pendelns kulor för att välja startläge.</p>
+      <div class="row btns"><button type="button" class="primary" id="play" data-t="play">▶ Kör</button><button type="button" id="reset" data-t="reset">↺ Släpp igen</button><button type="button" id="rnd" data-t="rnd">🎲 Slumpa start</button></div></section>
+    <section class="card side">
+      <label><span data-t="count">Antal pendlar</span> <output id="nO"></output><input type="range" id="n" min="1" max="60" value="3"></label>
+      <label><span data-t="eps">Skillnad i startvinkel</span> <output id="eO"></output><input type="range" id="eps" min="1" max="12" value="6"></label>
+      <label><span data-t="g">Gravitation</span> <output id="gO"></output><input type="range" id="g" min="1" max="25" step=".1" value="9.8"></label>
+      <label><span data-t="l2">Längd nedre arm (relativ)</span> <output id="lO"></output><input type="range" id="l2" min=".3" max="1.5" step=".05" value="1"></label>
+      <label><span data-t="m2">Massa nedre kula (relativ)</span> <output id="mO"></output><input type="range" id="m2" min=".2" max="3" step=".1" value="1"></label>
+      <label><span data-t="damp">Friktion</span> <output id="dO"></output><input type="range" id="damp" min="0" max=".5" step=".01" value="0"></label>
+      <label class="row"><input type="checkbox" id="trail" checked> <span data-t="trail">Spår</span></label>
+      <h2 data-t="divH">Hur snabbt de skiljer sig</h2><canvas id="div" data-ta="divH"></canvas><p class="small muted" id="divTxt"></p>
+    </section>
+  </div>
+  <section class="card small"><h2 data-t="whatH">Vad är kaos?</h2><div data-th="what"></div></section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

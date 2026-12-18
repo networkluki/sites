@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Valet 2026 på kartan</title>
+<meta name="description" content="Riksdagsvalet 2026 per kommun: största parti, varje partis stöd och förändringen sedan 2022 på en karta över alla 290 kommuner. Slutligt resultat från Valmyndigheten.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">Valet 2026 på kartan</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+<section class="card">
+  <h1 data-t="h1">Riksdagsvalet 2026 på kartan</h1>
+  <p class="muted" data-t="lead">Så röstade Sveriges 290 kommuner i riksdagsvalet den 13 september 2026, jämfört med valet 2022. Välj vad kartan ska visa och klicka på en kommun.</p>
+  <div class="views" id="views" role="group" data-ta="viewsA"></div>
+  <label class="chk"><input type="checkbox" id="chg"> <span data-t="chgL">Visa förändring sedan 2022</span></label>
+</section>
+<div class="layout">
+  <section class="card mapcard">
+    <div class="maptools"><div class="zb"><button type="button" data-zoom="all" data-t="zAll">Hela Sverige</button><button type="button" data-zoom="01" data-t="zSthlm">Stockholm</button><button type="button" data-zoom="14" data-t="zVg">Västra Götaland</button><button type="button" data-zoom="12" data-t="zSk">Skåne</button></div></div>
+    <div class="mapwrap"><svg id="map" role="img" data-ta="mapA"><g id="kom"></g><path id="lan"></path><path id="sel"></path></svg></div>
+    <div class="legend" id="legend"></div>
+  </section>
+  <div class="side">
+    <section class="card"><h2 id="pH"></h2><p class="muted small" id="pSub"></p><div class="bars" id="pBars"></div></section>
+    <section class="card"><h2 id="rankH"></h2><div class="ranks"><ol id="top"></ol><ol id="bottom"></ol></div></section>
+  </div>
+</div>
+<section class="card small muted">
+  <h2 data-t="howH">Om datan</h2>
+  <p data-t="how1">Källa: Valmyndigheten, slutligt valresultat för riksdagsvalet 2026 (resultat.val.se). Valmyndighetens data får användas fritt med angiven källa. Andelarna gäller giltiga röster som påverkar mandatfördelningen. ”Övriga” är alla andra partier sammanlagt. Kommungränserna kommer från SCB.</p>
+  <p data-t="how2">Resultaten har hämtats en gång och ligger i en fil på sajten (data.js), eftersom Valmyndighetens server inte tillåter anrop direkt från andra webbplatser. Skriptet scripts/val/build_val.py bygger filen igen.</p>
+</section>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="../kommun-jamfor/map.js"></script>
+<script src="data.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

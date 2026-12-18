@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://flagcdn.com; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gissa landet</title>
+<meta name="description" content="Geography quiz with flags and capitals, difficulty levels, streaks and a high score.">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><h1 class="k-title" data-t="h">Gissa landet</h1><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main gq">
+  <section class="card setup row">
+    <label><span data-t="mode">Läge</span> <select id="mode"></select></label>
+    <label><span data-t="lvl">Nivå</span> <select id="lvl"></select></label>
+    <button id="start" class="primary" type="button" data-t="start">Ny omgång</button>
+  </section>
+  <section class="stats row"><span class="tag" id="qn"></span><span class="tag" id="sc"></span><span class="tag" id="st"></span><span class="tag" id="best"></span></section>
+  <section class="card q" id="q" aria-live="polite"></section>
+  <div class="opts" id="opts"></div>
+  <p class="fb" id="fb" aria-live="polite"></p>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

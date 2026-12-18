@@ -1,0 +1,11 @@
+{
+  "title": "Aurora forecast",
+  "description": "Northern lights Kp index and forecast from NOAA for Swedish cities",
+  "status": "wip",
+  "tags": [
+    "science",
+    "api",
+    "sv-en"
+  ],
+  "created": "2026-12-16"
+}

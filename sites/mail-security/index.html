@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://cloudflare-dns.com; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-postsäkerhetskollen</title>
+<meta name="description" content="Se hur väl en domän skyddar sig mot förfalskade mejl: SPF, DMARC, DKIM, MTA-STS, TLS-rapporter och DNSSEC.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">E-postsäkerhetskollen</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+<section class="card hero">
+  <h1 data-t="h1">E-postsäkerhetskollen</h1>
+  <p class="muted" data-t="lead">Kan någon skicka mejl som ser ut att komma från din domän? Skriv domänen så kollar sidan de DNS-poster som skyddar mot förfalskade avsändare och avlyssning.</p>
+  <form id="f" class="row form">
+    <label class="sr" for="dom" data-t="domL">Domän</label>
+    <input id="dom" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" data-tp="domP" placeholder="exempel.se eller namn@exempel.se">
+    <button class="primary" data-t="go">Kolla</button>
+  </form>
+  <div class="row ex"><span class="muted small" data-t="tryL">Prova:</span> <button type="button" data-d="example.com">example.com</button></div>
+  <p class="muted small" data-t="privacy">Frågorna går till Cloudflares DNS-tjänst (1.1.1.1) över HTTPS. Sidan läser bara offentliga DNS-poster och skickar inga mejl.</p>
+  <p class="err" id="err" role="alert" hidden></p>
+</section>
+<section class="card" id="res" aria-labelledby="resH" hidden>
+  <div class="head">
+    <div class="grade" id="grade" aria-hidden="true"></div>
+    <div><h2 id="resH"></h2><p id="sum" class="sum"></p><p class="muted small" id="prog" aria-live="polite"></p></div>
+  </div>
+  <ul id="checks" class="checks"></ul>
+</section>
+<section class="card small" aria-labelledby="aboutH">
+  <h2 id="aboutH" data-t="aboutH">Om kontrollerna</h2>
+  <div class="cols">
+    <div>
+      <p data-th="ab1"></p>
+      <p data-th="ab2"></p>
+      <p data-th="ab3"></p>
+    </div>
+    <div>
+      <p data-th="ab4"></p>
+      <p data-th="ab5"></p>
+      <p data-th="ab6"></p>
+      <p><a href="../mail-detective/" data-t="detLink">Har du fått ett misstänkt mejl? Granska rubrikerna i Mejldetektiven →</a></p>
+    </div>
+  </div>
+</section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

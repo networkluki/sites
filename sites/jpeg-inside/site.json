@@ -1,0 +1,11 @@
+{
+  "title": "JPEG inifrån",
+  "description": "Dela en bild i 8×8-block, se frekvenserna efter DCT och hur kvalitetsreglaget kastar bort detaljer som ögat ändå inte ser.",
+  "status": "wip",
+  "tags": [
+    "l-ra",
+    "bild",
+    "dator"
+  ],
+  "created": "2026-12-17"
+}

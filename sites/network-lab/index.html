@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nätverkslabbet</title>
+<meta name="description" content="Build a small network in the browser and test pings: subnets, gateways and routing.">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><h1 class="k-title" data-t="h">Nätverkslabbet</h1><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+  <div class="card tools row">
+    <button type="button" data-add="pc">🖥️ <span data-t="pc">Dator</span></button>
+    <button type="button" data-add="sw">🔀 <span data-t="sw">Switch</span></button>
+    <button type="button" data-add="rt">📡 <span data-t="rt">Router</span></button>
+    <button type="button" id="linkBtn">🔗 <span data-t="link">Koppla ihop</span></button>
+    <button type="button" id="delBtn">🗑️ <span data-t="del">Ta bort</span></button>
+    <span class="grow"></span>
+    <label><span data-t="preset">Exempel</span> <select id="preset"></select></label>
+  </div>
+  <div class="lab">
+    <div class="card board"><svg id="svg" role="img" aria-label="network"></svg><p class="muted small" id="hint"></p></div>
+    <aside class="side">
+      <section class="card"><h2 data-t="props">Egenskaper</h2><div id="props" class="props"></div></section>
+      <section class="card"><h2>Ping</h2>
+        <div class="row"><select id="from" aria-label="Från dator" data-ta="fromA"></select><span>→</span><input id="to" data-tp="toP" data-ta="toP" placeholder="IP-adress" size="14"><button id="ping" class="primary" type="button">Ping</button></div>
+        <ol class="log" id="log"></ol>
+      </section>
+      <section class="card small muted" data-th="help"></section>
+    </aside>
+  </div>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

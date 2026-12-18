@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sorteringsalgoritmer</title>
+<meta name="description" content="Animated sorting algorithms with sound and step-through code.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><h1 class="k-title" data-t="h">Sorteringsalgoritmer</h1><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+  <section class="card ctl row">
+    <select id="algo" aria-label="algorithm"></select>
+    <select id="pattern" aria-label="data"><option value="rand" data-t="pR">Slumpad</option><option value="rev" data-t="pV">Omvänd</option><option value="near" data-t="pN">Nästan sorterad</option><option value="few" data-t="pF">Få unika värden</option></select>
+    <label class="row small"><span data-t="size">Antal</span> <input type="range" id="n" min="8" max="200" value="60"></label>
+    <label class="row small"><span data-t="speed">Fart</span> <input type="range" id="speed" min="1" max="100" value="60"></label>
+    <label class="row small"><input type="checkbox" id="sound"> <span data-t="sound">Ljud</span></label>
+  </section>
+  <div class="layout">
+    <section class="card stage"><canvas id="cv" data-ta="h"></canvas>
+      <div class="row btns"><button type="button" class="primary" id="play" data-t="play">▶ Starta</button><button type="button" id="step" data-t="stepB">Steg</button><button type="button" id="shuffle" data-t="shuffle">🔀 Blanda</button><button type="button" id="race" data-t="race">🏁 Kapplöpning</button></div>
+      <div class="stats" id="stats"></div></section>
+    <section class="card side"><h2 id="aName"></h2><p class="small" id="aDesc"></p><div class="cx" id="cx"></div><pre class="code" id="code"></pre></section>
+  </div>
+  <section class="card race" id="raceBox" hidden><h2 data-t="raceH">Kapplöpning – samma data, alla algoritmer</h2><div class="raceGrid" id="raceGrid"></div></section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

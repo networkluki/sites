@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fourier-ritaren</title>
+<meta name="description" content="Rita en figur och se snurrande cirklar rita om den.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">Fourier-ritaren</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+<section class="card hero">
+  <h1 data-t="h1">Fourier-ritaren</h1>
+  <p class="muted" data-t="lead">Varje sluten figur kan ritas av en kedja cirklar som snurrar i olika takt. Rita något själv eller välj en figur, och se hur några få cirklar ger grova drag och hur fler cirklar fyller i detaljerna.</p>
+  <div class="row acts"><span class="muted small" data-t="shapesL">Figurer:</span>
+    <button type="button" data-s="heart" data-t="sHeart">Hjärta</button>
+    <button type="button" data-s="star" data-t="sStar">Stjärna</button>
+    <button type="button" data-s="square" data-t="sSquare">Fyrkant</button>
+    <button type="button" data-s="inf" data-t="sInf">Oändlighet</button>
+    <button type="button" data-s="note" data-t="sNote">Klöver</button>
+    <button type="button" id="drawBtn" class="primary" data-t="draw">✏️ Rita själv</button>
+  </div>
+</section>
+<div class="grid2 main">
+  <section class="card stage" aria-labelledby="stH">
+    <h2 id="stH" class="sr" data-t="stH">Ritytan</h2>
+    <canvas id="cv" width="800" height="800" role="img" data-ta="cvA"></canvas>
+    <p class="muted small" id="drawHint" data-t="drawHint" hidden>Rita en sammanhängande figur med musen eller fingret. Släpp för att låta cirklarna ta över.</p>
+  </section>
+  <section class="card ctl" aria-labelledby="ctH">
+    <h2 id="ctH" data-t="ctH">Inställningar</h2>
+    <label class="lbl" for="n"><span data-t="nL">Antal cirklar</span> <output id="nOut" for="n">20</output></label>
+    <input type="range" id="n" min="1" max="200" value="20">
+    <label class="lbl"><span data-t="spL">Hastighet</span></label>
+    <input type="range" id="sp" min="1" max="20" value="6" data-ta="spL">
+    <div class="row chk">
+      <label><input type="checkbox" id="showC" checked> <span data-t="showC">Visa cirklar</span></label>
+      <label><input type="checkbox" id="showO" checked> <span data-t="showO">Visa originalet</span></label>
+    </div>
+    <div class="row"><button type="button" id="pause" data-t="pause">⏸ Pausa</button><button type="button" id="auto" data-t="auto">▶ Visa 1 → 200 cirklar</button></div>
+    <dl class="stats" id="stats"></dl>
+    <h3 data-t="specH">Cirklarna, störst först</h3>
+    <canvas id="spec" width="600" height="160" role="img" data-ta="specA"></canvas>
+    <p class="muted small" data-t="specNote">Varje stapel är en cirkel. Höjden visar radien (i kvadratrotsskala, så att små cirklar syns) och positionen hur många varv den snurrar per varv av hela figuren. Negativa tal snurrar åt andra hållet. Gula staplar är med i ritningen.</p>
+  </section>
+</div>
+<section class="card small" aria-labelledby="howH">
+  <h2 id="howH" data-t="howH">Hur det fungerar</h2>
+  <div class="cols">
+    <div>
+      <p data-t="how1">Figuren görs om till 256 punkter jämnt utspridda längs kanten. Varje punkt behandlas som ett komplext tal, x + iy. En diskret Fouriertransform räknar ut hur stor varje cirkel ska vara, vilken vinkel den startar i och hur snabbt den snurrar.</p>
+      <p data-t="how2">Cirklarna sorteras efter storlek och kopplas ihop, så att varje cirkel sitter på kanten av den förra. Punkten längst ut ritar figuren. Med alla 256 cirklar blir figuren exakt, men oftast räcker ett tjugotal för att den ska gå att känna igen.</p>
+    </div>
+    <div>
+      <p data-t="how3">Samma idé används överallt: JPEG och MP3 delar upp bilder och ljud i vågor av olika frekvens och sparar bara de som märks mest. Hörn och skarpa kanter kräver många höga frekvenser, därför blir fyrkanten krusig med få cirklar.</p>
+      <p><a href="../jpeg-inside/" data-t="jpegLink">Se hur JPEG använder samma idé →</a></p>
+    </div>
+  </div>
+</section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

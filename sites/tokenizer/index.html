@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tokenizern</title>
+<meta name="description" content="Se hur en språkmodell delar upp text i tokens, jämför GPT-4o, GPT-4, Llama 3, BERT och en äldre Claude-tokenizer och se varför svenska blir fler tokens än engelska.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">Tokenizern</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+<section class="card">
+  <h1 data-t="h1">Tokenizern: så ser en AI text</h1>
+  <p class="muted" data-t="lead">En språkmodell läser inte bokstäver eller ord utan tokens, bitar av text som finns i modellens ordlista. Vanliga engelska ord är ofta en token, medan ovanliga och svenska ord delas upp i flera. Antalet tokens styr både hur mycket text som får plats och vad det kostar.</p>
+  <div class="row"><label for="tk" data-t="tkL">Tokenizer</label><select id="tk"></select><label class="chk"><input type="checkbox" id="raw"> <span data-t="rawL">Visa råa tokens</span></label></div>
+  <label class="sr" for="txt" data-t="txtL">Text</label>
+  <textarea id="txt" rows="4" spellcheck="false"></textarea>
+  <div class="prog" id="prog" hidden><div class="pbar"><span id="pfill"></span></div><span class="small muted" id="ptext"></span></div>
+</section>
+<section class="card">
+  <div class="stats" id="stats"></div>
+  <div class="toks" id="toks" aria-live="polite"></div>
+  <p class="muted small" data-t="tokNote">Varje ruta är en token, och numret är dess id i ordlistan. ⟨C3⟩ betyder en enstaka byte: å, ä och ö är två byte i UTF-8 och delas ibland mellan tokens.</p>
+</section>
+<div class="grid2">
+  <section class="card">
+    <h2 data-t="svenH">Svenska kontra engelska</h2>
+    <p class="muted small" data-t="svenLead">Samma mening på båda språken med den valda tokenizern.</p>
+    <div class="tablewrap"><table class="pairs" id="pairs"></table></div>
+  </section>
+  <section class="card">
+    <h2 data-t="cmpH">Jämför tokenizers</h2>
+    <p class="muted small" data-t="cmpLead">Räkna texten ovan med alla fem. Laddar ner 2–10 MB per tokenizer första gången.</p>
+    <button type="button" id="cmp" data-t="cmpB">Jämför alla</button>
+    <div class="tablewrap"><table class="cmpt" id="cmpt"></table></div>
+  </section>
+</div>
+<section class="card small muted">
+  <h2 data-t="howH">Bra att veta</h2>
+  <p data-t="how1">GPT-4o, GPT-4 och Llama 3 använder byte-par-kodning (BPE). De vanligaste bokstavskombinationerna i träningstexten slås ihop till tokens, och därför får engelska flest hela ord. BERT använder WordPiece, där ## betyder att token fortsätter ett ord.</p>
+  <p data-t="how2">Claude-tokenizern här är en äldre version som Anthropic publicerade 2023. Dagens Claude-modeller använder en annan tokenizer som inte är offentlig, så siffrorna gäller inte dem.</p>
+  <p data-t="how3">Tokenizers laddas ner från Hugging Face (projektet transformers.js) och körs i en separat tråd i din webbläsare. Texten du skriver skickas inte någonstans.</p>
+</section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

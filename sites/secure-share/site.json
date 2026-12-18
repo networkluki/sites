@@ -1,0 +1,11 @@
+{
+  "title": "Krypterad fildelning",
+  "description": "Kryptera filer och meddelanden med ett lösenord (AES-256-GCM) direkt i webbläsaren och dela dem var som helst. Bara den som har lösenordet kan öppna dem.",
+  "status": "wip",
+  "tags": [
+    "integritet",
+    "s-kerhet",
+    "verktyg"
+  ],
+  "created": "2026-12-18"
+}

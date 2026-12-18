@@ -1,0 +1,11 @@
+{
+  "title": "Datautforskaren",
+  "description": "Släpp in en CSV-fil och få statistik, fördelningar och diagram direkt. Filen läses bara i din webbläsare och skickas ingenstans.",
+  "status": "wip",
+  "tags": [
+    "data",
+    "verktyg",
+    "diagram"
+  ],
+  "created": "2026-12-18"
+}

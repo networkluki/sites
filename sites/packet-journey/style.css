@@ -1,0 +1,10 @@
+.layout{display:grid;grid-template-columns:1.6fr 1fr;gap:1rem}
+.stage{padding:.6rem;position:relative}
+#cv{width:100%;aspect-ratio:16/10;display:block;border-radius:10px;background:radial-gradient(circle at 50% 40%,#10203f,#060a14);touch-action:none;cursor:grab}
+.hud{margin-top:.6rem}
+.info h2{font-size:1.3rem;margin:.1rem 0 .4rem}
+.pkt{display:grid;gap:4px;margin:.4rem 0 1rem;font:13px ui-monospace,monospace}
+.pkt div{border-radius:8px;padding:.35rem .6rem;border:1px solid #ffffff22}
+.pkt b{font-weight:600;margin-right:.4rem}
+.pkt .chg{outline:2px solid var(--ac2);outline-offset:-2px}
+@media(max-width:860px){.layout{grid-template-columns:1fr}}

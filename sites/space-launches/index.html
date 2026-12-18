@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' data: blob: https://ll.thespacedevs.com https://lldev.thespacedevs.com; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raketuppskjutningar</title>
+<meta name="description" content="Countdown to upcoming rocket launches worldwide.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">Raketuppskjutningar</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+  <section class="card hero" id="hero"><p class="muted" data-t="loading">Hämtar uppskjutningar …</p></section>
+  <section class="card ctl row"><input id="q" type="search" data-tp="search" aria-label="search"><select id="prov" aria-label="provider"></select><label class="row small"><input type="checkbox" id="past"> <span data-t="showPast">Visa senaste genomförda</span></label><span class="muted small" id="status" aria-live="polite"></span></section>
+  <div class="grid" id="grid"></div>
+  <p class="muted small" data-t="src">Data: The Space Devs – Launch Library 2 (gratis-API, uppdateras högst var 30:e minut). Tider visas i din lokala tid.</p>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

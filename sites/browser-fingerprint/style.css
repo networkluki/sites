@@ -1,0 +1,14 @@
+.k-main{display:grid;gap:1rem;max-width:1000px}
+.k-main>*{margin:0}
+.hero{text-align:center}
+.fid{font:700 clamp(1.4rem,5vw,2.4rem) ui-monospace,monospace;letter-spacing:.04em;margin:.2rem 0;color:var(--ac2);word-break:break-all}
+.meter{height:10px;border-radius:5px;background:var(--well);overflow:hidden;max-width:520px;margin:.6rem auto}
+.meter span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ok),var(--ac2),var(--bad));transition:width .6s}
+.tablewrap{overflow-x:auto}
+.fp{width:100%;border-collapse:collapse;font-size:14px}
+.fp th,.fp td{text-align:left;padding:.45rem .5rem;border-bottom:1px solid var(--ln);vertical-align:top}
+.fp thead th{color:var(--mu);font-size:12.5px}
+.fp tbody th{font-weight:600;width:30%}
+.fp .val{font-family:ui-monospace,monospace;font-size:12.5px;word-break:break-word}
+.fp .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tips{margin:0;padding-left:1.2rem;display:grid;gap:.35rem}

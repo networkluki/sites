@@ -1,0 +1,4 @@
+.ctl{margin-bottom:1rem}.grow{flex:1}.score{font-weight:800;color:var(--ac2);font-variant-numeric:tabular-nums}#modes button[aria-pressed=true]{background:var(--ac);color:var(--on-ac);border-color:var(--ac);font-weight:700}
+.ask{font-size:1.35rem;font-weight:700;margin:0 0 .6rem;min-height:1.6em}.ask b{color:var(--ac)}
+#map{width:100%;aspect-ratio:2/1;display:block;background:#0b2a4a;border-radius:10px;cursor:crosshair;touch-action:manipulation}
+section.small{margin-top:1rem}#best{display:flex;gap:1rem;flex-wrap:wrap}

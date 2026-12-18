@@ -1,0 +1,10 @@
+.tm{display:grid;grid-template-columns:1fr 300px;gap:1rem}
+.term{background:#000;border:1px solid #1b3b1b;border-radius:14px;padding:1rem;min-height:70vh;max-height:78vh;overflow:auto;font:14px/1.5 ui-monospace,"DejaVu Sans Mono",monospace;color:#33ff66;box-shadow:inset 0 0 60px #00ff4410;cursor:text}
+.out div{white-space:pre-wrap;word-break:break-word}
+.out .cmd{color:#9dffb4}.out .err{color:#ff6b6b}.out .sys{color:#7cf2ff}.out .ok{color:#ffd36e}
+.line{display:flex;gap:.4rem;align-items:center}.ps{color:#7cf2ff;white-space:nowrap}
+.line input{flex:1;background:none;border:0;color:#33ff66;font:inherit;padding:0;outline:none;caret-color:#33ff66;min-height:0}
+.mis ol{padding-left:1.2rem}.mis li{margin:.35rem 0}.mis li.done{color:var(--ok);text-decoration:line-through}.mis li.cur{font-weight:700}
+.keys{margin-top:.8rem}.keys button{font:13px ui-monospace,monospace;padding:.3rem .55rem}
+@media(max-width:860px){.tm{grid-template-columns:1fr}.term{min-height:55vh;max-height:60vh;font-size:13px}}
+@media(max-width:860px){.line input{font-size:16px}}

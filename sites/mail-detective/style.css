@@ -1,0 +1,26 @@
+#raw{width:100%;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;margin:.6rem 0;resize:vertical}
+.verdict h2{margin:0 0 .3rem}
+.verdict.good{border-color:color-mix(in srgb,var(--ok) 60%,var(--ln));background:color-mix(in srgb,var(--ok) 8%,var(--pn))}
+.verdict.warn{border-color:color-mix(in srgb,var(--ac2) 60%,var(--ln));background:color-mix(in srgb,var(--ac2) 8%,var(--pn))}
+.verdict.bad{border-color:color-mix(in srgb,var(--bad) 60%,var(--ln));background:color-mix(in srgb,var(--bad) 9%,var(--pn))}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:.35rem .9rem;margin:0;font-size:14px}
+.kv dt{color:var(--mu)}.kv dd{margin:0;word-break:break-word}
+.chk{border:1px solid var(--ln);border-left:4px solid var(--mu);border-radius:10px;padding:.5rem .7rem;margin-bottom:.5rem;display:grid;gap:.15rem}
+.chk .res{font-weight:800;text-transform:uppercase;letter-spacing:.04em;font-size:13px}
+.chk small{color:var(--mu)}
+.chk.ok{border-left-color:var(--ok)}.chk.ok .res{color:var(--ok)}
+.chk.bad{border-left-color:var(--bad)}.chk.bad .res{color:var(--bad)}
+.chk.warn{border-left-color:var(--ac2)}.chk.warn .res{color:var(--ac2)}
+.dnsr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:.2rem 1rem;padding:.45rem 0;border-bottom:1px solid var(--ln);font-size:14px}
+.dnsr code{grid-column:1/-1;font:12px ui-monospace,monospace;color:var(--mu);word-break:break-all}
+.dnsr.ok span{color:var(--ok)}.dnsr.bad span{color:var(--bad)}.dnsr.warn span{color:var(--ac2)}
+.route{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.route li{display:flex;gap:.7rem;align-items:flex-start;font-size:14px}
+.route .hopn{flex:none;width:1.7rem;height:1.7rem;border-radius:50%;display:grid;place-items:center;background:var(--pn2);border:1px solid var(--ln);font-weight:700;font-size:12px}
+.route code{font-size:12px}
+.signs{margin:0;padding-left:1.2rem;display:grid;gap:.35rem}
+.signs li.bad{color:var(--bad)}.signs li.warn{color:var(--ac2)}.signs li.ok{color:var(--ok);list-style:none;margin-left:-1.2rem}
+.gloss{display:grid;grid-template-columns:auto 1fr;gap:.3rem .9rem;margin:0}
+.gloss dt{font-weight:700;color:var(--tx)}.gloss dd{margin:0}
+.small{font-size:13.5px}.muted{color:var(--mu)}
+@media(max-width:640px){.dnsr{grid-template-columns:1fr}.gloss{grid-template-columns:1fr}}

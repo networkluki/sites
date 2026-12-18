@@ -1,0 +1,12 @@
+{
+  "title": "Earthquake map",
+  "description": "Live earthquakes from USGS on a 3D globe and list",
+  "status": "wip",
+  "tags": [
+    "science",
+    "api",
+    "3d",
+    "sv-en"
+  ],
+  "created": "2026-12-16"
+}

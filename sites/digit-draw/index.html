@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rita en siffra</title>
+<meta name="description" content="Rita en siffra och se ett litet neuralt nät gissa vilken det är. Träna ditt eget nät i webbläsaren.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">Rita en siffra</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+<section class="card hero">
+  <h1 data-t="h1">Rita en siffra</h1>
+  <p class="muted" data-t="lead">Rita en siffra från 0 till 9 så gissar ett litet neuralt nät vilken det är. Nätet har lärt sig från 60 000 handskrivna siffror. Du kan också träna ett eget nät här i webbläsaren och se vad det lär sig.</p>
+</section>
+<div class="grid2 main">
+  <section class="card" aria-labelledby="drawH">
+    <h2 id="drawH" data-t="drawH">Rita här</h2>
+    <canvas id="pad" width="280" height="280" data-ta="padA"></canvas>
+    <div class="row acts">
+      <button type="button" id="clear" data-t="clear">🧽 Sudda</button>
+      <button type="button" id="sample" data-t="sample">🎲 Visa en riktig siffra</button>
+    </div>
+    <p class="muted small" data-t="tip">Rita stort och mitt i rutan med musen eller fingret. Sidan gör om bilden till 28 × 28 bildpunkter, som siffrorna nätet har tränat på.</p>
+  </section>
+  <section class="card" aria-labelledby="gH">
+    <h2 id="gH" data-t="gH">Nätet gissar</h2>
+    <div class="guess"><span id="big" class="big" aria-live="polite">?</span><span id="conf" class="muted"></span></div>
+    <div id="probs" class="probs" role="list"></div>
+    <div class="row seen">
+      <figure><canvas id="in28" width="28" height="28" role="img" data-ta="in28A"></canvas><figcaption data-t="in28L">Det nätet ser (28 × 28)</figcaption></figure>
+      <figure><canvas id="hid" width="8" height="8" role="img" data-ta="hidA"></canvas><figcaption data-t="hidL">De 64 dolda neuronerna</figcaption></figure>
+    </div>
+    <label class="lbl"><span data-t="modelL">Nät</span> <select id="model"></select></label>
+  </section>
+</div>
+<section class="card" aria-labelledby="trH">
+  <h2 id="trH" data-t="trH">Träna ett eget nät</h2>
+  <p class="muted" data-t="trLead">Här tränas ett nät från början på 5 000 siffror, och testas på 1 000 andra som det aldrig har sett. Varje varv genom alla siffror kallas en epok.</p>
+  <div class="row trctl">
+    <label class="lbl"><span data-t="hidUnits">Dolda neuroner</span> <select id="units"><option>16</option><option>32</option><option selected>64</option></select></label>
+    <label class="lbl"><span data-t="epochsL">Epoker</span> <select id="epochs"><option>3</option><option selected>6</option><option>10</option></select></label>
+    <button type="button" class="primary" id="train" data-t="train">▶ Träna</button>
+    <span class="muted small" id="trInfo" aria-live="polite"></span>
+  </div>
+  <div class="trviz">
+    <figure><canvas id="curve" width="520" height="220" role="img" data-ta="curveA"></canvas><figcaption data-t="curveL">Träffsäkerhet på testsiffrorna efter varje epok</figcaption></figure>
+    <figure><canvas id="wts" width="448" height="448" role="img" data-ta="wtsA"></canvas><figcaption data-t="wtsL">Vad varje dold neuron letar efter: rött ökar, blått minskar</figcaption></figure>
+  </div>
+</section>
+<section class="card small" aria-labelledby="aboutH">
+  <h2 id="aboutH" data-t="aboutH">Så fungerar det</h2>
+  <div class="cols">
+    <div>
+      <p data-t="a1">Nätet har tre lager. In kommer 784 tal, ett per bildpunkt. Varje dold neuron räknar en viktad summa av alla bildpunkter och släpper bara igenom positiva värden. Utlagret har tio neuroner, en per siffra, och omvandlas till sannolikheter som summerar till 100 procent.</p>
+      <p data-t="a2">Vikterna hittas genom träning: nätet gissar, ser hur fel det blev och justerar vikterna en liten bit i den riktning som minskar felet (gradientnedstigning med Adam). Efter några epoker känner det igen de flesta siffror.</p>
+    </div>
+    <div>
+      <p data-t="a3">Det förtränade nätet har tränats på alla 60 000 siffrorna i MNIST och träffar rätt på 97 procent av de 10 000 testsiffrorna. Egna teckningar är svårare, eftersom de inte ser ut exakt som MNIST-siffrorna.</p>
+      <p data-t="a4">Siffrorna kommer från MNIST (Yann LeCun, Corinna Cortes och Christopher Burges) och används under licensen CC BY-SA 3.0. Allt räknas i din webbläsare.</p>
+    </div>
+  </div>
+</section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

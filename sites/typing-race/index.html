@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skrivracet</title>
+<meta name="description" content="Typing practice with WPM and accuracy, IT and security texts in Swedish and English.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><h1 class="k-title" data-t="h">Skrivracet</h1><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+  <section class="card ctl row">
+    <div class="row" id="modes" role="group"></div>
+    <select id="topic" aria-label="topic"></select>
+    <button type="button" id="newT" data-t="newT">↻ Ny text</button>
+  </section>
+  <section class="card">
+    <div class="live row" id="live"></div>
+    <div class="track"><div class="car you" id="you">⌨️</div><div class="car ghost" id="ghost" hidden>👻</div></div>
+    <div class="text" id="text" aria-live="off"></div>
+    <input id="inp" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-tp="ph" data-ta="ph">
+    <p class="muted small" data-t="help">Börja skriva för att starta klockan. Esc = börja om. Spöket 👻 visar ditt rekordtempo.</p>
+  </section>
+  <section class="card result" id="result" hidden></section>
+  <section class="card"><h2 data-t="histH">Dina senaste resultat</h2><div id="hist"></div></section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://mars.nasa.gov https://api.open-meteo.com; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Väder på Mars</title>
+<meta name="description" content="Weather on Mars from NASA's Curiosity rover, compared with Stockholm.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><h1 class="k-title" data-t="h">Väder på Mars</h1><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+  <section class="card hero"><div class="side mars"><div class="lbl">🔴 Mars · Gale-kratern</div><div id="mars"><p class="muted" data-t="loading">Hämtar data från NASA …</p></div></div><div class="vs">VS</div><div class="side earth"><div class="lbl">🔵 <span id="cityName">Stockholm</span></div><div id="earth"></div><select id="city" aria-label="city"></select></div></section>
+  <section class="card"><h2 data-t="chartH">Temperatur de senaste soler (marsdygn)</h2><div class="chart" id="chart" role="img" data-ta="chartH"></div><p class="legend small muted" id="legend"></p></section>
+  <div class="grid2">
+    <section class="card"><h2 data-t="nowH">Mars just nu</h2><dl class="kv" id="now"></dl></section>
+    <section class="card"><h2 data-t="cmpH">Mars och jorden</h2><table class="tbl" id="cmp"></table></section>
+  </div>
+  <section class="card small"><h2 data-t="aboutH">Om datan</h2><p data-t="about">Mätningarna kommer från instrumentet REMS på NASA:s rover Curiosity, som står i Gale-kratern nära Mars ekvator. Datan publiceras med några veckors eller månaders fördröjning. En sol är ett marsdygn: 24 timmar och 39 minuter.</p><p class="muted" data-t="credit">Data: NASA/JPL-Caltech, Centro de Astrobiología (CAB) · Jordens väder: Open-Meteo</p></section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

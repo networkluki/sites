@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://geocoding-api.open-meteo.com; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sol och måne</title>
+<meta name="description" content="Moon phases, sunrise, sunset and day length over the year for any city.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><h1 class="k-title" data-t="h">Sol och måne</h1><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+  <section class="card ctl row"><form class="row" id="sf"><input id="q" data-tp="searchPh" autocomplete="off" aria-label="city"><button class="primary" data-t="search">Sök</button></form><select id="pick" aria-label="city"></select><button type="button" id="geo" data-t="geo">📍 Min plats</button><input type="date" id="date" aria-label="date"><span class="muted small" id="msg" aria-live="polite"></span></section>
+  <div class="top">
+    <section class="card moonC"><canvas id="moon" width="220" height="220" data-ta="moonA"></canvas><div><h2 id="phaseName"></h2><dl class="kv" id="moonKv"></dl></div></section>
+    <section class="card sunC"><h2 id="placeH"></h2><div class="sunArc"><canvas id="arc" data-ta="sunA"></canvas></div><dl class="kv" id="sunKv"></dl></section>
+  </div>
+  <section class="card"><h2 data-t="yearH">Dagslängd över året</h2><canvas id="year" data-ta="yearH"></canvas><p class="small muted" id="yearNote"></p></section>
+  <div class="grid2">
+    <section class="card"><h2 id="calH"></h2><div class="cal" id="cal"></div></section>
+    <section class="card"><h2 data-t="tideH">Tidvatten och månen</h2><p id="tideNow" class="tideNow"></p><p class="small" data-t="tideTxt">Månens dragningskraft lyfter havet på sidan som vetter mot månen – och på motsatt sida. Vid nymåne och fullmåne drar solen och månen i samma linje: då blir det springflod med extra stor skillnad mellan ebb och flod. Vid halvmåne drar de vinkelrätt: nipflod med liten skillnad. I Östersjön är tidvattnet bara några centimeter – vid Atlantkusten kan det vara flera meter.</p><h3 data-t="nextH">Kommande månfaser</h3><ul class="next" id="next"></ul></section>
+  </div>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "title": "Mail detective",
+  "description": "Paste the headers of an e-mail and see the route it took, SPF, DKIM and DMARC results checked live over DNS, and signs of a forged sender.",
+  "status": "wip",
+  "tags": [
+    "security",
+    "email",
+    "dns",
+    "phishing"
+  ],
+  "created": "2026-12-17"
+}

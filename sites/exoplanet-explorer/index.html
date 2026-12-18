@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exoplanetutforskaren</title>
+<meta name="description" content="Real exoplanets from NASA's archive.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><h1 class="k-title" data-t="h">Exoplanetutforskaren</h1><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+  <section class="kpis" id="kpis"></section>
+  <section class="card ctl row"><input id="q" type="search" data-tp="qPh" aria-label="search"><select id="method" aria-label="method"></select><label class="row small"><input type="checkbox" id="hz"> <span data-t="onlyHz">Bara i beboelig zon</span></label><label class="row small"><span data-t="view">Diagram</span> <select id="chart"></select></label></section>
+  <div class="layout">
+    <section class="card"><canvas id="cv" data-ta="chartA"></canvas><p class="small muted" id="chartNote"></p></section>
+    <section class="card detail" id="detail"></section>
+  </div>
+  <section class="card"><h2 data-t="listH">Planeterna</h2><div class="tw"><table class="tbl" id="tbl"></table></div></section>
+  <p class="muted small" data-t="src">Data: NASA Exoplanet Archive (planeter med känt avstånd och radie – de ~450 närmaste plus alla möjligt beboeliga). Hämtat december 2026.</p>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="exo.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

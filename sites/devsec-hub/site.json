@@ -1,0 +1,11 @@
+{
+  "title": "DevSec Hub",
+  "description": "Full-stack style web app for developers and cybersecurity: mock REST API, vulnerability tracker, JWT/hash/encoding tools and a header checker.",
+  "status": "wip",
+  "tags": [
+    "app",
+    "security",
+    "dev"
+  ],
+  "created": "2026-12-14"
+}

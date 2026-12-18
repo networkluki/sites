@@ -1,0 +1,11 @@
+{
+  "title": "Night sky now",
+  "description": "A planetarium for your location: stars, constellations, planets and the Moon right now, with a time slider and search.",
+  "status": "wip",
+  "tags": [
+    "space",
+    "astronomy",
+    "canvas"
+  ],
+  "created": "2026-12-17"
+}

@@ -1,0 +1,17 @@
+section.card+section.card,.grid2{margin-top:1rem}
+.now{display:grid;grid-template-columns:auto 1fr;gap:1.2rem;align-items:center;background:linear-gradient(135deg,#0f1624,#0f2a2a 60%,#2a1640)}
+.big{width:7.5rem;height:7.5rem;border-radius:50%;display:grid;place-items:center;text-align:center;font-weight:800;border:3px solid var(--ok);box-shadow:0 0 40px #46e0a055}
+.big b{font-size:2.6rem;line-height:1;display:block}.big span{font-size:12px;color:var(--mu)}
+.now h1{margin:0 0 .2rem}.now .kv{display:flex;gap:1rem;flex-wrap:wrap;font-size:14px;color:var(--mu)}.now .kv b{color:var(--tx)}
+.chart{display:flex;align-items:flex-end;gap:2px;height:180px;margin:.6rem 0 .3rem;position:relative;border-bottom:1px solid var(--ln)}
+.chart .c{flex:1;min-width:0;border-radius:3px 3px 0 0;position:relative}.chart .c.pred{opacity:.55;background-image:repeating-linear-gradient(45deg,transparent 0 4px,#0004 4px 8px)}
+.chart .c.nowc{outline:2px solid #fff}
+.chart .day{position:absolute;bottom:-18px;left:0;font-size:11px;color:var(--mu);white-space:nowrap}
+.chart .ln{position:absolute;left:0;right:0;border-top:1px dashed #ffffff22;font-size:10px;color:var(--mu)}
+.legend{margin-top:1.4rem}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 .25rem 0 .6rem;vertical-align:middle}
+.tbl{width:100%;border-collapse:collapse;margin-top:.5rem}.tbl td{padding:.35rem .3rem;border-bottom:1px solid var(--ln)}.tbl td:last-child{text-align:right}
+.pill{display:inline-block;border-radius:99px;padding:.05rem .55rem;font-size:12px;font-weight:700;color:#0b1220}
+#tonight dl{display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem}#tonight dt{color:var(--mu)}#tonight dd{margin:0}
+.verdict{font-size:1.15rem;font-weight:700;margin:.6rem 0}
+#tips li{margin:.25rem 0}
+@media(max-width:520px){.now{grid-template-columns:1fr;justify-items:center;text-align:center}.now .kv{justify-content:center}}

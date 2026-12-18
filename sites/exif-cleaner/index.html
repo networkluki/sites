@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bildtvätten</title>
+<meta name="description" content="Visa dold metadata i bilder – GPS-position, kamera, datum och serienummer – och ta bort den utan att bilden förlorar kvalitet. Allt sker i webbläsaren.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">Bildtvätten</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+<section class="card">
+  <h1 data-t="h1">Bildtvätten</h1>
+  <p class="muted" data-t="lead">Foton från mobilen innehåller ofta mer än själva bilden. Där kan finnas exakt var och när bilden togs, vilken kamera den togs med, ibland kamerans serienummer och vilken AI-prompt som skapade bilden. Välj bilder för att se vad som finns, och tvätta bort det innan du delar dem.</p>
+  <div class="row acts">
+    <label class="filebtn primary"><input type="file" id="files" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp,.heic" multiple><span data-t="pick">Välj bilder</span></label>
+    <button type="button" id="demo" data-t="demo">Prova med en exempelbild</button>
+    <button type="button" id="cleanAll" data-t="cleanAll" hidden>Tvätta alla</button>
+  </div>
+  <p class="muted small" data-t="privacy">Bilderna läses bara i din webbläsare och laddas aldrig upp. Sidan får inte skicka något, eftersom dess säkerhetsregler bara tillåter anrop till sajten själv.</p>
+  <div class="drop" id="drop" data-t="drop">… eller dra och släpp bilder här</div>
+</section>
+<div class="list" id="list"></div>
+<section class="card small muted">
+  <h2 data-t="howH">Så fungerar det</h2>
+  <p data-t="how1">JPEG-bilder har metadata i egna block, till exempel EXIF, XMP och IPTC. Tvätten tar bort de blocken direkt ur filen, utan att bilden kodas om, så kvaliteten blir exakt densamma. Färgprofilen behålls. Om bilden ska vändas sparas bara den uppgiften, annars kan bilden hamna på sidan.</p>
+  <p data-t="how2">I PNG tas textfält (tEXt, iTXt, zTXt), eXIf och tIME bort. I WebP tas EXIF och XMP bort. HEIC från iPhone stöds inte: ställ in kameran på ”Mest kompatibelt” eller dela som JPEG.</p>
+  <p data-t="how3">Många tjänster, som de stora sociala medierna, tar själva bort metadata när du laddar upp. E-post, chattappar som skickar ”original” och fildelning gör det ofta inte.</p>
+</section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

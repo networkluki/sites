@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evolutionssimulatorn</title>
+<meta name="description" content="Varelser som utvecklas med en genetisk algoritm: se hur naturligt urval förändrar fart, storlek och synfält generation för generation.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">Evolutionssimulatorn</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+<section class="card">
+  <h1 data-t="h1">Naturligt urval, live</h1>
+  <p class="muted" data-t="lead">Varje varelse har gener för fart, storlek och synfält. Den äter mat för att få energi, och när den har tillräckligt med energi delar den sig. Ungen får föräldrarnas gener med små slumpmässiga förändringar (mutationer). Varelser som klarar sig bättre får fler ungar, så generna i hela populationen förändras över tid. Det är evolution.</p>
+  <div class="row ctl">
+    <button type="button" class="primary" id="run" data-t="pause">⏸ Pausa</button>
+    <label><span data-t="speed">Fart</span> <select id="speed"><option value="1">1×</option><option value="4" selected>4×</option><option value="12">12×</option><option value="40">40×</option></select></label>
+    <button type="button" id="disaster" data-t="disaster">☄️ Katastrof</button>
+    <button type="button" id="reset" data-t="reset">↺ Ny värld</button>
+  </div>
+  <div class="sliders">
+    <label><span data-t="food">Mat per sekund</span> <output id="foodV"></output><input type="range" id="food" min="1" max="40" value="14"></label>
+    <label><span data-t="mut">Mutationer</span> <output id="mutV"></output><input type="range" id="mut" min="0" max="40" value="10"></label>
+    <label class="tog"><input type="checkbox" id="pred"> <span data-t="pred">Rovdjur: stora kan äta små</span></label>
+    <label class="tog"><input type="checkbox" id="sense"> <span data-t="showSense">Visa synfält</span></label>
+  </div>
+</section>
+<div class="evo">
+  <section class="card worldcard"><canvas id="world" data-ta="worldA"></canvas><p class="muted small" id="hover"></p></section>
+  <aside class="card side">
+    <dl class="kv" id="stats"></dl>
+    <h2 data-t="popH">Population</h2><canvas id="popChart" class="chart"></canvas>
+    <h2 data-t="traitH">Genomsnittliga gener</h2><canvas id="traitChart" class="chart"></canvas>
+    <p class="legend small"><i class="sp"></i> <span data-t="gSpeed">fart</span> <i class="sz"></i> <span data-t="gSize">storlek</span> <i class="se"></i> <span data-t="gSense">synfält</span></p>
+  </aside>
+</div>
+<section class="card small"><h2 data-t="whyH">Vad ska man titta efter?</h2><ul class="why" id="why"></ul></section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

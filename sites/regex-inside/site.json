@@ -1,0 +1,11 @@
+{
+  "title": "Regex inifrån",
+  "description": "Se ett reguljärt uttryck förklarat bit för bit och som en automat, följ matchningen steg för steg och se varför vissa uttryck kan låsa en server.",
+  "status": "wip",
+  "tags": [
+    "kod",
+    "l-r",
+    "s-kerhet"
+  ],
+  "created": "2026-12-18"
+}

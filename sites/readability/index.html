@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Läsbarhetskollen</title>
+<meta name="description" content="Räkna ut LIX och OVIX för en svensk eller engelsk text och få klarspråkstips.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">Läsbarhetskollen</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+<section class="card hero">
+  <h1 data-t="h1">Läsbarhetskollen</h1>
+  <p class="muted" data-t="lead">Hur svår är din text? Klistra in den och få LIX-värde, långa meningar och långa ord markerade och förslag på enklare ord. Fungerar för svenska och engelska.</p>
+  <div class="row acts"><span class="muted" data-t="exL">Exempel:</span>
+    <button type="button" data-ex="gov" data-t="exGov">Myndighetstext</button>
+    <button type="button" data-ex="plain" data-t="exPlain">Samma sak på klarspråk</button>
+    <button type="button" data-ex="kids" data-t="exKids">Barnbok</button>
+    <label class="lbl"><span data-t="langL">Textens språk</span> <select id="tlang"><option value="auto" data-t="langAuto">Automatiskt</option><option value="sv" data-t="langSv">Svenska</option><option value="en" data-t="langEn">Engelska</option></select></label>
+  </div>
+</section>
+<div class="grid2 io">
+  <section class="card">
+    <h2><label for="txt" data-t="txtH">Din text</label></h2>
+    <textarea id="txt" rows="14"></textarea>
+    <p class="muted small" data-t="privacy">Texten analyseras bara i din webbläsare och skickas ingenstans.</p>
+  </section>
+  <section class="card" aria-labelledby="resH">
+    <h2 id="resH" data-t="resH">Resultat</h2>
+    <div id="score" class="score" aria-live="polite"></div>
+    <div id="gauge" class="gauge" aria-hidden="true"></div>
+    <dl id="stats" class="stats"></dl>
+  </section>
+</div>
+<section class="card" aria-labelledby="markH">
+  <h2 id="markH" data-t="markH">Texten markerad</h2>
+  <p class="legend small"><span class="s long" data-t="lgLong">lång mening (över 25 ord)</span> <span class="s vlong" data-t="lgVlong">mycket lång mening (över 35 ord)</span> <span class="lw" data-t="lgWord">långt ord (över 6 bokstäver)</span> <mark data-t="lgPlain">ord som har ett enklare alternativ</mark></p>
+  <div id="marked" class="marked"></div>
+</section>
+<div class="grid2">
+  <section class="card" aria-labelledby="tipsH">
+    <h2 id="tipsH" data-t="tipsH">Tips för din text</h2>
+    <ul id="tips" class="tips"></ul>
+  </section>
+  <section class="card" aria-labelledby="longH">
+    <h2 id="longH" data-t="longH">Längsta meningarna</h2>
+    <ol id="longest" class="longest"></ol>
+  </section>
+</div>
+<section class="card small" aria-labelledby="aboutH">
+  <h2 id="aboutH" data-t="aboutH">Om måtten</h2>
+  <div class="cols">
+    <div>
+      <h3 data-t="lixH">LIX, läsbarhetsindex</h3>
+      <p data-t="lix1">LIX togs fram av pedagogen Carl-Hugo Björnsson på 1960-talet. Det räknas som genomsnittligt antal ord per mening plus andelen långa ord (fler än sex bokstäver) i procent. Måttet säger bara något om meningslängd och ordlängd, inte om texten är logisk eller om läsaren känner till ämnet.</p>
+      <table class="scale"><thead><tr><th scope="col">LIX</th><th scope="col" data-t="lixLevel">Nivå</th><th scope="col" data-t="lixEx">Typiskt för</th></tr></thead><tbody id="scaleBody"></tbody></table>
+    </div>
+    <div>
+      <h3 data-t="ovixH">OVIX, ordvariationsindex</h3>
+      <p data-t="ovix1">OVIX mäter hur många olika ord texten innehåller i förhållande till hur lång den är. Högt värde betyder ett varierat och ofta krävande ordförråd. Måttet blir stabilt först i texter med några hundra ord.</p>
+      <h3 data-t="fleschH">Flesch, för engelska</h3>
+      <p data-t="flesch1">Flesch Reading Ease räknar med meningslängd och antal stavelser per ord. 60–70 motsvarar vanlig engelsk text, över 80 är lätt och under 30 mycket svårt. Stavelserna räknas ungefärligt.</p>
+      <p class="muted" data-t="limits">Inget av måtten ersätter att någon i målgruppen läser texten. Korta meningar och vanliga ord hjälper, men en text kan ha lågt LIX och ändå vara svår att förstå.</p>
+    </div>
+  </div>
+</section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

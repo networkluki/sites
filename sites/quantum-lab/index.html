@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kvantdatorn</title>
+<meta name="description" content="Dra kvantgrindar på upp till fyra qubits och se sannolikheter, faser och Bloch-sfären ändras. Prova superposition, sammanflätning och Grovers sökning.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">Kvantdatorn</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+<section class="card">
+  <h1 data-t="h1">Kvantdatorn</h1>
+  <p class="muted" data-t="lead">En vanlig bit är 0 eller 1. En qubit kan vara i en blandning av båda, en superposition, och flera qubits kan vara sammanflätade. Bygg en kvantkrets genom att välja en grind och klicka i kretsen. Sidan räknar ut kvanttillståndet exakt.</p>
+  <div class="row"><label for="preset" data-t="presetL">Exempel</label><select id="preset"></select><label for="nq" data-t="nqL">Qubits</label><select id="nq"><option>1</option><option>2</option><option selected>3</option><option>4</option></select><button type="button" id="clear" data-t="clear">Töm kretsen</button></div>
+  <p class="note small" id="presetNote"></p>
+</section>
+<section class="card">
+  <h2 data-t="circH">Kretsen</h2>
+  <div class="tools" id="tools" role="group" data-ta="toolsA"></div>
+  <p class="muted small" id="hint"></p>
+  <div class="circwrap"><div class="circ" id="circ"></div></div>
+  <div class="row stepr"><label for="upto" data-t="uptoL">Visa tillståndet efter steg</label><input type="range" id="upto" min="0" max="12" value="12"><b id="uptoV"></b></div>
+</section>
+<div class="grid2">
+  <section class="card">
+    <h2 data-t="probH">Sannolikheter</h2>
+    <p class="muted small" data-t="probLead">Chansen att få varje resultat om du mäter. Färgen visar fasen, vinkeln på den komplexa amplituden.</p>
+    <div class="probs" id="probs"></div>
+    <div class="row"><button type="button" id="measure" data-t="measure">Mät 1 000 gånger</button><span class="muted small" id="shots"></span></div>
+  </section>
+  <section class="card">
+    <h2 data-t="blochH">Bloch-sfärer</h2>
+    <p class="muted small" data-t="blochLead">Varje qubit som en pil på en sfär: norr = 0, söder = 1, ekvatorn = superposition. En kortare pil betyder att qubiten är sammanflätad med de andra.</p>
+    <div class="blochs" id="blochs"></div>
+  </section>
+</div>
+<section class="card small muted">
+  <h2 data-t="howH">Grindarna</h2>
+  <ul class="gl" id="glist"></ul>
+  <p data-t="how1">Sidan simulerar hela tillståndsvektorn med 2ⁿ komplexa amplituder. Fyra qubits ger 16 amplituder. En riktig kvantdator med 50 qubits skulle behöva över en miljard miljarder amplituder, och därför går den inte att simulera på en vanlig dator.</p>
+</section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

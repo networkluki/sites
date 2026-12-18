@@ -1,0 +1,11 @@
+{
+  "title": "Firewall game",
+  "description": "Write firewall rules to let good traffic through and stop attacks",
+  "status": "wip",
+  "tags": [
+    "security",
+    "game",
+    "sv-en"
+  ],
+  "created": "2026-12-16"
+}

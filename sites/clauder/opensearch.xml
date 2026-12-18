@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/" xmlns:moz="http://www.mozilla.org/2006/browser/search/">
+  <ShortName>Clauder</ShortName>
+  <Description>Clauder – sök i Wikipedia, öppna källor och sidorna på nqu97.github.io</Description>
+  <InputEncoding>UTF-8</InputEncoding>
+  <Image width="64" height="64" type="image/svg+xml">https://nqu97.github.io/sites/clauder/logo.svg</Image>
+  <Url type="text/html" method="get" template="https://nqu97.github.io/sites/clauder/?q={searchTerms}"/>
+  <moz:SearchForm>https://nqu97.github.io/sites/clauder/</moz:SearchForm>
+</OpenSearchDescription>

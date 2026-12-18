@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="networkluki">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Terminal — networkluki.com</title>
+  <meta name="description" content="Interactive terminal by Luki Hackwell. Practise Linux, Unix, Windows CMD and PowerShell commands safely in your browser.">
+  <meta name="author" content="Luki Hackwell">
+  <meta name="theme-color" content="#05070f">
+  <meta name="color-scheme" content="dark">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="networkluki.com">
+  <meta property="og:title" content="networkluki terminal">
+  <meta property="og:description" content="Practise Linux, Unix, Windows CMD and PowerShell commands safely in your browser.">
+  <meta property="og:image" content="assets/img/bg.jpg">
+
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+
+  <link rel="preload" href="assets/fonts/jetbrains-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/style.css">
+
+  <script src="assets/js/terminal.js" defer></script>
+  <script src="assets/js/files.js" defer></script>
+  <script src="assets/js/banner.js" defer></script>
+  <script src="assets/js/commands.js" defer></script>
+  <script src="assets/js/system.js" defer></script>
+  <script src="assets/js/network.js" defer></script>
+  <script src="../_kit/nav.js" defer></script>
+<link rel="stylesheet" href="../_kit/nav.css">
+</head>
+<body>
+<a class="k-hub" id="k-hub" href="../../" title="All sites" aria-label="All sites">🕸️</a>
+  <a class="skip-link" href="#cmd">Skip to the command line</a>
+
+  <main class="stage">
+    <h1 class="sr-only">networkluki terminal</h1>
+    <section class="window" id="window" aria-label="Terminal">
+      <header class="titlebar">
+        <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="title" id="title">luki@networkluki: ~</span>
+        <span class="badge" id="shellBadge">bash</span>
+      </header>
+
+      <div class="screen" id="screen">
+        <div class="output" id="output" role="log" aria-live="polite" aria-label="Terminal output"></div>
+        <div class="inputline" id="inputline">
+          <label class="sr-only" for="cmd">Command</label>
+          <span class="prompt" id="prompt" aria-hidden="true"></span>
+          <input id="cmd" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-describedby="hint">
+        </div>
+        <noscript><p class="noscript">This terminal needs JavaScript. Visit <a href="https://networkluki.com">networkluki.com</a>.</p></noscript>
+      </div>
+    </section>
+
+    <nav class="quick" aria-label="Quick commands">
+      <button type="button" data-cmd="help">help</button>
+      <button type="button" data-cmd="cat README.md">README</button>
+      <button type="button" data-cmd="ls -la">ls -la</button>
+      <button type="button" data-cmd="neofetch">neofetch</button>
+      <button type="button" data-cmd="ipconfig /all">ipconfig</button>
+      <button type="button" data-cmd="Get-Process">Get-Process</button>
+      <button type="button" data-cmd="cat notes/equivalents.txt">Linux vs Windows</button>
+      <button type="button" data-cmd="about">about</button>
+    </nav>
+
+    <p class="hint" id="hint">Tab completes · ↑ ↓ history · Ctrl+C stops · Ctrl+L clears</p>
+  </main>
+
+  <footer class="footer">
+    <a href="https://networkluki.com">networkluki.com</a>
+    <span aria-hidden="true">·</span>
+    <a href="https://lukihackwell.com">lukihackwell.com</a>
+    <span aria-hidden="true">·</span>
+    <span>© <span id="year">2026</span> Luki Hackwell</span>
+  </footer>
+</body>
+</html>

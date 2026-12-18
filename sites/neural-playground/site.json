@@ -1,0 +1,12 @@
+{
+  "title": "Neural playground",
+  "description": "Train a small neural network in the browser and watch it learn to separate points",
+  "status": "wip",
+  "tags": [
+    "science",
+    "ai",
+    "sim",
+    "sv-en"
+  ],
+  "created": "2026-12-16"
+}

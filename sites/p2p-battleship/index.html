@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sänka skepp P2P</title>
+<meta name="description" content="Spela sänka skepp direkt mellan två enheter utan server (WebRTC), uppkopplat med en länk – och lär dig hur NAT och STUN låter datorer hitta varandra.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">Sänka skepp P2P</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+<section class="card" id="lobby">
+  <h1 data-t="h1">Sänka skepp – direkt mellan två enheter</h1>
+  <p class="muted" data-t="lead">Ingen server förmedlar spelet: era webbläsare pratar direkt med varandra med WebRTC. För att hitta varandra byter ni en länk och en kod, till exempel via sms eller chatt.</p>
+  <div class="row">
+    <button type="button" class="primary" id="host" data-t="host">🔗 Spela mot en vän</button>
+    <button type="button" id="solo" data-t="solo">🤖 Spela mot datorn</button>
+  </div>
+  <div id="hostBox" hidden>
+    <h2 data-t="step1">1. Skicka länken till din vän</h2>
+    <div class="share"><canvas id="qr" width="232" height="232" data-ta="qrA"></canvas><div><input id="link" readonly><div class="row"><button type="button" id="copyLink" data-t="copy">Kopiera</button><button type="button" id="shareLink" data-t="share" hidden>Dela …</button></div><p class="muted small" data-t="privacy">Länken innehåller din publika IP-adress (så hittar din vän dig). Dela den bara med den du ska spela med.</p></div></div>
+    <h2 data-t="step2">2. Klistra in svarskoden du får tillbaka</h2>
+    <div class="row"><input id="answerIn" data-tp="answerP" placeholder="Svarskod …" spellcheck="false" autocomplete="off"><button type="button" class="primary" id="connect" data-t="connect">Anslut</button></div>
+  </div>
+  <div id="guestBox" hidden>
+    <h2 data-t="gH">Skicka den här koden tillbaka till din vän</h2>
+    <div class="row"><input id="answerOut" readonly><button type="button" id="copyAnswer" data-t="copy">Kopiera</button></div>
+    <p class="muted small" data-t="gNote">När din vän klistrar in koden startar spelet automatiskt.</p>
+  </div>
+  <p class="status" id="status" aria-live="polite"></p>
+</section>
+<section class="card" id="game" hidden>
+  <div class="gamehead"><h2 id="turn"></h2><button type="button" id="reroll" data-t="reroll">🔀 Slumpa om mina skepp</button><button type="button" id="again" data-t="again" hidden>↺ Nytt parti</button></div>
+  <div class="boards">
+    <div><h3 data-t="mine">Mina skepp</h3><div class="board" id="me" data-ta="meA"></div></div>
+    <div><h3 data-t="theirs">Motståndaren – klicka för att skjuta</h3><div class="board target" id="them" data-ta="themA"></div></div>
+  </div>
+  <p class="score" id="score"></p>
+  <form id="chatF" class="row chat" hidden><input id="chatIn" maxlength="200" data-tp="chatP" placeholder="Skriv ett meddelande …" autocomplete="off"><button data-t="send">Skicka</button></form>
+  <ol class="log" id="chat" hidden></ol>
+</section>
+<section class="card"><h2 data-t="netH">Så hittar datorerna varandra</h2><div id="net"></div><ul class="cands" id="cands"></ul></section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="../dev-tools/vendor/qrcode.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

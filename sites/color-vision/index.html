@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Så ser andra färgerna</title>
+<meta name="description" content="Se en bild, kameran eller en färgpalett som personer med olika typer av färgseende ser dem.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">Så ser andra färgerna</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+<section class="card hero">
+  <h1 data-t="h1">Så ser andra färgerna</h1>
+  <p class="muted" data-t="lead">Ungefär var tolfte man och var tvåhundrade kvinna ser färger annorlunda än de flesta. Här ser du en bild, kameran eller din egen färgpalett som de ser den.</p>
+  <div class="row acts" role="group" data-ta="srcA">
+    <button type="button" id="srcDemo" aria-pressed="true" data-t="srcDemo">Exempelbild</button>
+    <label class="filebtn"><input type="file" id="file" accept="image/*" data-ta="srcFile"><span data-t="srcFile">Välj egen bild</span></label>
+    <button type="button" id="srcCam" aria-pressed="false" data-t="srcCam">📷 Kameran</button>
+  </div>
+  <div class="row ctl">
+    <div class="seg" role="group" data-ta="viewA" id="viewSeg">
+      <button type="button" data-v="grid" aria-pressed="true" data-t="vGrid">Alla sida vid sida</button>
+      <button type="button" data-v="split" aria-pressed="false" data-t="vSplit">Jämför med reglage</button>
+    </div>
+    <label class="lbl" id="typeWrap" hidden><span data-t="typeL">Typ</span> <select id="type"></select></label>
+    <label class="lbl"><span data-t="sevL">Styrka</span> <input type="range" id="sev" min="10" max="100" step="10" value="100"> <output id="sevOut" for="sev">100 %</output></label>
+  </div>
+  <p class="muted small" data-t="privacy">Bilden och kameran behandlas bara i din webbläsare. Inget laddas upp.</p>
+  <p class="err" id="err" role="alert" hidden></p>
+</section>
+
+<section class="card" aria-labelledby="viewH">
+  <h2 id="viewH" class="sr" data-t="viewH">Bilden</h2>
+  <div id="grid" class="vgrid"></div>
+  <div id="split" class="splitwrap" hidden>
+    <canvas id="splitC" data-ta="splitA"></canvas>
+    <div class="splitlbl"><span data-t="normal">Normalt färgseende</span><span id="splitName"></span></div>
+    <label class="lbl full"><span data-t="splitL">Gräns</span> <input type="range" id="splitPos" min="0" max="100" value="50"></label>
+  </div>
+</section>
+
+<section class="card" aria-labelledby="palH">
+  <h2 id="palH" data-t="palH">Kolla din färgpalett</h2>
+  <p class="muted" data-t="palLead">Lägg in färgerna du använder i ett diagram eller en design. Sidan visar dem för varje typ av färgseende och varnar när två färger blir svåra att skilja åt eller har för låg kontrast mot bakgrunden.</p>
+  <div id="pal" class="pal"></div>
+  <div class="row">
+    <button type="button" id="palAdd" data-t="palAdd">＋ Lägg till färg</button>
+    <label class="lbl"><span data-t="bgL">Bakgrund</span> <input type="color" id="bg" value="#ffffff"></label>
+    <span class="row presets"><span class="muted small" data-t="presets">Färdiga paletter:</span>
+      <button type="button" data-p="risky" data-t="pRisky">Rött och grönt</button>
+      <button type="button" data-p="safe" data-t="pSafe">Färgblindsvänlig</button>
+      <button type="button" data-p="traffic" data-t="pTraffic">Trafikljus</button></span>
+  </div>
+  <div class="tw"><table class="ptab" id="ptab"></table></div>
+  <ul class="warns" id="warns" aria-live="polite"></ul>
+</section>
+
+<section class="card small" aria-labelledby="howH">
+  <h2 id="howH" data-t="howH">Om färgseende</h2>
+  <div class="cols">
+    <div>
+      <h3 data-t="whyH">Varför ser vi olika?</h3>
+      <p data-t="why1">Ögat har tre sorters tappar som är känsliga för långt (rött), mellanlångt (grönt) och kort (blått) ljus. Om en sort saknas eller är förskjuten blir vissa färger svårare att skilja åt.</p>
+      <ul>
+        <li data-th="t1"></li><li data-th="t2"></li><li data-th="t3"></li><li data-th="t4"></li>
+      </ul>
+      <p class="muted" data-t="why2">Siffrorna gäller personer med nordeuropeiskt ursprung och är ungefärliga. Röd-grön nedsättning ärvs via X-kromosomen och är därför mycket vanligare hos män.</p>
+    </div>
+    <div>
+      <h3 data-t="tipsH">Så gör du design som alla kan läsa</h3>
+      <ul>
+        <li data-t="tip1">Visa aldrig skillnad bara med färg. Lägg till text, ikoner, mönster eller olika former.</li>
+        <li data-t="tip2">Undvik att rött och grönt ska betyda motsatser. Blått och orange fungerar för de flesta.</li>
+        <li data-t="tip3">Variera ljusheten, inte bara färgtonen. Då syns skillnaden även i gråskala.</li>
+        <li data-t="tip4">Kontrasten bör vara minst 4,5:1 för text och 3:1 för diagramlinjer, ikoner och fältkanter.</li>
+      </ul>
+      <h3 data-t="methodH">Hur simuleringen räknas</h3>
+      <p data-t="method">Färgerna görs om till linjär RGB och multipliceras med matriserna från Machado, Oliveira och Fernandes (2009). Svagare former (anomalier) räknas ungefärligt som en blandning mellan normalt seende och helt bortfall. Akromatopsi visas som ljushet (luminans). Varje person är olika, så se resultatet som en fingervisning.</p>
+      <p data-t="plate">Prickbilden i exemplet är gjord för den här sidan. Den är ingen synundersökning. Misstänker du att du ser färger annorlunda kan en optiker testa dig.</p>
+    </div>
+  </div>
+</section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

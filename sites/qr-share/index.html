@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR-delning</title>
+<meta name="description" content="Share text, links, Wi-Fi or contacts via QR – locally.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><h1 class="k-title" data-t="h">QR-delning</h1><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+  <p class="muted small" data-t="local">Allt skapas lokalt i din webbläsare – inget skickas någonstans.</p>
+  <nav class="tabs row" id="tabs" role="tablist"></nav>
+  <div class="layout">
+    <section class="card" id="form"></section>
+    <section class="card out"><canvas id="qr" width="600" height="600" data-ta="qrA"></canvas><p class="small muted" id="info"></p>
+      <div class="row"><label class="small"><span data-t="ecc">Felkorrigering</span> <select id="ecc"><option value="L">L (7 %)</option><option value="M" selected>M (15 %)</option><option value="Q">Q (25 %)</option><option value="H">H (30 %)</option></select></label><label class="small"><span data-t="fg">Färg</span> <input type="color" id="fg" value="#0b1220"></label><label class="small"><span data-t="bg">Bakgrund</span> <input type="color" id="bgc" value="#ffffff"></label></div>
+      <div class="row"><button type="button" id="png" class="primary" data-t="png">⬇ PNG</button><button type="button" id="svg" data-t="svg">⬇ SVG</button><button type="button" id="copy" data-t="copy">📋 Kopiera bild</button></div></section>
+  </div>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="../dev-tools/vendor/qrcode.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

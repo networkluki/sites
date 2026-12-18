@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regex inifrån</title>
+<meta name="description" content="Se ett reguljärt uttryck förklarat bit för bit och som en automat, och följ matchningen steg för steg.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">Regex inifrån</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+<section class="card hero">
+  <h1 data-t="h1">Regex inifrån</h1>
+  <p class="muted" data-t="lead">Reguljära uttryck hittar mönster i text, men de är svåra att läsa. Skriv ett uttryck så förklarar sidan det bit för bit, ritar det som en automat och låter dig följa hur datorn letar, ett steg i taget.</p>
+  <div class="rx">
+    <label for="pat" class="sr" data-t="patL">Reguljärt uttryck</label>
+    <span class="slash" aria-hidden="true">/</span><input id="pat" spellcheck="false" autocapitalize="off" autocomplete="off"><span class="slash" aria-hidden="true">/</span>
+    <label for="flags" class="sr" data-t="flagsL">Flaggor</label><input id="flags" maxlength="6" spellcheck="false" autocapitalize="off" value="g">
+  </div>
+  <label for="txt" class="lbl" data-t="txtL">Text att söka i</label>
+  <textarea id="txt" rows="3" spellcheck="false"></textarea>
+  <div class="row acts"><span class="muted small" data-t="exL">Exempel:</span>
+    <button type="button" data-ex="mail" data-t="exMail">E-postadress</button>
+    <button type="button" data-ex="pnr" data-t="exPnr">Personnummer</button>
+    <button type="button" data-ex="date" data-t="exDate">Datum</button>
+    <button type="button" data-ex="alt" data-t="exAlt">Antingen eller</button>
+    <button type="button" data-ex="redos" data-t="exRedos">⚠️ Farligt mönster</button>
+  </div>
+  <p class="err" id="perr" role="alert" hidden></p>
+</section>
+<div class="grid2 two">
+  <section class="card" aria-labelledby="mH">
+    <h2 id="mH" data-t="mH">Träffar</h2>
+    <div id="hl" class="hl"></div>
+    <p id="mInfo" class="muted small" aria-live="polite"></p>
+    <ol id="mList" class="mlist"></ol>
+  </section>
+  <section class="card" aria-labelledby="xH">
+    <h2 id="xH" data-t="xH">Vad uttrycket betyder</h2>
+    <div id="explain" class="explain"></div>
+  </section>
+</div>
+<section class="card" aria-labelledby="nH">
+  <h2 id="nH" data-t="nH">Som en automat</h2>
+  <p class="muted small" data-t="nLead">Uttrycket byggt som en automat (Thompsons konstruktion). Cirklarna är tillstånd och pilarna övergångar. Streckade pilar (ε) kan tas utan att läsa något tecken. Den dubbla cirkeln betyder att mönstret har matchat.</p>
+  <div id="nfa" class="nfa"></div>
+</section>
+<section class="card" aria-labelledby="sH">
+  <h2 id="sH" data-t="sH">Steg för steg</h2>
+  <p class="muted small" data-t="sLead">Så letar en backtracking-motor, som den i de flesta programspråk: den provar en väg, och om det inte går backar den och provar nästa.</p>
+  <div class="row stepctl">
+    <button type="button" id="sPrev" data-ta="sPrevA">◀</button>
+    <input type="range" id="sPos" min="0" max="0" value="0" data-ta="sPosA">
+    <button type="button" id="sNext" data-ta="sNextA">▶</button>
+    <button type="button" id="sPlay" data-t="sPlay">▶ Spela</button>
+    <span id="sCount" class="muted small"></span>
+  </div>
+  <div class="trace">
+    <div><span class="muted small" data-t="sPat">Mönstret</span><div id="sPat" class="mono"></div></div>
+    <div><span class="muted small" data-t="sText">Texten</span><div id="sText" class="mono"></div></div>
+  </div>
+  <p id="sDesc" class="sdesc" aria-live="polite"></p>
+</section>
+<section class="card" aria-labelledby="rH">
+  <h2 id="rH" data-t="rH">När regex låser en server</h2>
+  <p data-t="r1">Vissa uttryck tar exponentiellt lång tid när de inte hittar någon träff, eftersom motorn provar alla sätt att dela upp texten. Det kallas ReDoS (Regular expression Denial of Service). Den som kan skicka in text kan få en server att räkna i minuter eller år.</p>
+  <canvas id="redos" width="900" height="300" role="img"></canvas>
+  <p id="rNote" class="muted small"></p>
+  <p data-t="r2">Skydda dig genom att undvika nästlade upprepningar som (a+)+ och (a|a)*, använda en regexmotor utan backtracking (till exempel RE2) för text från användare, och begränsa hur lång text som får matchas.</p>
+</section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

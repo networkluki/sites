@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stjärnhimlen just nu</title>
+<meta name="description" content="Ett planetarium för din plats: stjärnor, stjärnbilder, planeter och månen just nu, med tidsreglage och sökning.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><h1 class="k-title" data-t="h">Stjärnhimlen just nu</h1><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+<section class="card ctl">
+  <div class="row">
+    <label for="place" data-t="placeL">Plats</label>
+    <select id="place"></select>
+    <button type="button" id="geo" data-t="geo">📍 Min position</button>
+    <span class="muted small" id="coords"></span>
+  </div>
+  <div class="row">
+    <label for="when" data-t="whenL">Tid</label>
+    <input type="datetime-local" id="when">
+    <button type="button" id="now" data-t="now">Nu</button>
+    <button type="button" id="play" aria-pressed="false" data-t="play">⏩ Tidslapse</button>
+    <input type="range" id="shift" min="-720" max="720" step="5" value="0" data-ta="shiftA">
+    <output id="shiftV">±0 h</output>
+  </div>
+  <div class="row">
+    <label class="tog"><input type="checkbox" id="oLines" checked> <span data-t="oLines">Stjärnbilder</span></label>
+    <label class="tog"><input type="checkbox" id="oNames" checked> <span data-t="oNames">Namn</span></label>
+    <label class="tog"><input type="checkbox" id="oGrid"> <span data-t="oGrid">Rutnät</span></label>
+    <label class="tog"><input type="checkbox" id="oFaint" checked> <span data-t="oFaint">Svaga stjärnor</span></label>
+    <input id="find" list="findList" data-tp="findP" data-ta="findP" placeholder="Hitta: Mars, Orion, Vega …" autocomplete="off"><datalist id="findList"></datalist>
+  </div>
+</section>
+<div class="skywrap">
+  <section class="card skycard"><canvas id="sky" data-ta="skyA"></canvas><p class="hint muted small" data-t="hint">Håll himlen ovanför huvudet: norr uppåt, öster till vänster. Peka på en stjärna för att se vad det är.</p></section>
+  <aside class="card side">
+    <h2 id="skyState"></h2>
+    <p class="muted small" id="sunInfo"></p>
+    <div id="info" class="info" aria-live="polite"></div>
+    <h3 data-t="visH">Planeter och månen</h3>
+    <ul class="vis" id="vis"></ul>
+  </aside>
+</div>
+<section class="card small muted"><p data-t="about">Positionerna räknas ut i webbläsaren: stjärnor från Yale Bright Star Catalogue (4 100 stjärnor ljusare än magnitud 5,8), planeter med JPL:s banelement och månen med en förenklad modell (± cirka 1°). Stjärnbildslinjer från d3-celestial (Olaf Frohn, BSD-licens).</p></section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="sky.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

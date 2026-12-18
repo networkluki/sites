@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DevSec Hub</title>
+<meta name="description" content="Full-stack style web app for developers and cybersecurity.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a href="../../" class="back" data-t="back">← Alla sidor</a>
+  <strong class="logo">DevSec<span>Hub</span></strong>
+  <span class="api" id="apiState">API: ok</span>
+  <button id="lang" type="button">EN</button>
+</header>
+<div class="layout">
+  <nav class="side" id="nav">
+    <button data-v="dash" class="on" data-t="nDash">Översikt</button>
+    <button data-v="vulns" data-t="nVulns">Sårbarheter</button>
+    <button data-v="jwt" data-t="nJwt">JWT-avkodare</button>
+    <button data-v="hash" data-t="nHash">Hash</button>
+    <button data-v="enc" data-t="nEnc">Kodning</button>
+    <button data-v="pw" data-t="nPw">Lösenord</button>
+    <button data-v="hdr" data-t="nHdr">HTTP-headers</button>
+    <button data-v="log" data-t="nLog">API-logg</button>
+  </nav>
+  <main id="main">
+    <section data-view="dash" class="view on">
+      <h1 data-t="dashH">Översikt</h1>
+      <p class="muted" data-t="dashP">En full-stack-app i webbläsaren: frontend + ett simulerat REST-API (fetch-lager) med databas i localStorage.</p>
+      <div class="cards" id="stats"></div>
+      <h2 data-t="arch">Arkitektur</h2>
+      <pre class="arch">[ UI (vyer) ] → apiFetch("/api/vulns") → [ Router + validering + auth-token ] → [ DB: localStorage ]</pre>
+    </section>
+    <section data-view="vulns" class="view">
+      <h1 data-t="nVulns">Sårbarheter</h1>
+      <form id="vf" class="row">
+        <input name="title" required maxlength="120" data-tp="vTitle" placeholder="Titel">
+        <select name="sev"><option>critical</option><option>high</option><option selected>medium</option><option>low</option></select>
+        <input name="asset" maxlength="60" data-tp="vAsset" placeholder="System">
+        <button data-t="add">Lägg till</button>
+      </form>
+      <div class="row"><input id="vq" data-tp="search" placeholder="Sök…"><select id="vs"><option value="" data-t="all">Alla</option><option>open</option><option>fixed</option></select><button id="vexp" type="button" data-t="export">Exportera JSON</button></div>
+      <div class="tablewrap"><table><thead><tr><th>ID</th><th data-t="vTitle">Titel</th><th>Sev</th><th data-t="vAsset">System</th><th>Status</th><th></th></tr></thead><tbody id="vt"></tbody></table></div>
+    </section>
+    <section data-view="jwt" class="view">
+      <h1 data-t="nJwt">JWT-avkodare</h1>
+      <textarea id="jwtIn" rows="4" spellcheck="false"></textarea>
+      <div class="grid2"><div><h3>Header</h3><pre id="jwtH"></pre></div><div><h3>Payload</h3><pre id="jwtP"></pre></div></div>
+      <ul id="jwtW" class="warn"></ul>
+    </section>
+    <section data-view="hash" class="view">
+      <h1 data-t="nHash">Hash</h1>
+      <textarea id="hIn" rows="3">hello</textarea>
+      <div id="hOut" class="mono"></div>
+    </section>
+    <section data-view="enc" class="view">
+      <h1 data-t="nEnc">Kodning</h1>
+      <textarea id="eIn" rows="3">&lt;script&gt;alert(1)&lt;/script&gt;</textarea>
+      <div class="row"><button data-e="b64e">Base64 →</button><button data-e="b64d">← Base64</button><button data-e="urle">URL →</button><button data-e="urld">← URL</button><button data-e="html">HTML-escape</button><button data-e="hex">Hex</button></div>
+      <pre id="eOut"></pre>
+    </section>
+    <section data-view="pw" class="view">
+      <h1 data-t="nPw">Lösenord</h1>
+      <input id="pwIn" type="text" autocomplete="off" data-tp="pwTry" placeholder="Testa ett lösenord">
+      <div class="meter"><i id="pwBar"></i></div>
+      <p id="pwTxt"></p>
+      <div class="row"><label><span data-t="len">Längd</span> <input id="gLen" type="number" min="8" max="64" value="20"></label><button id="gen" type="button" data-t="gen">Generera</button></div>
+      <pre id="gOut"></pre>
+      <p class="muted" data-t="pwNote">Allt körs lokalt. Inget skickas någonstans.</p>
+    </section>
+    <section data-view="hdr" class="view">
+      <h1 data-t="nHdr">HTTP-headers</h1>
+      <p class="muted" data-t="hdrP">Klistra in svars-headers (t.ex. från curl -I) och få en säkerhetsbedömning.</p>
+      <textarea id="hdrIn" rows="7" spellcheck="false">HTTP/2 200
+content-type: text/html
+strict-transport-security: max-age=31536000
+x-content-type-options: nosniff
+server: nginx/1.18.0</textarea>
+      <ul id="hdrOut" class="checks"></ul>
+    </section>
+    <section data-view="log" class="view">
+      <h1 data-t="nLog">API-logg</h1>
+      <div class="row"><button id="reset" type="button" data-t="reset">Återställ databasen</button></div>
+      <pre id="logOut" class="log"></pre>
+    </section>
+  </main>
+</div>
+<script src="script.js"></script>
+<script src="../_kit/nav.js" defer></script>
+</body>
+</html>

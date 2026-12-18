@@ -1,0 +1,11 @@
+{
+  "title": "Clauder",
+  "description": "A search engine built in JavaScript: searches Wikipedia, open sources and these sites, with instant answers, suggestions and shortcuts. Own project, no tracking.",
+  "status": "wip",
+  "tags": [
+    "tools",
+    "search",
+    "api"
+  ],
+  "created": "2026-12-16"
+}

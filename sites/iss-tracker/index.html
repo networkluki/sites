@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://api.wheretheiss.at; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ISS i realtid</title>
+<meta name="description" content="Live position of the International Space Station on a 3D globe, its coming orbit and passes near your city.">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><h1 class="k-title" data-t="h">ISS i realtid</h1><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main iss">
+  <section class="card globe"><canvas id="cv" aria-label="3D globe"></canvas>
+    <div class="row ctl"><label class="row"><input type="checkbox" id="follow" checked> <span data-t="follow">Följ ISS</span></label><span class="muted small" data-t="drag">Dra för att snurra · scrolla för zoom</span></div></section>
+  <aside class="side">
+    <section class="card stats" id="stats"></section>
+    <section class="card"><h2 data-t="near">Nära din stad</h2>
+      <div class="row"><select id="city" aria-label="city"></select><button id="geo" type="button" data-t="me">📍 Min plats</button></div>
+      <p id="dist" class="big"></p><ul id="passes" class="passes"></ul>
+      <p class="muted small" data-t="nearNote">Visar när ISS passerar inom ca 2 000 km under de kommande 3 timmarna. Om den syns beror på mörker och väder – bäst i skymning och gryning.</p></section>
+    <section class="card small" data-th="facts"></section>
+  </aside>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

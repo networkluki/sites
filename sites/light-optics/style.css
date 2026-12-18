@@ -1,0 +1,6 @@
+.ctl{margin-bottom:1rem}#add button{font-size:13px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:1rem;align-items:start}
+#cv{width:100%;height:min(62vh,560px);display:block;background:#04060c;border-radius:10px;touch-action:none;cursor:grab}
+.side{display:grid;gap:.7rem}.side label{display:grid;gap:3px;font-size:13px;color:var(--mu)}
+section.small{margin-top:1rem}
+@media(max-width:860px){.layout{grid-template-columns:1fr}}

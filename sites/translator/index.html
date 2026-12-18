@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Översättaren</title>
+<meta name="description" content="Översätt mellan svenska och engelska helt i webbläsaren.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">Översättaren</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+<section class="card hero">
+  <h1 data-t="h1">Översättaren</h1>
+  <p class="muted" data-t="lead">Översätt mellan svenska och engelska utan att texten lämnar din dator. En översättningsmodell laddas ner till webbläsaren första gången och körs sedan helt lokalt, även utan internet.</p>
+</section>
+<section class="card" aria-labelledby="trH">
+  <h2 id="trH" class="sr" data-t="trH">Översätt</h2>
+  <div class="dir row">
+    <span id="fromL" class="lang"></span>
+    <button type="button" id="swap" data-ta="swapA">⇄</button>
+    <span id="toL" class="lang"></span>
+  </div>
+  <div class="panes">
+    <div><label for="src" class="sr" data-t="srcL">Text att översätta</label><textarea id="src" rows="9"></textarea></div>
+    <div><label for="dst" class="sr" data-t="dstL">Översättning</label><textarea id="dst" rows="9" readonly></textarea></div>
+  </div>
+  <div class="row acts">
+    <button type="button" class="primary" id="go" data-t="go">Översätt</button>
+    <button type="button" id="back" data-t="back2">↩ Översätt tillbaka</button>
+    <button type="button" id="copy" data-t="copy">📋 Kopiera</button>
+    <span class="muted small" id="info" aria-live="polite"></span>
+  </div>
+  <div class="prog" id="prog" hidden><div class="bar"><i id="bar"></i></div><span id="progT" class="muted small"></span></div>
+  <div class="row ex"><span class="muted small" data-t="exL">Exempel:</span>
+    <button type="button" data-ex="0" data-t="ex0">Vardag</button>
+    <button type="button" data-ex="1" data-t="ex1">Nyhet</button>
+    <button type="button" data-ex="2" data-t="ex2">Ordspråk</button>
+  </div>
+  <div id="roundtrip" class="roundtrip" hidden><h3 data-t="rtH">Tillbaka till originalspråket</h3><p id="rtText"></p></div>
+</section>
+<section class="card small" aria-labelledby="aboutH">
+  <h2 id="aboutH" data-t="aboutH">Om översättaren</h2>
+  <div class="cols">
+    <div>
+      <p data-t="a1">Modellerna kommer från forskningsprojektet OPUS-MT vid Helsingfors universitet och är tränade på miljontals öppna parallelltexter. De är fria att använda (Apache 2.0). Varje riktning är en egen modell på ungefär 75 MB som laddas ner från Hugging Face första gången och sedan sparas i webbläsaren.</p>
+      <p data-t="a2">Texten delas upp i meningar som översätts en i taget. Allt räknas i webbläsaren med WebAssembly, så det kan ta några sekunder för en längre text.</p>
+    </div>
+    <div>
+      <p data-t="a3">Små modeller gör fler fel än de stora tjänsterna: namn, idiom och långa meningar blir ibland konstiga. Knappen ”Översätt tillbaka” visar hur mycket av innehållet som överlever en tur och retur, vilket ofta säger något om kvaliteten.</p>
+      <p data-t="a4">Det enda sidan hämtar från nätet är själva modellen och programmet som kör den. Texten du skriver skickas aldrig någonstans.</p>
+    </div>
+  </div>
+</section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

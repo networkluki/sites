@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schackträning</title>
+<meta name="description" content="Play chess against a simple computer and solve puzzles.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><h1 class="k-title" data-t="h">Schackträning</h1><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+  <section class="card ctl row"><div class="row" id="modes" role="group"></div><label class="row small" id="lvlL"><span data-t="level">Nivå</span> <select id="level"></select></label><label class="row small" id="colL"><span data-t="color">Du spelar</span> <select id="color"></select></label><button type="button" id="newG" data-t="newG">↺ Nytt parti</button><button type="button" id="undo" data-t="undo">↶ Ångra</button><button type="button" id="flip" data-t="flip">⇅ Vänd brädet</button></section>
+  <div class="layout">
+    <section class="card boardC"><div class="board" id="board" role="grid" data-ta="boardA"></div><p class="status" id="status" aria-live="polite"></p></section>
+    <section class="card side"><h2 data-t="explH">Förklaring</h2><div id="expl" class="expl"></div><h3 data-t="movesH">Drag</h3><ol class="moves" id="moves"></ol><div id="puz"></div></section>
+  </div>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTTP-inspektören</title>
+<meta name="description" content="Step through HTTP requests and analyse security headers.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><h1 class="k-title" data-t="h">HTTP-inspektören</h1><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+  <nav class="row tabs" id="tabs" role="tablist"></nav>
+  <section class="card" id="p-walk">
+    <div class="row"><label><span data-t="scen">Scenario</span> <select id="scen"></select></label><button type="button" class="primary" id="play" data-t="play">▶ Spela upp</button><button type="button" id="stepB" data-t="step">Nästa steg</button></div>
+    <div class="flow" id="flow"></div>
+    <div class="msgs"><div><h2 data-t="req">Förfrågan (request)</h2><pre class="raw" id="req"></pre></div><div><h2 data-t="res">Svar (response)</h2><pre class="raw" id="res"></pre></div></div>
+    <div class="explain" id="explain" aria-live="polite"></div>
+  </section>
+  <section class="card" id="p-ana" hidden>
+    <p class="small muted" data-t="anaIntro">Klistra in svarshuvuden (response headers) från webbläsarens utvecklarverktyg (F12 → Nätverk), eller testa den här sajten.</p>
+    <div class="row"><button type="button" id="self" data-t="self">Testa nqu97.github.io</button><button type="button" id="sample" data-t="sample">Exempel med brister</button><button type="button" id="good" data-t="goodB">Exempel som är bra</button></div>
+    <textarea id="hdrs" rows="9" spellcheck="false" data-ta="anaIntro"></textarea>
+    <div class="grade" id="grade"></div>
+    <div id="checks"></div>
+  </section>
+  <section class="card" id="p-live" hidden>
+    <p class="small muted" data-t="liveIntro">Gör en riktig fetch() från din webbläsare. Andra sajter skickar ofta inga CORS-huvuden – då stoppar webbläsaren dig från att läsa svaret. Det är CORS i praktiken.</p>
+    <form class="row" id="lf"><input id="url" value="https://api.github.com/zen" spellcheck="false" aria-label="URL"><select id="meth"><option>GET</option><option>HEAD</option></select><button class="primary" data-t="send">Skicka</button></form>
+    <div id="live"></div>
+  </section>
+  <section class="card" id="p-codes" hidden>
+    <input id="cq" type="search" data-tp="search" aria-label="search"><div class="codes" id="codes"></div>
+  </section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

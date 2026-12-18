@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beatlabbet</title>
+<meta name="description" content="Drum machine and synth in the browser – save and share beats via link.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><h1 class="k-title" data-t="h">Beatlabbet</h1><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+  <section class="card ctl row">
+    <button type="button" class="primary big" id="play" data-t="play">▶ Spela</button>
+    <label class="row small"><span>BPM</span> <input type="number" id="bpm" min="60" max="200" value="110" style="width:5em"></label>
+    <label class="row small"><span>Swing</span> <input type="range" id="swing" min="0" max=".5" step=".02" value="0"></label>
+    <label class="row small"><span data-t="vol">Volym</span> <input type="range" id="vol" min="0" max="1" step=".05" value=".8"></label>
+    <select id="preset" aria-label="preset"></select>
+    <label class="row small"><span data-t="scale">Skala</span> <select id="scale"></select></label>
+  </section>
+  <section class="card"><h2 data-t="drumsH">🥁 Trummor</h2><div class="seq" id="drums"></div></section>
+  <section class="card"><h2 data-t="synthH">🎹 Synt</h2><div class="row small"><label class="row"><span data-t="wave">Vågform</span> <select id="wave"><option>sawtooth</option><option>square</option><option>triangle</option><option>sine</option></select></label><label class="row"><span data-t="cut">Filter</span> <input type="range" id="cut" min="300" max="8000" step="50" value="2200"></label><label class="row"><span>Delay</span> <input type="range" id="dly" min="0" max=".6" step=".05" value=".25"></label></div><div class="seq roll" id="synth"></div></section>
+  <section class="card"><h2 data-t="bassH">🎸 Bas</h2><div class="seq roll" id="bass"></div></section>
+  <section class="card row"><button type="button" id="clear" data-t="clear">🗑 Töm</button><button type="button" id="rand" data-t="rand">🎲 Slumpa</button><button type="button" id="save" data-t="save">💾 Spara</button><button type="button" id="load" data-t="load">📂 Ladda</button><button type="button" id="share" data-t="share">🔗 Kopiera länk</button><button type="button" id="wav" data-t="wav">⬇ Ladda ner WAV</button><span class="muted small" id="msg" aria-live="polite"></span></section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

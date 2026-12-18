@@ -1,0 +1,11 @@
+{
+  "title": "Bildtvätten",
+  "description": "Visa dold metadata i bilder – GPS-position, kamera, datum och serienummer – och ta bort den utan att bilden förlorar kvalitet. Allt sker i webbläsaren.",
+  "status": "wip",
+  "tags": [
+    "integritet",
+    "verktyg",
+    "bild"
+  ],
+  "created": "2026-12-18"
+}

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hacker-terminalen</title>
+<meta name="description" content="A text adventure in a fake terminal – solve missions with ls, cd, cat, grep, decode, scan and ssh.">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><h1 class="k-title" data-t="h">Hacker-terminalen</h1><button id="reset" type="button" class="small" data-t="reset">Börja om</button><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main tm">
+  <section class="term" id="term" aria-label="terminal">
+    <div id="out" class="out" aria-live="polite"></div>
+    <form id="f" class="line"><span id="ps" class="ps"></span><input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="command"></form>
+  </section>
+  <aside class="card mis"><h2 data-t="mission">Uppdrag</h2><ol id="mis"></ol><p class="muted small" data-t="tip">Skriv help för kommandon. Tab fyller i, ↑ hämtar förra kommandot.</p>
+    <div class="row keys" id="keys"></div></aside>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

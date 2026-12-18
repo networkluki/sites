@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fantomköer</title>
+<meta name="description" content="Se hur köer uppstår ur ingenting när bilar kör i ring och hur jämnare körning kan lösa upp dem.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">Fantomköer</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+<section class="card hero">
+  <h1 data-t="h1">Fantomköer</h1>
+  <p class="muted" data-t="lead">Ibland står trafiken still utan att något har hänt: ingen olycka, inget vägarbete. 2008 lät japanska forskare 22 bilar köra i ring på en bana. Efter en stund uppstod en kö helt av sig själv. Här kan du se varför, och prova vad som hjälper.</p>
+</section>
+<div class="grid2 sim">
+  <section class="card" aria-labelledby="ringH">
+    <h2 id="ringH" data-t="ringH">Ringvägen</h2>
+    <canvas id="ring" width="640" height="640" role="img" data-ta="ringA"></canvas>
+    <div class="legend small"><span data-t="slow">Står still</span><i class="grad" aria-hidden="true"></i><span data-t="fast">Kör fort</span><span class="avkey" data-t="avKey">◯ självkörande bil</span></div>
+  </section>
+  <section class="card" aria-labelledby="stH">
+    <h2 id="stH" data-t="stH">Var bilarna har varit</h2>
+    <canvas id="st" width="720" height="560" role="img" data-ta="stA"></canvas>
+    <p class="muted small" data-t="stNote">Tiden går åt höger och läget runt ringen uppåt. Varje bil blir ett streck. Mörka band är köer, och de lutar nedåt: kön flyttar sig bakåt medan bilarna kör framåt.</p>
+  </section>
+</div>
+<section class="card" aria-labelledby="ctlH">
+  <h2 id="ctlH" data-t="ctlH">Prova själv</h2>
+  <div class="ctl">
+    <label class="lbl"><span data-t="nL">Antal bilar</span> <output id="nOut">22</output><input type="range" id="n" min="12" max="34" value="22"></label>
+    <label class="lbl"><span data-t="tL">Avstånd till bilen framför</span> <output id="tOut">1,2 s</output><input type="range" id="T" min="0.8" max="2.4" step="0.1" value="1.2"></label>
+    <label class="lbl"><span data-t="noiseL">Ojämn körning</span> <output id="noiseOut">50 %</output><input type="range" id="noise" min="0" max="100" step="5" value="50"></label>
+    <label class="lbl"><span data-t="speedL">Simuleringstakt</span> <output id="speedOut">4×</output><input type="range" id="speed" min="1" max="16" value="4"></label>
+  </div>
+  <div class="row btns">
+    <label class="chk"><input type="checkbox" id="av"> <span data-t="av">Gör en bil självkörande</span></label>
+    <button type="button" id="brake" data-t="brake">🛑 Låt en bil tvärbromsa</button>
+    <button type="button" id="pause" data-t="pause">⏸ Pausa</button>
+    <button type="button" id="reset" data-t="reset">↺ Börja om</button>
+  </div>
+  <dl class="stats" id="stats" aria-live="off"></dl>
+  <p id="verdict" class="verdict" aria-live="polite"></p>
+</section>
+<section class="card small" aria-labelledby="howH">
+  <h2 id="howH" data-t="howH">Varför händer det?</h2>
+  <div class="cols">
+    <div>
+      <p data-t="how1">När bilen framför bromsar lite bromsar du lite mer, eftersom du reagerar sent. Föraren bakom dig bromsar ännu mer. Störningen växer för varje bil tills någon måste stanna. Sedan kör de främsta bilarna ifrån kön, medan nya bilar kommer in bakifrån. Kön vandrar alltså bakåt, ofta med 15–20 km/h, fast alla bilar kör framåt.</p>
+      <p data-t="how2">Med större avstånd till bilen framför hinner varje förare dämpa störningen i stället för att förstärka den. Det kostar lite fart i lugn trafik, men bilarna slipper stanna.</p>
+    </div>
+    <div>
+      <p data-t="how3">Försök i Arizona (publicerade 2018) visade att en enda självkörande bil bland drygt tjugo kan få vågorna att dö ut. Den håller en jämn fart nära snittet och låter avståndet framför variera, så att den inte för vågen vidare bakåt. Här gör den självkörande bilen samma sak.</p>
+      <p data-t="how4">Bilarna styrs av Intelligent Driver Model (Treiber, Hennecke och Helbing, 2000), en vanlig modell för hur förare håller avstånd och väljer fart. Varje bil får dessutom små slumpmässiga ryck i gasen. Ringen är 300 meter lång och bilarna 4,5 meter.</p>
+    </div>
+  </div>
+</section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

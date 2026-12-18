@@ -1,0 +1,18 @@
+.tabs{display:flex;gap:.4rem;overflow-x:auto;margin-bottom:1rem;scrollbar-width:none}.tabs button{flex:0 0 auto}.tabs button[aria-selected=true]{background:var(--ac);color:var(--on-ac);border-color:var(--ac);font-weight:700}
+.view textarea{width:100%;font:13px/1.5 ui-monospace,monospace;margin-top:.6rem}
+.mono{font-family:ui-monospace,monospace}
+.re input#rP{flex:1;font-family:ui-monospace,monospace}
+.hl{white-space:pre-wrap;word-break:break-word;background:var(--well);border:1px solid var(--ln);border-radius:9px;padding:.6rem;margin:.6rem 0;font:13px/1.6 ui-monospace,monospace}
+.hl mark{background:#ffb35a55;color:inherit;border-radius:3px;outline:1px solid #ffb35a}
+#rG table{border-collapse:collapse;width:100%}#rG td,#rG th{border-bottom:1px solid var(--ln);padding:.25rem .4rem;text-align:left;font-family:ui-monospace,monospace}
+.col{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}#cPick{width:70px;height:70px;padding:0;border:0;background:none}
+.swatch{width:120px;height:70px;border-radius:12px;border:1px solid var(--ln)}
+.cvals{display:grid;gap:.4rem;flex:1;min-width:220px}.cvals label{display:grid;grid-template-columns:3rem 1fr;align-items:center;gap:.4rem;font-size:13px}
+.cvals input{font-family:ui-monospace,monospace}
+#cCon .box{border-radius:10px;padding:.6rem .9rem;min-width:150px;font-weight:700}#cCon small{display:block;font-weight:400}
+.shades{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}.shades button{height:44px;border-radius:8px;border:0;padding:0;font-size:10px;color:transparent}.shades button:hover{color:#fff;text-shadow:0 0 3px #000}
+.qr{display:grid;grid-template-columns:1fr auto;gap:1rem;align-items:start}#qC{background:#fff;border-radius:10px;width:min(320px,80vw);height:auto;image-rendering:pixelated}
+.big{font-size:1.2rem;flex:1}.crtxt{font-size:1.1rem;margin:.8rem 0}
+.tsout{display:grid;gap:.2rem;margin-top:.6rem;font-size:14px}
+code#uuid{background:var(--well);padding:.4rem .6rem;border-radius:8px;border:1px solid var(--ln);word-break:break-all}
+@media(max-width:640px){.qr{grid-template-columns:1fr}.shades{grid-template-columns:repeat(5,1fr)}}

@@ -1,0 +1,11 @@
+{
+  "title": "Log detective",
+  "description": "Find the attacker in fictional server logs with filters and a timeline",
+  "status": "wip",
+  "tags": [
+    "security",
+    "game",
+    "sv-en"
+  ],
+  "created": "2026-12-16"
+}

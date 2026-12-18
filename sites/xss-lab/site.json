@@ -1,0 +1,11 @@
+{
+  "title": "XSS-labbet",
+  "description": "Hitta och täpp till säkerhetshål i en låtsasapp som körs i en avskild sandlåda. Sex nivåer om cross-site scripting med ledtrådar och förklaringar.",
+  "status": "wip",
+  "tags": [
+    "s-kerhet",
+    "l-r",
+    "spel"
+  ],
+  "created": "2026-12-18"
+}

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sveriges väder förr</title>
+<meta name="description" content="Över 250 år av temperaturmätningar från SMHI: årsmedeltemperatur, klimatrandar, varje månad genom åren och dagens datum i Stockholm sedan 1859.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">Sveriges väder förr</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+<section class="card hero">
+  <h1 data-t="h1">Sveriges väder förr</h1>
+  <p class="muted" data-t="lead">I Lund har temperaturen mätts sedan 1753 och i Stockholm sedan 1756. Här kan du se hur varmt det har varit år för år, hur varje månad har förändrats och hur dagens datum brukar vara.</p>
+  <div class="row ctl">
+    <label class="lbl"><span data-t="stL">Mätstation</span> <select id="station"></select></label>
+    <div class="seg" role="tablist" id="tabs"></div>
+  </div>
+</section>
+<section class="card" aria-labelledby="vH">
+  <h2 id="vH"></h2>
+  <div class="row sub" id="sub"></div>
+  <div class="cwrap"><canvas id="cv" width="1100" height="420" role="img"></canvas><div id="tip" class="tip" hidden></div></div>
+  <p id="note" class="muted small"></p>
+  <dl class="stats" id="stats"></dl>
+</section>
+<section class="card small" aria-labelledby="aboutH">
+  <h2 id="aboutH" data-t="aboutH">Om mätningarna</h2>
+  <div class="cols">
+    <div>
+      <p data-t="a1">Värdena är månadsmedeltemperaturer från SMHI:s öppna data, och dygnsmedeltemperaturer för Stockholm. De äldsta mätningarna gjordes med andra instrument och på andra platser än i dag. SMHI har kvalitetskontrollerat dem, men små skillnader mellan olika tider finns kvar.</p>
+      <p data-t="a2">Ett år räknas bara om alla tolv månader finns. Normalperioder är 30-årsmedelvärden som SMHI använder för att jämföra: 1961–1990 och 1991–2020.</p>
+    </div>
+    <div>
+      <p data-t="a3">Klimatrandarna är en idé från klimatforskaren Ed Hawkins: ett streck per år, blått för kallare och rött för varmare än normalperioden 1961–1990.</p>
+      <p data-t="a4">Källa: SMHI, öppna data (licens CC BY 4.0). Stockholm är station 98210, som fortsätter som 98230. Datan hämtades när sidan byggdes.</p>
+    </div>
+  </div>
+</section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="data.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

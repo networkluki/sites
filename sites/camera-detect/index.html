@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vad ser kameran?</title>
+<meta name="description" content="Objektigenkänning live från webbkameran eller en bild med en AI-modell (YOLOS) som körs lokalt i webbläsaren. Inget skickas iväg.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">Vad ser kameran?</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+<section class="card">
+  <h1 data-t="h1">Vad ser kameran?</h1>
+  <p class="muted" data-t="lead">En liten AI-modell (YOLOS tiny, 10 MB) letar efter 80 sorters saker, till exempel människor, katter, cyklar och koppar, i webbkamerans bild eller i en bild du väljer. Allt räknas ut i din webbläsare och ingen bild skickas iväg.</p>
+  <div class="row acts">
+    <button type="button" class="primary" id="cam" data-t="camOn">Starta kameran</button>
+    <label class="filebtn"><input type="file" id="file" accept="image/*"><span data-t="file">Välj en bild</span></label>
+    <label class="thr"><span data-t="thrL">Säkerhet minst</span> <input type="range" id="thr" min="30" max="95" value="60"> <b id="thrV">60 %</b></label>
+  </div>
+  <div class="prog" id="prog" hidden><div class="pbar"><span id="pfill"></span></div><span class="small muted" id="ptext"></span></div>
+  <p class="status small" id="status" aria-live="polite"></p>
+</section>
+<section class="card stage">
+  <div class="view" id="view"><video id="video" playsinline muted hidden></video><canvas id="still" hidden></canvas><svg id="boxes" aria-hidden="true"></svg><p class="ph muted" id="ph" data-t="ph">Starta kameran eller välj en bild.</p></div>
+  <div class="found"><h2 data-t="foundH">Hittade</h2><ul id="found"></ul><p class="muted small" id="speed"></p></div>
+</section>
+<section class="card small muted">
+  <h2 data-t="howH">Så fungerar det</h2>
+  <p data-t="how1">YOLOS är en så kallad vision transformer. Bilden delas i små rutor som modellen jämför med varandra, och för varje fynd ger den en ruta, en klass och hur säker den är. Modellen är tränad på bildsamlingen COCO med 80 klasser, så den känner inte igen allt.</p>
+  <p data-t="how2">Modellen laddas ner från Hugging Face och körmotorn från jsdelivr första gången och sparas sedan i webbläsaren. Kamerabilden lämnar aldrig datorn, och sidan kan inte skicka något: dess säkerhetsregler tillåter bara anrop till sajten själv.</p>
+</section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

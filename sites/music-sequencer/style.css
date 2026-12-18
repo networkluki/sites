@@ -1,0 +1,10 @@
+section.card+section.card{margin-top:1rem}.big{font-size:1.05rem;min-width:7rem;justify-content:center}
+.seq{display:grid;gap:3px;overflow-x:auto;padding-bottom:4px}
+.seq .r{display:grid;grid-template-columns:5.5rem repeat(16,minmax(22px,1fr));gap:3px;align-items:center;min-width:560px}
+.seq .lab{font-size:12px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.seq button.s{aspect-ratio:1;padding:0;border-radius:5px;background:#141c2c;border:1px solid #1f2b40;min-height:0}
+.seq button.s.q{background:#1a2538}
+.seq button.s.on{background:var(--c,#5ab0ff);border-color:var(--c,#5ab0ff);box-shadow:0 0 8px var(--c,#5ab0ff)}
+.seq button.s.now{outline:2px solid #fff;outline-offset:-2px}
+.roll .r{grid-template-columns:3rem repeat(16,minmax(22px,1fr))}.roll button.s{aspect-ratio:auto;height:20px}
+@media(pointer:coarse){.seq button.s{min-height:0}.roll button.s{height:26px}}

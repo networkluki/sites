@@ -1,0 +1,6 @@
+.ctl{margin-bottom:1rem}#sf input{min-width:11rem}
+.chips{display:flex;gap:.4rem;flex-wrap:wrap}.chips span{display:flex;align-items:center;gap:.3rem;border-radius:99px;padding:.15rem .6rem;font-size:13px;font-weight:600;color:#0b1220}.chips button{background:none;border:0;padding:0 .1rem;min-height:0;color:#0b1220;font-size:14px}
+section.card+section.card,.grid2{margin-top:1rem}.grid2>section.card{margin-top:0}.grid2+p{margin-top:1rem}
+#stripes{display:grid;gap:4px}.srow{display:grid;grid-template-columns:7rem 1fr;align-items:center;gap:.5rem;font-size:13px}.strip{display:flex;height:42px;border-radius:6px;overflow:hidden}.strip i{flex:1}
+canvas{width:100%;display:block;background:#05080f;border-radius:10px}#annual{height:320px}#month,#co2{height:240px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.6rem;margin-top:.8rem}.kpis div{background:var(--pn2);border-radius:10px;padding:.5rem .7rem;font-size:13px}.kpis b{display:block;font-size:1.2rem}

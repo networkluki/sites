@@ -1,0 +1,11 @@
+{
+  "title": "Retro arcade",
+  "description": "Two small original games – snake variant and asteroid shooter – with highscores",
+  "status": "wip",
+  "tags": [
+    "game",
+    "canvas",
+    "sv-en"
+  ],
+  "created": "2026-12-16"
+}

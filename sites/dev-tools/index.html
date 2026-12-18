@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Utvecklarverktyg</title>
+<meta name="description" content="JSON formatter, regex tester, colour converter, QR code generator, cron explainer, UUIDs and timestamps – all local.">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><h1 class="k-title" data-t="h">Utvecklarverktyg</h1><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+  <nav class="tabs" id="tabs" role="tablist" data-scrollx>
+    <button role="tab" data-v="json">{ } JSON</button><button role="tab" data-v="re">.* Regex</button><button role="tab" data-v="col">🎨 <span data-t="tCol">Färg</span></button><button role="tab" data-v="qr">▦ QR</button><button role="tab" data-v="cron">⏱ Cron</button><button role="tab" data-v="misc">🔧 <span data-t="tMisc">UUID & tid</span></button>
+  </nav>
+  <section class="card view" data-view="json">
+    <div class="row"><button id="jFmt" class="primary" type="button" data-t="fmt">Formatera</button><button id="jMin" type="button" data-t="min">Minifiera</button><label class="row small"><span data-t="indent">Indrag</span> <select id="jInd"><option>2</option><option>4</option><option value="t">Tab</option></select></label><button id="jCopy" type="button" data-t="copy">Kopiera</button><span id="jMsg" class="small"></span></div>
+    <textarea id="jIn" rows="16" spellcheck="false" aria-label="JSON-indata" data-ta="jsonA">{"namn":"Luki","sidor":["hub","dashboard"],"aktiv":true,"poäng":42}</textarea>
+  </section>
+  <section class="card view" data-view="re" hidden>
+    <div class="row re"><span class="mono">/</span><input id="rP" value="(\d{4})-(\d{2})-(\d{2})" spellcheck="false" aria-label="pattern"><span class="mono">/</span><input id="rF" value="g" size="4" aria-label="flags"></div>
+    <textarea id="rT" rows="6" spellcheck="false">Releaser: 2024-05-17, 2025-01-03 och 2026-12-16.</textarea>
+    <div id="rOut" class="hl"></div><div id="rG" class="small"></div>
+  </section>
+  <section class="card view" data-view="col" hidden>
+    <div class="col"><input type="color" id="cPick" value="#5ab0ff" aria-label="colour"><div class="swatch" id="cSw"></div>
+      <div class="cvals"><label>HEX<input id="cHex"></label><label>RGB<input id="cRgb"></label><label>HSL<input id="cHsl"></label></div></div>
+    <h3 data-t="contrast">Kontrast (WCAG)</h3><div class="row" id="cCon"></div>
+    <h3 data-t="shades">Nyanser</h3><div class="shades" id="cSh"></div>
+  </section>
+  <section class="card view" data-view="qr" hidden>
+    <div class="qr"><div><textarea id="qT" rows="4" data-tp="qrP">https://nqu97.github.io/</textarea>
+      <div class="row"><label class="row small"><span data-t="ecc">Felkorrigering</span> <select id="qE"><option value="L">L 7%</option><option value="M" selected>M 15%</option><option value="Q">Q 25%</option><option value="H">H 30%</option></select></label><button id="qDl" type="button" data-t="dl">⬇ PNG</button></div><p class="small muted" id="qInfo"></p></div>
+      <canvas id="qC" width="320" height="320" aria-label="QR"></canvas></div>
+  </section>
+  <section class="card view" data-view="cron" hidden>
+    <div class="row"><input id="crIn" value="30 8 * * 1-5" class="mono big" spellcheck="false" aria-label="cron"><select id="crEx"></select></div>
+    <p id="crTxt" class="crtxt"></p><h3 data-t="nextRuns">Nästa körningar</h3><ol id="crNext"></ol>
+    <p class="small muted" data-t="cronHelp">Fält: minut timme dag-i-månad månad veckodag. Stöder *, listor (1,2), intervall (1-5) och steg (*/15).</p>
+  </section>
+  <section class="card view" data-view="misc" hidden>
+    <h3>UUID v4</h3><div class="row"><code id="uuid" class="mono"></code><button id="uNew" type="button" data-t="newU">Ny</button><button id="uCopy" type="button" data-t="copy">Kopiera</button></div>
+    <h3 data-t="ts">Tidsstämpel</h3><div class="row"><input id="tsIn" class="mono" aria-label="timestamp"><button id="tsNow" type="button" data-t="now">Nu</button></div><div id="tsOut" class="tsout mono"></div>
+  </section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

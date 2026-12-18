@@ -1,0 +1,11 @@
+{
+  "title": "Recipe scaler",
+  "description": "Recipe collection that scales amounts for more people and builds a shopping list",
+  "status": "wip",
+  "tags": [
+    "tool",
+    "food",
+    "sv-en"
+  ],
+  "created": "2026-12-16"
+}

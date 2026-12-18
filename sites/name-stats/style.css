@@ -1,0 +1,24 @@
+.k-main{display:grid;gap:1rem}
+.k-main>*,#out>*{margin:0}
+#out{display:grid;gap:1rem}
+#out[hidden]{display:none}
+#f input{flex:1 1 200px;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.7rem}
+.chip{border-radius:99px;padding:.3rem .8rem;font-size:13.5px}
+.status{min-height:0;margin:.5rem 0 0;color:var(--mu)}.status:empty{display:none}
+.hero p{margin:.3rem 0}
+.hero .big{font-size:1.25rem}
+.hero .big b{font-size:2.1rem;color:var(--ac2);margin-right:.3rem;font-variant-numeric:tabular-nums}
+.chart svg{width:100%;height:auto;display:block}
+.chart .gl{stroke:var(--ln)}
+.chart .ax{fill:var(--mu);font:11px system-ui}
+.chart .ln{fill:none;stroke-width:2.5;stroke-linejoin:round}
+.chart .ln.c1{stroke:#c084fc}.chart .ln.c2{stroke:#5ab0ff}
+.chart .hit{fill:transparent;stroke:none}
+.chart .hit:hover{fill:var(--tx)}
+.chart rect.c1{fill:#c084fc}.chart rect.c2{fill:#5ab0ff}
+html[data-theme=light] .chart .ln.c1{stroke:#7c3aed}html[data-theme=light] .chart rect.c1{fill:#7c3aed}html[data-theme=light] .chart .ln.c2{stroke:#1d6fd6}html[data-theme=light] .chart rect.c2{fill:#1d6fd6}
+.legend{display:flex;gap:1rem;font-size:13px;color:var(--mu);margin-top:.3rem}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:.35rem;vertical-align:-1px}
+.legend i.c1{background:#c084fc}.legend i.c2{background:#5ab0ff}
+html[data-theme=light] .legend i.c1{background:#7c3aed}html[data-theme=light] .legend i.c2{background:#1d6fd6}

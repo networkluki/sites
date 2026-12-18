@@ -1,0 +1,12 @@
+{
+  "title": "DNS explorer",
+  "description": "Animated DNS resolution plus real lookups over DNS-over-HTTPS",
+  "status": "wip",
+  "tags": [
+    "network",
+    "dns",
+    "api",
+    "sv-en"
+  ],
+  "created": "2026-12-16"
+}

@@ -1,0 +1,11 @@
+{
+  "title": "Sorting visualizer",
+  "description": "Animated sorting algorithms with sound and step-through code",
+  "status": "wip",
+  "tags": [
+    "algorithms",
+    "canvas",
+    "sv-en"
+  ],
+  "created": "2026-12-16"
+}

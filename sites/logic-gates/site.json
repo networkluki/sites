@@ -1,0 +1,11 @@
+{
+  "title": "Logic gates",
+  "description": "Drag-and-drop logic circuit builder with live simulation",
+  "status": "wip",
+  "tags": [
+    "electronics",
+    "sim",
+    "sv-en"
+  ],
+  "created": "2026-12-16"
+}

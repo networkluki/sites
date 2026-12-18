@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://earthquake.usgs.gov; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jordskalv just nu</title>
+<meta name="description" content="Live earthquakes from USGS on a 3D globe.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><h1 class="k-title" data-t="h">Jordskalv just nu</h1><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+  <section class="card ctl row">
+    <label><span data-t="period">Period</span> <select id="period"><option value="hour" data-t="pH">Senaste timmen</option><option value="day" selected data-t="pD">Senaste dygnet</option><option value="week" data-t="pW">Senaste veckan</option><option value="month" data-t="pM">Senaste månaden</option></select></label>
+    <label><span data-t="minMag">Magnitud</span> <select id="mag"><option value="all">≥ 0</option><option value="1.0">≥ 1</option><option value="2.5" selected>≥ 2,5</option><option value="4.5">≥ 4,5</option><option value="significant" data-t="sig">Betydande</option></select></label>
+    <button type="button" id="reload" data-t="reload">↻ Uppdatera</button>
+    <span class="muted small" id="status" aria-live="polite"></span>
+  </section>
+  <div class="layout">
+    <section class="card globe"><canvas id="cv" data-ta="globeA"></canvas><div class="legend small"><span data-t="depth">Djup:</span> <i style="background:#ff5b6b"></i>0–70 km <i style="background:#ffb35a"></i>70–300 <i style="background:#5ab0ff"></i>300+ · <span data-t="drag">dra för att snurra, scrolla för zoom</span></div></section>
+    <section class="card side">
+      <div class="kpis" id="kpis"></div>
+      <div id="detail" class="detail" hidden></div>
+      <div class="row small"><span data-t="sort">Sortera:</span><button type="button" id="sTime" aria-pressed="true" data-t="sTime">Senaste</button><button type="button" id="sMag" aria-pressed="false" data-t="sMag">Störst</button></div>
+      <ol class="list" id="list"></ol>
+    </section>
+  </div>
+  <section class="card small"><h2 data-t="aboutH">Om magnitud</h2><p data-t="about">Magnitudskalan är logaritmisk: varje helt steg betyder ungefär 32 gånger mer frigjord energi. Under 2,5 märks sällan, 4–5 kan kännas tydligt, 6+ kan orsaka skador och 7+ räknas som stora jordskalv. Röda punkter är grunda skalv, som oftast känns mest.</p><p class="muted">Data: USGS Earthquake Hazards Program · uppdateras var 5:e minut.</p></section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="../_kit/land.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

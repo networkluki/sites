@@ -1,0 +1,11 @@
+{
+  "title": "Kommunjämföraren",
+  "description": "Karta över Sveriges 290 kommuner: folkmängd, tillväxt, ålder, inkomst, utbildning och kommunalskatt från SCB. Jämför två kommuner sida vid sida.",
+  "status": "wip",
+  "tags": [
+    "samh-lle",
+    "data",
+    "karta"
+  ],
+  "created": "2026-12-17"
+}

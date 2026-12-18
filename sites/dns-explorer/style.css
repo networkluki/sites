@@ -1,0 +1,11 @@
+section.card+section.card{margin-top:1rem}
+#svg{width:100%;height:auto;margin-top:.8rem;background:#0b1220;border-radius:12px}
+#svg .nd rect{fill:var(--pn2);stroke:var(--ln)}#svg .nd.on rect{stroke:var(--ac);stroke-width:2;fill:#163056}
+#svg text{fill:var(--tx);font:13px system-ui;text-anchor:middle}#svg text.s{fill:var(--mu);font-size:11px}
+#svg path{stroke:#2a3a58;fill:none;stroke-dasharray:4 4}#svg path.on{stroke:var(--ac2);stroke-dasharray:none;stroke-width:2}
+.stepList{margin:.8rem 0 0;padding-left:1.4rem}.stepList li{color:var(--mu);margin:.25rem 0}.stepList li.on{color:var(--tx);font-weight:600}.stepList li.done{color:var(--tx)}
+#f input{flex:1;min-width:10rem}
+.tbl{width:100%;border-collapse:collapse;margin-top:.6rem;font-size:14px}.tbl th,.tbl td{text-align:left;padding:.4rem;border-bottom:1px solid var(--ln);vertical-align:top}.tbl td.d{font-family:ui-monospace,monospace;word-break:break-all}.tbl th{color:var(--mu);font-weight:500}
+.types{display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;margin:0}.types dt{font-family:ui-monospace,monospace;color:var(--ac2);font-weight:700}.types dd{margin:0}
+.tw{overflow-x:auto}
+@media(max-width:640px){#svg{min-width:600px}}

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vanespåraren</title>
+<meta name="description" content="Track habits with a GitHub-style calendar, streaks and stats.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><h1 class="k-title" data-t="h">Vanespåraren</h1><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+  <section class="card"><form class="row" id="f"><input id="emo" value="💧" maxlength="4" style="width:3.5em;text-align:center" aria-label="emoji"><input id="name" data-tp="namePh" maxlength="40" required aria-label="name"><input type="color" id="col" value="#46e0a0" aria-label="colour"><label class="row small"><span data-t="goal">Mål</span><select id="goal"></select></label><button class="primary" data-t="add">Lägg till vana</button></form></section>
+  <section class="card week"><h2 data-t="weekH">Den här veckan</h2><div class="tw"><table class="wk" id="week"></table></div></section>
+  <div id="habits"></div>
+  <section class="card row"><button type="button" id="demo" data-t="demo">Exempel</button><button type="button" id="exp" data-t="exp">⬇ Exportera</button><label class="btn"><span data-t="imp">⬆ Importera</span><input type="file" id="file" accept=".json,application/json" hidden></label><span class="muted small" data-t="local">Allt sparas bara i din webbläsare.</span></section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

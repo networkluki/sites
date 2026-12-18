@@ -1,0 +1,11 @@
+{
+  "title": "Chess trainer",
+  "description": "Play chess against a simple computer, solve puzzles and get your moves explained",
+  "status": "wip",
+  "tags": [
+    "game",
+    "learning",
+    "sv-en"
+  ],
+  "created": "2026-12-16"
+}

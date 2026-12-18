@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subnätstränaren</title>
+<meta name="description" content="CIDR and subnet quiz with levels, score and a calculator.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><h1 class="k-title" data-t="h">Subnätstränaren</h1><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+  <section class="card">
+    <div class="row top"><div class="row" id="levels" role="group"></div><span class="score" id="score"></span></div>
+    <p class="q" id="q" aria-live="polite"></p>
+    <form id="f" class="row"><input id="ans" autocomplete="off" spellcheck="false" inputmode="decimal" data-ta="answer"><button class="primary" data-t="check">Svara</button><button type="button" id="skip" data-t="skip">Hoppa över</button><button type="button" id="hint" data-t="hintB">Ledtråd</button></form>
+    <div id="fb" class="fb" aria-live="polite"></div>
+  </section>
+  <section class="card">
+    <h2 data-t="calcH">Subnätskalkylator</h2>
+    <div class="row"><input id="cip" value="192.168.10.77/26" spellcheck="false" aria-label="IP/CIDR"></div>
+    <div id="calc"></div>
+  </section>
+  <section class="card"><h2 data-t="cheatH">Fusklapp</h2><div class="tw"><table class="tbl" id="cheat"></table></div></section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phishing-quiz</title>
+<meta name="description" content="Spot the scam: decide if made-up emails are phishing or legitimate and learn the red flags.">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><h1 class="k-title" data-t="h">Phishing-quiz</h1><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main narrow">
+  <div class="top row"><span id="prog" class="tag"></span><span class="grow"></span><span id="score" class="tag"></span></div>
+  <div class="bar"><i id="barI"></i></div>
+  <section class="card mail" id="mail" aria-live="polite"></section>
+  <div class="row choose" id="choose">
+    <button class="pick bad" type="button" data-a="phish">🎣 <span data-t="phish">Bluff (phishing)</span></button>
+    <button class="pick good" type="button" data-a="legit">✅ <span data-t="legit">Äkta</span></button>
+  </div>
+  <section class="card verdict" id="verdict" hidden></section>
+  <section class="card end" id="end" hidden></section>
+  <p class="muted small" data-t="note">Alla företag, namn och adresser är påhittade för övningens skull.</p>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

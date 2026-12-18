@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JPEG inifrån</title>
+<meta name="description" content="Dela en bild i 8×8-block, se frekvenserna efter DCT och hur kvalitetsreglaget kastar bort detaljer som ögat ändå inte ser.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="k-top"><a class="k-back" href="../../" data-t="back">← Alla sidor</a><span class="k-title" data-t="h">JPEG inifrån</span><div class="k-langs" role="group" aria-label="Språk / Language"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button></div></header>
+<main class="k-main">
+<section class="card">
+  <h1 data-t="h1">JPEG inifrån</h1>
+  <p class="muted" data-t="lead">JPEG gör bilder upp till tio gånger mindre genom att kasta bort det ögat är dåligt på att se: fina detaljer och små färgskillnader. Här ser du varje steg. Dra i kvalitetsreglaget och klicka på ett block i bilden.</p>
+  <div class="row ctl">
+    <label for="q"><span data-t="qL">Kvalitet</span> <b id="qv">50</b></label><input type="range" id="q" min="1" max="100" value="50">
+    <label class="chk"><input type="checkbox" id="sub" checked> <span data-t="subL">Halv upplösning för färg (4:2:0)</span></label>
+    <label class="filebtn"><input type="file" id="file" accept="image/*"><span data-t="own">Välj egen bild</span></label>
+    <button type="button" id="sample" data-t="sample">Exempelbild</button>
+  </div>
+  <p class="muted small" data-t="privacy">Din bild stannar i webbläsaren och laddas aldrig upp.</p>
+</section>
+<section class="card">
+  <div class="views">
+    <figure><canvas id="cOrig" width="256" height="256"></canvas><figcaption data-t="vOrig">Original</figcaption></figure>
+    <figure><canvas id="cOut" width="256" height="256"></canvas><figcaption data-t="vOut">Efter JPEG</figcaption></figure>
+    <figure><canvas id="cDiff" width="256" height="256"></canvas><figcaption data-t="vDiff">Skillnad (förstärkt ×5)</figcaption></figure>
+  </div>
+  <div class="stats" id="stats"></div>
+</section>
+<section class="card">
+  <h2 id="blkH"></h2>
+  <p class="muted small" data-t="blkLead">Klicka på en bild ovan för att välja ett block. Kedjan nedan visar vad som händer med ljusheten (Y) i blocket.</p>
+  <div class="chain">
+    <div><h3 data-t="s1">1. Pixlar (ljushet)</h3><div class="g8" id="gPix"></div></div>
+    <div><h3 data-t="s2">2. DCT: frekvenser</h3><div class="g8" id="gDct"></div></div>
+    <div><h3 data-t="s3">3. Kvantiseringstabell</h3><div class="g8" id="gQ"></div></div>
+    <div><h3 data-t="s4">4. Efter avrundning</h3><div class="g8" id="gQz"></div></div>
+  </div>
+  <p class="zz" id="zz"></p>
+  <h3 data-t="basisH">De 64 mönster som varje block byggs av</h3>
+  <p class="muted small" data-t="basisLead">Uppe till vänster är medelljusheten. Längre ner och till höger kommer allt finare mönster. Blocket ovan använder de markerade mönstren.</p>
+  <canvas id="basis" width="277" height="277" role="img" data-ta="basisA"></canvas>
+</section>
+<section class="card small muted">
+  <h2 data-t="howH">Så fungerar det</h2>
+  <ol class="steps">
+    <li data-t="h1s">Färgerna delas upp i ljushet (Y) och två färgkanaler (Cb, Cr). Ögat ser färg sämre än ljushet, så färgkanalerna får halv upplösning.</li>
+    <li data-t="h2s">Bilden delas i block på 8 × 8 pixlar. Varje block skrivs om som en summa av 64 vågmönster (DCT).</li>
+    <li data-t="h3s">Varje frekvens delas med ett tal ur kvantiseringstabellen och avrundas. Höga frekvenser delas med stora tal och blir oftast 0. Det är här kvalitet går förlorad.</li>
+    <li data-t="h4s">Talen läses i sicksack så att nollorna hamnar sist och packas sedan med Huffman-kodning.</li>
+  </ol>
+</section>
+</main>
+<script src="../_kit/kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

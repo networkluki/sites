@@ -1,0 +1,18 @@
+.ctl .row{margin:0}
+#search{flex:1 1 220px}
+.tog{display:inline-flex;align-items:center;gap:.3rem;font-size:14px}
+.small{font-size:13px}.muted{color:var(--mu)}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:1rem;align-items:start}
+.globecard{padding:.4rem}
+#globe{width:100%;cursor:grab;touch-action:none;border-radius:12px;overflow:hidden;background:radial-gradient(circle at 50% 50%,#0b1a33,#02050c 70%)}
+#globe:active{cursor:grabbing}
+#globe canvas{display:block}
+.hint{text-align:center;margin:.4rem 0 .2rem}
+.side h2{font-size:1.05rem;margin:.9rem 0 .4rem}
+#info h2{margin:0 0 .4rem;font-size:1.15rem}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:.25rem .8rem;margin:0;font-size:14px}
+.kv dt{color:var(--mu)}.kv dd{margin:0;font-variant-numeric:tabular-nums}
+.passes{margin:.5rem 0;padding-left:1.2rem;display:grid;gap:.35rem;font-size:13.5px}
+.passes li.vis{color:var(--ok)}
+.passes .tag{font-size:11px}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}}
