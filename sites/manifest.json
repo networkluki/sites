@@ -577,6 +577,21 @@
       "created": "2026-12-16"
     },
     {
+      "slug": "exoplanet-timeline",
+      "path": "sites/exoplanet-timeline/",
+      "title": "Exoplanet Timeline",
+      "description": "A curated, sourced timeline of exoplanet discoveries from 1992 to today: firsts, habitable-zone worlds, Webb atmospheres, disputed claims and milestones, with filters, an overview strip, how planets are found, a quiz and a glossary. In Swedish and English.",
+      "status": "done",
+      "tags": [
+        "exoplanets",
+        "space",
+        "astronomy",
+        "timeline",
+        "bilingual"
+      ],
+      "created": "2026-12-19"
+    },
+    {
       "slug": "firewall-game",
       "path": "sites/firewall-game/",
       "title": "Firewall game",
