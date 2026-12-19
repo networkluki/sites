@@ -1,0 +1,481 @@
+{
+ "about": "Reference values for tests/unit.spec.mjs and tests/e2e.spec.mjs, written by tests/verify-math.py. Do not edit by hand.",
+ "versions": {
+  "python": "3.13.18",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "astropy": "8.0.3"
+ },
+ "tolerance": {
+  "closed_form": 1e-12,
+  "integral": 1e-08
+ },
+ "model": {
+  "h0": 67.66,
+  "omega_m": 0.3111,
+  "omega_r": 9.13896115012328e-05,
+  "omega_l": 0.6888086103884988,
+  "t_cmb": 2.7255,
+  "n_eff": 3.046
+ },
+ "clock": {
+  "min": -44,
+  "max": 17.638539864254685,
+  "age_gyr": 13.78592454641257,
+  "age_gyr_astropy": 13.785924546412504,
+  "decades_per_second": 0.6848726651583854,
+  "factor_per_second": 4.8403042939001955
+ },
+ "epochs": [
+  {
+   "id": "planck",
+   "from": -44,
+   "stop": {
+    "log_seconds": -44,
+    "seconds": 1e-44,
+    "position": 0.0,
+    "established": false,
+    "precision": "none",
+    "temperature": null,
+    "energy_ev": null,
+    "scale": null,
+    "redshift": null
+   }
+  },
+  {
+   "id": "gut",
+   "from": -43,
+   "stop": {
+    "log_seconds": -40,
+    "seconds": 1e-40,
+    "position": 0.06489446389887106,
+    "established": false,
+    "precision": "none",
+    "temperature": null,
+    "energy_ev": null,
+    "scale": null,
+    "redshift": null
+   }
+  },
+  {
+   "id": "inflation",
+   "from": -36,
+   "stop": {
+    "log_seconds": -34,
+    "seconds": 1e-34,
+    "position": 0.16223615974717764,
+    "established": false,
+    "precision": "none",
+    "temperature": null,
+    "energy_ev": null,
+    "scale": null,
+    "redshift": null
+   }
+  },
+  {
+   "id": "soup",
+   "from": -32,
+   "stop": {
+    "log_seconds": -20,
+    "seconds": 1e-20,
+    "position": 0.38936678339322633,
+    "established": true,
+    "precision": "order",
+    "temperature": 5.616516553431989e+19,
+    "energy_ev": 4839939491327847.0,
+    "scale": 1.6154559474070934e-20,
+    "redshift": 6.190202844002412e+19
+   }
+  },
+  {
+   "id": "quark",
+   "from": -12,
+   "stop": {
+    "log_seconds": -11,
+    "seconds": 1e-11,
+    "position": 0.5353793271656863,
+    "established": true,
+    "precision": "order",
+    "temperature": 1776098482488388.2,
+    "energy_ev": 153052325299.92764,
+    "scale": 5.108520253471595e-16,
+    "redshift": 1957514016549958.8
+   }
+  },
+  {
+   "id": "hadron",
+   "from": -5,
+   "stop": {
+    "log_seconds": -4,
+    "seconds": 0.0001,
+    "position": 0.6489446389887106,
+    "established": true,
+    "precision": "order",
+    "temperature": 997026951060.085,
+    "energy_ev": 85917135.08625263,
+    "scale": 1.9560280173987895e-12,
+    "redshift": 511240120848.5179
+   }
+  },
+  {
+   "id": "bbn",
+   "from": 1,
+   "stop": {
+    "log_seconds": 2.255272505103306,
+    "seconds": 179.99999999999997,
+    "position": 0.7504277779287174,
+    "established": true,
+    "precision": "order",
+    "temperature": 992156093.6345581,
+    "energy_ev": 85497.39706917103,
+    "scale": 2.7470475840305487e-09,
+    "redshift": 364027184.3364734
+   }
+  },
+  {
+   "id": "plasma",
+   "from": 3.0791812460476247,
+   "stop": {
+    "log_seconds": 10.499103967085228,
+    "seconds": 31557600000.000008,
+    "position": 0.8841725337282081,
+    "established": true,
+    "precision": "two",
+    "temperature": 73442.4729125497,
+    "energy_ev": 6.328782646835108,
+    "scale": 3.711067849315668e-05,
+    "redshift": 26945.4219088423
+   }
+  },
+  {
+   "id": "recombination",
+   "from": 13.078887563702038,
+   "stop": {
+    "log_seconds": 13.078887563702038,
+    "seconds": 11991888000000.002,
+    "position": 0.9260259520975955,
+    "established": true,
+    "precision": "two",
+    "temperature": 2934.6888441362853,
+    "energy_ev": 0.25289191790622,
+    "scale": 0.0009287185608947063,
+    "redshift": 1075.7524652857405
+   }
+  },
+  {
+   "id": "darkAges",
+   "from": 13.499103967085228,
+   "stop": {
+    "log_seconds": 14.499103967085228,
+    "seconds": 315576000000000.06,
+    "position": 0.9490669976270792,
+    "established": true,
+    "precision": "two",
+    "temperature": 380.04853341181934,
+    "energy_ev": 0.03275004868199164,
+    "scale": 0.0071714524866924225,
+    "redshift": 138.44176606560973
+   }
+  },
+  {
+   "id": "firstStars",
+   "from": 15.499103967085228,
+   "stop": {
+    "log_seconds": 15.800133962749209,
+    "seconds": 6311520000000002.0,
+    "position": 0.9701744086483204,
+    "established": true,
+    "precision": "two",
+    "temperature": 52.97585579774518,
+    "energy_ev": 0.004565106042565161,
+    "scale": 0.051447965473282745,
+    "redshift": 18.437114583652612
+   }
+  },
+  {
+   "id": "galaxies",
+   "from": 16.499103967085226,
+   "stop": {
+    "log_seconds": 16.97622522180489,
+    "seconds": 9.467279999999966e+16,
+    "position": 0.989254861586462,
+    "established": true,
+    "precision": "two",
+    "temperature": 8.682955215909088,
+    "energy_ev": 0.0007482391879577036,
+    "scale": 0.313890827745637,
+    "redshift": 2.185821029502509
+   }
+  },
+  {
+   "id": "today",
+   "from": 17.638353184656836,
+   "stop": {
+    "log_seconds": 17.638539864254685,
+    "seconds": 4.350506924658693e+17,
+    "position": 1.0,
+    "established": true,
+    "precision": "two",
+    "temperature": 2.7255,
+    "energy_ev": 0.00023486541805976683,
+    "scale": 1.0,
+    "redshift": 0.0
+   }
+  }
+ ],
+ "samples": [
+  {
+   "log_seconds": -44,
+   "seconds": 1e-44,
+   "position": 0.0,
+   "established": false,
+   "precision": "none",
+   "temperature": null,
+   "energy_ev": null,
+   "scale": null,
+   "redshift": null
+  },
+  {
+   "log_seconds": -33,
+   "seconds": 1e-33,
+   "position": 0.17845977572189542,
+   "established": false,
+   "precision": "none",
+   "temperature": null,
+   "energy_ev": null,
+   "scale": null,
+   "redshift": null
+  },
+  {
+   "log_seconds": -32,
+   "seconds": 1e-32,
+   "position": 0.19468339169661317,
+   "established": true,
+   "precision": "order",
+   "temperature": 5.616516553431989e+25,
+   "energy_ev": 4.839939491327848e+21,
+   "scale": 1.6154559474070935e-26,
+   "redshift": 6.1902028440024115e+25
+  },
+  {
+   "log_seconds": -12,
+   "seconds": 1e-12,
+   "position": 0.5191557111909685,
+   "established": true,
+   "precision": "order",
+   "temperature": 5616516553431990.0,
+   "energy_ev": 483993949132.78485,
+   "scale": 1.6154559474070932e-16,
+   "redshift": 6190202844002411.0
+  },
+  {
+   "log_seconds": -8,
+   "seconds": 1e-08,
+   "position": 0.5840501750898395,
+   "established": true,
+   "precision": "order",
+   "temperature": 59589060293095.805,
+   "energy_ev": 5134987913.23669,
+   "scale": 1.6476373084552506e-14,
+   "redshift": 60692968948216.99
+  },
+  {
+   "log_seconds": -5,
+   "seconds": 1e-05,
+   "position": 0.6327210230139928,
+   "established": true,
+   "precision": "order",
+   "temperature": 2036572023985.9268,
+   "energy_ev": 175498198.43048257,
+   "scale": 5.346948851481322e-13,
+   "redshift": 1870225483309.8408
+  },
+  {
+   "log_seconds": -2,
+   "seconds": 0.01,
+   "position": 0.6813918709381461,
+   "established": true,
+   "precision": "order",
+   "temperature": 99702695106.00848,
+   "energy_ev": 8591713.508625263,
+   "scale": 1.95602801739879e-11,
+   "redshift": 51124012083.95178
+  },
+  {
+   "log_seconds": 0,
+   "seconds": 1.0,
+   "position": 0.7138391028875817,
+   "established": true,
+   "precision": "order",
+   "temperature": 9970269510.60085,
+   "energy_ev": 859171.3508625263,
+   "scale": 1.9560280173987895e-10,
+   "redshift": 5112401207.495179
+  },
+  {
+   "log_seconds": 1,
+   "seconds": 10.0,
+   "position": 0.7300627188622995,
+   "established": true,
+   "precision": "order",
+   "temperature": 3501497269.512026,
+   "energy_ev": 301735.68887876504,
+   "scale": 6.323873762656124e-10,
+   "redshift": 1581309236.8681269
+  },
+  {
+   "log_seconds": 2,
+   "seconds": 100.0,
+   "position": 0.7462863348370171,
+   "established": true,
+   "precision": "order",
+   "temperature": 1331117081.7945108,
+   "energy_ev": 114706.79504757463,
+   "scale": 2.0475283784396244e-09,
+   "redshift": 488393718.24216145
+  },
+  {
+   "log_seconds": 2.999,
+   "seconds": 997.7000638225536,
+   "position": 0.7624937271957603,
+   "established": true,
+   "precision": "order",
+   "temperature": 421421080.8477445,
+   "energy_ev": 36315.258973584416,
+   "scale": 6.46740308889459e-09,
+   "redshift": 154621565.99605379
+  },
+  {
+   "log_seconds": 3,
+   "seconds": 1000.0,
+   "position": 0.7625099508117349,
+   "established": true,
+   "precision": "two",
+   "temperature": 420934634.7778575,
+   "energy_ev": 36273.340294601636,
+   "scale": 6.47487703509678e-09,
+   "redshift": 154443086.42537424
+  },
+  {
+   "log_seconds": 3.001,
+   "seconds": 1002.3052380778994,
+   "position": 0.7625261744277096,
+   "established": true,
+   "precision": "two",
+   "temperature": 420450292.9531039,
+   "energy_ev": 36231.602945434664,
+   "scale": 6.482335832987506e-09,
+   "redshift": 154265378.91308162
+  },
+  {
+   "log_seconds": 6,
+   "seconds": 1000000.0,
+   "position": 0.8111807987358882,
+   "established": true,
+   "precision": "two",
+   "temperature": 13309624.83914471,
+   "energy_ev": 1146.934728330354,
+   "scale": 2.0477662089949209e-07,
+   "redshift": 4883368.964830201
+  },
+  {
+   "log_seconds": 9,
+   "seconds": 1000000000.0,
+   "position": 0.8598516466600415,
+   "established": true,
+   "precision": "two",
+   "temperature": 419400.4335520897,
+   "energy_ev": 36.14113306206531,
+   "scale": 6.498562666987544e-06,
+   "redshift": 153879.18108680597
+  },
+  {
+   "log_seconds": 12,
+   "seconds": 1000000000000.0,
+   "position": 0.9085224945841948,
+   "established": true,
+   "precision": "two",
+   "temperature": 12035.429048791226,
+   "energy_ev": 1.0371330306633693,
+   "scale": 0.00022645640541362624,
+   "redshift": 4414.860960848001
+  },
+  {
+   "log_seconds": 13.5,
+   "seconds": 31622776601683.793,
+   "position": 0.9328579185462714,
+   "established": true,
+   "precision": "two",
+   "temperature": 1632.4927289329064,
+   "energy_ev": 0.14067733893243686,
+   "scale": 0.0016695327040026375,
+   "redshift": 597.9699977739521
+  },
+  {
+   "log_seconds": 15,
+   "seconds": 1000000000000000.0,
+   "position": 0.9571933425083481,
+   "established": true,
+   "precision": "two",
+   "temperature": 178.95066608506121,
+   "energy_ev": 0.01542077527137833,
+   "scale": 0.015230454625435588,
+   "redshift": 64.65792188041138
+  },
+  {
+   "log_seconds": 16.5,
+   "seconds": 3.162277660168379e+16,
+   "position": 0.9815287664704248,
+   "established": true,
+   "precision": "two",
+   "temperature": 18.13852239116714,
+   "energy_ev": 0.001563056923275697,
+   "scale": 0.1502603101412069,
+   "redshift": 5.655117369718268
+  },
+  {
+   "log_seconds": 17,
+   "seconds": 1e+17,
+   "position": 0.9896405744577836,
+   "established": true,
+   "precision": "two",
+   "temperature": 8.364886017383666,
+   "energy_ev": 0.0007208301051165337,
+   "scale": 0.3258263166211642,
+   "redshift": 2.0691198009112703
+  },
+  {
+   "log_seconds": 17.6,
+   "seconds": 3.9810717055349856e+17,
+   "position": 0.9993747440426143,
+   "established": true,
+   "precision": "two",
+   "temperature": 2.960397383625251,
+   "energy_ev": 0.0002551073084308144,
+   "scale": 0.9206534281767268,
+   "redshift": 0.08618506095221101
+  },
+  {
+   "log_seconds": 17.638539864254685,
+   "seconds": 4.350506924658693e+17,
+   "position": 1.0,
+   "established": true,
+   "precision": "two",
+   "temperature": 2.7255,
+   "energy_ev": 0.00023486541805976683,
+   "scale": 1.0,
+   "redshift": 0.0
+  },
+  {
+   "log_seconds": 17.638539864254685,
+   "seconds": 4.350506924658693e+17,
+   "position": 1.0,
+   "established": true,
+   "precision": "two",
+   "temperature": 2.7255,
+   "energy_ev": 0.00023486541805976683,
+   "scale": 1.0,
+   "redshift": 0.0
+  }
+ ]
+}

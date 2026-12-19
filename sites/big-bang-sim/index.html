@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="Play the history of the universe from the first instants to today on a logarithmic clock: pause it, slow it down, step through the epochs and read temperature, energy, size and redshift as it runs. In Swedish and English.">
+  <meta name="color-scheme" content="light dark">
+  <title>Big Bang Simulator</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=018340d604">
+  <script type="module" src="app.js?v=018340d604"></script>
+</head>
+<body>
+  <a class="skip" href="#sim" data-i18n="skip">Skip to the simulator</a>
+
+  <header class="site-header">
+    <a class="back" href="../../">&larr; <span data-i18n="back">Dashboard</span></a>
+    <div class="ui-lang" role="group" aria-label="Language" data-i18n-label="langGroup">
+      <button type="button" data-ui-lang="sv" lang="sv" aria-pressed="false">Svenska</button>
+      <button type="button" data-ui-lang="en" lang="en" aria-pressed="true">English</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="intro">
+      <h1 data-i18n="title">Big Bang Simulator</h1>
+      <p class="lead" data-i18n="lead">Play the history of the universe from the first instants to today. Pause whenever you like, slow it down, or step through it one epoch at a time.</p>
+      <noscript><p class="notice">This page needs JavaScript. / Sidan behöver JavaScript.</p></noscript>
+    </header>
+
+    <div class="notice" id="notice" role="status" hidden>
+      <span id="notice-text"></span>
+      <button type="button" class="btn" id="notice-close" data-i18n="close">Close</button>
+    </div>
+
+    <p class="sr-only" id="live" aria-live="polite"></p>
+    <p class="sr-only" id="status" role="status"></p>
+
+    <section class="sim" id="sim" aria-labelledby="sim-title" tabindex="-1">
+      <h2 class="sr-only" id="sim-title" data-i18n="simTitle">The simulator</h2>
+
+      <div class="sim-core" id="sim-core">
+        <div class="stage" id="stage">
+          <canvas id="view" role="img" aria-labelledby="view-label" aria-describedby="view-summary" width="640" height="400"></canvas>
+          <p class="stage-badge" id="stage-badge" hidden></p>
+          <p class="stage-note" data-i18n="stageNote">Illustration, not to scale</p>
+        </div>
+        <span id="view-label" hidden data-i18n="canvasLabel">Animated picture of a small patch of the universe at the chosen time</span>
+        <p class="sr-only" id="view-summary"></p>
+
+        <div class="scrub" id="scrub">
+          <label for="time" data-i18n="scrubLabel">Cosmic time (logarithmic scale)</label>
+          <input type="range" id="time" min="-44" max="17.64" step="0.01" value="-44">
+          <div class="ticks" id="ticks" aria-hidden="true"></div>
+        </div>
+
+        <div class="hud" id="hud">
+          <p class="hud-epoch"><span class="hud-label" data-i18n="epochLabel">Epoch</span> <strong id="hud-epoch"></strong> <span class="badge" id="hud-status"></span></p>
+          <dl class="readouts" id="readouts"></dl>
+        </div>
+
+        <div class="transport" id="transport" role="group" aria-label="Playback controls" data-i18n-label="transportLabel">
+          <div class="row row-main">
+            <button type="button" class="btn primary" id="play">
+              <svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z"/></svg>
+              <svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4.5h4.5v15H6zM13.5 4.5H18v15h-4.5z"/></svg>
+              <span id="play-label">Start</span>
+            </button>
+            <button type="button" class="btn" id="restart">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4.5h2.5v15H5zM20 4.5v15l-11-7.5z"/></svg>
+              <span data-i18n="restart">Restart</span>
+            </button>
+            <span class="play-state" id="play-state"></span>
+          </div>
+          <div class="row row-steps">
+            <button type="button" class="btn" id="prev-epoch" aria-label="Previous epoch" data-i18n-label="previousEpoch">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14L2.5 12zM21.5 5v14L12 12z"/></svg>
+              <span data-i18n="epochWord">Epoch</span>
+            </button>
+            <button type="button" class="btn" id="step-back" aria-label="Small step back" data-i18n-label="stepBack">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17 5v14L6.5 12z"/></svg>
+              <span data-i18n="stepWord">Step</span>
+            </button>
+            <button type="button" class="btn" id="step-forward" aria-label="Small step forward" data-i18n-label="stepForward">
+              <span data-i18n="stepWord">Step</span>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5v14l10.5-7z"/></svg>
+            </button>
+            <button type="button" class="btn" id="next-epoch" aria-label="Next epoch" data-i18n-label="nextEpoch">
+              <span data-i18n="epochWord">Epoch</span>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 5v14L12 12zM12 5v14l9.5-7z"/></svg>
+            </button>
+          </div>
+          <div class="row row-speed">
+            <button type="button" class="btn square" id="slower" aria-label="Slower" data-i18n-label="slower">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 10.5h14v3H5z"/></svg>
+            </button>
+            <label class="speed-pick" for="speed"><span class="sr-only" data-i18n="speedLabel">Speed</span>
+              <select id="speed"></select>
+            </label>
+            <button type="button" class="btn square" id="faster" aria-label="Faster" data-i18n-label="faster">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 10.5h5.5V5h3v5.5H19v3h-5.5V19h-3v-5.5H5z"/></svg>
+            </button>
+            <output class="speed-now" id="speed-now" for="speed slower faster"></output>
+          </div>
+        </div>
+      </div>
+
+      <p class="notice" id="reduced-note" hidden data-i18n="reducedNote"></p>
+
+      <div class="sim-info">
+        <section class="card" aria-labelledby="epoch-title">
+          <h2 class="sr-only" id="epoch-title" data-i18n="epochLabel">Epoch</h2>
+          <div class="stack" id="epoch-cards"></div>
+        </section>
+        <section class="card" aria-labelledby="legend-title">
+          <h2 class="small-title" id="legend-title" data-i18n="legendTitle">In the picture</h2>
+          <div class="stack" id="legends"></div>
+        </section>
+      </div>
+
+      <section class="jump" aria-labelledby="jump-title">
+        <h2 class="small-title" id="jump-title" data-i18n="jumpTitle">Jump to an epoch</h2>
+        <ol class="jump-list" id="jump"></ol>
+      </section>
+
+      <section class="options" aria-labelledby="options-title">
+        <h2 class="small-title" id="options-title" data-i18n="optionsTitle">Options</h2>
+        <label class="check"><input type="checkbox" id="opt-pause"> <span data-i18n="pauseAtEpoch">Pause at each epoch</span></label>
+        <label class="check"><input type="checkbox" id="opt-keys" checked> <span data-i18n="shortcutsOn">Keyboard shortcuts on</span></label>
+        <label class="check" id="opt-motion-row" hidden><input type="checkbox" id="opt-motion"> <span data-i18n="allowMotion">Play the animation even though this device asks for reduced motion</span></label>
+      </section>
+
+      <p class="clock-note" id="clock-note"></p>
+
+      <details class="fold" id="table-details">
+        <summary data-i18n="tableTitle">Show as table</summary>
+        <div class="table-wrap" id="table-wrap" tabindex="0" role="region" aria-labelledby="table-caption">
+          <table id="table"></table>
+        </div>
+      </details>
+
+      <details class="fold" id="help">
+        <summary data-i18n="helpTitle">Keyboard shortcuts</summary>
+        <p data-i18n="helpIntro"></p>
+        <table class="keys" id="keys"></table>
+        <p data-i18n="sliderKeys"></p>
+      </details>
+    </section>
+
+    <section class="prose" aria-labelledby="how-title">
+      <h2 id="how-title" data-i18n="howTitle">How to read this</h2>
+      <div id="how"></div>
+      <h2 id="known-title" data-i18n="knownTitle">Known, hypothesis and unknown</h2>
+      <dl class="known" id="known"></dl>
+      <h2 id="story-title" data-i18n="storyTitle">The full story</h2>
+      <p><span data-i18n="storyText"></span> <a href="../big-bang/" id="story-link" data-i18n="storyLink">Read the full story of the Big Bang</a></p>
+      <h2 id="sources-title" data-i18n="sourcesTitle">Sources</h2>
+      <p data-i18n="sourcesIntro"></p>
+      <ol class="sources" id="sources"></ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p data-i18n="footer">Everything is computed in your browser. The page makes no network requests.</p>
+  </footer>
+</body>
+</html>

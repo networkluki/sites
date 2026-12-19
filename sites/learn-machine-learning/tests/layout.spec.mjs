@@ -86,8 +86,9 @@ for (const size of SIZES) {
         expect(await page.evaluate(pastEdge), `${id}: past the right edge`).toEqual([]);
         expect(await page.evaluate(smallTargets, size.touch ? 44 : 24), `${id}: small targets`).toEqual([]);
         expect(await page.evaluate(tooWide), `${id}: long lines`).toEqual([]);
-        const widths = await page.locator(".plot svg").evaluateAll((list) => list.map((svg) => svg.getBoundingClientRect().width));
-        for (const w of widths) expect(w).toBeGreaterThanOrEqual(Math.min(280, size.width - 60));
+        // Polled: a chart drawn before its column had its final width is redrawn on a later frame.
+        const minWidth = Math.min(280, size.width - 60);
+        await expect.poll(() => page.locator(".plot svg").evaluateAll((list, min) => list.map((svg) => svg.getBoundingClientRect().width).filter((w) => w < min), minWidth), { message: `${id}: charts are wide enough` }).toEqual([]);
       }
       // The side list on wide screens, the select on narrow ones.
       expect(await page.locator("#nav-list").isVisible()).toBe(size.width >= 992);
