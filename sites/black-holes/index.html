@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="An explorable explainer about black holes: what they are, their anatomy, size, kinds, time and light near them, falling in, the evidence and Hawking radiation, with demos, sourced numbers, quizzes and a glossary. In Swedish and English.">
+  <meta name="color-scheme" content="light dark">
+  <title>Black holes</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=4fe26551bd">
+  <script type="module" src="app.js?v=4fe26551bd"></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+  <header class="site-header">
+    <a class="back" href="../../">&larr; <span data-i18n="back">Dashboard</span></a>
+    <div class="ui-lang" role="group" aria-label="Language" data-i18n-label="langGroup">
+      <button type="button" data-ui-lang="sv" lang="sv" aria-pressed="false">Svenska</button>
+      <button type="button" data-ui-lang="en" lang="en" aria-pressed="true">English</button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <header class="intro">
+      <div class="intro-text">
+        <p class="kicker" data-i18n="kicker">An explorable explainer in ten parts</p>
+        <h1 data-i18n="title">Black holes</h1>
+        <p class="lead" data-i18n="lead">What they are, how big they are, what happens to time and light near them, and how we know they exist. Every number has a source, and the page says what is known, what is inferred and what nobody knows.</p>
+        <noscript><p class="notice-inline">This page needs JavaScript. / Sidan behöver JavaScript.</p></noscript>
+      </div>
+      <div class="hero" id="hero"></div>
+    </header>
+
+    <div class="notice" id="notice" role="status" hidden>
+      <p id="notice-text"></p>
+      <button type="button" class="btn small" id="notice-close" data-i18n="close">Close</button>
+    </div>
+
+    <p class="visually-hidden" id="status" role="status" aria-live="polite"></p>
+
+    <div class="layout">
+      <nav class="story-nav" aria-labelledby="nav-title">
+        <h2 id="nav-title" data-i18n="navTitle">Contents</h2>
+        <div class="nav-select">
+          <label for="section-select" data-i18n="navSelect">Go to</label>
+          <select id="section-select"></select>
+        </div>
+        <ol class="nav-list" id="nav-list"></ol>
+        <p class="nav-progress" id="nav-progress"></p>
+      </nav>
+
+      <div class="content" id="content"></div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p data-i18n="footer">Everything runs in your browser; the page sends nothing anywhere. Quiz answers are stored only in this browser. All drawings are the page's own illustrations.</p>
+  </footer>
+</body>
+</html>
