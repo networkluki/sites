@@ -1,0 +1,36 @@
+// Quiz questions. Every answer is backed by a timeline entry and its sources. Pure data.
+const q = (id, answer, entry, en, sv) => Object.freeze({ id, answer, entry, options: en.options.length, en: Object.freeze(en), sv: Object.freeze(sv) });
+
+export const QUESTIONS = Object.freeze([
+  q("q1", 1, "psr1257",
+    { q: "What kind of star did the first confirmed exoplanets (1992) orbit?", options: ["A Sun-like star", "A pulsar", "A red giant"], explain: "PSR B1257+12 is a pulsar, the spinning remnant of an exploded star. The planets were found by timing its pulses." },
+    { q: "Vilken sorts stjärna kretsade de första bekräftade exoplaneterna (1992) kring?", options: ["En solliknande stjärna", "En pulsar", "En röd jätte"], explain: "PSR B1257+12 är en pulsar, den snurrande resten av en exploderad stjärna. Planeterna hittades genom att man mätte tiden för pulserna." }),
+  q("q2", 0, "51peg",
+    { q: "Which method found 51 Pegasi b in 1995?", options: ["Radial velocity", "Transit", "Direct imaging"], explain: "Mayor and Queloz measured the star's back-and-forth wobble in its spectrum: the radial velocity method." },
+    { q: "Vilken metod hittade 51 Pegasi b 1995?", options: ["Radialhastighet", "Transit", "Direkt avbildning"], explain: "Mayor och Queloz mätte hur stjärnan gungade fram och tillbaka i spektrumet: radialhastighetsmetoden." }),
+  q("q3", 2, "hd209458atm",
+    { q: "Which element was the first ever detected in an exoplanet atmosphere (2001)?", options: ["Oxygen", "Carbon", "Sodium"], explain: "Hubble found sodium in the atmosphere of HD 209458 b." },
+    { q: "Vilket grundämne var det första som påvisades i en exoplanets atmosfär (2001)?", options: ["Syre", "Kol", "Natrium"], explain: "Hubble fann natrium i atmosfären hos HD 209458 b." }),
+  q("q4", 1, "trappist7",
+    { q: "How many Earth-sized planets orbit TRAPPIST-1?", options: ["Three", "Seven", "Twelve"], explain: "Seven, announced in 2017. Several are in or near the habitable zone." },
+    { q: "Hur många jordstora planeter kretsar kring TRAPPIST-1?", options: ["Tre", "Sju", "Tolv"], explain: "Sju, tillkännagivna 2017. Flera ligger i eller nära den beboeliga zonen." }),
+  q("q5", 0, "proximab",
+    { q: "Which star hosts the closest known exoplanet?", options: ["Proxima Centauri", "Barnard's Star", "TRAPPIST-1"], explain: "Proxima Centauri b, about 4.2 light-years away." },
+    { q: "Vilken stjärna har den närmaste kända exoplaneten?", options: ["Proxima Centauri", "Barnards stjärna", "TRAPPIST-1"], explain: "Proxima Centauri b, omkring 4,2 ljusår bort." }),
+  q("q6", 2, "fomalhaut2020",
+    { q: "What did Fomalhaut b turn out to be, most likely?", options: ["A brown dwarf", "A background galaxy", "An expanding dust cloud"], explain: "Hubble images showed it fading and spreading: most likely dust from a collision." },
+    { q: "Vad visade sig Fomalhaut b troligen vara?", options: ["En brun dvärg", "En bakgrundsgalax", "Ett växande stoftmoln"], explain: "Hubblebilder visade att den bleknade och spreds ut: troligen stoft efter en kollision." }),
+  q("q7", 1, "wasp39co2",
+    { q: "Which molecule did Webb clearly detect on WASP-39 b in 2022, a first for an exoplanet?", options: ["Water", "Carbon dioxide", "Ozone"], explain: "Carbon dioxide (CO₂), the first unambiguous detection in an exoplanet atmosphere." },
+    { q: "Vilken molekyl påvisade Webb tydligt på WASP-39 b 2022, en premiär för exoplaneter?", options: ["Vatten", "Koldioxid", "Ozon"], explain: "Koldioxid (CO₂), första gången den påvisats otvetydigt i en exoplanets atmosfär." }),
+  q("q8", 2, "k218reanalysis",
+    { q: "What is the status of the 2025 claim of DMS on K2-18 b?", options: ["Confirmed as a sign of life", "Withdrawn by NASA", "Disputed by independent analyses"], explain: "Independent reanalyses found insufficient evidence for DMS. The question is open." },
+    { q: "Vilken status har påståendet från 2025 om DMS på K2-18 b?", options: ["Bekräftat som tecken på liv", "Återkallat av NASA", "Ifrågasatt av oberoende analyser"], explain: "Oberoende analyser fann inte tillräckligt stöd för DMS. Frågan är öppen." }),
+  q("q9", 0, "6000",
+    { q: "When did NASA's count of confirmed exoplanets reach 6,000?", options: ["2025", "2019", "2022"], explain: "September 2025. The 4,000 mark was passed in 2019 and 5,000 in 2022." },
+    { q: "När nådde NASA:s räkning av bekräftade exoplaneter 6 000?", options: ["2025", "2019", "2022"], explain: "I september 2025. 4 000-strecket passerades 2019 och 5 000 år 2022." }),
+  q("q10", 1, "gaia4b",
+    { q: "Gaia-4b was the first confirmed planet found with which method by Gaia?", options: ["Microlensing", "Astrometry", "Transit"], explain: "Astrometry: Gaia measured the star's tiny sway on the sky, and ground-based radial velocity confirmed it." },
+    { q: "Gaia-4b var den första bekräftade planeten som Gaia hittade med vilken metod?", options: ["Mikrolinsning", "Astrometri", "Transit"], explain: "Astrometri: Gaia mätte stjärnans lilla vickning på himlen, och radialhastighet från marken bekräftade den." }),
+]);
+export const QUESTION_IDS = Object.freeze(QUESTIONS.map((x) => x.id));

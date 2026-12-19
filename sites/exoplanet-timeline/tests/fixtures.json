@@ -1,0 +1,16 @@
+{
+  "validProgress": "{\"v\":1,\"answers\":{\"q1\":1,\"q2\":0}}",
+  "corruptProgress": "{not json",
+  "wrongShape": "{\"v\":2,\"answers\":[1,2]}",
+  "hostileProgress": "{\"v\":1,\"answers\":{\"q1\":99,\"__proto__\":1,\"q3\":-1,\"q4\":1.5,\"q5\":\"0\",\"zz\":0,\"q2\":0}}",
+  "hostileHashes": [
+    "#cat=<script>&m=transit",
+    "#cat=habitable&evil=1",
+    "#d=1999",
+    "#d=99999999",
+    "#q=%3Cimg%20src%3Dx%3E",
+    "#hl=2&sort=sideways",
+    "#cat=habitable&cat=disputed",
+    "#constructor=1&__proto__=x"
+  ]
+}
