@@ -101,6 +101,22 @@
       "created": "2026-12-18"
     },
     {
+      "slug": "big-bang-sim",
+      "path": "sites/big-bang-sim/",
+      "title": "Big Bang Simulator",
+      "description": "Play the history of the universe from the first instants to today on a logarithmic clock: pause it, slow it down, step through the epochs and read temperature, energy, size and redshift as it runs. In Swedish and English.",
+      "status": "done",
+      "tags": [
+        "cosmology",
+        "space",
+        "physics",
+        "simulation",
+        "interactive",
+        "bilingual"
+      ],
+      "created": "2026-12-19"
+    },
+    {
       "slug": "black-hole-sim",
       "path": "sites/black-hole-sim/",
       "title": "Black Hole vs Solar System",

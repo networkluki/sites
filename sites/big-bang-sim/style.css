@@ -1,0 +1,885 @@
+:root {
+  color-scheme: light dark;
+  --bg: #f4f3ee;
+  --surface: #ffffff;
+  --surface-2: #eeeef4;
+  --fg: #1a1c24;
+  --muted: #555a66;
+  --line: #d9d9e0;
+  --line-strong: #84889a;
+  --accent: #3a3fb8;
+  --accent-fg: #ffffff;
+  --accent-soft: #e6e8fb;
+  --warn: #744600;
+  --warn-bg: #fff3d4;
+  --open: #744600;
+  --open-bg: #fff3d4;
+  --tested: #2c318f;
+  --tested-bg: #e6e8fb;
+  --observed: #17663a;
+  --observed-bg: #e4f4ea;
+  --radius: 0.75rem;
+  --pad: clamp(0.75rem, 3vw, 1.75rem);
+  --control: 2.75rem;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.55;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #090c18;
+    --surface: #121729;
+    --surface-2: #1a2036;
+    --fg: #e9ebf5;
+    --muted: #a9afc2;
+    --line: #262d47;
+    --line-strong: #6b7392;
+    --accent: #a9b8ff;
+    --accent-fg: #0b1020;
+    --accent-soft: #1f2748;
+    --warn: #ffd27a;
+    --warn-bg: #3a2c08;
+    --open: #ffd27a;
+    --open-bg: #3a2c08;
+    --tested: #c3ccff;
+    --tested-bg: #1f2748;
+    --observed: #7fe0a3;
+    --observed-bg: #11301f;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip {
+  position: absolute;
+  inset-inline-start: 0.5rem;
+  inset-block-start: -4rem;
+  z-index: 10;
+  padding: 0.6rem 0.9rem;
+  background: var(--surface);
+  border: 2px solid var(--accent);
+  border-radius: 0.5rem;
+}
+
+.skip:focus {
+  inset-block-start: 0.5rem;
+}
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem var(--pad);
+  border-block-end: 1px solid var(--line);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-block-size: var(--control);
+  padding-inline: 0.25rem;
+  text-decoration: none;
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+.ui-lang {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.ui-lang button,
+.btn,
+select {
+  min-block-size: var(--control);
+  min-inline-size: var(--control);
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.6rem;
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.ui-lang button[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+  font-weight: 600;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  line-height: 1.2;
+}
+
+.btn:hover:not(:disabled),
+select:hover {
+  border-color: var(--accent);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.btn.square {
+  padding: 0;
+}
+
+.icon {
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  fill: currentColor;
+}
+
+main {
+  max-inline-size: 76rem;
+  margin-inline: auto;
+  padding: 0.75rem var(--pad) 2rem;
+}
+
+.intro h1 {
+  margin: 0.25rem 0;
+  font-size: clamp(1.5rem, 4vw, 2.2rem);
+  line-height: 1.15;
+}
+
+.lead {
+  max-inline-size: 75ch;
+  margin: 0 0 0.75rem;
+  color: var(--muted);
+}
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  max-inline-size: 75ch;
+  margin: 0.5rem 0;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--warn);
+  border-radius: var(--radius);
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.notice[hidden] {
+  display: none;
+}
+
+/* --- The simulator ------------------------------------------------------------------------------- */
+
+.sim:focus {
+  outline: none;
+}
+
+.sim-core {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "stage" "scrub" "hud" "transport";
+  gap: 0.5rem;
+}
+
+.stage {
+  grid-area: stage;
+  position: relative;
+  aspect-ratio: 16 / 10;
+  inline-size: 100%;
+  max-block-size: 70vh;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: #05060f;
+}
+
+.stage canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.stage-badge,
+.stage-note {
+  position: absolute;
+  margin: 0;
+  padding: 0.15rem 0.5rem;
+  border-radius: 0.4rem;
+  background: rgba(5, 6, 15, 0.78);
+  color: #f1f2fa;
+  font-size: 0.8rem;
+  line-height: 1.3;
+  pointer-events: none;
+}
+
+.stage-badge {
+  inset-block-start: 0.4rem;
+  inset-inline-start: 0.4rem;
+  max-inline-size: calc(100% - 0.8rem);
+  border: 1px dashed #ffd27a;
+  color: #ffe3a6;
+  font-weight: 600;
+}
+
+.stage-note {
+  inset-block-end: 0.4rem;
+  inset-inline-end: 0.4rem;
+}
+
+.scrub {
+  grid-area: scrub;
+  min-inline-size: 0;
+}
+
+.scrub label {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+input[type="range"] {
+  display: block;
+  inline-size: 100%;
+  min-block-size: var(--control);
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.ticks {
+  position: relative;
+  block-size: 1.5rem;
+  margin-inline: 8px;
+  margin-block-start: -0.5rem;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.tick {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: calc(var(--pos) * 100%);
+  block-size: 0.4rem;
+  border-inline-start: 1px solid var(--line-strong);
+}
+
+.tick-label {
+  position: absolute;
+  inset-block-start: 0.4rem;
+  inset-inline-start: -1px;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+/* The epochs crowd together at the late end of a logarithmic axis: only some get a label. */
+.tick-gut .tick-label,
+.tick-soup .tick-label,
+.tick-hadron .tick-label,
+.tick-plasma .tick-label,
+.tick-recombination .tick-label,
+.tick-darkAges .tick-label,
+.tick-firstStars .tick-label,
+.tick-galaxies .tick-label {
+  display: none;
+}
+
+.tick-today .tick-label {
+  inset-inline-start: auto;
+  inset-inline-end: -8px;
+}
+
+.hud {
+  grid-area: hud;
+  min-inline-size: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.hud-epoch {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.25rem;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.hud-epoch strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hud-label {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.badge {
+  flex: none;
+  padding: 0.05rem 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: 1rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge[data-status="open"] {
+  background: var(--open-bg);
+  color: var(--open);
+  border-style: dashed;
+}
+
+.badge[data-status="tested"] {
+  background: var(--tested-bg);
+  color: var(--tested);
+}
+
+.badge[data-status="observed"] {
+  background: var(--observed-bg);
+  color: var(--observed);
+}
+
+.readouts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+}
+
+.readout-time {
+  grid-column: 1 / -1;
+}
+
+.readouts dt {
+  font-size: 0.78rem;
+  line-height: 1.3;
+  color: var(--muted);
+}
+
+.readouts dd {
+  margin: 0;
+  min-block-size: 1.3em;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.readout-time dd {
+  font-size: 1.35rem;
+}
+
+.ref {
+  padding: 0.1rem 0.3rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  vertical-align: super;
+  line-height: 1;
+}
+
+.transport {
+  grid-area: transport;
+  display: grid;
+  gap: 0.4rem;
+  min-inline-size: 0;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+#play {
+  flex: 1 1 9rem;
+  min-block-size: 3.25rem;
+}
+
+/* One of the two symbols shows: the triangle while paused, the bars while playing. */
+#play .icon-pause,
+#play.is-playing .icon-play {
+  display: none;
+}
+
+#play.is-playing .icon-pause {
+  display: block;
+}
+
+#restart {
+  min-block-size: 3.25rem;
+}
+
+.play-state {
+  flex: 1 1 100%;
+  min-block-size: 1.3em;
+  font-size: 0.8rem;
+  line-height: 1.3;
+  color: var(--muted);
+}
+
+.row-steps .btn {
+  flex: 1 1 4.4rem;
+  padding-inline: 0.3rem;
+  font-size: 0.9rem;
+}
+
+.speed-pick {
+  display: inline-flex;
+}
+
+.speed-pick select {
+  min-inline-size: 5rem;
+  padding-inline: 0.5rem;
+}
+
+.speed-now {
+  min-inline-size: 6.5rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 22.5rem) {
+  .tick-inflation .tick-label {
+    display: none;
+  }
+}
+
+/* Portrait phones: values may need two lines; the space is kept so that nothing below moves. */
+@media (max-width: 26rem) {
+  .readouts dt {
+    min-block-size: 2.6em;
+  }
+
+  .readouts dd {
+    min-block-size: 2.6em;
+  }
+
+  .readout-time dt,
+  .readout-time dd {
+    min-block-size: 1.3em;
+  }
+}
+
+/* Wide enough for two columns: picture and slider on the left, numbers and buttons on the right. */
+@media (min-width: 44rem) {
+  .sim-core {
+    grid-template-columns: minmax(0, 1.45fr) minmax(17rem, 1fr);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas: "stage hud" "stage transport" "scrub transport";
+    align-items: start;
+    gap: 0.5rem 0.75rem;
+  }
+
+  .stage {
+    max-block-size: min(70vh, calc(100vh - 6.5rem));
+    aspect-ratio: auto;
+    block-size: min(calc((100vw - 2 * var(--pad)) * 0.36), 70vh, calc(100vh - 6.5rem));
+    min-block-size: 11rem;
+  }
+
+  .scrub {
+    align-self: start;
+  }
+}
+
+/* A phone on its side: little height, so everything is as compact as the touch sizes allow. */
+@media (min-width: 44rem) and (max-height: 32rem) {
+  .hud {
+    padding: 0.3rem 0.6rem;
+  }
+
+  .readout-time dd {
+    font-size: 1.1rem;
+  }
+
+  #play,
+  #restart {
+    min-block-size: var(--control);
+  }
+
+  .play-state {
+    flex: 0 0 6.5rem;
+  }
+
+  /* More room for the numbers, so that each stays on one line and the box keeps its height. */
+  .sim-core {
+    grid-template-columns: minmax(0, 1fr) minmax(17rem, 1.1fr);
+  }
+
+  .readouts dd {
+    white-space: nowrap;
+  }
+
+  .sim-core,
+  .transport {
+    gap: 0.3rem 0.75rem;
+  }
+}
+
+/* Tablets: the right-hand column is narrow, so room for two lines is kept for every number. */
+@media (min-width: 44rem) and (max-width: 63.99rem) and (min-height: 32.01rem) {
+  .readouts dd {
+    min-block-size: 2.6em;
+  }
+
+  .readout-time dd {
+    min-block-size: 1.3em;
+  }
+}
+
+@media (min-width: 64rem) {
+  .tick-hadron .tick-label {
+    display: block;
+  }
+
+  .tick-recombination .tick-label {
+    display: block;
+    inset-inline-start: auto;
+    inset-inline-end: 0.2rem;
+  }
+}
+
+/* --- Below the simulator -------------------------------------------------------------------------- */
+
+.sim-info {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  margin-block: 0.75rem;
+}
+
+@media (min-width: 56rem) {
+  .sim-info {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  }
+}
+
+.card {
+  min-inline-size: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+/* Every epoch's card lies in the same cell and only the current one shows, so the cell is always
+   as tall as the longest text and nothing below it moves when the epoch changes. */
+.stack {
+  display: grid;
+}
+
+.stack > * {
+  grid-area: 1 / 1;
+  min-inline-size: 0;
+}
+
+.stack > .off {
+  visibility: hidden;
+}
+
+.epoch-card h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1.2rem;
+  line-height: 1.25;
+}
+
+.epoch-card p {
+  max-inline-size: 75ch;
+  margin: 0.4rem 0;
+}
+
+.epoch-meta {
+  color: var(--muted);
+}
+
+.status-text {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.epoch-sources {
+  font-size: 0.9rem;
+}
+
+.epoch-sources .ref {
+  vertical-align: baseline;
+  font-size: 0.85rem;
+}
+
+.small-title {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+}
+
+.legend {
+  max-inline-size: 40rem;
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  align-content: start;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  line-height: 1.3;
+}
+
+.kind {
+  flex: none;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 0.3rem;
+}
+
+.jump,
+.options {
+  margin-block: 1rem;
+}
+
+.jump-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip[aria-current="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  /* A thicker edge, not bold text: the width must not change, or the buttons after it would move. */
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.options {
+  display: grid;
+  justify-items: start;
+  gap: 0.15rem;
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-block-size: var(--control);
+  padding-inline-end: 0.5rem;
+  cursor: pointer;
+}
+
+.check[hidden] {
+  display: none;
+}
+
+.check input {
+  flex: none;
+  inline-size: 1.3rem;
+  block-size: 1.3rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.clock-note {
+  max-inline-size: 75ch;
+  color: var(--muted);
+}
+
+.fold {
+  margin-block: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.fold > summary {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--control);
+  padding: 0.3rem 1rem;
+  font-weight: 650;
+  cursor: pointer;
+  list-style-position: inside;
+}
+
+.fold > summary::before {
+  content: "▸";
+  margin-inline-end: 0.5rem;
+}
+
+.fold[open] > summary::before {
+  content: "▾";
+}
+
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+.fold > p {
+  max-inline-size: 75ch;
+  margin: 0.5rem 1rem;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 0 0.5rem 0.75rem;
+}
+
+table {
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+#table {
+  min-inline-size: 72rem;
+}
+
+/* The long texts get the room; the short values stay narrow. */
+#table td:nth-child(2) {
+  min-inline-size: 9rem;
+}
+
+#table td:last-child {
+  min-inline-size: 18rem;
+}
+
+#table caption {
+  max-inline-size: calc(100vw - 4rem);
+}
+
+caption {
+  padding: 0.4rem 0.5rem;
+  text-align: start;
+  color: var(--muted);
+}
+
+th,
+td {
+  padding: 0.4rem 0.6rem;
+  border-block-end: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+
+thead th {
+  border-block-end: 2px solid var(--line-strong);
+  font-size: 0.82rem;
+}
+
+.keys {
+  margin: 0.25rem 1rem 0.5rem;
+}
+
+kbd {
+  font: inherit;
+  font-weight: 650;
+}
+
+.prose h2 {
+  margin: 1.75rem 0 0.4rem;
+  font-size: 1.25rem;
+}
+
+.prose p,
+.known dd {
+  max-inline-size: 75ch;
+}
+
+.prose li {
+  max-inline-size: 72ch;
+}
+
+.known dt {
+  margin-block-start: 0.6rem;
+  font-weight: 700;
+}
+
+.known dd {
+  margin: 0;
+}
+
+.sources {
+  padding-inline-start: 1.6rem;
+}
+
+.sources li {
+  margin-block: 0.4rem;
+  overflow-wrap: anywhere;
+}
+
+.sources li:target {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.site-footer {
+  padding: 1rem var(--pad) 2rem;
+  border-block-start: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.site-footer p {
+  max-inline-size: 75ch;
+  margin: 0;
+}
