@@ -99,6 +99,22 @@
       "created": "2026-12-15"
     },
     {
+      "slug": "black-holes",
+      "path": "sites/black-holes/",
+      "title": "Black holes",
+      "description": "An explorable explainer about black holes: what they are, their anatomy, size, kinds, time and light near them, falling in, the evidence and Hawking radiation, with demos, sourced numbers, quizzes and a glossary. In Swedish and English.",
+      "status": "done",
+      "tags": [
+        "black-holes",
+        "space",
+        "physics",
+        "astronomy",
+        "interactive",
+        "bilingual"
+      ],
+      "created": "2026-12-18"
+    },
+    {
       "slug": "browser-fingerprint",
       "path": "sites/browser-fingerprint/",
       "title": "Vad avslöjar din webbläsare?",
