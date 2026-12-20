@@ -1979,6 +1979,21 @@
       "created": "2026-12-18"
     },
     {
+      "slug": "webb-images",
+      "path": "sites/webb-images/",
+      "title": "Webb's images",
+      "description": "A gallery of 32 James Webb Space Telescope images from ESA/Webb (CC BY 4.0) with filters, search and a detail view, plus why Webb sees in infrared, how the colours are made, a release timeline, a quiz and a glossary. In Swedish and English.",
+      "status": "done",
+      "tags": [
+        "space",
+        "astronomy",
+        "jwst",
+        "gallery",
+        "bilingual"
+      ],
+      "created": "2026-12-20"
+    },
+    {
       "slug": "wifi-explainer",
       "path": "sites/wifi-explainer/",
       "title": "Wi-Fi explained",
