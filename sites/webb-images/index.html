@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="A gallery of 32 James Webb Space Telescope images from ESA/Webb (CC BY 4.0) with filters, search and a detail view, plus why Webb sees in infrared, how the colours are made, a release timeline, a quiz and a glossary. In Swedish and English.">
+  <meta name="color-scheme" content="dark light">
+  <title>Webb's images</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=3a2698969e">
+  <script type="module" src="app.js?v=3a2698969e"></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+  <header class="site-header">
+    <a class="back" href="../../">&larr; <span data-i18n="back">Dashboard</span></a>
+    <div class="ui-lang" role="group" aria-label="Language" data-i18n-label="langGroup">
+      <button type="button" data-ui-lang="sv" lang="sv" aria-pressed="false">Svenska</button>
+      <button type="button" data-ui-lang="en" lang="en" aria-pressed="true">English</button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <header class="intro" id="about">
+      <p class="kicker" data-i18n="kicker">James Webb Space Telescope</p>
+      <h1 data-i18n="title">Webb's images</h1>
+      <p class="lead" data-i18n="lead"></p>
+      <p class="updated" id="updated"></p>
+      <noscript><p class="notice">This page needs JavaScript. / Sidan behöver JavaScript.</p></noscript>
+      <h2 class="small-h" data-i18n="aboutTitle">The telescope in brief</h2>
+      <p class="prose" data-i18n="aboutText"></p>
+      <ul class="facts" id="facts"></ul>
+      <p class="related"><span data-i18n="related">Related pages:</span>
+        <a href="../exoplanet-timeline/" data-i18n="relatedExo">Exoplanet timeline</a>
+        <a href="../big-bang/" data-i18n="relatedBigBang">The Big Bang</a></p>
+    </header>
+
+    <nav class="page-nav" aria-label="Sections" data-i18n-label="navLabel">
+      <a href="#gallery" data-i18n="navGallery">Gallery</a>
+      <a href="#infrared" data-i18n="navInfrared">Why infrared?</a>
+      <a href="#colours" data-i18n="navColours">Colours</a>
+      <a href="#timeline" data-i18n="navTimeline">Timeline</a>
+      <a href="#quiz" data-i18n="navQuiz">Quiz</a>
+      <a href="#glossary" data-i18n="navGlossary">Glossary</a>
+      <a href="#licence" data-i18n="navLicence">Licence and sources</a>
+    </nav>
+
+    <div class="notice" id="notice" role="status" hidden>
+      <p id="notice-text"></p>
+      <button type="button" class="btn small" id="notice-close" data-i18n="close">Close</button>
+    </div>
+    <p class="sr-only" id="status" role="status" aria-live="polite"></p>
+
+    <section id="gallery" aria-labelledby="gallery-title">
+      <h2 id="gallery-title" data-i18n="galleryTitle">Gallery</h2>
+      <p class="prose" data-i18n="galleryIntro"></p>
+      <form class="filters" id="filters" aria-labelledby="filters-title">
+        <h3 id="filters-title" class="sr-only" data-i18n="filters">Filters</h3>
+        <div class="field wide">
+          <label for="f-q" data-i18n="search">Search</label>
+          <input id="f-q" type="search" maxlength="80" autocomplete="off" data-i18n-placeholder="searchHint">
+        </div>
+        <div class="field">
+          <label for="f-type" data-i18n="type">Type</label>
+          <select id="f-type"></select>
+        </div>
+        <div class="field">
+          <label for="f-ins" data-i18n="instrument">Instrument</label>
+          <select id="f-ins"></select>
+        </div>
+        <div class="field">
+          <label for="f-y" data-i18n="year">Year</label>
+          <select id="f-y"></select>
+        </div>
+        <div class="field">
+          <label for="f-sort" data-i18n="sort">Order</label>
+          <select id="f-sort"></select>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn" id="reset" data-i18n="reset">Reset filters</button>
+        </div>
+      </form>
+      <p class="shown" id="shown" aria-live="polite"></p>
+      <ul class="grid" id="grid"></ul>
+    </section>
+
+    <section id="infrared" aria-labelledby="infrared-title">
+      <h2 id="infrared-title" data-i18n="infraredTitle">Why infrared?</h2>
+      <p class="prose" data-i18n="infraredText1"></p>
+      <ul class="reasons">
+        <li data-i18n="infraredDust"></li>
+        <li data-i18n="infraredRedshift"></li>
+        <li data-i18n="infraredCold"></li>
+      </ul>
+      <figure class="diagram-box">
+        <div id="spectrum"></div>
+        <figcaption class="note" data-i18n="specApprox"></figcaption>
+      </figure>
+      <div class="demo" id="dust-demo">
+        <h3 data-i18n="dustTitle">Try it: look through the dust</h3>
+        <p class="prose" data-i18n="dustText"></p>
+        <div class="field range">
+          <label for="dust-w" data-i18n="dustSlider">Wavelength</label>
+          <input id="dust-w" type="range" min="0" max="100" step="1" value="0">
+          <output id="dust-out" for="dust-w"></output>
+        </div>
+        <div id="dust-pic"></div>
+        <p class="prose note" data-i18n="hubbleNote"></p>
+      </div>
+      <div class="demo" id="z-demo">
+        <h3 data-i18n="redshiftTitle">Try it: how far does redshift move light?</h3>
+        <p class="prose" data-i18n="redshiftText"></p>
+        <div class="field range">
+          <label for="z-in" data-i18n="redshiftSlider">Redshift z</label>
+          <input id="z-in" type="range" min="0" max="14" step="0.5" value="0">
+          <output id="z-out" for="z-in"></output>
+        </div>
+        <div id="z-pic"></div>
+      </div>
+    </section>
+
+    <section id="colours" aria-labelledby="colours-title">
+      <h2 id="colours-title" data-i18n="coloursTitle">How the colours are made</h2>
+      <p class="prose" data-i18n="coloursText1"></p>
+      <p class="prose" data-i18n="coloursText2"></p>
+      <figure class="diagram-box"><div id="colour-diagram"></div></figure>
+      <h3 data-i18n="examplesTitle">Two examples from the gallery</h3>
+      <ul class="examples" id="examples"></ul>
+    </section>
+
+    <section id="timeline" aria-labelledby="timeline-title">
+      <h2 id="timeline-title" data-i18n="timelineTitle">Timeline of the images</h2>
+      <p class="prose" data-i18n="timelineIntro"></p>
+      <ol class="years" id="years"></ol>
+    </section>
+
+    <section id="quiz" aria-labelledby="quiz-title">
+      <h2 id="quiz-title" data-i18n="quizTitle">Quiz</h2>
+      <p class="prose" data-i18n="quizIntro"></p>
+      <p class="score" id="quiz-score" aria-live="polite"></p>
+      <div id="quiz-list"></div>
+      <div class="actions">
+        <button type="button" class="btn" id="quiz-clear" data-i18n="clearQuiz">Clear quiz progress</button>
+      </div>
+      <div class="confirm" id="quiz-confirm" role="group" aria-labelledby="confirm-text" hidden>
+        <p id="confirm-text" data-i18n="clearConfirm">Clear all saved quiz answers?</p>
+        <button type="button" class="btn danger" id="quiz-yes" data-i18n="clearYes">Yes, clear</button>
+        <button type="button" class="btn" id="quiz-no" data-i18n="clearNo">Cancel</button>
+      </div>
+    </section>
+
+    <section id="glossary" aria-labelledby="glossary-title">
+      <h2 id="glossary-title" data-i18n="glossaryTitle">Glossary</h2>
+      <div class="field">
+        <label for="g-q" data-i18n="glossarySearch">Search the glossary</label>
+        <input id="g-q" type="search" maxlength="60" autocomplete="off">
+      </div>
+      <p id="glossary-count" aria-live="polite"></p>
+      <dl class="glossary" id="glossary-list"></dl>
+    </section>
+
+    <section id="licence" aria-labelledby="licence-title">
+      <h2 id="licence-title" data-i18n="licenceTitle">Licence and credits</h2>
+      <p class="prose" data-i18n="licenceText1"></p>
+      <p class="prose" data-i18n="licenceText2"></p>
+      <ul class="links">
+        <li><a id="licence-link" href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener noreferrer" data-i18n="licenceLink">Read the CC BY 4.0 licence</a></li>
+        <li><a href="https://esawebb.org/copyright/" rel="noopener noreferrer" data-i18n="usageLink">ESA/Webb usage terms</a></li>
+      </ul>
+      <h3 id="sources" data-i18n="sourcesTitle">Sources</h3>
+      <p class="prose" data-i18n="sourcesIntro"></p>
+      <ol class="sources" id="source-list"></ol>
+    </section>
+  </main>
+
+  <dialog id="viewer" aria-labelledby="v-title">
+    <div class="viewer-bar">
+      <p class="v-pos" id="v-pos"></p>
+      <button type="button" class="btn" id="v-prev" data-i18n="prev">Previous</button>
+      <button type="button" class="btn" id="v-next" data-i18n="next">Next</button>
+      <button type="button" class="btn" id="v-close" data-i18n="close">Close</button>
+    </div>
+    <figure class="v-figure">
+      <img id="v-img" alt="" decoding="async">
+      <figcaption class="credit" id="v-credit"></figcaption>
+    </figure>
+    <div class="v-body">
+      <h2 id="v-title"></h2>
+      <p class="v-text" id="v-text"></p>
+      <h3 class="small-h" data-i18n="facts">Facts</h3>
+      <dl class="meta" id="v-facts"></dl>
+      <p><a id="v-link" rel="noopener noreferrer" data-i18n="esaPage">Image page on ESA/Webb</a></p>
+      <p class="note" data-i18n="licenceShort"></p>
+      <p class="note" data-i18n="keysHint"></p>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">
+    <p data-i18n="footer">The page makes no network requests.</p>
+  </footer>
+</body>
+</html>
