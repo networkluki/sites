@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="58 snake species from all over the world, venomous and non-venomous, with filters, search, a table and a to-scale comparison. Snakes in Sweden, what to do if you are bitten, facts, myths, a quiz and a glossary, with sources. In Swedish and English.">
+  <meta name="color-scheme" content="dark light">
+  <title>Snakes of the World</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=79f08a5021">
+  <script type="module" src="app.js?v=79f08a5021"></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+  <header class="site-header">
+    <a class="back" href="../../">&larr; <span data-i18n="back">Dashboard</span></a>
+    <div class="ui-lang" role="group" aria-label="Language" data-i18n-label="langGroup">
+      <button type="button" data-ui-lang="sv" lang="sv" aria-pressed="false">Svenska</button>
+      <button type="button" data-ui-lang="en" lang="en" aria-pressed="true">English</button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <header class="intro" id="about">
+      <p class="kicker" data-i18n="kicker">Venomous and non-venomous</p>
+      <h1 data-i18n="title">Snakes of the World</h1>
+      <p class="lead" id="lead"></p>
+      <p class="urgent" id="urgent"><strong data-i18n="urgent">Bitten by a snake? Call the emergency number at once: 112 in Sweden, your local number elsewhere.</strong> <a href="#bite" data-i18n="urgentLink">What to do and what not to do</a></p>
+      <p class="updated" id="updated"></p>
+      <noscript><p class="notice">This page needs JavaScript. / Sidan behöver JavaScript.</p></noscript>
+    </header>
+
+    <nav class="page-nav" aria-label="Sections" data-i18n-label="navLabel">
+      <a href="#species" data-i18n="navSpecies">Species</a>
+      <a href="#compare" data-i18n="navCompare">Compare</a>
+      <a href="#sweden" data-i18n="navSweden">Snakes in Sweden</a>
+      <a href="#bite" data-i18n="navBite">If you are bitten</a>
+      <a href="#facts" data-i18n="navFacts">Facts</a>
+      <a href="#myths" data-i18n="navMyths">Myths</a>
+      <a href="#quiz" data-i18n="navQuiz">Quiz</a>
+      <a href="#glossary" data-i18n="navGlossary">Glossary</a>
+      <a href="#sources" data-i18n="navSources">Sources</a>
+    </nav>
+
+    <div class="notice" id="notice" role="status" hidden>
+      <p id="notice-text"></p>
+      <button type="button" class="btn small" id="notice-close" data-i18n="close">Close</button>
+    </div>
+    <p class="sr-only" id="status" role="status" aria-live="polite"></p>
+
+    <section id="species" aria-labelledby="species-title">
+      <h2 id="species-title" data-i18n="speciesTitle">Species</h2>
+      <p data-i18n="speciesIntro"></p>
+      <h3 class="small-h" data-i18n="legend">What the symbols mean</h3>
+      <ul class="legend" id="legend"></ul>
+      <p class="note" data-i18n="statusNote"></p>
+      <p class="note" id="art-note" data-i18n="artNote"></p>
+      <form class="filters" id="filters" aria-labelledby="filters-title">
+        <h3 id="filters-title" class="sr-only" data-i18n="filters">Filters</h3>
+        <div class="field wide">
+          <label for="f-q" data-i18n="search">Search</label>
+          <input id="f-q" type="search" maxlength="80" autocomplete="off" data-i18n-placeholder="searchHint">
+        </div>
+        <div class="field">
+          <label for="f-status" data-i18n="status">Venom</label>
+          <select id="f-status"></select>
+        </div>
+        <div class="field">
+          <label for="f-region" data-i18n="region">Continent</label>
+          <select id="f-region"></select>
+        </div>
+        <div class="field">
+          <label for="f-family" data-i18n="family">Family</label>
+          <select id="f-family"></select>
+        </div>
+        <div class="field">
+          <label for="f-sort" data-i18n="sort">Order</label>
+          <select id="f-sort"></select>
+        </div>
+        <div class="actions">
+          <label class="field check"><input id="f-table" type="checkbox"> <span data-i18n="asTable">Show as table</span></label>
+          <button type="button" class="btn" id="reset" data-i18n="reset">Reset filters</button>
+        </div>
+      </form>
+      <p class="shown" id="shown" aria-live="polite"></p>
+      <ul class="grid" id="grid"></ul>
+      <div class="table-box" id="table-box" role="region" tabindex="0" aria-label="Species as a table" data-i18n-label="tableLabel" hidden>
+        <table class="table" id="table"></table>
+      </div>
+    </section>
+
+    <section id="compare" aria-labelledby="compare-title">
+      <h2 id="compare-title" data-i18n="compareTitle">Compare</h2>
+      <p data-i18n="compareIntro"></p>
+      <div class="filters" id="compare-controls"></div>
+      <div id="compare-result"></div>
+    </section>
+
+    <section id="sweden" aria-labelledby="sweden-title">
+      <h2 id="sweden-title" data-i18n="swedenTitle">Snakes in Sweden</h2>
+      <p data-i18n="swedenIntro"></p>
+      <ul class="trio" id="trio"></ul>
+      <h3 class="small-h" data-i18n="swedenTable">The three Swedish snakes side by side</h3>
+      <div class="table-box" id="sweden-box" role="region" tabindex="0" aria-label="The three Swedish snakes side by side" data-i18n-label="swedenTable">
+        <table class="table" id="sweden-table"></table>
+      </div>
+      <h3 data-i18n="swedenVaryTitle">They vary</h3>
+      <p data-i18n="swedenVary"></p>
+      <h3 data-i18n="swedenLawTitle">All snakes are protected</h3>
+      <p data-i18n="swedenLaw1"></p>
+      <p data-i18n="swedenLaw2"></p>
+      <p data-i18n="swedenLaw3"></p>
+      <p class="src-list" id="sweden-src"></p>
+    </section>
+
+    <section id="bite" aria-labelledby="bite-title">
+      <h2 id="bite-title" data-i18n="biteTitle">If you are bitten</h2>
+      <div class="bite-box">
+        <p class="bite-call"><a class="btn danger" href="tel:112" data-i18n="biteCall">Call 112</a></p>
+        <p data-i18n="biteCallText"></p>
+        <p data-i18n="biteGic"></p>
+        <p class="disclaimer" id="bite-disclaimer" data-i18n="biteDisclaimer"></p>
+      </div>
+      <div class="two">
+        <div class="card-plain">
+          <h3 data-i18n="biteDo">Do this</h3>
+          <ol class="steps do" id="bite-do"></ol>
+        </div>
+        <div class="card-plain">
+          <h3 data-i18n="biteDont">Do not do this</h3>
+          <ul class="steps dont" id="bite-dont"></ul>
+        </div>
+      </div>
+      <p><span data-i18n="biteSensitive"></span> <span data-i18n="biteSerious"></span></p>
+      <p data-i18n="biteBandage"></p>
+      <p data-i18n="bitePets"></p>
+      <p class="src-list" id="bite-src"></p>
+    </section>
+
+    <section id="facts" aria-labelledby="facts-title">
+      <h2 id="facts-title" data-i18n="factsTitle">Facts about snakes</h2>
+      <div class="fact-grid" id="fact-list"></div>
+      <h3 data-i18n="movesTitle">Four ways to move without legs</h3>
+      <p data-i18n="movesIntro"></p>
+      <div class="fact-grid moves" id="move-list"></div>
+      <h3 data-i18n="recordsTitle">Record holders</h3>
+      <p data-i18n="recordsIntro"></p>
+      <dl class="records" id="records"></dl>
+    </section>
+
+    <section id="myths" aria-labelledby="myths-title">
+      <h2 id="myths-title" data-i18n="mythsTitle">Myths</h2>
+      <p data-i18n="mythsIntro"></p>
+      <div id="myth-list"></div>
+    </section>
+
+    <section id="quiz" aria-labelledby="quiz-title">
+      <h2 id="quiz-title" data-i18n="quizTitle">Quiz</h2>
+      <p data-i18n="quizIntro"></p>
+      <p class="score" id="quiz-score" aria-live="polite"></p>
+      <div id="quiz-list"></div>
+      <div class="actions">
+        <button type="button" class="btn" id="quiz-clear" data-i18n="clearQuiz">Clear quiz progress</button>
+      </div>
+      <div class="confirm" id="quiz-confirm" role="group" aria-labelledby="confirm-text" hidden>
+        <p id="confirm-text" data-i18n="clearConfirm">Clear all saved quiz answers?</p>
+        <button type="button" class="btn danger" id="quiz-yes" data-i18n="clearYes">Yes, clear</button>
+        <button type="button" class="btn" id="quiz-no" data-i18n="clearNo">Cancel</button>
+      </div>
+    </section>
+
+    <section id="glossary" aria-labelledby="glossary-title">
+      <h2 id="glossary-title" data-i18n="glossaryTitle">Glossary</h2>
+      <div class="field">
+        <label for="g-q" data-i18n="glossarySearch">Search the glossary</label>
+        <input id="g-q" type="search" maxlength="60" autocomplete="off">
+      </div>
+      <p id="glossary-count" aria-live="polite"></p>
+      <dl class="glossary" id="glossary-list"></dl>
+    </section>
+
+    <section id="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title" data-i18n="sourcesTitle">Sources</h2>
+      <p data-i18n="sourcesIntro"></p>
+      <h3 class="small-h" data-i18n="sourcesMain">First aid, Sweden, facts and myths</h3>
+      <ol class="sources" id="source-list"></ol>
+      <details class="fold" id="species-sources">
+        <summary data-i18n="sourcesSpecies">Species pages and Swedish names</summary>
+        <ol class="sources" id="source-list-species"></ol>
+      </details>
+    </section>
+  </main>
+
+  <dialog id="viewer" aria-labelledby="v-title">
+    <div class="viewer-bar">
+      <p class="v-pos" id="v-pos"></p>
+      <button type="button" class="btn" id="v-prev" data-i18n="prev">Previous</button>
+      <button type="button" class="btn" id="v-next" data-i18n="next">Next</button>
+      <button type="button" class="btn" id="v-close" data-i18n="close">Close</button>
+    </div>
+    <div class="v-top">
+      <div class="v-art" id="v-art"></div>
+      <div class="v-head">
+        <h2 id="v-title"></h2>
+        <p class="sci" id="v-sci" lang="la"></p>
+        <p class="badge" id="v-status"></p>
+        <p class="warn" id="v-warn" hidden></p>
+        <p class="note" data-i18n="artNote"></p>
+      </div>
+    </div>
+    <div class="v-body">
+      <p id="v-text"></p>
+      <div class="know">
+        <h3 class="small-h" data-i18n="didYouKnow">Did you know?</h3>
+        <p id="v-fact"></p>
+      </div>
+      <dl class="meta" id="v-facts"></dl>
+      <div class="actions"><button type="button" class="btn" id="v-compare" data-i18n="addCompare">Add to comparison</button></div>
+      <h3 class="small-h" data-i18n="sources">Sources</h3>
+      <ul class="links" id="v-src"></ul>
+      <p class="note" data-i18n="keysHint"></p>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">
+    <p data-i18n="footer">The page makes no network requests.</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,36 @@
+// Quiz questions. Each answer is backed by a source in sources.js, and links to a species or a
+// section of the page. Pure data.
+const q = (id, answer, link, src, en, sv) => Object.freeze({ id, answer, link, src, options: en.options.length, en: Object.freeze(en), sv: Object.freeze(sv) });
+
+export const QUESTIONS = Object.freeze([
+  q("q1", 1, "#sweden", "nvv-orm",
+    { q: "Which is Sweden's only native venomous snake?", options: ["The grass snake", "The European adder", "The smooth snake"], explain: "The adder is the only one. The grass snake and the smooth snake have no venom." },
+    { q: "Vilken är Sveriges enda inhemska giftorm?", options: ["Snoken", "Huggormen", "Hasselsnoken"], explain: "Huggormen är den enda. Snoken och hasselsnoken har inget gift." }),
+  q("q2", 2, "#bite", "1177-huggorm",
+    { q: "Someone is bitten by an adder in Sweden and feels fine. What should you do?", options: ["Wait until the next day and see", "Suck out the venom", "Call 112 at once and keep the bitten part still"], explain: "Call 112 at once even if the person feels fine. A serious reaction can come later. Never suck, cut, tie off or cool the bite." },
+    { q: "Någon blir biten av en huggorm i Sverige och mår bra. Vad ska du göra?", options: ["Vänta till nästa dag och se", "Suga ut giftet", "Ringa 112 genast och hålla den bitna kroppsdelen stilla"], explain: "Ring 112 genast även om personen mår bra. En allvarlig reaktion kan komma senare. Sug, skär, bind eller kyl aldrig." }),
+  q("q3", 0, "#s=malayopython-reticulatus", "gwr-wild",
+    { q: "Which is the world's longest snake?", options: ["The reticulated python", "The green anaconda", "The king cobra"], explain: "The reticulated python: a wild one has been measured at 7.22 metres. The green anaconda is the heaviest." },
+    { q: "Vilken är världens längsta orm?", options: ["Nätpytonen", "Den gröna anakondan", "Kungskobran"], explain: "Nätpytonen: en vild har mätts till 7,22 meter. Den gröna anakondan är tyngst." }),
+  q("q4", 1, "#facts", "ls-swallow",
+    { q: "How can a snake swallow prey wider than its head?", options: ["It dislocates its jaw", "Its jaw bones are loosely joined by stretchy tissue", "It chews the prey first"], explain: "The jaws do not come out of joint: loose joints and stretchy tissue let the mouth open very wide." },
+    { q: "Hur kan en orm svälja byten som är bredare än huvudet?", options: ["Den drar käken ur led", "Käkbenen hålls löst ihop av töjbar vävnad", "Den tuggar bytet först"], explain: "Käken går inte ur led: lösa leder och töjbar vävnad låter munnen öppnas mycket stort." }),
+  q("q5", 2, "#facts", "tongue",
+    { q: "Why does a snake flick its tongue?", options: ["To sting", "To hear better", "To smell"], explain: "The tongue carries scent particles to the Jacobson's organ in the roof of the mouth." },
+    { q: "Varför spelar en orm med tungan?", options: ["För att stickas", "För att höra bättre", "För att lukta"], explain: "Tungan för doftpartiklar till Jacobsons organ i gommen." }),
+  q("q6", 0, "#s=oxyuranus-microlepidotus", "am-inland-taipan",
+    { q: "The inland taipan has the most toxic venom in tests on mice. Is it also the snake that kills most people?", options: ["No, it lives far from people and is shy", "Yes, by a wide margin", "Yes, but only in Africa"], explain: "It lives in the dry interior of Australia and very few people have been bitten. How dangerous a snake is also depends on how often it meets people." },
+    { q: "Inlandstaipanen har det giftigaste giftet i försök på möss. Dödar den också flest människor?", options: ["Nej, den lever långt från människor och är skygg", "Ja, med stor marginal", "Ja, men bara i Afrika"], explain: "Den lever i Australiens torra inland och mycket få människor har blivit bitna. Hur farlig en orm är beror också på hur ofta den möter människor." }),
+  q("q7", 1, "#sweden", "nvv-orm",
+    { q: "What applies to grass snakes and smooth snakes in Sweden?", options: ["You may kill them in your garden", "They are protected and may not be killed, harmed or caught", "They are only protected in summer"], explain: "All snakes are protected in Sweden. The limited exception for one's own plot only concerns the adder." },
+    { q: "Vad gäller för snokar och hasselsnokar i Sverige?", options: ["Man får döda dem i sin trädgård", "De är fridlysta och får inte dödas, skadas eller fångas", "De är bara fridlysta på sommaren"], explain: "Alla ormar är fridlysta i Sverige. Det begränsade undantaget för den egna tomten gäller bara huggorm." }),
+  q("q8", 2, "#myths", "ag-heads",
+    { q: "Which is a safe way to tell that a snake has no venom?", options: ["The head is narrow and round", "The pupils are round", "None of these: keep your distance"], explain: "Many venomous snakes have narrow heads and round pupils. If you are not certain of the species, keep away." },
+    { q: "Vilket är ett säkert sätt att veta att en orm saknar gift?", options: ["Huvudet är smalt och runt", "Pupillerna är runda", "Inget av dem: håll avstånd"], explain: "Många giftormar har smala huvuden och runda pupiller. Är du inte säker på arten, håll dig undan." }),
+  q("q9", 0, "#facts", "boback",
+    { q: "How does a constrictor kill its prey?", options: ["The squeeze stops the blood circulation", "Only by stopping the breathing", "It breaks all the bones"], explain: "Measurements on rats show that the blood pressure drops within seconds, so the heart can no longer pump the blood around." },
+    { q: "Hur dödar en orm som kramar sitt byte?", options: ["Trycket stoppar blodcirkulationen", "Bara genom att stoppa andningen", "Den krossar alla ben"], explain: "Mätningar på råttor visar att blodtrycket faller på några sekunder, så att hjärtat inte längre kan pumpa runt blodet." }),
+  q("q10", 1, "#s=dasypeltis-scabra", "asi-dasypeltis",
+    { q: "What does the common egg-eater eat?", options: ["Eggs, birds and mice", "Only birds' eggs", "Its own eggs"], explain: "It eats only birds' eggs, which it cracks inside the throat before spitting out the shell." },
+    { q: "Vad äter äggsnoken Dasypeltis scabra?", options: ["Ägg, fåglar och möss", "Bara fågelägg", "Sina egna ägg"], explain: "Den äter bara fågelägg, som den knäcker inne i svalget innan den spottar ut skalet." }),
+]);
