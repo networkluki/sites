@@ -1,0 +1,649 @@
+:root {
+  color-scheme: light dark;
+  --bg: #f7f6f2;
+  --bg2: #ffffff;
+  --fg: #1b1a17;
+  --muted: #55524a;
+  --line: #cfcabd;
+  --accent: #8a3b12;
+  --accent-fg: #ffffff;
+  --focus: #1d4ed8;
+  --missing: #6b6458;
+  --c-politics: #1d4ed8;
+  --c-war: #b91c1c;
+  --c-science: #0f766e;
+  --c-space: #6d28d9;
+  --c-health: #be185d;
+  --c-economy: #a16207;
+  --c-environment: #15803d;
+  --c-culture: #c2410c;
+  --c-sweden: #0369a1;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.55;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14130f;
+    --bg2: #1f1d18;
+    --fg: #f1eee6;
+    --muted: #b8b2a4;
+    --line: #3d3a31;
+    --accent: #f4a46b;
+    --accent-fg: #14130f;
+    --focus: #93c5fd;
+    --missing: #a8a194;
+    --c-politics: #7aa2ff;
+    --c-war: #f87171;
+    --c-science: #2dd4bf;
+    --c-space: #b794f6;
+    --c-health: #f472b6;
+    --c-economy: #facc15;
+    --c-environment: #4ade80;
+    --c-culture: #fb923c;
+    --c-sweden: #38bdf8;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip {
+  position: absolute;
+  left: 0.5rem;
+  top: -4rem;
+  background: var(--bg2);
+  padding: 0.5rem 1rem;
+  z-index: 10;
+}
+.skip:focus {
+  top: 0.5rem;
+}
+
+.site-header,
+main,
+.site-footer {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+}
+
+.back,
+.page-nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 2.75rem;
+  min-inline-size: 2.75rem;
+}
+
+.ui-lang,
+.views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+button,
+select,
+input[type="search"] {
+  font: inherit;
+  color: inherit;
+}
+
+.btn,
+.ui-lang button {
+  min-block-size: 2.75rem;
+  min-inline-size: 2.75rem;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--bg2);
+  cursor: pointer;
+}
+.btn[aria-pressed="true"],
+.ui-lang button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-fg);
+  border-color: var(--accent);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+h1 {
+  font-size: clamp(1.9rem, 6vw, 3rem);
+  line-height: 1.1;
+  margin: 0.2rem 0 0.6rem;
+}
+h2 {
+  font-size: 1.6rem;
+  margin: 2rem 0 0.75rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1.25rem;
+}
+.kicker {
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.85rem;
+  margin: 1.5rem 0 0;
+}
+p,
+.prose,
+.lead,
+.updated,
+.events li p {
+  max-inline-size: 75ch;
+}
+.lead {
+  font-size: 1.15rem;
+}
+.updated,
+.count {
+  color: var(--muted);
+}
+
+.page-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  border-block: 1px solid var(--line);
+  margin-top: 1rem;
+}
+
+.notice {
+  border: 2px solid var(--accent);
+  background: var(--bg2);
+  border-radius: 0.5rem;
+  padding: 0.5rem 1rem;
+  margin: 1rem 0;
+}
+
+/* On this day */
+.otd {
+  margin: 1.25rem 0 0;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--accent);
+  background: var(--bg2);
+  border-radius: 0.5rem;
+}
+.otd h2 {
+  border: 0;
+  padding: 0;
+  margin: 0 0 0.25rem;
+  font-size: 1.15rem;
+}
+.otd ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+.linkish {
+  background: none;
+  border: 0;
+  padding: 0.25rem 0;
+  min-block-size: 2.75rem;
+  color: var(--accent);
+  text-decoration: underline;
+  cursor: pointer;
+  text-align: start;
+}
+
+/* Year picker */
+.picker {
+  display: grid;
+  gap: 0.75rem;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  padding: 0.75rem;
+}
+.decades {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.decade-btn.this-decade {
+  border-width: 2px;
+  border-color: var(--accent);
+}
+.year-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.5rem;
+  align-items: center;
+}
+.year-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4rem, 1fr));
+  grid-auto-rows: minmax(2.75rem, auto);
+  align-content: start;
+  gap: 0.35rem;
+}
+.year-btn {
+  min-block-size: 2.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--bg);
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.year-btn.missing {
+  border-style: dashed;
+  color: var(--missing);
+}
+.year-btn.ongoing {
+  border-color: var(--accent);
+}
+.year-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-fg);
+  border-color: var(--accent);
+  border-style: solid;
+  font-weight: 700;
+}
+.picker-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: space-between;
+}
+
+@media (max-width: 40rem) {
+  .year-row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .year-buttons {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+}
+
+/* Filters */
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: 0.75rem;
+  align-items: end;
+  margin-top: 1rem;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  padding: 0.75rem;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+.wide {
+  grid-column: 1 / -1;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 2.75rem;
+}
+.field.check {
+  flex-direction: row;
+}
+.check input {
+  inline-size: 1.4rem;
+  block-size: 1.4rem;
+  margin: 0;
+  flex: none;
+}
+.check label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-block-size: 2.75rem;
+  cursor: pointer;
+}
+.cats {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.cats legend {
+  padding: 0;
+  margin-bottom: 0.2rem;
+}
+.cat-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: 0 0.75rem;
+}
+select,
+input[type="search"] {
+  min-block-size: 2.75rem;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--bg);
+  max-width: 100%;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+.filters .actions {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.dot {
+  display: inline-block;
+  inline-size: 0.8rem;
+  block-size: 0.8rem;
+  border-radius: 50%;
+  flex: none;
+}
+.dot.c-politics { background: var(--c-politics); }
+.dot.c-war { background: var(--c-war); }
+.dot.c-science { background: var(--c-science); }
+.dot.c-space { background: var(--c-space); }
+.dot.c-health { background: var(--c-health); }
+.dot.c-economy { background: var(--c-economy); }
+.dot.c-environment { background: var(--c-environment); }
+.dot.c-culture { background: var(--c-culture); }
+.dot.c-sweden { background: var(--c-sweden); }
+
+/* Year view */
+.year-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+}
+.year-title {
+  font-size: clamp(2.5rem, 10vw, 4.5rem);
+  line-height: 1;
+  margin: 0.5rem 0;
+  font-variant-numeric: tabular-nums;
+}
+.year-badge {
+  display: inline-block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.1rem 0.6rem;
+  border-radius: 1rem;
+  border: 1px solid currentColor;
+}
+.year-badge.missing {
+  color: var(--missing);
+  border-style: dashed;
+}
+.year-badge.ongoing {
+  color: var(--accent);
+}
+.missing-box {
+  border: 2px dashed var(--line);
+  border-radius: 0.75rem;
+  padding: 0.75rem 1rem;
+  margin: 0.5rem 0 1rem;
+}
+
+.events {
+  list-style: none;
+  margin: 0.5rem 0 1rem;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.event {
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--line);
+  border-radius: 0.6rem;
+  padding: 0.6rem 1rem;
+  scroll-margin-top: 1rem;
+}
+.event.headline {
+  border-width: 2px 2px 2px 7px;
+}
+.event h4 {
+  margin: 0.1rem 0 0.3rem;
+  font-size: 1.15rem;
+  line-height: 1.3;
+}
+.headline .h4,
+.headline h4 {
+  font-size: 1.35rem;
+}
+.headline-label {
+  margin: 0;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  font-weight: 700;
+}
+.event .text {
+  margin: 0.25rem 0;
+}
+.when {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  align-items: baseline;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.when .date {
+  font-weight: 700;
+  color: var(--fg);
+}
+.badge {
+  font-size: 0.8rem;
+  padding: 0 0.5rem;
+  border-radius: 1rem;
+  border: 1px solid currentColor;
+}
+.src {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.b-politics { border-left-color: var(--c-politics); }
+.b-war { border-left-color: var(--c-war); }
+.b-science { border-left-color: var(--c-science); }
+.b-space { border-left-color: var(--c-space); }
+.b-health { border-left-color: var(--c-health); }
+.b-economy { border-left-color: var(--c-economy); }
+.b-environment { border-left-color: var(--c-environment); }
+.b-culture { border-left-color: var(--c-culture); }
+.b-sweden { border-left-color: var(--c-sweden); }
+.badge.c-politics { color: var(--c-politics); }
+.badge.c-war { color: var(--c-war); }
+.badge.c-science { color: var(--c-science); }
+.badge.c-space { color: var(--c-space); }
+.badge.c-health { color: var(--c-health); }
+.badge.c-economy { color: var(--c-economy); }
+.badge.c-environment { color: var(--c-environment); }
+.badge.c-culture { color: var(--c-culture); }
+.badge.c-sweden { color: var(--c-sweden); }
+
+/* Timeline view */
+.decade {
+  border-top: 1px solid var(--line);
+  padding: 0.5rem 0;
+}
+.decade-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+}
+.decade-head h3 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+.decade-count {
+  color: var(--muted);
+}
+.decade-toggle {
+  margin-left: auto;
+}
+.decade.empty h3,
+.decade.empty .decade-count {
+  color: var(--missing);
+}
+.t-year {
+  font-size: 1.2rem;
+  margin: 1rem 0 0.25rem;
+  scroll-margin-top: 1rem;
+}
+.missing-line {
+  color: var(--missing);
+}
+
+/* Tables */
+.table-wrap {
+  overflow-x: auto;
+  max-inline-size: 100%;
+  margin: 0.75rem 0;
+}
+table.data {
+  overflow-wrap: normal;
+  border-collapse: collapse;
+  min-inline-size: 100%;
+  font-size: 0.95rem;
+}
+table.data caption {
+  text-align: start;
+  font-weight: 600;
+  padding: 0.25rem 0;
+}
+table.data th,
+table.data td {
+  border-bottom: 1px solid var(--line);
+  padding: 0.3rem 0.5rem;
+  text-align: start;
+  vertical-align: top;
+}
+table.data thead th {
+  font-weight: 700;
+}
+table.data tbody th {
+  font-weight: 400;
+}
+
+/* Overview chart */
+.legend {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.chart {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.75rem 0;
+}
+.chart-row {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr 2.5rem;
+  gap: 0.5rem;
+  align-items: center;
+}
+.chart-label {
+  font-variant-numeric: tabular-nums;
+}
+.chart-total {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.bar {
+  inline-size: 100%;
+  block-size: 1.4rem;
+  display: block;
+}
+.bar rect.c-politics { fill: var(--c-politics); }
+.bar rect.c-war { fill: var(--c-war); }
+.bar rect.c-science { fill: var(--c-science); }
+.bar rect.c-space { fill: var(--c-space); }
+.bar rect.c-health { fill: var(--c-health); }
+.bar rect.c-economy { fill: var(--c-economy); }
+.bar rect.c-environment { fill: var(--c-environment); }
+.bar rect.c-culture { fill: var(--c-culture); }
+.bar rect.c-sweden { fill: var(--c-sweden); }
+
+/* Sources */
+.sources {
+  padding-left: 1.5rem;
+}
+.sources li {
+  margin: 0.2rem 0;
+  scroll-margin-top: 1rem;
+}
+.note {
+  font-style: italic;
+}
+
+.site-footer {
+  color: var(--muted);
+  padding-block: 2rem;
+}
+
+@media (pointer: coarse) {
+  .src a {
+    display: inline-block;
+    min-block-size: 2.75rem;
+    padding-block: 0.6rem;
+  }
+}

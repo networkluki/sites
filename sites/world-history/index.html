@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="A curated, sourced timeline of what happened in the world from 1900 to today, year by year: politics, war and peace, science, space, health, economy, disasters, culture and Sweden. Adds new years automatically; in Swedish and English.">
+  <meta name="color-scheme" content="light dark">
+  <title>World history, year by year</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=aa0b3af35e">
+  <script type="module" src="app.js?v=aa0b3af35e"></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+  <header class="site-header">
+    <a class="back" href="../../">&larr; <span data-i18n="back">Dashboard</span></a>
+    <div class="ui-lang" role="group" aria-label="Language" data-i18n-label="langGroup">
+      <button type="button" data-ui-lang="sv" lang="sv" aria-pressed="false">Svenska</button>
+      <button type="button" data-ui-lang="en" lang="en" aria-pressed="true">English</button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <header class="intro">
+      <p class="kicker" data-i18n="kicker">Curated and sourced</p>
+      <h1 data-i18n="title">World history, year by year</h1>
+      <p class="lead" data-i18n="lead">What happened in the world from 1900 to today.</p>
+      <p class="updated" id="updated"></p>
+      <noscript><p class="notice">This page needs JavaScript. / Sidan behöver JavaScript.</p></noscript>
+    </header>
+
+    <nav class="page-nav" aria-label="Sections" data-i18n-label="navLabel">
+      <a href="#years" data-i18n="navYears">Years</a>
+      <a href="#overview" data-i18n="navOverview">Overview</a>
+      <a href="#sources" data-i18n="navSources">Sources</a>
+    </nav>
+
+    <div class="notice" id="notice" role="status" hidden>
+      <p id="notice-text"></p>
+      <button type="button" class="btn" id="notice-close" data-i18n="close">Close</button>
+    </div>
+    <p class="sr-only" id="status" role="status" aria-live="polite"></p>
+
+    <aside class="otd" id="otd" aria-labelledby="otd-title" hidden>
+      <h2 id="otd-title"></h2>
+      <ul id="otd-list"></ul>
+    </aside>
+
+    <section id="years" aria-labelledby="years-title">
+      <h2 id="years-title" data-i18n="pickerLabel">Choose a year</h2>
+      <div class="picker">
+        <div class="decades" id="decades" role="group" aria-label="Jump to decade" data-i18n-label="decadeLabel"></div>
+        <div class="year-row">
+          <button type="button" class="btn step" id="prev"><span aria-hidden="true">&larr;</span> <span data-i18n="prev">Previous year</span></button>
+          <div class="year-buttons" id="year-buttons" role="group"></div>
+          <button type="button" class="btn step" id="next"><span data-i18n="next">Next year</span> <span aria-hidden="true">&rarr;</span></button>
+        </div>
+        <div class="picker-actions">
+          <button type="button" class="btn" id="today"></button>
+          <div class="views" role="group" aria-label="View" data-i18n-label="viewLabel">
+            <button type="button" class="btn" data-view="year" aria-pressed="true" data-i18n="viewYear">One year</button>
+            <button type="button" class="btn" data-view="timeline" aria-pressed="false" data-i18n="viewTimeline">Timeline</button>
+          </div>
+        </div>
+      </div>
+
+      <form class="filters" id="filters" aria-labelledby="filters-title">
+        <h3 id="filters-title" class="sr-only" data-i18n="filters">Filters</h3>
+        <div class="field wide">
+          <label for="f-q" data-i18n="search">Search</label>
+          <input id="f-q" type="search" maxlength="60" autocomplete="off" data-i18n-placeholder="searchHint">
+        </div>
+        <fieldset class="cats wide">
+          <legend data-i18n="categories">Categories</legend>
+          <div class="cat-list" id="cat-list"></div>
+        </fieldset>
+        <div class="field">
+          <label for="f-r" data-i18n="region">Region</label>
+          <select id="f-r"></select>
+        </div>
+        <div class="field check">
+          <input id="f-hl" type="checkbox">
+          <label for="f-hl" data-i18n="highlights">Highlights only</label>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn" id="reset" data-i18n="reset">Reset filters</button>
+        </div>
+      </form>
+
+      <p class="count" id="count" aria-live="polite"></p>
+
+      <div id="year-view">
+        <div class="year-head">
+          <h3 class="year-title" id="year-title"></h3>
+          <span class="year-badge" id="year-badge" hidden></span>
+        </div>
+        <p class="year-status" id="year-status" hidden></p>
+        <div class="missing-box" id="missing" hidden>
+          <p id="missing-text"></p>
+          <p id="missing-latest"></p>
+          <button type="button" class="btn" id="go-latest"></button>
+        </div>
+        <ol class="events" id="year-events"></ol>
+      </div>
+
+      <div id="timeline-view" hidden>
+        <p class="prose" data-i18n="timelineIntro"></p>
+        <div class="actions">
+          <button type="button" class="btn" id="open-all" data-i18n="openAll">Show all decades</button>
+          <button type="button" class="btn" id="close-all" data-i18n="closeAll">Hide all decades</button>
+        </div>
+        <div id="decade-list"></div>
+      </div>
+
+      <button type="button" class="btn" id="table-toggle" aria-expanded="false" aria-controls="table-wrap" data-i18n="showTable">Show as table</button>
+      <div class="table-wrap" id="table-wrap" tabindex="0" hidden></div>
+    </section>
+
+    <section id="overview" aria-labelledby="overview-title">
+      <h2 id="overview-title" data-i18n="overviewTitle">Events per decade</h2>
+      <p class="prose" data-i18n="overviewIntro"></p>
+      <p class="prose" id="overview-summary"></p>
+      <ul class="legend" id="legend"></ul>
+      <div class="chart" id="chart" role="img"></div>
+      <button type="button" class="btn" id="chart-toggle" aria-expanded="false" aria-controls="chart-table" data-i18n="showTable">Show as table</button>
+      <div class="table-wrap" id="chart-table" tabindex="0" hidden></div>
+    </section>
+
+    <section id="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title" data-i18n="sourcesTitle">Sources</h2>
+      <p class="prose" data-i18n="sourcesIntro"></p>
+      <p class="prose note" data-i18n="note"></p>
+      <ol class="sources" id="source-list"></ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p data-i18n="footer">The page makes no network requests.</p>
+  </footer>
+</body>
+</html>

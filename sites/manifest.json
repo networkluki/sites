@@ -2049,6 +2049,21 @@
       "created": "2026-12-16"
     },
     {
+      "slug": "world-history",
+      "path": "sites/world-history/",
+      "title": "World history, year by year",
+      "description": "A curated, sourced timeline of what happened in the world from 1900 to today, year by year: politics, war and peace, science, space, health, economy, disasters, culture and Sweden. Adds new years automatically; in Swedish and English.",
+      "status": "done",
+      "tags": [
+        "history",
+        "timeline",
+        "world",
+        "sweden",
+        "bilingual"
+      ],
+      "created": "2026-12-21"
+    },
+    {
       "slug": "xss-lab",
       "path": "sites/xss-lab/",
       "title": "XSS-labbet",
