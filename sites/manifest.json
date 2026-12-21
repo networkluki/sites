@@ -1609,6 +1609,21 @@
       "created": "2026-12-18"
     },
     {
+      "slug": "snake-species",
+      "path": "sites/snake-species/",
+      "title": "Snakes of the World",
+      "description": "A bilingual (Swedish/English) guide to snake species, venomous and harmless: filters, search, table and comparison, snakes in Sweden, what to do if bitten, facts, myths, a quiz and a glossary, with sources.",
+      "status": "done",
+      "tags": [
+        "animals",
+        "nature",
+        "biology",
+        "reference",
+        "bilingual"
+      ],
+      "created": "2026-12-21"
+    },
+    {
       "slug": "snippet-writer",
       "path": "sites/snippet-writer/",
       "title": "Write a document by snippets",
