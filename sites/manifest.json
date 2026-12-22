@@ -1345,6 +1345,21 @@
       "created": "2026-12-16"
     },
     {
+      "slug": "physics-playground",
+      "path": "sites/physics-playground/",
+      "title": "Physics Playground",
+      "description": "Play with the laws of physics and switch them off: throw balls, bend orbits, sort hot and cold gas, hold matter together with charges and slow down light. With compare mode, challenges, what-if cards, a quiz and a glossary, in Swedish and English.",
+      "status": "done",
+      "tags": [
+        "physics",
+        "simulation",
+        "interactive",
+        "science",
+        "bilingual"
+      ],
+      "created": "2026-12-22"
+    },
+    {
       "slug": "pixel-art",
       "path": "sites/pixel-art/",
       "title": "Pixel art",

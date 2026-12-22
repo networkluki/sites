@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="Play with the laws of physics and switch them off one by one: gravity, friction, inertia, action and reaction, energy conservation, the second law of thermodynamics, the electric force and the speed limit of light. In Swedish and English.">
+  <meta name="color-scheme" content="light dark">
+  <title>Physics Playground</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=37965fda08">
+  <script type="module" src="app.js?v=37965fda08"></script>
+</head>
+<body>
+  <a class="skip" href="#sim" data-i18n="skip">Skip to the playground</a>
+
+  <header class="site-header">
+    <a class="back" href="../../">&larr; <span data-i18n="back">Dashboard</span></a>
+    <div class="ui-lang" role="group" aria-label="Language" data-i18n-label="langGroup">
+      <button type="button" data-ui-lang="sv" lang="sv" aria-pressed="false">Svenska</button>
+      <button type="button" data-ui-lang="en" lang="en" aria-pressed="true">English</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="intro">
+      <h1 data-i18n="title">Physics Playground</h1>
+      <p class="lead" data-i18n="lead">Throw, bend, mix and charge things, and switch off a law of nature to see what it was good for.</p>
+      <noscript><p class="notice">This page needs JavaScript. / Sidan behöver JavaScript.</p></noscript>
+    </header>
+
+    <div class="notice" id="notice" role="status" hidden>
+      <span id="notice-text"></span>
+      <button type="button" class="btn" id="notice-close" data-i18n="close">Close</button>
+    </div>
+    <p class="notice plain" id="reduced-note" hidden data-i18n="reducedNote"></p>
+    <p class="sr-only" id="live" role="status"></p>
+
+    <section class="sim" id="sim" aria-labelledby="sim-title" tabindex="-1">
+      <h2 class="sr-only" id="sim-title" data-i18n="simTitle">The playground</h2>
+      <div class="sim-core" id="sim-core">
+        <div class="scenes" id="scenes" role="group" aria-label="Scene" data-i18n-label="scenesLabel"></div>
+
+        <div class="stages" id="stages">
+          <figure class="stage" id="stage-ref" hidden>
+            <canvas id="view-ref" role="img" aria-labelledby="ref-label" width="640" height="400"></canvas>
+            <figcaption class="stage-label" id="ref-label" data-i18n="labelNormal">All laws on</figcaption>
+          </figure>
+          <div class="stage" id="stage">
+            <canvas id="view" tabindex="0" role="application" aria-labelledby="view-label" aria-describedby="view-summary view-help" width="640" height="400"></canvas>
+            <p class="stage-label" id="own-label" hidden data-i18n="labelYours">Your laws</p>
+            <p class="toast" id="toast" hidden></p>
+          </div>
+        </div>
+        <span id="view-label" hidden></span>
+        <span id="view-help" hidden data-i18n="canvasHelp"></span>
+        <p class="sr-only" id="view-summary"></p>
+
+        <div class="transport" id="transport" role="group" aria-label="Playback" data-i18n-label="transport">
+          <button type="button" class="btn primary" id="play">
+            <svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z"/></svg>
+            <svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4.5h4.5v15H6zM13.5 4.5H18v15h-4.5z"/></svg>
+            <span id="play-label">Play</span>
+          </button>
+          <button type="button" class="btn" id="step" data-i18n="step">Step</button>
+          <button type="button" class="btn" id="reset" data-i18n="reset">Reset</button>
+          <label class="speed-pick" for="speed"><span class="sr-only" data-i18n="speed">Speed</span><select id="speed"></select></label>
+        </div>
+
+        <p class="look" id="look" role="status"></p>
+
+        <section class="laws" id="laws" aria-labelledby="laws-title">
+          <div class="laws-head">
+            <h3 id="laws-title" data-i18n="lawsTitle">Laws of nature</h3>
+            <button type="button" class="btn" id="restore" data-i18n="restore">Restore all laws</button>
+          </div>
+          <div class="switches" id="switches"></div>
+          <div class="sliders" id="sliders" role="group" aria-label="Strength" data-i18n-label="strengthTitle"></div>
+        </section>
+
+        <section class="tools" id="tools" aria-label="Tools" data-i18n-label="tools">
+          <div class="tool-row" data-scenes="gas"><button type="button" class="btn" id="wall"></button></div>
+          <div class="tool-row" data-scenes="light"><button type="button" class="btn" id="flash" data-i18n="flash">Send a flash</button></div>
+          <label class="field" for="setup"><span data-i18n="setup">Start with</span> <select id="setup"></select></label>
+          <div class="tool-row" data-scenes="sandbox charges">
+            <label class="field" for="add-what"><span class="sr-only" data-i18n="addWhat">Thing to add</span><select id="add-what"></select></label>
+            <button type="button" class="btn" id="add" data-i18n="add">Add</button>
+            <button type="button" class="btn" id="remove" data-i18n="remove">Remove</button>
+            <button type="button" class="btn" id="clear" data-i18n="clear">Clear</button>
+          </div>
+          <div class="tool-row" data-scenes="sandbox orbit charges">
+            <span class="selected"><span data-i18n="select">Selected</span>: <strong id="selected-name"></strong></span>
+            <span class="tool-group" data-scenes="sandbox charges">
+              <button type="button" class="btn square" id="previous" aria-label="Previous thing" data-i18n-label="previousThing"><span aria-hidden="true">‹</span></button>
+              <button type="button" class="btn square" id="next" aria-label="Next thing" data-i18n-label="nextThing"><span aria-hidden="true">›</span></button>
+            </span>
+            <span class="tool-group" role="group" aria-label="Push" data-i18n-label="push">
+              <button type="button" class="btn square" data-push="-1 0" aria-label="Push left" data-i18n-label="pushLeft"><span aria-hidden="true">←</span></button>
+              <button type="button" class="btn square" data-push="0 1" aria-label="Push up" data-i18n-label="pushUp"><span aria-hidden="true">↑</span></button>
+              <button type="button" class="btn square" data-push="0 -1" aria-label="Push down" data-i18n-label="pushDown"><span aria-hidden="true">↓</span></button>
+              <button type="button" class="btn square" data-push="1 0" aria-label="Push right" data-i18n-label="pushRight"><span aria-hidden="true">→</span></button>
+            </span>
+          </div>
+          <div class="tool-row">
+            <label class="check" data-scenes="sandbox orbit"><input type="checkbox" id="compare"> <span data-i18n="compare">Compare with all laws on</span></label>
+            <label class="check" data-scenes="sandbox orbit charges"><input type="checkbox" id="arrows"> <span data-i18n="arrows">Velocity arrows</span></label>
+            <button type="button" class="btn" id="share" data-i18n="share">Copy link</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="data" id="data">
+        <section class="card" aria-labelledby="readouts-title">
+          <h3 class="small-title" id="readouts-title" data-i18n="readoutsTitle">Readings</h3>
+          <dl class="readouts" id="readouts"></dl>
+        </section>
+        <section class="card" id="chart-card" aria-labelledby="chart-title">
+          <h3 class="small-title" id="chart-title" data-i18n="chartTitle">Live chart</h3>
+          <div id="charts"></div>
+          <p class="note" data-i18n="lawMark"></p>
+          <details class="fold inner" id="table-details">
+            <summary data-i18n="tableTitle">Show the chart as a table</summary>
+            <div class="table-wrap" tabindex="0" role="region" aria-labelledby="table-caption"><table id="table"></table></div>
+          </details>
+        </section>
+      </div>
+      <p class="note" id="model"></p>
+
+      <details class="fold" id="help">
+        <summary data-i18n="helpTitle">Keyboard</summary>
+        <label class="check"><input type="checkbox" id="shortcuts" checked> <span data-i18n="shortcuts">Keyboard shortcuts on</span></label>
+        <table class="keys" id="keys"></table>
+      </details>
+      <p class="notice plain" data-i18n="notice0"></p>
+    </section>
+
+    <nav class="page-nav" aria-label="Sections" data-i18n-label="navLabel">
+      <a href="#sim" data-i18n="navPlay">Playground</a>
+      <a href="#challenges" data-i18n="navChallenges">Challenges</a>
+      <a href="#what-if" data-i18n="navWhatIf">What if?</a>
+      <a href="#quiz" data-i18n="navQuiz">Quiz</a>
+      <a href="#glossary" data-i18n="navGlossary">Glossary</a>
+      <a href="#sources" data-i18n="navSources">Sources</a>
+    </nav>
+
+    <section id="challenges" aria-labelledby="challenges-title">
+      <h2 id="challenges-title" data-i18n="challengesTitle">Challenges</h2>
+      <p><span data-i18n="challengesIntro"></span> <strong id="challenges-score"></strong></p>
+      <ul class="cards" id="challenge-list"></ul>
+    </section>
+
+    <section id="what-if" aria-labelledby="what-if-title">
+      <h2 id="what-if-title" data-i18n="whatIfTitle">What if the law disappeared?</h2>
+      <p data-i18n="notice0"></p>
+      <p data-i18n="whatIfIntro"></p>
+      <dl class="sure-list" id="sure-list"></dl>
+      <div class="cards wide" id="cards"></div>
+    </section>
+
+    <section id="quiz" aria-labelledby="quiz-title">
+      <h2 id="quiz-title" data-i18n="quizTitle">Quiz</h2>
+      <p id="quiz-score" role="status"></p>
+      <div id="quiz-list"></div>
+      <button type="button" class="btn" id="quiz-reset" data-i18n="quizReset">Clear the answers</button>
+    </section>
+
+    <section id="glossary" aria-labelledby="glossary-title">
+      <h2 id="glossary-title" data-i18n="glossaryTitle">Glossary</h2>
+      <label class="field" for="glossary-q"><span data-i18n="glossarySearch">Search the glossary</span> <input type="search" id="glossary-q" maxlength="60" autocomplete="off"></label>
+      <p id="glossary-count" role="status"></p>
+      <dl class="glossary" id="glossary-list"></dl>
+    </section>
+
+    <section id="more" aria-labelledby="more-title">
+      <h2 id="more-title" data-i18n="moreTitle">More to play with</h2>
+      <ul class="more" id="more-list"></ul>
+    </section>
+
+    <section id="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title" data-i18n="sourcesTitle">Sources</h2>
+      <p data-i18n="sourcesIntro"></p>
+      <ol class="sources" id="source-list"></ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p data-i18n="footer">Everything is computed in your browser. The page makes no network requests.</p>
+  </footer>
+</body>
+</html>
