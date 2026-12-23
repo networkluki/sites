@@ -1,7 +1,7 @@
 // A model of fail2ban 1.0.2: counting failures, banning, unbanning and longer bans for repeat
 // offenders. It follows the code of the real program (failmanager.py, ticket.py, banmanager.py,
 // observer.py) and is compared with it in tests/f2b-replay.json. Pure; time in seconds.
-import { addr, contains, parseNet } from "./addr.js?v=37851ccf2d";
+import { addr, contains, parseNet } from "./addr.js?v=9f23131f69";
 
 /** The values in the upstream jail.conf, in seconds. */
 export const DEFAULTS = Object.freeze({ maxretry: 5, findtime: 600, bantime: 600 });

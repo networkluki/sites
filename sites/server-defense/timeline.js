@@ -1,7 +1,7 @@
 // The timeline of fail2ban: a cross for every failure and a bar for every ban, one row for each address.
-import { h } from "./dom.js?v=37851ccf2d";
-import { clock, fill } from "./format.js?v=37851ccf2d";
-import { s } from "./pipeline.js?v=37851ccf2d";
+import { h } from "./dom.js?v=9f23131f69";
+import { clock, fill } from "./format.js?v=9f23131f69";
+import { s } from "./pipeline.js?v=9f23131f69";
 
 export const MAX_ROWS = 8;
 const ROW = 36;

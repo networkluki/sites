@@ -1,8 +1,8 @@
 // The lab "do not lock yourself out": an admin who is logged in over SSH changes the firewall. Pure.
 // The rules are run through the same kernel model as the traffic, so the outcome is not scripted.
-import { filterPacket, loadRules, makeKernel } from "./netfilter.js?v=37851ccf2d";
-import { PRESETS, rulesetText } from "./rules.js?v=37851ccf2d";
-import { ADMIN4, SERVER4 } from "./scenarios.js?v=37851ccf2d";
+import { filterPacket, loadRules, makeKernel } from "./netfilter.js?v=9f23131f69";
+import { PRESETS, rulesetText } from "./rules.js?v=9f23131f69";
+import { ADMIN4, SERVER4 } from "./scenarios.js?v=9f23131f69";
 
 const OLD = PRESETS.web;
 /** The files to try. "typo" does not even parse. */

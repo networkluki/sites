@@ -47,6 +47,20 @@ test.describe("the traffic", () => {
     await expect(page.locator("#sim")).toHaveAttribute("data-done", "true");
   });
 
+  test("an opened list stays open, and a closed one closed, when the next packet comes at once", async ({ page }) => {
+    await page.emulateMedia(calm);
+    await open(page);
+    await step(page);
+    // In one go, so that the browser has no time to send its "toggle" event in between.
+    const toggleAndStep = () => page.evaluate(() => {
+      document.querySelector("#trace-body summary").click();
+      for (let i = 0; i < 2; i += 1) document.getElementById("step").click();
+      return document.querySelector("#trace-body details").open;
+    });
+    expect(await toggleAndStep()).toBe(true);
+    expect(await toggleAndStep()).toBe(false);
+  });
+
   test("Step shows where a packet goes and why; the guesser is banned at the fifth failure and comes back", async ({ page }) => {
     await page.emulateMedia(calm);
     await open(page);
@@ -59,6 +73,7 @@ test.describe("the traffic", () => {
     await expect(page.locator("#trace-body li[data-stage=input]")).toContainText("Rule 7 fits: tcp dport 22 accept");
     await expect(page.locator("#trace-body summary")).toHaveText("Why the other rules did not fit");
     await page.locator("#trace-body summary").click();
+    await expect(page.locator("#trace-body details")).toHaveAttribute("open", "");
     await expect(page.locator("#trace-body .misses")).toContainText("Rule 1: no. The state is new. ct state established,related accept");
     await expect(page.locator('#rule-table [data-line="input:6"]')).toHaveClass(/hit/);
     await expect(page.locator('#nft-text [data-line="input:6"]')).toHaveClass(/hit/);

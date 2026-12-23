@@ -1,6 +1,6 @@
 // The missions: each is solved when its test is true for the state of the page. Pure.
-import { GUESSER, SLOW } from "./scenarios.js?v=37851ccf2d";
-import { isDone, shares } from "./sim.js?v=37851ccf2d";
+import { GUESSER, SLOW } from "./scenarios.js?v=9f23131f69";
+import { isDone, shares } from "./sim.js?v=9f23131f69";
 
 // A mission about all the traffic needs a whole run with the same settings.
 const whole = (sim) => isDone(sim) && !sim.mixed;

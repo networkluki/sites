@@ -1,7 +1,7 @@
 // The lab on the page: the commands as buttons, the state of the session and the log.
-import { $, h } from "./dom.js?v=37851ccf2d";
-import { clock, fill } from "./format.js?v=37851ccf2d";
-import { COMMANDS, FILE_IDS, SAFE_ORDER, canType, fileText } from "./lab.js?v=37851ccf2d";
+import { $, h } from "./dom.js?v=9f23131f69";
+import { clock, fill } from "./format.js?v=9f23131f69";
+import { COMMANDS, FILE_IDS, SAFE_ORDER, canType, fileText } from "./lab.js?v=9f23131f69";
 
 export function buildLab(lab, t) {
   $("lab-file").replaceChildren(...FILE_IDS.map((id) => h("option", { value: id, text: t.labFiles[id] })));

@@ -1,7 +1,7 @@
 // The rule table and the form for one rule. Both only read the rules and hand a new set back.
-import { $, h } from "./dom.js?v=37851ccf2d";
-import { fill } from "./format.js?v=37851ccf2d";
-import { CT, ICMP_TYPES, LIMIT_BY, LIMIT_MAX, MAX_RULES, PER, PROTOS, SRC, VERDICTS, formatPorts, makeRule, parsePorts, ruleText } from "./rules.js?v=37851ccf2d";
+import { $, h } from "./dom.js?v=9f23131f69";
+import { fill } from "./format.js?v=9f23131f69";
+import { CT, ICMP_TYPES, LIMIT_BY, LIMIT_MAX, MAX_RULES, PER, PROTOS, SRC, VERDICTS, formatPorts, makeRule, parsePorts, ruleText } from "./rules.js?v=9f23131f69";
 
 export function buildRules(config, editing, t) {
   const small = (act, i, sign, label, disabled = false) => h("button", { type: "button", class: "btn small", text: sign, disabled, attrs: { "data-act": act, "data-rule": String(i), "aria-label": fill(label, { n: i + 1 }), title: fill(label, { n: i + 1 }) } });

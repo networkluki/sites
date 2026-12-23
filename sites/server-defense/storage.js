@@ -1,8 +1,8 @@
 // What the page keeps in this browser, and how it is read back. Pure: the localStorage calls live
 // in app.js, wrapped in try/catch. Stored data is untrusted and validated here.
-import { MISSION_IDS } from "./missions.js?v=37851ccf2d";
-import { STEP_IDS } from "./checklist.js?v=37851ccf2d";
-import { QUESTIONS } from "./quiz.js?v=37851ccf2d";
+import { MISSION_IDS } from "./missions.js?v=9f23131f69";
+import { STEP_IDS } from "./checklist.js?v=9f23131f69";
+import { QUESTIONS } from "./quiz.js?v=9f23131f69";
 
 export const NS = "sites.server-defense";
 export const KEYS = Object.freeze({

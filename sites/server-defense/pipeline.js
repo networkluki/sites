@@ -1,9 +1,9 @@
 // The picture of the server: eleven stages as buttons in a grid, wires between them, and packets
 // that slide along the wires. The stages are ordinary buttons; the drawing on top is decoration.
-import { $, h } from "./dom.js?v=37851ccf2d";
-import { fill } from "./format.js?v=37851ccf2d";
-import { localJails, STAGES } from "./sim.js?v=37851ccf2d";
-import { isHostile } from "./scenarios.js?v=37851ccf2d";
+import { $, h } from "./dom.js?v=9f23131f69";
+import { fill } from "./format.js?v=9f23131f69";
+import { localJails, STAGES } from "./sim.js?v=9f23131f69";
+import { isHostile } from "./scenarios.js?v=9f23131f69";
 
 const SVG = "http://www.w3.org/2000/svg";
 export const s = (tag, attrs = {}, ...children) => {

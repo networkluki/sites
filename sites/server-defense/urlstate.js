@@ -4,10 +4,10 @@
 // a and b (address lists) and r (rules); f: fail2ban, ig: ignored addresses, w: web server.
 // The hash is untrusted: every part is checked, and what does not fit is ignored and reported.
 // A hash without "=" is a plain link to a place on the page.
-import { TIMES } from "./fail2ban.js?v=37851ccf2d";
-import { MAX_RULES, PRESETS, PRESET_IDS, checkNets, decodeRule, encodeRule, presetOf } from "./rules.js?v=37851ccf2d";
-import { isScenario, isSeed } from "./scenarios.js?v=37851ccf2d";
-import { DEFAULT_F2B, DEFAULT_WEB, IGNORABLE } from "./sim.js?v=37851ccf2d";
+import { TIMES } from "./fail2ban.js?v=9f23131f69";
+import { MAX_RULES, PRESETS, PRESET_IDS, checkNets, decodeRule, encodeRule, presetOf } from "./rules.js?v=9f23131f69";
+import { isScenario, isSeed } from "./scenarios.js?v=9f23131f69";
+import { DEFAULT_F2B, DEFAULT_WEB, IGNORABLE } from "./sim.js?v=9f23131f69";
 
 export const MAX_HASH = 2000;
 export const DEFAULT_SCENARIO = "ssh";

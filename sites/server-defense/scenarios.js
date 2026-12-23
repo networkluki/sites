@@ -4,7 +4,7 @@
 // An event: { t, c, kind, role, src, …}. c is the connection it belongs to (null for single packets).
 // kind: "syn" opens a TCP connection; "req" is a web request, "auth" a login attempt and "data" a
 // key press in a session, all inside a connection; "ping", "nd" and "probe" are single packets.
-import { makeRandom } from "./prng.js?v=37851ccf2d";
+import { makeRandom } from "./prng.js?v=9f23131f69";
 
 export const SERVER4 = "198.51.100.10";
 export const SERVER6 = "2001:db8:10::10";
