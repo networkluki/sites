@@ -1,0 +1,12 @@
+{
+  "title": "Volcano Lab",
+  "description": "Build an eruption from silica, gas, heat, vent and wind, and see the style follow from the physics. With an ash and lava map, the VEI scale to scale, a warning-signs game, volcano types and sober history, in Swedish and English.",
+  "status": "done",
+  "tags": [
+    "geology",
+    "simulation",
+    "science",
+    "bilingual"
+  ],
+  "created": "2026-12-23"
+}

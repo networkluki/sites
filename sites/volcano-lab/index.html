@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="Build an eruption from silica, gas, heat, vent and wind, and see the style follow from the physics. With an ash and lava map, the VEI scale to scale, a warning-signs game, volcano types and sober history, in Swedish and English.">
+  <meta name="color-scheme" content="light dark">
+  <title>Volcano Lab</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=6739e8b288">
+  <script type="module" src="app.js?v=6739e8b288"></script>
+</head>
+<body>
+  <a class="skip" href="#sim" data-i18n="skip">Skip to the simulator</a>
+
+  <header class="site-header">
+    <a class="back" href="../../">&larr; <span data-i18n="back">Dashboard</span></a>
+    <div class="ui-lang" role="group" aria-label="Language" data-i18n-label="langGroup">
+      <button type="button" data-ui-lang="sv" lang="sv" aria-pressed="false">Svenska</button>
+      <button type="button" data-ui-lang="en" lang="en" aria-pressed="true">English</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="intro">
+      <h1 data-i18n="title">Volcano Lab</h1>
+      <p class="lead" data-i18n="lead">Choose the magma, the vent and the weather. How the volcano erupts follows from the physics, not from a script.</p>
+      <noscript><p class="notice">This page needs JavaScript. / Sidan behöver JavaScript.</p></noscript>
+    </header>
+
+    <div class="notice" id="notice" role="status" hidden>
+      <span id="notice-text"></span>
+      <button type="button" class="btn" id="notice-close" data-i18n="close">Close</button>
+    </div>
+    <p class="notice plain" id="reduced-note" hidden data-i18n="reducedNote"></p>
+    <p class="sr-only" id="live" role="status"></p>
+
+    <section class="sim" id="sim" aria-labelledby="sim-title" tabindex="-1">
+      <h2 class="sr-only" id="sim-title" data-i18n="simTitle">The eruption simulator</h2>
+      <div class="sim-core" id="sim-core">
+        <div class="presets" id="presets" role="group" aria-label="Start from a kind of volcano" data-i18n-label="presetsLabel"></div>
+
+        <div class="stage" id="stage">
+          <canvas id="view" tabindex="0" role="application" aria-labelledby="view-label" aria-describedby="view-summary view-help" width="640" height="400"></canvas>
+          <p class="stage-label"><strong id="style-name"></strong><br><span id="elapsed"></span></p>
+        </div>
+        <span id="view-label" hidden data-i18n="canvasLabel"></span>
+        <span id="view-help" hidden data-i18n="canvasHelp"></span>
+        <p class="sr-only" id="view-summary"></p>
+
+        <div class="transport" id="transport" role="group" aria-label="Playback" data-i18n-label="transport">
+          <button type="button" class="btn primary" id="play">
+            <svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z"/></svg>
+            <svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4.5h4.5v15H6zM13.5 4.5H18v15h-4.5z"/></svg>
+            <span id="play-label">Play</span>
+          </button>
+          <button type="button" class="btn" id="step" data-i18n="step">Step</button>
+          <button type="button" class="btn" id="reset" data-i18n="reset">Start over</button>
+          <label class="speed-pick" for="speed"><span class="sr-only" data-i18n="speed">Speed</span><select id="speed"></select></label>
+        </div>
+
+        <div class="controls" id="controls" role="group" aria-label="Magma, vent and weather" data-i18n-label="controlsTitle"></div>
+
+        <p class="look" id="look"></p>
+
+        <div class="tools" id="tools" role="group" aria-label="Tools" data-i18n-label="tools">
+          <label class="check"><input type="checkbox" id="labels"> <span data-i18n="labels">Labels in the picture</span></label>
+          <button type="button" class="btn" id="share" data-i18n="share">Copy link</button>
+        </div>
+      </div>
+
+      <section class="card" aria-labelledby="readouts-title">
+        <h3 class="small-title" id="readouts-title" data-i18n="readoutsTitle">Figures</h3>
+        <dl class="readouts" id="readouts"></dl>
+        <p class="note" data-i18n="readoutsNote"></p>
+      </section>
+
+      <details class="fold" id="model">
+        <summary data-i18n="modelTitle">What the model does, and what it leaves out</summary>
+        <ul id="model-list"></ul>
+        <p id="model-sources"></p>
+      </details>
+      <details class="fold" id="help">
+        <summary data-i18n="keysTitle">Keyboard</summary>
+        <label class="check"><input type="checkbox" id="shortcuts" checked> <span data-i18n="shortcuts">Keyboard shortcuts on</span></label>
+        <table class="keys" id="keys"></table>
+      </details>
+    </section>
+
+    <nav class="page-nav" id="page-nav" aria-label="Sections" data-i18n-label="navLabel"></nav>
+
+    <section id="check" aria-labelledby="check-title">
+      <h2 id="check-title" data-i18n="checkTitle">Against reality</h2>
+      <p data-i18n="checkIntro"></p>
+      <p><strong id="check-score"></strong></p>
+      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="check-title"><table id="check-table"></table></div>
+      <p class="note" data-i18n="checkNotes"></p>
+    </section>
+
+    <section id="map" aria-labelledby="map-title">
+      <h2 id="map-title" data-i18n="mapTitle">Ash and lava map</h2>
+      <p data-i18n="mapIntro"></p>
+      <div class="map-core">
+        <div class="map-stage" id="map-stage">
+          <canvas id="map-view" tabindex="0" role="application" aria-labelledby="map-label" aria-describedby="map-here map-help" width="720" height="480"></canvas>
+        </div>
+        <span id="map-label" hidden data-i18n="mapLabel"></span>
+        <span id="map-help" hidden data-i18n="mapHelp"></span>
+        <div class="map-controls">
+          <label class="field" for="wind-to"><span data-i18n="windTo">The wind blows towards</span> <select id="wind-to"></select></label>
+          <label class="field" for="lahar"><span data-i18n="lahar">Mudflow volume</span> <select id="lahar"></select></label>
+          <label class="field" for="place"><span data-i18n="place">Place</span> <select id="place"></select></label>
+          <div class="layers" id="layers" role="group" aria-label="Show on the map" data-i18n-label="layersLabel"></div>
+          <p class="map-here" id="map-here" role="status"></p>
+        </div>
+      </div>
+      <details class="fold" id="places">
+        <summary data-i18n="placesTitle">All the places</summary>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="All the places" data-i18n-label="placesTitle"><table id="places-table"></table></div>
+      </details>
+      <h3 data-i18n="ashTitle">What the ash does</h3>
+      <p data-i18n="ashIntro"></p>
+      <div class="cards" id="ash-steps"></div>
+      <p class="note" data-i18n="mapNotes"></p>
+      <p id="map-sources"></p>
+    </section>
+
+    <section id="scale" aria-labelledby="scale-title">
+      <h2 id="scale-title" data-i18n="scaleTitle">The eruption scale</h2>
+      <p data-i18n="scaleIntro"></p>
+      <div class="vei" id="vei-steps" role="group" aria-label="Choose a step" data-i18n-label="veiPick"></div>
+      <p id="vei-text" class="vei-text" role="status"></p>
+      <p><span id="vei-yours"></span> <span data-i18n="veiRare"></span></p>
+      <div class="pair">
+        <section class="card" aria-labelledby="cubes-title">
+          <h3 id="cubes-title" data-i18n="cubesTitle">Side by side</h3>
+          <p data-i18n="cubesIntro"></p>
+          <div id="cubes"></div>
+          <ol id="cubes-list" class="tight"></ol>
+        </section>
+        <section class="card" aria-labelledby="climate-title">
+          <h3 id="climate-title" data-i18n="climateTitle">What it does to the climate</h3>
+          <p data-i18n="climateIntro"></p>
+          <div id="climate"></div>
+          <p class="note" data-i18n="climateAxis"></p>
+          <ol id="climate-list" class="tight"></ol>
+          <p data-i18n="climateToba"></p>
+        </section>
+      </div>
+      <p id="vei-sources"></p>
+    </section>
+
+    <section id="types" aria-labelledby="types-title">
+      <h2 id="types-title" data-i18n="typesTitle">Volcano types</h2>
+      <p data-i18n="typesIntro"></p>
+      <div class="cards" id="type-cards"></div>
+      <h3 class="gap" id="world-title" data-i18n="worldTitle">Forty volcanoes</h3>
+      <p data-i18n="worldIntro"></p>
+      <div id="world"></div>
+      <p class="note" id="world-keys"></p>
+      <div class="world-pick">
+        <label class="field" for="volcano"><span data-i18n="worldPick">Volcano</span> <select id="volcano"></select></label>
+        <p id="world-text" role="status"></p>
+      </div>
+      <p class="note" data-i18n="worldNote"></p>
+    </section>
+
+    <section id="signs" aria-labelledby="signs-title">
+      <h2 id="signs-title" data-i18n="signsTitle">Warning signs</h2>
+      <p data-i18n="signsIntro"></p>
+      <dl class="signs" id="signs-list"></dl>
+      <div class="card game" id="game">
+        <h3 id="week"></h3>
+        <div class="instruments" id="instruments"></div>
+        <p class="note" data-i18n="normalBand"></p>
+        <label class="check"><input type="checkbox" id="chance-on"> <span data-i18n="showChance">Show the computed probability</span></label>
+        <p id="chance" role="status"></p>
+        <div id="game-act">
+          <fieldset class="levels" id="levels"></fieldset>
+          <button type="button" class="btn primary" id="next-week"></button>
+        </div>
+        <div id="outcome" class="outcome" tabindex="-1" hidden></div>
+        <p id="tally"></p>
+        <button type="button" class="btn" id="tally-reset" data-i18n="tallyReset">Clear the results</button>
+      </div>
+      <p data-i18n="signsReal"></p>
+      <p data-i18n="signsCases"></p>
+      <p id="signs-sources"></p>
+    </section>
+
+    <section id="history" aria-labelledby="history-title">
+      <h2 id="history-title" data-i18n="historyTitle">Eruptions people remember</h2>
+      <p data-i18n="historyIntro"></p>
+      <p id="history-sources"></p>
+      <div class="cards" id="history-cards"></div>
+    </section>
+
+    <section id="iceland" aria-labelledby="iceland-title">
+      <h2 id="iceland-title" data-i18n="icelandTitle">Iceland and Reykjanes</h2>
+      <p class="notice plain" data-i18n="icelandAsOf"></p>
+      <div id="iceland-text"></div>
+      <p id="iceland-sources"></p>
+    </section>
+
+    <section id="safety" aria-labelledby="safety-title">
+      <h2 id="safety-title" data-i18n="safetyTitle">If a volcano erupts</h2>
+      <p data-i18n="safetyIntro"></p>
+      <ul id="safety-list"></ul>
+      <p id="safety-sources"></p>
+    </section>
+
+    <section id="myths" aria-labelledby="myths-title">
+      <h2 id="myths-title" data-i18n="mythsTitle">Ten beliefs</h2>
+      <div class="cards" id="myth-cards"></div>
+    </section>
+
+    <section id="quiz" aria-labelledby="quiz-title">
+      <h2 id="quiz-title" data-i18n="quizTitle">Quiz</h2>
+      <p id="quiz-score" role="status"></p>
+      <div id="quiz-list"></div>
+      <button type="button" class="btn" id="quiz-reset" data-i18n="quizReset">Clear the answers</button>
+    </section>
+
+    <section id="glossary" aria-labelledby="glossary-title">
+      <h2 id="glossary-title" data-i18n="glossaryTitle">Glossary</h2>
+      <label class="field" for="glossary-q"><span data-i18n="glossarySearch">Search the glossary</span> <input type="search" id="glossary-q" maxlength="60" autocomplete="off"></label>
+      <p id="glossary-count" role="status"></p>
+      <dl class="glossary" id="glossary-list"></dl>
+    </section>
+
+    <section id="more" aria-labelledby="more-title">
+      <h2 id="more-title" data-i18n="moreTitle">More on this site</h2>
+      <ul class="more" id="more-list"></ul>
+    </section>
+
+    <section id="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title" data-i18n="sourcesTitle">Sources</h2>
+      <p data-i18n="sourcesIntro"></p>
+      <ol class="sources" id="source-list"></ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p data-i18n="footer">Everything is computed in your browser. The page makes no network requests.</p>
+  </footer>
+</body>
+</html>
