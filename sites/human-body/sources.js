@@ -1,0 +1,121 @@
+// Sources: [id, title, publisher, url, how].
+// how: "read" – the text or the abstract was read while the page was made; "excerpt" – only an
+// excerpt in a search result was seen; "memory" – not opened, a pointer for what comes from memory.
+const N = "https://www.ncbi.nlm.nih.gov/books/";
+const D = "https://doi.org/";
+const ROWS = [
+  ["sender", "Revised Estimates for the Number of Human and Bacteria Cells in the Body (2016)", "Sender, Fuchs, Milo. PLOS Biology", `${D}10.1371/journal.pbio.1002533`, "read"],
+  ["fleming", "Normal ranges of heart rate and respiratory rate in children from birth to 18 years (2011)", "Fleming and others. The Lancet", `${D}10.1016/S0140-6736(10)62226-X`, "read"],
+  ["woods", "Factors influencing the latency of simple reaction time (2015)", "Woods and others. Frontiers in Human Neuroscience", `${D}10.3389/fnhum.2015.00131`, "read"],
+  ["azevedo", "Equal numbers of neuronal and nonneuronal cells make the human brain an isometrically scaled-up primate brain (2009)", "Azevedo and others. Journal of Comparative Neurology", `${D}10.1002/cne.21974`, "read"],
+  ["ochs", "The number of alveoli in the human lung (2004)", "Ochs and others. American Journal of Respiratory and Critical Care Medicine", `${D}10.1164/rccm.200308-1107OC`, "read"],
+  ["helander", "Surface area of the digestive tract – revisited (2014)", "Helander, Fändriks. Scandinavian Journal of Gastroenterology", `${D}10.3109/00365521.2014.898326`, "read"],
+  ["yaemsiri", "Growth rate of human fingernails and toenails in healthy American young adults (2010)", "Yaemsiri and others. JEADV", `${D}10.1111/j.1468-3083.2009.03426.x`, "read"],
+  ["deweber", "Knuckle cracking and hand osteoarthritis (2011)", "deWeber and others. Journal of the American Board of Family Medicine", `${D}10.3122/jabfm.2011.02.100156`, "read"],
+  ["bertram", "Human nephron number: implications for health and disease (2011)", "Bertram and others. Pediatric Nephrology", `${D}10.1007/s00467-011-1843-8`, "read"],
+  ["lee", "How to assess regional and whole gut transit time with wireless motility capsule (2014)", "Lee and others. Journal of Neurogastroenterology and Motility", `${D}10.5056/jnm.2014.20.2.265`, "read"],
+  ["osullivan", "Reflex latencies in children (2016)", "O'Sullivan and others. Irish Journal of Medical Science", `${D}10.1007/s11845-015-1369-3`, "read"],
+  ["alisauskiene", "Motor evoked potentials to the quadriceps (2007)", "Alisauskiene and others. Clinical Neurophysiology", `${D}10.1016/j.clinph.2006.11.006`, "read"],
+  ["doral", "Functional anatomy of the Achilles tendon (2010)", "Doral and others. Knee Surgery, Sports Traumatology, Arthroscopy", `${D}10.1007/s00167-010-1083-7`, "read"],
+  ["boudoulas", "Linear relationship between electrical systole, mechanical systole, and heart rate (1981)", "Boudoulas and others. Chest", `${D}10.1378/chest.80.5.613`, "read"],
+  ["chung", "Duration of diastole and its phases as a function of heart rate (2004)", "Chung, Karamanoglu, Kovács. American Journal of Physiology", `${D}10.1152/ajpheart.00404.2004`, "read"],
+  ["1177-heart", "Så fungerar hjärtat och blodomloppet", "1177", "https://www.1177.se/liv--halsa/sa-fungerar-kroppen/hjarta-och-blodomlopp/", "excerpt"],
+  ["1177-gut", "Så fungerar matsmältningsorganen", "1177", "https://www.1177.se/liv--halsa/sa-fungerar-kroppen/matsmaltningsorganen/", "excerpt"],
+  ["1177-bones", "Så fungerar skelettet och lederna", "1177", "https://www.1177.se/liv--halsa/sa-fungerar-kroppen/skelett-och-leder/", "excerpt"],
+  ["medline-pulse", "Pulse", "MedlinePlus, US National Library of Medicine", "https://medlineplus.gov/ency/article/003399.htm", "excerpt"],
+  ["medline-vitals", "Vital signs", "MedlinePlus, US National Library of Medicine", "https://medlineplus.gov/ency/article/002341.htm", "excerpt"],
+  ["breathing-age", "Table of normal breathing rates by age", "PubMed Central, PMC3711676", "https://pmc.ncbi.nlm.nih.gov/articles/PMC3711676/", "excerpt"],
+  ["blood-volume", "Physiology, Blood Volume (with Nadler's equations)", "StatPearls", `${N}NBK526077/`, "excerpt"],
+  ["nadler", "Prediction of blood volume in normal human adults (1962)", "Nadler, Hidalgo, Bloch. Surgery", "https://pubmed.ncbi.nlm.nih.gov/21936146/", "memory"],
+  ["mosteller", "Body surface area with Mosteller's formula, quoted in a later article", "PubMed Central, PMC8356100", "https://pmc.ncbi.nlm.nih.gov/articles/PMC8356100/", "excerpt"],
+  ["openstax-output", "Anatomy and Physiology, 19.4: Cardiac Physiology", "OpenStax", "https://openstax.org/books/anatomy-and-physiology/pages/19-4-cardiac-physiology", "excerpt"],
+  ["openstax-cycle", "Anatomy and Physiology 2e, 19.3: Cardiac Cycle", "OpenStax", "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-3-cardiac-cycle", "excerpt"],
+  ["openstax-airways", "Anatomy and Physiology 2e, 22.1: Organs and Structures of the Respiratory System", "OpenStax", "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-1-organs-and-structures-of-the-respiratory-system", "excerpt"],
+  ["openstax-lungs", "Anatomy and Physiology, 22.2: The Lungs", "OpenStax", "https://openstax.org/books/anatomy-and-physiology/pages/22-2-the-lungs", "excerpt"],
+  ["openstax-ap", "Anatomy and Physiology 2e (the whole textbook, for what is common anatomy)", "OpenStax", "https://openstax.org/details/books/anatomy-and-physiology-2e", "memory"],
+  ["ecg", "Characteristics of the Normal ECG", "University of Utah, ECG Learning Center", "https://ecg.utah.edu/lesson/3", "excerpt"],
+  ["athletes", "Table of heart sizes and cardiac output in athletes", "PubMed Central, PMC4551211", "https://pmc.ncbi.nlm.nih.gov/articles/PMC4551211/", "excerpt"],
+  ["heart-weight", "Normal organ weights in men: part I – the heart", "PubMed 22182983", "https://pubmed.ncbi.nlm.nih.gov/22182983/", "excerpt"],
+  ["heart-facts", "The human heart: facts about the body's hardest-working muscle", "Live Science", "https://www.livescience.com/34655-human-heart.html", "excerpt"],
+  ["aorta", "Normal diameters of the aorta (table)", "McMaster Textbook of Internal Medicine", "https://empendium.com/mcmtextbook/table/031_2713", "excerpt"],
+  ["saphenous", "Great saphenous vein", "Wikipedia", "https://en.wikipedia.org/wiki/Great_saphenous_vein", "excerpt"],
+  ["capillary-time", "Transit time of a red blood cell in a lung capillary (101731)", "BioNumbers, Harvard Medical School", "https://bionumbers.hms.harvard.edu/bionumber.aspx?id=101731", "excerpt"],
+  ["vessel-length", "What are the results of searching for the primary source of the ‘oldest lie on the Internet’?", "Gigazine", "https://gigazine.net/gsc_news/en/20241113-internet-lie/", "excerpt"],
+  ["red-cells", "Erythropoiesis", "Cleveland Clinic", "https://my.clevelandclinic.org/health/articles/24407-erythropoiesis", "excerpt"],
+  ["bones", "List of the bones of the human skeleton", "Wikipedia", "https://en.wikipedia.org/wiki/List_of_bones_of_the_human_skeleton", "excerpt"],
+  ["femur", "Femur", "Cleveland Clinic", "https://my.clevelandclinic.org/health/body/22503-femur", "excerpt"],
+  ["femur-ratio", "The femur/stature ratio: 26.74 per cent of the height, 51 populations", "Feldesman and others, 1990", "https://zendy.io/title/10.1002/ajpa.1330870406", "excerpt"],
+  ["clavicle", "Clavicle", "StatPearls", "https://www.statpearls.com/point-of-care/32396", "excerpt"],
+  ["patella", "Anatomy, Bony Pelvis and Lower Limb, Knee Patella", "StatPearls", "https://pubmed.ncbi.nlm.nih.gov/30137819/", "excerpt"],
+  ["muscles", "What's the largest muscle in the body, and the smallest?", "Live Science", "https://www.livescience.com/health/anatomy/whats-the-largest-muscle-in-the-body-and-the-smallest", "excerpt"],
+  ["quadriceps", "Quadriceps muscle", "StatPearls", `${N}NBK513334/`, "excerpt"],
+  ["latissimus", "Latissimus dorsi muscle", "Wikipedia", "https://en.wikipedia.org/wiki/Latissimus_dorsi_muscle", "excerpt"],
+  ["trachea", "Anatomy of the trachea", "StatPearls", `${N}NBK459258/`, "excerpt"],
+  ["tidal", "Physiology, Tidal Volume", "StatPearls", `${N}NBK482502/`, "excerpt"],
+  ["lung-volume", "Physiology, Lung Capacity", "StatPearls", `${N}NBK541029/`, "excerpt"],
+  ["oxygen-use", "Oxygen use and transport in the blood", "NCBI Bookshelf", `${N}NBK54113/`, "excerpt"],
+  ["voice", "The human voice", "HyperPhysics, Georgia State University", "https://hyperphysics.gsu.edu/hbase/Music/voice.html", "excerpt"],
+  ["teeth", "Teeth", "Cleveland Clinic", "https://my.clevelandclinic.org/health/body/24655-teeth", "excerpt"],
+  ["saliva", "Salivary glands", "Lecturio", "https://www.lecturio.com/concepts/salivary-glands/", "excerpt"],
+  ["oesophagus", "Physiology of swallowing and the oesophagus", "StatPearls", `${N}NBK482513/`, "excerpt"],
+  ["stomach", "In brief: How does the stomach work?", "InformedHealth.org, IQWiG", `${N}NBK279304/`, "excerpt"],
+  ["liver", "In brief: How does the liver work?", "InformedHealth.org, IQWiG", `${N}NBK279393/`, "excerpt"],
+  ["gallbladder", "Anatomy, Gallbladder", "StatPearls", `${N}NBK459288/`, "excerpt"],
+  ["pancreas", "Pancreas", "AMBOSS", "https://www.amboss.com/us/knowledge/pancreas", "excerpt"],
+  ["islets", "Physiology, Islets of Langerhans", "StatPearls", `${N}NBK542302/`, "excerpt"],
+  ["appendix", "Anatomy, Abdomen and Pelvis: Appendix", "StatPearls", "https://www.statpearls.com/point-of-care/32438", "excerpt"],
+  ["brain-energy", "How much energy does the brain use?", "BrainFacts.org, Society for Neuroscience", "https://www.brainfacts.org/brain-anatomy-and-function/anatomy/2019/how-much-energy-does-the-brain-use-020119", "excerpt"],
+  ["spinal-cord", "Anatomy of the spinal cord", "StatPearls", `${N}NBK537004/`, "excerpt"],
+  ["eye", "Rods and cones in the retina", "StatPearls", `${N}NBK542332/`, "excerpt"],
+  ["cochlea", "Cochlea", "Wikipedia", "https://en.wikipedia.org/wiki/Cochlea", "excerpt"],
+  ["vagus", "Neuroanatomy, Cranial Nerve 10 (Vagus Nerve)", "StatPearls", `${N}NBK537171/`, "excerpt"],
+  ["sciatic", "Sciatic nerve", "Wikipedia", "https://en.wikipedia.org/wiki/Sciatic_nerve", "excerpt"],
+  ["fibres", "Conduction speed of nerve fibres (table)", "PubMed Central, PMC7199464", "https://pmc.ncbi.nlm.nih.gov/articles/PMC7199464/", "excerpt"],
+  ["fibres-kiernan", "Types of axon", "J. A. Kiernan, Western University", "https://publish.uwo.ca/~jkiernan/fibrtyp.htm", "excerpt"],
+  ["knee-reflex", "Patellar reflex", "Wikipedia", "https://en.wikipedia.org/wiki/Patellar_reflex", "excerpt"],
+  ["kidneys", "Your Kidneys & How They Work", "NIDDK, US National Institutes of Health", "https://www.niddk.nih.gov/health-information/kidney-disease/kidneys-how-they-work", "excerpt"],
+  ["urinary", "The Urinary Tract & How It Works", "NIDDK, US National Institutes of Health", "https://www.niddk.nih.gov/health-information/urologic-diseases/urinary-tract-how-it-works", "excerpt"],
+  ["urethra", "Urethra", "Cleveland Clinic", "https://my.clevelandclinic.org/health/body/23002-urethra", "excerpt"],
+  ["pituitary", "Pituitary gland", "StatPearls", `${N}NBK551529/`, "excerpt"],
+  ["pineal", "Anatomy of the pineal gland", "StatPearls", `${N}NBK525955/`, "excerpt"],
+  ["thyroid", "Morphometric features of the thyroid gland: a cadaveric study", "PubMed 21630231", "https://pubmed.ncbi.nlm.nih.gov/21630231/", "excerpt"],
+  ["adrenal", "Anatomy of the adrenal glands", "StatPearls", `${N}NBK482264/`, "excerpt"],
+  ["ovary", "Embryology of the ovary and its follicles", "StatPearls", `${N}NBK532300/`, "excerpt"],
+  ["thymus", "Thymus", "StatPearls", `${N}NBK539748/`, "excerpt"],
+  ["spleen", "Spleen", "Radiopaedia", "https://radiopaedia.org/articles/9737", "excerpt"],
+  ["lymph", "Lymphatic System", "Cleveland Clinic", "https://my.clevelandclinic.org/health/body/21199-lymphatic-system", "excerpt"],
+  ["thoracic-duct", "Anatomy of the thoracic duct", "StatPearls", `${N}NBK513227/`, "excerpt"],
+  ["skin", "In brief: How does skin work?", "InformedHealth.org, IQWiG", `${N}NBK279255/`, "excerpt"],
+  ["skin-facts", "Skin: facts about the body's largest organ", "Live Science", "https://www.livescience.com/27115-skin-facts-diseases-conditions.html", "excerpt"],
+  ["hair", "Hair", "StatPearls", `${N}NBK513312/`, "excerpt"],
+  ["sweat", "Regional variations in sweat gland density (2013)", "Taylor, Machado-Moreira. PMC3710196", "https://pmc.ncbi.nlm.nih.gov/articles/PMC3710196/", "excerpt"],
+  ["blind-spot", "Blind spot (vision)", "Wikipedia", "https://en.wikipedia.org/wiki/Blind_spot_(vision)", "excerpt"],
+  ["muller-lyer", "Müller-Lyer illusion", "Wikipedia", "https://en.wikipedia.org/wiki/M%C3%BCller-Lyer_illusion", "excerpt"],
+  ["afterimage", "The non-opponent nature of colour afterimages (2025)", "PubMed Central, PMC12579601", "https://pmc.ncbi.nlm.nih.gov/articles/PMC12579601/", "excerpt"],
+  ["tongue-map", "The Neat and Tidy Map of Tastes on the Tongue You Learned in School Is All Wrong", "Smithsonian Magazine", "https://www.smithsonianmag.com/science-nature/neat-and-tidy-map-tastes-tongue-you-learned-school-all-wrong-180963407/", "excerpt"],
+  ["blue-veins", "If blood is red, why do veins look bluish?", "Live Science", "https://www.livescience.com/32212-if-blood-is-red-why-are-veins-blue.html", "excerpt"],
+  ["bmj-2007", "Medical myths (2007)", "Vreeman, Carroll. BMJ", `${D}10.1136/bmj.39420.420370.25`, "excerpt"],
+  ["bmj-2008", "Festive medical myths (2008)", "Vreeman, Carroll. BMJ", `${D}10.1136/bmj.a2769`, "excerpt"],
+  ["shaving", "Does shaving unwanted body hair make it grow back thicker and darker?", "Mayo Clinic", "https://www.mayoclinic.org/healthy-lifestyle/adult-health/expert-answers/hair-removal/faq-20058427", "excerpt"],
+  ["gum", "Swallowing gum: Is it harmful?", "Mayo Clinic", "https://www.mayoclinic.org/digestive-system/expert-answers/faq-20058446", "excerpt"],
+];
+export const HOW = Object.freeze(["read", "excerpt", "memory"]);
+export const SOURCES = Object.freeze(ROWS.map(([id, title, publisher, url, how]) => Object.freeze({ id, title, publisher, url, how })));
+export const SOURCE_IDS = Object.freeze(SOURCES.map((s) => s.id));
+export const getSource = (id) => SOURCES.find((s) => s.id === id) ?? null;
+/** What the experiments build on. */
+export const VIEW_SOURCES = Object.freeze({
+  journey: ["lee", "osullivan", "alisauskiene", "fibres", "fibres-kiernan", "capillary-time", "1177-gut", "knee-reflex", "tidal", "oesophagus", "sender", "oxygen-use", "openstax-ap"],
+  heart: ["boudoulas", "chung", "openstax-output", "openstax-cycle", "ecg", "medline-pulse", "1177-heart", "athletes", "openstax-ap"],
+  numbers: ["fleming", "medline-pulse", "medline-vitals", "breathing-age", "blood-volume", "nadler", "mosteller", "tidal", "femur-ratio"],
+  senses: ["blind-spot", "woods", "afterimage", "muller-lyer"],
+});
+/** Only plain https links without credentials may become links on the page. */
+export function isSafeUrl(url) {
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" && !u.username && !u.password;
+  } catch {
+    return false;
+  }
+}
