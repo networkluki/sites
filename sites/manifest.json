@@ -946,6 +946,21 @@
       "created": "2026-12-17"
     },
     {
+      "slug": "life-on-earth",
+      "path": "sites/life-on-earth/",
+      "title": "Life on Earth",
+      "description": "The history of life in 4.6 billion years: a zoomable timeline with official geological periods, scenes from lost worlds, dinosaurs to scale, a tree of life and how we know. Sourced, with disputes marked. In Swedish and English.",
+      "status": "done",
+      "tags": [
+        "biology",
+        "evolution",
+        "history",
+        "timeline",
+        "bilingual"
+      ],
+      "created": "2026-12-23"
+    },
+    {
       "slug": "light-optics",
       "path": "sites/light-optics/",
       "title": "Light and optics",
