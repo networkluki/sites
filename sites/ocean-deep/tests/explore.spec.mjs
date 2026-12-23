@@ -434,13 +434,14 @@ test.describe("lights off", () => {
     expect(torch.y).toBe("300px");
     expect(torch.ly).toBe(`${torch.expected}px`);
 
-    // Twins swim in step with their creatures.
-    const drift = await page.evaluate(() => {
+    // Twins swim in step with their creatures. A twin starts a frame or more late and is
+    // synchronised once its animation is ready (see lights.js), so wait for that.
+    const drift = () => page.evaluate(() => {
       const twin = document.querySelector("#glow-life .twin.in-view:not(.still) .twin-swimmer");
       const row = [...document.querySelectorAll("#life .creature")].find((r) => r.style.top === twin.parentElement.style.top);
       return Math.abs(row.firstElementChild.getAnimations()[0].currentTime - twin.getAnimations()[0].currentTime);
     });
-    expect(drift).toBeLessThan(50);
+    await expect.poll(drift).toBeLessThan(50);
 
     await page.reload();
     await expect(page.locator("#lights-toggle")).toHaveAttribute("aria-pressed", "true");
