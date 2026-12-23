@@ -500,10 +500,10 @@ test.describe("language and links", () => {
     await expectNoBrokenNumbers(page);
   });
 
-  test("the choice of language is kept, and the browser's language is used the first time", async ({ browser }) => {
+  test("the choice of language is kept, and the browser's language is used the first time", async ({ browser, baseURL }) => {
     const context = await browser.newContext({ locale: "sv-SE" });
     const page = await context.newPage();
-    await page.goto("http://127.0.0.1:" + (process.env.E2E_PORT || 8424) + "/sites/viking-age/");
+    await page.goto(new URL("/sites/viking-age/", baseURL).href);
     await expect(page.locator("h1")).toHaveText("Vikingatiden");
     await page.locator('[data-ui-lang="en"]').click();
     await page.reload();
