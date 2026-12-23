@@ -1,0 +1,16 @@
+{
+ "note": "Recorded by tests/record/crash.py. Do not edit by hand.",
+ "version": "16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)",
+ "trials": 40,
+ "configs": [
+  {"happens": "cut", "off": null, "checksums": true, "acknowledged": 13769, "tornPages": 2684, "perfect": 40, "lostCommits": 0, "lostTotal": 0, "ghosts": 0, "wrongMoney": 0, "errors": 0, "notStarted": 0},
+  {"happens": "cut", "off": "fsync", "checksums": true, "acknowledged": 99526, "tornPages": 8113, "perfect": 0, "lostCommits": 0, "lostTotal": 0, "ghosts": 0, "wrongMoney": 0, "errors": 20, "notStarted": 20},
+  {"happens": "cut", "off": "synchronous_commit", "checksums": true, "acknowledged": 76106, "tornPages": 6365, "perfect": 5, "lostCommits": 35, "lostTotal": 264, "ghosts": 0, "wrongMoney": 0, "errors": 0, "notStarted": 0},
+  {"happens": "cut", "off": "full_page_writes", "checksums": true, "acknowledged": 16035, "tornPages": 3038, "perfect": 0, "lostCommits": 0, "lostTotal": 0, "ghosts": 0, "wrongMoney": 0, "errors": 0, "notStarted": 40},
+  {"happens": "cut", "off": "full_page_writes", "checksums": false, "acknowledged": 15936, "tornPages": 3136, "perfect": 0, "lostCommits": 0, "lostTotal": 0, "ghosts": 0, "wrongMoney": 38, "errors": 2, "notStarted": 0},
+  {"happens": "kill", "off": null, "checksums": true, "acknowledged": 15669, "tornPages": 0, "perfect": 40, "lostCommits": 0, "lostTotal": 0, "ghosts": 0, "wrongMoney": 0, "errors": 0, "notStarted": 0},
+  {"happens": "kill", "off": "fsync", "checksums": true, "acknowledged": 110527, "tornPages": 0, "perfect": 40, "lostCommits": 0, "lostTotal": 0, "ghosts": 0, "wrongMoney": 0, "errors": 0, "notStarted": 0},
+  {"happens": "kill", "off": "synchronous_commit", "checksums": true, "acknowledged": 85180, "tornPages": 0, "perfect": 7, "lostCommits": 33, "lostTotal": 135, "ghosts": 0, "wrongMoney": 0, "errors": 0, "notStarted": 0},
+  {"happens": "kill", "off": "full_page_writes", "checksums": true, "acknowledged": 19391, "tornPages": 0, "perfect": 40, "lostCommits": 0, "lostTotal": 0, "ghosts": 0, "wrongMoney": 0, "errors": 0, "notStarted": 0}
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "note": "Recorded by tests/record/index-size.py. Do not edit by hand.",
+ "version": "16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)",
+ "built": [
+  {"key": "int", "rows": 100, "levels": 1, "leaves": 1, "inner": 0, "density": 24.58, "empty": 0, "deleted": 0, "bytes": 16384},
+  {"key": "int", "rows": 367, "levels": 1, "leaves": 1, "inner": 0, "density": 90.09, "empty": 0, "deleted": 0, "bytes": 16384},
+  {"key": "int", "rows": 1000, "levels": 2, "leaves": 3, "inner": 1, "density": 81.99, "empty": 0, "deleted": 0, "bytes": 40960},
+  {"key": "int", "rows": 10000, "levels": 2, "leaves": 28, "inner": 1, "density": 87.91, "empty": 0, "deleted": 0, "bytes": 245760},
+  {"key": "int", "rows": 100000, "levels": 2, "leaves": 274, "inner": 1, "density": 89.83, "empty": 0, "deleted": 0, "bytes": 2260992},
+  {"key": "int", "rows": 1000000, "levels": 3, "leaves": 2733, "inner": 11, "density": 90.06, "empty": 0, "deleted": 0, "bytes": 22487040},
+  {"key": "bigint", "rows": 100, "levels": 1, "leaves": 1, "inner": 0, "density": 24.58, "empty": 0, "deleted": 0, "bytes": 16384},
+  {"key": "bigint", "rows": 367, "levels": 1, "leaves": 1, "inner": 0, "density": 90.09, "empty": 0, "deleted": 0, "bytes": 16384},
+  {"key": "bigint", "rows": 1000, "levels": 2, "leaves": 3, "inner": 1, "density": 81.99, "empty": 0, "deleted": 0, "bytes": 40960},
+  {"key": "bigint", "rows": 10000, "levels": 2, "leaves": 28, "inner": 1, "density": 87.91, "empty": 0, "deleted": 0, "bytes": 245760},
+  {"key": "bigint", "rows": 100000, "levels": 2, "leaves": 274, "inner": 1, "density": 89.83, "empty": 0, "deleted": 0, "bytes": 2260992},
+  {"key": "bigint", "rows": 1000000, "levels": 3, "leaves": 2733, "inner": 11, "density": 90.06, "empty": 0, "deleted": 0, "bytes": 22487040},
+  {"key": "bigint", "rows": 10000000, "levels": 3, "leaves": 27323, "inner": 98, "density": 90.09, "empty": 0, "deleted": 0, "bytes": 224641024},
+  {"key": "uuid", "rows": 100, "levels": 1, "leaves": 1, "inner": 0, "density": 34.4, "empty": 0, "deleted": 0, "bytes": 16384},
+  {"key": "uuid", "rows": 367, "levels": 2, "leaves": 2, "inner": 1, "density": 63.25, "empty": 0, "deleted": 0, "bytes": 32768},
+  {"key": "uuid", "rows": 1000, "levels": 2, "leaves": 4, "inner": 1, "density": 86.18, "empty": 0, "deleted": 0, "bytes": 49152},
+  {"key": "uuid", "rows": 10000, "levels": 2, "leaves": 39, "inner": 1, "density": 88.45, "empty": 0, "deleted": 0, "bytes": 335872},
+  {"key": "uuid", "rows": 100000, "levels": 3, "leaves": 384, "inner": 3, "density": 89.84, "empty": 0, "deleted": 0, "bytes": 3178496},
+  {"key": "uuid", "rows": 1000000, "levels": 3, "leaves": 3832, "inner": 20, "density": 90.03, "empty": 0, "deleted": 0, "bytes": 31563776},
+  {"key": "text36", "rows": 100, "levels": 1, "leaves": 1, "inner": 0, "density": 63.84, "empty": 0, "deleted": 0, "bytes": 16384},
+  {"key": "text36", "rows": 367, "levels": 2, "leaves": 3, "inner": 1, "density": 78.51, "empty": 0, "deleted": 0, "bytes": 40960},
+  {"key": "text36", "rows": 1000, "levels": 2, "leaves": 8, "inner": 1, "density": 80.34, "empty": 0, "deleted": 0, "bytes": 81920},
+  {"key": "text36", "rows": 10000, "levels": 2, "leaves": 72, "inner": 1, "density": 89.27, "empty": 0, "deleted": 0, "bytes": 606208},
+  {"key": "text36", "rows": 100000, "levels": 3, "leaves": 715, "inner": 8, "density": 89.9, "empty": 0, "deleted": 0, "bytes": 5931008},
+  {"key": "text36", "rows": 1000000, "levels": 3, "leaves": 7143, "inner": 66, "density": 89.99, "empty": 0, "deleted": 0, "bytes": 59064320}
+ ],
+ "inserted": [
+  {"keys": "sequence", "rows": 200000, "wal": 26093800, "levels": 3, "leaves": 547, "inner": 3, "density": 90.0, "empty": 0, "deleted": 0, "bytes": 4513792},
+  {"keys": "uuid4", "rows": 200000, "wal": 32706952, "levels": 3, "leaves": 1045, "inner": 7, "density": 66.13, "empty": 0, "deleted": 0, "bytes": 8626176},
+  {"keys": "uuid7", "rows": 200000, "wal": 29536880, "levels": 3, "leaves": 767, "inner": 5, "density": 89.96, "empty": 0, "deleted": 0, "bytes": 6332416}
+ ],
+ "deleted": [
+  {"what": "nine of ten, everywhere", "before": {"levels": 3, "leaves": 547, "inner": 3, "density": 90.0, "empty": 0, "deleted": 0, "bytes": 4513792}, "after": {"levels": 3, "leaves": 547, "inner": 3, "density": 9.26, "empty": 0, "deleted": 0, "bytes": 4513792}, "reindexed": {"levels": 2, "leaves": 55, "inner": 1, "density": 89.5, "empty": 0, "deleted": 0, "bytes": 466944}},
+  {"what": "the lower half", "before": {"levels": 3, "leaves": 547, "inner": 3, "density": 90.0, "empty": 0, "deleted": 0, "bytes": 4513792}, "after": {"levels": 3, "leaves": 274, "inner": 3, "density": 89.83, "empty": 0, "deleted": 273, "bytes": 4513792}, "reindexed": {"levels": 2, "leaves": 274, "inner": 1, "density": 89.83, "empty": 0, "deleted": 0, "bytes": 2260992}},
+  {"what": "everything", "before": {"levels": 3, "leaves": 547, "inner": 3, "density": 90.0, "empty": 0, "deleted": 0, "bytes": 4513792}, "after": {"levels": 3, "leaves": 1, "inner": 2, "density": 0.05, "empty": 0, "deleted": 547, "bytes": 4513792}, "reindexed": {"levels": 1, "leaves": 0, "inner": 0, "density": null, "empty": 0, "deleted": 0, "bytes": 8192}}
+ ]
+}
