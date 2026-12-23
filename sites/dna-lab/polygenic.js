@@ -1,5 +1,5 @@
 // Traits with many genes: every gene adds a little, and so does everything that is not genes. Pure and seeded.
-import { gaussianPair, makeRandom } from "./prng.js?v=7178a18317";
+import { gaussianPair, makeRandom } from "./prng.js?v=a922cbabc8";
 
 export const PEOPLE = 2000;
 /** The chance of k raising copies in total when each of n genes has two copies and each copy raises with chance 1/2. */

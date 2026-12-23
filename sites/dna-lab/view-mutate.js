@@ -1,12 +1,12 @@
 // Scene 2: change letters in the DNA and compare the protein before and after.
-import { AMINO_ACIDS, substitutionCensus, three } from "./code.js?v=7178a18317";
-import { button, card, choice, segment, slider, table } from "./controls.js?v=7178a18317";
-import { h } from "./dom.js?v=7178a18317";
-import { AXIS, DARK, GROUP_COLOURS, INK, MUTED, SERIES, box, clear, letter, line, text } from "./draw.js?v=7178a18317";
-import { fill, fixed, percent, plural } from "./format.js?v=7178a18317";
-import { express } from "./gene.js?v=7178a18317";
-import { applyEdit, classify, hgvs, swap, toEdit } from "./mutations.js?v=7178a18317";
-import { valid, SPECS } from "./settings.js?v=7178a18317";
+import { AMINO_ACIDS, substitutionCensus, three } from "./code.js?v=a922cbabc8";
+import { button, card, choice, segment, slider, table } from "./controls.js?v=a922cbabc8";
+import { h } from "./dom.js?v=a922cbabc8";
+import { AXIS, DARK, GROUP_COLOURS, INK, MUTED, SERIES, box, clear, letter, line, text } from "./draw.js?v=a922cbabc8";
+import { fill, fixed, percent, plural } from "./format.js?v=a922cbabc8";
+import { express } from "./gene.js?v=a922cbabc8";
+import { applyEdit, classify, hgvs, swap, toEdit } from "./mutations.js?v=a922cbabc8";
+import { valid, SPECS } from "./settings.js?v=a922cbabc8";
 
 /** Ready-made changes: [id, sequence, settings]. */
 export const PRESETS = Object.freeze([

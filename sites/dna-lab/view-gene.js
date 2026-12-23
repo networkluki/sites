@@ -1,12 +1,12 @@
 // Scene 1: from the DNA in the text field to a protein. The two pictures are the workshop (copying,
 // splicing, the ribosome) and the double helix.
-import { AMINO_ACIDS, CODONS, GROUPS, STOPS, TABLE_1, TABLE_1_STARTS, TABLE_2, aminoOf, charge, proteinMass, three } from "./code.js?v=7178a18317";
-import { button, card, check, choice, segment, table } from "./controls.js?v=7178a18317";
-import { h } from "./dom.js?v=7178a18317";
-import { AXIS, BASE_COLOURS, DARK, GRID, GROUP_COLOURS, INK, MUTED, SERIES, box, clear, disc, hatch, letter, line, smooth, text } from "./draw.js?v=7178a18317";
-import { complement, express, gcShare, hydropathyMean, phases, reverseComplement, sixFrames, timeline, transcribe } from "./gene.js?v=7178a18317";
-import { backbone } from "./helix.js?v=7178a18317";
-import { fill, fixed, list, percent, plural } from "./format.js?v=7178a18317";
+import { AMINO_ACIDS, CODONS, GROUPS, STOPS, TABLE_1, TABLE_1_STARTS, TABLE_2, aminoOf, charge, proteinMass, three } from "./code.js?v=a922cbabc8";
+import { button, card, check, choice, segment, table } from "./controls.js?v=a922cbabc8";
+import { h } from "./dom.js?v=a922cbabc8";
+import { AXIS, BASE_COLOURS, DARK, GRID, GROUP_COLOURS, INK, MUTED, SERIES, box, clear, disc, hatch, letter, line, smooth, text } from "./draw.js?v=a922cbabc8";
+import { complement, express, gcShare, hydropathyMean, phases, reverseComplement, sixFrames, timeline, transcribe } from "./gene.js?v=a922cbabc8";
+import { backbone } from "./helix.js?v=a922cbabc8";
+import { fill, fixed, list, percent, plural } from "./format.js?v=a922cbabc8";
 
 export const rate = 2.2;
 export function make(settings, dna) {
@@ -144,7 +144,7 @@ function strandView(c, world, made, t) {
     ctx.fillStyle = SERIES[3];
     ctx.fill();
     ctx.globalAlpha = 1;
-    text(ctx, t.gene.polymerase, X(made - 3.5), h * 0.055 + 2, { size: 11, colour: "#dcc6ff", align: "center", max: w * 0.5 });
+    text(ctx, t.gene.polymerase, X(made - 3.5), h * 0.055 + 2, { size: 11, colour: "#dcc6ff", align: "center", max: w * 0.5, inside: w });
   }
   const rnaY = top + gap + h * 0.3;
   for (let i = Math.max(0, Math.floor(first)); i < Math.min(length, first + fit + 1); i += 1) {
@@ -202,7 +202,7 @@ function spliceView(c, world, step, part, t) {
       if (loop) {
         const r = Math.min(h * 0.2, ((p.to - p.from) * scale) / 5);
         disc(ctx, x + wide / 2, y - r - 6, r, null, SERIES[4], 3);
-        text(ctx, t.gene.spliceosome, x + wide / 2, y - 2 * r - 18, { size: 11, colour: SERIES[4], align: "center" });
+        text(ctx, t.gene.spliceosome, x + wide / 2, y - 2 * r - 18, { size: 11, colour: SERIES[4], align: "center", inside: w });
       }
       line(ctx, [[x, y], [x + wide, y]], SERIES[4], 3, [5, 5]);
       if (!loop && wide > 40) text(ctx, t.gene.intron, x + wide / 2, y - 14, { size: 11, colour: SERIES[4], align: "center", max: wide });

@@ -1,10 +1,10 @@
 // Scene 5: the methods of the laboratory: PCR, gels, sequencing, CRISPR as a principle, and what
 // comparing two people's DNA can and cannot say.
-import { button, card, check, dice, segment, slider, table } from "./controls.js?v=7178a18317";
-import { h } from "./dom.js?v=7178a18317";
-import { AXIS, DARK, GRID, INK, MUTED, SERIES, axes, box, clear, disc, letter, line, smooth, text } from "./draw.js?v=7178a18317";
-import { fill, fixed, list, percent, sig } from "./format.js?v=7178a18317";
-import { ENZYMES, ENZYME_IDS, LADDER, MAX_CYCLES, OVERLAP, RELATIVES, SOURCE_LENGTH, assemble, chanceMatches, copies, coverage, digest, gelDna, makeReads, migration, molecules, readSource, sharedDna, strands, traceCase, verdict } from "./lab.js?v=7178a18317";
+import { button, card, check, dice, segment, slider, table } from "./controls.js?v=a922cbabc8";
+import { h } from "./dom.js?v=a922cbabc8";
+import { AXIS, DARK, GRID, INK, MUTED, SERIES, axes, box, clear, disc, letter, line, smooth, text } from "./draw.js?v=a922cbabc8";
+import { fill, fixed, list, percent, sig } from "./format.js?v=a922cbabc8";
+import { ENZYMES, ENZYME_IDS, LADDER, MAX_CYCLES, OVERLAP, RELATIVES, SOURCE_LENGTH, assemble, chanceMatches, copies, coverage, digest, gelDna, makeReads, migration, molecules, readSource, sharedDna, strands, traceCase, verdict } from "./lab.js?v=a922cbabc8";
 
 const whole = (world) => Math.min(world.count, Math.floor(world.pos + 1e-9));
 

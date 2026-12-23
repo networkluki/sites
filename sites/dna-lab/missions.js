@@ -1,5 +1,5 @@
 // Ten missions. Each has a scene, and a check of what is on the bench. Pure.
-import { hgvs } from "./mutations.js?v=7178a18317";
+import { hgvs } from "./mutations.js?v=a922cbabc8";
 
 const near = (a, b, by) => Math.abs(a - b) <= by;
 export const MISSIONS = Object.freeze([

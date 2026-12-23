@@ -1,11 +1,11 @@
 // Scene 4: crosses and simulated families, blood groups, family trees and traits with many genes.
-import { button, card, choice, dice, slider, table } from "./controls.js?v=7178a18317";
-import { ABO_CHOICES, GROUPS_ABO, TRAITS, TRAIT_IDS, binomial, bloodGroups, fit, genotypes, punnett, simulateFamilies } from "./cross.js?v=7178a18317";
-import { h } from "./dom.js?v=7178a18317";
-import { AXIS, DARK, GRID, INK, MUTED, SERIES, axes, box, clear, disc, hatch, line, text } from "./draw.js?v=7178a18317";
-import { fill, fixed, list, percent, sig } from "./format.js?v=7178a18317";
-import { MODES, PUZZLE_IDS, clash, explain, getFamily, possibleModes } from "./pedigree.js?v=7178a18317";
-import { PEOPLE, population } from "./polygenic.js?v=7178a18317";
+import { button, card, choice, dice, slider, table } from "./controls.js?v=a922cbabc8";
+import { ABO_CHOICES, GROUPS_ABO, TRAITS, TRAIT_IDS, binomial, bloodGroups, fit, genotypes, punnett, simulateFamilies } from "./cross.js?v=a922cbabc8";
+import { h } from "./dom.js?v=a922cbabc8";
+import { AXIS, DARK, GRID, INK, MUTED, SERIES, axes, box, clear, disc, hatch, line, text } from "./draw.js?v=a922cbabc8";
+import { fill, fixed, list, percent, sig } from "./format.js?v=a922cbabc8";
+import { MODES, PUZZLE_IDS, clash, explain, getFamily, possibleModes } from "./pedigree.js?v=a922cbabc8";
+import { PEOPLE, population } from "./polygenic.js?v=a922cbabc8";
 
 /** A fraction as text, in lowest terms: 4 of 16 → 1/4. */
 export function fraction(a, b) {

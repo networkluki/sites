@@ -1,6 +1,6 @@
 // Copying DNA, dividing a cell and making sex cells. Pure and seeded.
-import { complement } from "./gene.js?v=7178a18317";
-import { makeRandom } from "./prng.js?v=7178a18317";
+import { complement } from "./gene.js?v=a922cbabc8";
+import { makeRandom } from "./prng.js?v=a922cbabc8";
 
 /* --- Replication ------------------------------------------------------------------------------------ */
 export const FRAGMENT = 8; // letters per Okazaki fragment here; in human cells 100–200

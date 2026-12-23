@@ -1,8 +1,8 @@
 // What the page keeps in this browser, and how it is read back. Pure: the localStorage calls live in
 // app.js, wrapped in try/catch. Stored data is untrusted and checked here.
-import { isSequence } from "./gene.js?v=7178a18317";
-import { MISSION_IDS } from "./missions.js?v=7178a18317";
-import { QUESTIONS } from "./quiz.js?v=7178a18317";
+import { isSequence } from "./gene.js?v=a922cbabc8";
+import { MISSION_IDS } from "./missions.js?v=a922cbabc8";
+import { QUESTIONS } from "./quiz.js?v=a922cbabc8";
 
 export const NS = "sites.dna-lab";
 export const KEYS = Object.freeze({

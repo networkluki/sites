@@ -1,10 +1,10 @@
 // Scene 3: copying DNA, dividing a cell (mitosis) and making sex cells (meiosis).
-import { card, check, dice, slider, table } from "./controls.js?v=7178a18317";
-import { h } from "./dom.js?v=7178a18317";
-import { AXIS, BACK, DARK, INK, MUTED, SERIES, box, clear, disc, hatch, letter, line, smooth, text } from "./draw.js?v=7178a18317";
-import { LOCI, MEIOSIS, MITOSIS, combinations, fork, forkSteps, meiosis, mitosis } from "./divide.js?v=7178a18317";
-import { fill, fixed, plural, sig } from "./format.js?v=7178a18317";
-import { express } from "./gene.js?v=7178a18317";
+import { card, check, dice, slider, table } from "./controls.js?v=a922cbabc8";
+import { h } from "./dom.js?v=a922cbabc8";
+import { AXIS, BACK, DARK, INK, MUTED, SERIES, box, clear, disc, hatch, letter, line, smooth, text } from "./draw.js?v=a922cbabc8";
+import { LOCI, MEIOSIS, MITOSIS, combinations, fork, forkSteps, meiosis, mitosis } from "./divide.js?v=a922cbabc8";
+import { fill, fixed, plural, sig } from "./format.js?v=a922cbabc8";
+import { express } from "./gene.js?v=a922cbabc8";
 
 const whole = (world) => Math.min(world.count, Math.floor(world.pos + 1e-9));
 const COPY_LETTERS = 32; // the first letters of the reader's sequence are enough to see how it works

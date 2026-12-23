@@ -1,7 +1,7 @@
 // Language choice. The words of the interface live in text-en.js and text-sv.js, with the same
 // keys and shape in both (checked by the unit tests).
-import { EN } from "./text-en.js?v=7178a18317";
-import { SV } from "./text-sv.js?v=7178a18317";
+import { EN } from "./text-en.js?v=a922cbabc8";
+import { SV } from "./text-sv.js?v=a922cbabc8";
 
 export const UI_LANGS = Object.freeze(["sv", "en"]);
 export const DEFAULT_UI_LANG = "en";

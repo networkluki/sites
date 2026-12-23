@@ -1,7 +1,7 @@
 // Drawing helpers. The pictures keep the same dark background in light and dark mode, so the colours
 // here are fixed. c is { ctx, w, h } in CSS pixels. Colour never stands alone: there is always a letter,
 // a pattern or a word with it.
-import { fixed } from "./format.js?v=7178a18317";
+import { fixed } from "./format.js?v=a922cbabc8";
 
 export const INK = "#f1f2fa";
 export const MUTED = "#a9afc2";
@@ -58,15 +58,16 @@ export function box(ctx, x, y, w, h, fill, { stroke = null, width = 1.5, r = 4, 
     ctx.setLineDash([]);
   }
 }
-/** Text that is made smaller, down to 9 px, rather than wider than `max`. */
-export function text(ctx, words, x, y, { size = 12, weight = 400, colour = INK, align = "left", base = "middle", max = Infinity } = {}) {
+/** Text that is made smaller, down to 9 px, rather than wider than `max`. With `inside`, centred text is moved to fit in a picture that wide. */
+export function text(ctx, words, x, y, { size = 12, weight = 400, colour = INK, align = "left", base = "middle", max = Infinity, inside = 0 } = {}) {
   ctx.font = font(size, weight);
   const width = ctx.measureText(words).width;
   if (width > max) ctx.font = font(Math.max(9, (size * max) / width), weight);
   ctx.fillStyle = colour;
   ctx.textAlign = align;
   ctx.textBaseline = base;
-  ctx.fillText(words, x, y);
+  const half = inside && align === "center" ? ctx.measureText(words).width / 2 + 6 : 0;
+  ctx.fillText(words, half ? Math.max(half, Math.min(inside - half, x)) : x, y);
 }
 /** One letter of DNA or RNA in its box. Introns (small letters) are hollow. */
 export function letter(ctx, base, x, y, size, { up = true, alpha = 1 } = {}) {

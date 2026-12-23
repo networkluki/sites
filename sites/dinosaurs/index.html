@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="Dinosaurs drawn to the same scale beside you, a car and a bus, with what the fossils show and what is a guess. In Swedish and English.">
+  <meta name="color-scheme" content="light dark">
+  <title>Dinosaurs to Scale</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=f4486934cb">
+  <script type="module" src="app.js?v=f4486934cb"></script>
+</head>
+<body>
+  <a class="skip" href="#scale" data-i18n="skip">Skip to the animals</a>
+
+  <header class="site-header">
+    <a class="back" href="../../">&larr; <span data-i18n="back">Dashboard</span></a>
+    <div class="ui-lang" role="group" aria-label="Language" data-i18n-label="langGroup">
+      <button type="button" data-ui-lang="sv" lang="sv" aria-pressed="false">Svenska</button>
+      <button type="button" data-ui-lang="en" lang="en" aria-pressed="true">English</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="intro">
+      <h1 data-i18n="title">Dinosaurs to Scale</h1>
+      <p class="lead" data-i18n="lead">Put the animals side by side in their real size, next to a person your height.</p>
+      <noscript><p class="notice">This page needs JavaScript. / Sidan behöver JavaScript.</p></noscript>
+    </header>
+
+    <div class="notice" id="notice" role="status" hidden>
+      <span id="notice-text"></span>
+      <span class="notice-actions">
+        <button type="button" class="btn" id="notice-mine" data-i18n="showMine" hidden>Show my own</button>
+        <button type="button" class="btn" id="notice-keep" data-i18n="keepThis" hidden>Keep this one</button>
+        <button type="button" class="btn" id="notice-close" data-i18n="close">Close</button>
+      </span>
+    </div>
+    <p class="sr-only" id="live" role="status"></p>
+
+    <section class="scale" id="scale" aria-labelledby="scale-title" tabindex="-1">
+      <h2 class="sr-only" id="scale-title" data-i18n="scaleTitle">Side by side</h2>
+      <div class="core" id="core">
+        <div class="pickers" id="pickers">
+          <label class="sr-only" for="pick" data-i18n="pickLabel">Animal to add</label>
+          <select id="pick"></select>
+          <button type="button" class="btn primary" id="add" data-i18n="add">Add</button>
+          <label class="sr-only" for="ready" data-i18n="readyLabel">Ready-made line-ups</label>
+          <select id="ready"></select>
+        </div>
+        <div class="stage" id="stage"></div>
+        <p class="sr-only" id="stage-summary"></p>
+        <p class="sr-only" id="stage-help" data-i18n="stageHelp"></p>
+        <div class="item-bar" id="item-bar" role="group" aria-label="Chosen in the picture" data-i18n-label="itemBar">
+          <select id="chosen" aria-label="Chosen in the picture" data-i18n-label="itemBar"></select>
+          <button type="button" class="btn square" id="left" aria-label="Move left" data-i18n-label="moveLeft"><span aria-hidden="true">◀</span></button>
+          <button type="button" class="btn square" id="right" aria-label="Move right" data-i18n-label="moveRight"><span aria-hidden="true">▶</span></button>
+          <button type="button" class="btn" id="turn" data-i18n="turn">Turn</button>
+          <button type="button" class="btn" id="remove" data-i18n="remove">Remove</button>
+        </div>
+        <div class="controls" id="controls">
+          <div class="control">
+            <label for="zoom"><span data-i18n="zoom">Zoom</span> <output id="zoom-value" for="zoom"></output></label>
+            <input type="range" id="zoom" min="0" max="100" step="1" value="0">
+          </div>
+          <div class="control">
+            <label for="human"><span data-i18n="humanHeight">Your height</span> <output id="human-value" for="human"></output></label>
+            <input type="range" id="human" min="80" max="220" step="1" value="170">
+          </div>
+          <div class="view-row" role="group" aria-label="View" data-i18n-label="viewGroup">
+            <button type="button" class="btn" id="fit" data-i18n="fit">Show all</button>
+            <button type="button" class="btn" id="near" data-i18n="near">Zoom in</button>
+            <button type="button" class="btn square" id="pan-left" aria-label="Look further left" data-i18n-label="panLeft"><span aria-hidden="true">⇤</span></button>
+            <button type="button" class="btn square" id="pan-right" aria-label="Look further right" data-i18n-label="panRight"><span aria-hidden="true">⇥</span></button>
+          </div>
+          <fieldset class="sizes" id="sizes"></fieldset>
+          <div class="tools">
+            <label class="check"><input type="checkbox" id="feathers" checked> <span data-i18n="feathersOn">Draw feathers</span></label>
+            <button type="button" class="btn" id="share" data-i18n="share">Copy link</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="about card" id="about" aria-labelledby="about-name"></div>
+
+      <details class="fold" id="how-drawn">
+        <summary data-i18n="drawnTitle">How the drawings are made</summary>
+        <ul id="drawn-list"></ul>
+      </details>
+      <details class="fold" id="why-mass">
+        <summary data-i18n="whyMassTitle">Why the masses differ so much</summary>
+        <div id="why-mass-text"></div>
+        <p id="mass-sources"></p>
+      </details>
+    </section>
+
+    <nav class="page-nav" id="page-nav" aria-label="Sections" data-i18n-label="navLabel"></nav>
+
+    <section id="all" aria-labelledby="all-title">
+      <h2 id="all-title" data-i18n="allTitle">All the animals</h2>
+      <p data-i18n="allIntro"></p>
+      <div class="filters">
+        <label class="field" for="filter-group"><span data-i18n="filterGroup">Group</span> <select id="filter-group"></select></label>
+        <label class="field" for="filter-period"><span data-i18n="filterPeriod">Period</span> <select id="filter-period"></select></label>
+      </div>
+      <p class="note" id="all-count" role="status"></p>
+      <ul class="gallery" id="gallery"></ul>
+    </section>
+
+    <section id="time" aria-labelledby="time-title">
+      <h2 id="time-title" data-i18n="timeTitle">Who lived when</h2>
+      <p data-i18n="timeIntro"></p>
+      <div class="meet card" id="meet">
+        <h3 data-i18n="meetTitle">Could they have met?</h3>
+        <div class="filters">
+          <label class="field" for="meet-a"><span data-i18n="meetA">First</span> <select id="meet-a"></select></label>
+          <label class="field" for="meet-b"><span data-i18n="meetB">Second</span> <select id="meet-b"></select></label>
+        </div>
+        <div id="meet-chart"></div>
+        <p id="meet-text" role="status"></p>
+      </div>
+      <div class="control wide">
+        <label for="moment"><span data-i18n="moment">Look at one moment</span> <output id="moment-value" for="moment"></output></label>
+        <input type="range" id="moment" min="66" max="251" step="1" value="150">
+        <p id="moment-text" class="moment-text" role="status"></p>
+      </div>
+      <div class="timeline" id="timeline"></div>
+      <p class="note" data-i18n="timeNote"></p>
+      <p id="time-sources"></p>
+
+      <h3 class="gap" id="outside-title" data-i18n="outsideTitle">Not dinosaurs</h3>
+      <p data-i18n="outsideIntro"></p>
+      <ul class="cards" id="outside-cards"></ul>
+      <h3 class="gap" id="birds-title" data-i18n="birdsTitle">Birds are dinosaurs</h3>
+      <div id="birds-text"></div>
+      <p id="birds-sources"></p>
+    </section>
+
+    <section id="map" aria-labelledby="map-title">
+      <h2 id="map-title" data-i18n="mapTitle">Where they are found</h2>
+      <p data-i18n="mapIntro"></p>
+      <div class="map-core">
+        <div id="world"></div>
+        <div class="map-pick">
+          <label class="field" for="place"><span data-i18n="placePick">Place</span> <select id="place"></select></label>
+          <div id="place-text" role="status"></div>
+        </div>
+      </div>
+      <p class="note" data-i18n="mapNote"></p>
+      <h3 class="gap" id="sweden" data-i18n="swedenTitle">Sweden</h3>
+      <p data-i18n="swedenIntro"></p>
+      <div class="cards" id="sweden-cards"></div>
+    </section>
+
+    <section id="tree" aria-labelledby="tree-title">
+      <h2 id="tree-title" data-i18n="treeTitle">The family tree</h2>
+      <p data-i18n="treeIntro"></p>
+      <fieldset class="sizes" id="tree-kind"></fieldset>
+      <p id="tree-text" role="status"></p>
+      <div class="tools">
+        <button type="button" class="btn" id="tree-open" data-i18n="treeOpen">Open all</button>
+        <button type="button" class="btn" id="tree-close" data-i18n="treeClose">Close all</button>
+      </div>
+      <div class="branches" id="branches"></div>
+      <p id="tree-sources"></p>
+    </section>
+
+    <section id="know" aria-labelledby="know-title">
+      <h2 id="know-title" data-i18n="knowTitle">How do we know?</h2>
+      <p data-i18n="knowIntro"></p>
+
+      <section class="card tool" id="fossil" aria-labelledby="fossil-title">
+        <h3 id="fossil-title" data-i18n="fossilTitle">Becoming a fossil</h3>
+        <p data-i18n="fossilIntro"></p>
+        <div class="odds" id="odds"></div>
+        <p><strong id="odds-total"></strong></p>
+        <div class="tools">
+          <button type="button" class="btn primary" id="fossil-run" data-i18n="fossilRun">Try with 2.5 billion T. rex</button>
+          <button type="button" class="btn" id="fossil-reset" data-i18n="fossilReset">Back to the start values</button>
+        </div>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="fossil-title"><table id="fossil-table"></table></div>
+        <p id="fossil-text" role="status"></p>
+        <p id="fossil-sources"></p>
+      </section>
+
+      <section class="card tool" id="dating" aria-labelledby="dating-title">
+        <h3 id="dating-title" data-i18n="datingTitle">Dating with ash</h3>
+        <p data-i18n="datingIntro"></p>
+        <div class="sandwich" id="sandwich"></div>
+        <div class="tools">
+          <button type="button" class="btn" data-measure="above" data-i18n="measureAbove">Measure 3 crystals above</button>
+          <button type="button" class="btn" data-measure="below" data-i18n="measureBelow">Measure 3 crystals below</button>
+          <button type="button" class="btn" id="dating-show" data-i18n="datingShow">Show the true age</button>
+          <button type="button" class="btn" id="dating-new" data-i18n="datingNew">New fossil</button>
+        </div>
+        <p id="dating-text" class="dating-text" role="status"></p>
+        <p id="dating-sources"></p>
+      </section>
+
+      <section class="card tool" id="rings" aria-labelledby="rings-title">
+        <h3 id="rings-title" data-i18n="ringsTitle">Growth rings</h3>
+        <p data-i18n="ringsIntro"></p>
+        <div class="ring-core">
+          <div id="ring-picture"></div>
+          <div>
+            <label class="field" for="ring-guess"><span data-i18n="ringsGuess">How many years old was it?</span> <input type="number" id="ring-guess" min="1" max="60" step="1" inputmode="numeric"></label>
+            <div class="tools">
+              <button type="button" class="btn primary" id="ring-check" data-i18n="check">Check</button>
+              <button type="button" class="btn" id="ring-new" data-i18n="ringsNew">New bone</button>
+            </div>
+            <p id="ring-text" class="ring-text" role="status"></p>
+          </div>
+        </div>
+        <p data-i18n="ringsReal"></p>
+        <p id="ring-sources"></p>
+      </section>
+
+      <section class="card tool" id="speed" aria-labelledby="speed-title">
+        <h3 id="speed-title" data-i18n="speedTitle">Speed from tracks</h3>
+        <p data-i18n="speedIntro"></p>
+        <div class="tools" id="track-examples" role="group" aria-label="Examples" data-i18n-label="examples"></div>
+        <div class="pair">
+          <div class="control"><label for="foot"><span data-i18n="foot">Length of the foot</span> <output id="foot-value" for="foot"></output></label><input type="range" id="foot" min="5" max="100" step="0.1" value="35"></div>
+          <div class="control"><label for="stride"><span data-i18n="stride">Stride</span> <output id="stride-value" for="stride"></output></label><input type="range" id="stride" min="20" max="900" step="1" value="190"></div>
+        </div>
+        <div id="track-picture"></div>
+        <dl class="readouts" id="speed-out"></dl>
+        <p id="speed-text" class="speed-text" role="status"></p>
+        <p class="note" data-i18n="speedLimits"></p>
+        <p id="speed-sources"></p>
+      </section>
+
+      <section class="card tool" id="mass" aria-labelledby="mass-title">
+        <h3 id="mass-title" data-i18n="massTitle">Mass from a leg bone</h3>
+        <p data-i18n="massIntro"></p>
+        <fieldset class="sizes" id="mass-kind"></fieldset>
+        <div class="control"><label for="girth"><span id="girth-label"></span> <output id="girth-value" for="girth"></output></label><input type="range" id="girth" min="20" max="1600" step="1" value="580"></div>
+        <p id="mass-text" class="mass-text" role="status"></p>
+        <div class="tools" id="mass-examples" role="group" aria-label="Examples" data-i18n-label="examples"></div>
+        <p id="girth-sources"></p>
+      </section>
+
+      <section class="card tool" id="bite" aria-labelledby="bite-title">
+        <h3 id="bite-title" data-i18n="biteTitle">How hard did T. rex bite?</h3>
+        <p data-i18n="biteIntro"></p>
+        <div id="bite-chart"></div>
+        <ul class="tight" id="bite-list"></ul>
+        <p data-i18n="biteWhy"></p>
+        <p id="bite-sources"></p>
+      </section>
+
+      <section class="card tool" id="colour" aria-labelledby="colour-title">
+        <h3 id="colour-title" data-i18n="colourTitle">Colour from grains of pigment</h3>
+        <p data-i18n="colourIntro"></p>
+        <ul class="tight" id="colour-list"></ul>
+        <p data-i18n="colourLimits"></p>
+      </section>
+    </section>
+
+    <section id="end" aria-labelledby="end-title">
+      <h2 id="end-title" data-i18n="endTitle">The end</h2>
+      <div id="end-text"></div>
+      <div class="pair">
+        <section class="card" aria-labelledby="known-title"><h3 id="known-title" data-i18n="endKnown">What the rocks show</h3><ul class="tight" id="end-known"></ul></section>
+        <section class="card" aria-labelledby="open-title"><h3 id="open-title" data-i18n="endOpen">Still open</h3><ul class="tight" id="end-open"></ul></section>
+      </div>
+      <p><a href="../asteroid-impact/" data-i18n="endLink">Try an impact yourself on the page about asteroids</a></p>
+      <p id="end-sources"></p>
+    </section>
+
+    <section id="myths" aria-labelledby="myths-title">
+      <h2 id="myths-title" data-i18n="mythsTitle">Twelve myths</h2>
+      <div class="cards" id="myth-cards"></div>
+    </section>
+
+    <section id="games" aria-labelledby="games-title">
+      <h2 id="games-title" data-i18n="gamesTitle">Games</h2>
+      <div class="pair">
+        <section class="card game" id="guess" aria-labelledby="guess-title">
+          <h3 id="guess-title" data-i18n="guessTitle">Guess the size</h3>
+          <p data-i18n="guessIntro"></p>
+          <p><strong id="guess-round"></strong></p>
+          <div class="guess-stage" id="guess-stage"></div>
+          <div class="control"><label for="guess-size"><span id="guess-label"></span> <output id="guess-value" for="guess-size"></output></label><input type="range" id="guess-size" min="0" max="1000" step="1" value="500"></div>
+          <div class="tools"><button type="button" class="btn primary" id="guess-go"></button></div>
+          <p id="guess-text" class="guess-text" role="status"></p>
+          <p class="note" id="guess-best"></p>
+        </section>
+        <section class="card game" id="order" aria-labelledby="order-title">
+          <h3 id="order-title" data-i18n="orderTitle">Who came first?</h3>
+          <p data-i18n="orderIntro"></p>
+          <p><strong id="order-round"></strong></p>
+          <ol class="order-list" id="order-list"></ol>
+          <div class="tools"><button type="button" class="btn primary" id="order-go"></button></div>
+          <p id="order-text" class="order-text" role="status"></p>
+          <p class="note" id="order-best"></p>
+        </section>
+      </div>
+    </section>
+
+    <section id="quiz" aria-labelledby="quiz-title">
+      <h2 id="quiz-title" data-i18n="quizTitle">Quiz</h2>
+      <p id="quiz-score"></p>
+      <div id="quiz-list" class="quiz"></div>
+      <button type="button" class="btn" id="quiz-reset" data-i18n="quizReset">Clear the answers</button>
+    </section>
+
+    <section id="names" aria-labelledby="names-title">
+      <h2 id="names-title" data-i18n="namesTitle">Names and figures</h2>
+      <p data-i18n="namesIntro"></p>
+      <details class="fold" id="names-fold">
+        <summary data-i18n="namesOpen">The whole table</summary>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="names-title"><table id="names-table"></table></div>
+      </details>
+    </section>
+
+    <section id="glossary" aria-labelledby="glossary-title">
+      <h2 id="glossary-title" data-i18n="glossaryTitle">Words</h2>
+      <label class="field" for="glossary-search"><span data-i18n="glossarySearch">Search</span> <input type="search" id="glossary-search" maxlength="60" autocomplete="off"></label>
+      <p class="note" id="glossary-count" role="status"></p>
+      <dl class="glossary" id="glossary-list"></dl>
+    </section>
+
+    <section id="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title" data-i18n="sourcesTitle">Sources</h2>
+      <p data-i18n="sourcesIntro"></p>
+      <p data-i18n="sourcesMemory"></p>
+      <ol class="sources" id="source-list"></ol>
+      <h3 class="gap" data-i18n="moreTitle">More in the collection</h3>
+      <ul id="more-list"></ul>
+    </section>
+  </main>
+
+  <footer class="site-footer"><p data-i18n="footer">Drawings, sums and texts were made for this page. Nothing you do here leaves your browser.</p></footer>
+</body>
+</html>
