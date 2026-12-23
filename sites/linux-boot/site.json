@@ -1,0 +1,13 @@
+{
+  "title": "How Linux Boots",
+  "description": "From the power button to the login prompt: a boot simulator for UEFI or BIOS, Debian or Arch, GRUB, systemd-boot or UKI, with 16 faults to diagnose and repair, a systemd dependency explorer, and explainers for unit files, fstab and the kernel command line. In Swedish and English.",
+  "status": "done",
+  "tags": [
+    "linux",
+    "systemd",
+    "education",
+    "simulation",
+    "bilingual"
+  ],
+  "created": "2026-12-23"
+}
