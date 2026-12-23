@@ -553,6 +553,21 @@
       "created": "2026-12-16"
     },
     {
+      "slug": "epidemic-sim",
+      "path": "sites/epidemic-sim/",
+      "title": "Epidemic Simulator",
+      "description": "See an infection spread through a small town and through the equations: vaccination, isolation, ventilation and chance, compared from the same start. With calculators, real R0 ranges, challenges, a quiz and a glossary, in Swedish and English.",
+      "status": "done",
+      "tags": [
+        "simulation",
+        "health",
+        "math",
+        "interactive",
+        "bilingual"
+      ],
+      "created": "2026-12-23"
+    },
+    {
       "slug": "evolution-sim",
       "path": "sites/evolution-sim/",
       "title": "Evolution simulator",

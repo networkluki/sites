@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="See a made-up infection spread through a small town and through the equations: vaccination, isolation, ventilation and chance, compared from the same start. In Swedish and English.">
+  <meta name="color-scheme" content="light dark">
+  <title>Epidemic Simulator</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=337c859c29">
+  <script type="module" src="app.js?v=337c859c29"></script>
+</head>
+<body>
+  <a class="skip" href="#sim" data-i18n="skip">Skip to the simulator</a>
+
+  <header class="site-header">
+    <a class="back" href="../../">&larr; <span data-i18n="back">Dashboard</span></a>
+    <div class="ui-lang" role="group" aria-label="Language" data-i18n-label="langGroup">
+      <button type="button" data-ui-lang="sv" lang="sv" aria-pressed="false">Svenska</button>
+      <button type="button" data-ui-lang="en" lang="en" aria-pressed="true">English</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="intro">
+      <h1 data-i18n="title">Epidemic Simulator</h1>
+      <p class="lead" data-i18n="lead">Watch a made-up infection spread through a small town, try what slows it down, and compare the crowd with the equations.</p>
+      <p class="notice plain" id="disclaimer"><span><span data-i18n="notice">This is a teaching model with made-up infections. It is not a forecast and not medical advice. For real advice, see</span> <a href="https://www.folkhalsomyndigheten.se/" rel="noopener noreferrer" data-i18n="fohm">Folkhälsomyndigheten</a> <span data-i18n="and">and</span> <a href="https://www.1177.se/" rel="noopener noreferrer" data-i18n="care">1177</a>.</span></p>
+      <noscript><p class="notice">This page needs JavaScript. / Sidan behöver JavaScript.</p></noscript>
+    </header>
+
+    <div class="notice" id="notice" role="status" hidden>
+      <span id="notice-text"></span>
+      <button type="button" class="btn" id="notice-close" data-i18n="close">Close</button>
+    </div>
+    <p class="notice plain" id="reduced-note" hidden data-i18n="reducedNote"></p>
+    <p class="sr-only" id="live" role="status"></p>
+
+    <section class="sim" id="sim" aria-labelledby="sim-title" tabindex="-1">
+      <h2 class="sr-only" id="sim-title" data-i18n="simTitle">The simulator</h2>
+      <div class="sim-core" id="sim-core">
+        <div class="setups" id="setups" role="group" aria-label="Kind of town" data-i18n-label="setupLabel"></div>
+
+        <div class="stages" id="stages">
+          <figure class="stage" id="stage">
+            <canvas id="view" role="img" aria-labelledby="view-label" aria-describedby="view-summary" width="640" height="400"></canvas>
+            <figcaption class="stage-label" id="own-label" hidden></figcaption>
+            <p class="toast" id="toast" hidden></p>
+          </figure>
+          <figure class="stage" id="stage-ref" hidden>
+            <canvas id="view-ref" role="img" aria-labelledby="ref-label" width="640" height="400"></canvas>
+            <figcaption class="stage-label" id="ref-label"></figcaption>
+          </figure>
+        </div>
+        <span id="view-label" hidden></span>
+        <p class="sr-only" id="view-summary"></p>
+
+        <div class="transport" id="transport" role="group" aria-label="Playback" data-i18n-label="transport">
+          <button type="button" class="btn primary" id="play">
+            <svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z"/></svg>
+            <svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4.5h4.5v15H6zM13.5 4.5H18v15h-4.5z"/></svg>
+            <span id="play-label">Play</span>
+          </button>
+          <button type="button" class="btn" id="step" data-i18n="step">+1 day</button>
+          <button type="button" class="btn" id="restart" data-i18n="restart">Restart</button>
+          <label for="speed"><span class="sr-only" data-i18n="speed">Speed</span><select id="speed"></select></label>
+        </div>
+
+        <div class="status" id="status">
+          <p class="dayline"><strong id="day"></strong> <span id="day-re"></span> <span id="day-note"></span></p>
+          <ul class="counts" id="counts" aria-label="People in each state" data-i18n-label="countsLabel"></ul>
+        </div>
+
+        <section class="measures" id="measures" aria-labelledby="measures-title">
+          <div class="head">
+            <h3 id="measures-title" data-i18n="measures">Measures</h3>
+            <button type="button" class="btn small" id="clear" data-i18n="clear">Clear all</button>
+          </div>
+          <div class="sliders" id="sliders-measures"></div>
+          <div class="closing" role="group" aria-labelledby="close-title">
+            <span id="close-title" data-i18n="closeTitle">Close</span>
+            <div class="checks" id="closing"></div>
+          </div>
+          <label class="check"><input type="checkbox" id="compare"> <span data-i18n="compare">Compare with no measures</span></label>
+        </section>
+      </div>
+
+      <div class="panels">
+        <section class="card" aria-labelledby="infection-title">
+          <h3 id="infection-title" data-i18n="infection">The infection</h3>
+          <div class="chips" id="pathogens" role="group" aria-label="Made-up infections" data-i18n-label="madeUp"></div>
+          <div class="sliders" id="sliders-infection"></div>
+          <label class="check"><input type="checkbox" id="deaths" checked> <span data-i18n="deaths">Count deaths</span></label>
+        </section>
+        <section class="card" aria-labelledby="town-title">
+          <h3 id="town-title" data-i18n="town">The town</h3>
+          <div class="sliders" id="sliders-town"></div>
+          <div class="sliders" id="sliders-more"></div>
+          <div class="fields">
+            <label class="field" for="people"><span data-i18n="people">People</span> <select id="people"></select></label>
+            <label class="field" for="first"><span data-i18n="first">Ill at the start</span> <select id="first"></select></label>
+            <label class="field" for="seed"><span data-i18n="seed">Seed</span> <input type="number" id="seed" min="1" max="999999" step="1" inputmode="numeric" aria-describedby="seed-help"></label>
+            <button type="button" class="btn" id="new-seed" data-i18n="newSeed">New chance</button>
+            <button type="button" class="btn" id="share" data-i18n="share">Copy link</button>
+          </div>
+          <p class="note" id="seed-help" data-i18n="seedHelp"></p>
+          <p class="note" data-i18n="structureHelp"></p>
+        </section>
+      </div>
+      <p class="note" data-i18n="measuresHelp"></p>
+
+      <div class="data" id="data">
+        <section class="card" aria-labelledby="readouts-title">
+          <h3 id="readouts-title" data-i18n="readoutsTitle">Readings</h3>
+          <dl class="readouts" id="readouts"></dl>
+        </section>
+        <section class="card" id="charts" aria-label="Charts">
+          <figure class="chart"><figcaption data-i18n="chartIll">Infectious people</figcaption><canvas id="chart-ill" role="img"></canvas></figure>
+          <figure class="chart"><figcaption data-i18n="chartAll">Everyone, by state</figcaption><canvas id="chart-all" role="img"></canvas></figure>
+          <p class="note" data-i18n="chartNote"></p>
+          <details class="fold inner" id="table-details">
+            <summary data-i18n="tableTitle">Show the charts as a table</summary>
+            <div class="table-wrap" tabindex="0" role="region" aria-labelledby="table-caption"><table class="numbers" id="table"></table></div>
+          </details>
+        </section>
+      </div>
+      <details class="fold" id="help">
+        <summary data-i18n="helpTitle">Keyboard</summary>
+        <label class="check"><input type="checkbox" id="shortcuts" checked> <span data-i18n="shortcuts">Keyboard shortcuts on</span></label>
+        <table class="keys" id="keys"></table>
+      </details>
+    </section>
+
+    <nav class="page-nav" id="page-nav" aria-label="Sections" data-i18n-label="navLabel">
+      <a href="#sim" data-i18n="navPlay">Simulator</a>
+      <a href="#runs" data-i18n="navRuns">50 times</a>
+      <a href="#equations" data-i18n="navEquations">Equations</a>
+      <a href="#calculators" data-i18n="navCalc">Calculators</a>
+      <a href="#diseases" data-i18n="navDiseases">Real diseases</a>
+      <a href="#concepts" data-i18n="navConcepts">Concepts</a>
+      <a href="#history" data-i18n="navHistory">History</a>
+      <a href="#challenges" data-i18n="navChallenges">Challenges</a>
+      <a href="#quiz" data-i18n="navQuiz">Quiz</a>
+      <a href="#glossary" data-i18n="navGlossary">Glossary</a>
+      <a href="#sources" data-i18n="navSources">Sources</a>
+    </nav>
+
+    <section id="runs" aria-labelledby="runs-title">
+      <h2 id="runs-title" data-i18n="runsTitle">The same town, 50 times</h2>
+      <p data-i18n="runsIntro"></p>
+      <div class="run-row">
+        <button type="button" class="btn primary" id="runs-go" data-i18n="runsGo">Run 50 times</button>
+        <button type="button" class="btn" id="runs-stop" data-i18n="runsStop" disabled>Stop</button>
+        <progress id="runs-bar" max="50" value="0" aria-labelledby="runs-title"></progress>
+      </div>
+      <p id="runs-status" role="status"></p>
+      <div id="runs-result"></div>
+    </section>
+
+    <section id="equations" aria-labelledby="equations-title">
+      <h2 id="equations-title" data-i18n="eqTitle">The equations</h2>
+      <p data-i18n="eqIntro"></p>
+      <dl class="formulas" id="formulas"></dl>
+      <p id="equations-refs"></p>
+      <h3 data-i18n="whyTitle">Why the crowd and the equations differ</h3>
+      <p id="why-now"></p>
+      <ul id="why-list"></ul>
+      <p data-i18n="whyTry"></p>
+      <h3 data-i18n="leftOutTitle">What the model leaves out</h3>
+      <ul id="left-out"></ul>
+    </section>
+
+    <section id="calculators" aria-labelledby="calculators-title">
+      <h2 id="calculators-title" data-i18n="calcTitle">Calculators</h2>
+      <div class="cards wide">
+        <section class="card calc" id="calc-growth" aria-labelledby="growth-title">
+          <h3 id="growth-title" data-i18n="calcGrowth">Exponential growth</h3>
+          <div class="inputs" id="growth-inputs"></div>
+          <p class="result" id="growth-out" role="status"></p>
+          <p class="note" data-i18n="growthNote"></p>
+        </section>
+        <section class="card calc" id="calc-test" aria-labelledby="test-title">
+          <h3 id="test-title" data-i18n="calcTest">What does a test result mean?</h3>
+          <div class="inputs" id="test-inputs"></div>
+          <p class="result" id="test-out" role="status"></p>
+          <div class="table-wrap" id="test-table"></div>
+          <p class="note" data-i18n="testNote"></p>
+          <p id="test-refs"></p>
+        </section>
+        <section class="card calc span" id="calc-r" aria-labelledby="r-title">
+          <h3 id="r-title" data-i18n="calcR">From R0 to outcome</h3>
+          <div class="inputs" id="r-inputs"></div>
+          <dl class="readouts" id="r-out"></dl>
+          <p class="result" id="r-bad" role="status"></p>
+          <figure class="chart"><figcaption data-i18n="calcFlat">The curve</figcaption><canvas id="chart-flat" role="img"></canvas></figure>
+          <p class="note" data-i18n="calcFlatNote"></p>
+        </section>
+      </div>
+    </section>
+
+    <section id="diseases" aria-labelledby="diseases-title">
+      <h2 id="diseases-title" data-i18n="diseasesTitle">Real diseases</h2>
+      <p data-i18n="diseasesIntro"></p>
+      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="diseases-title"><table class="diseases" id="disease-table"></table></div>
+    </section>
+
+    <section id="concepts" aria-labelledby="concepts-title">
+      <h2 id="concepts-title" data-i18n="conceptsTitle">Concepts</h2>
+      <div class="cards wide" id="concept-list"></div>
+    </section>
+
+    <section id="history" aria-labelledby="history-title">
+      <h2 id="history-title" data-i18n="historyTitle">History</h2>
+      <ol class="cards wide" id="history-list"></ol>
+    </section>
+
+    <section id="challenges" aria-labelledby="challenges-title">
+      <h2 id="challenges-title" data-i18n="challengesTitle">Challenges</h2>
+      <p><span data-i18n="challengesIntro"></span> <strong id="challenges-score"></strong></p>
+      <ul class="cards" id="challenge-list"></ul>
+    </section>
+
+    <section id="quiz" aria-labelledby="quiz-title">
+      <h2 id="quiz-title" data-i18n="quizTitle">Quiz</h2>
+      <p id="quiz-score" role="status"></p>
+      <div id="quiz-list"></div>
+      <button type="button" class="btn" id="quiz-reset" data-i18n="quizReset">Clear the answers</button>
+    </section>
+
+    <section id="glossary" aria-labelledby="glossary-title">
+      <h2 id="glossary-title" data-i18n="glossaryTitle">Glossary</h2>
+      <label class="field" for="glossary-q"><span data-i18n="glossarySearch">Search the glossary</span> <input type="search" id="glossary-q" maxlength="60" autocomplete="off"></label>
+      <p id="glossary-count" role="status"></p>
+      <dl class="glossary" id="glossary-list"></dl>
+    </section>
+
+    <section id="more" aria-labelledby="more-title">
+      <h2 id="more-title" data-i18n="moreTitle">More to play with</h2>
+      <ul class="more" id="more-list"></ul>
+    </section>
+
+    <section id="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title" data-i18n="sourcesTitle">Sources</h2>
+      <p data-i18n="sourcesIntro"></p>
+      <ol class="sources" id="source-list"></ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p data-i18n="footer">Everything is computed in your browser. The page makes no network requests. Teaching model: not a forecast and not medical advice.</p>
+  </footer>
+</body>
+</html>
