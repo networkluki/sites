@@ -3,7 +3,7 @@
 //
 // The rules are the simple ones of a puzzle: everyone with the genotype shows the trait, nobody else
 // does, and nothing new has mutated. Real families break all three now and then.
-import { makeRandom } from "./prng.js?v=7178a18317";
+import { makeRandom } from "./prng.js?v=a922cbabc8";
 
 export const MODES = Object.freeze(["AD", "AR", "XD", "XR", "MT"]);
 // Number of altered copies a person can have. A man has one X, and mitochondria come as one kind.

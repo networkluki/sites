@@ -1,10 +1,10 @@
 // The scenes of the lab and what can be set in each: kinds of values, limits and starting values. Pure.
-import { ABO_CHOICES, MAX_FAMILIES, TRAITS, TRAIT_IDS, genotypes } from "./cross.js?v=7178a18317";
-import { MAX_PAIRS } from "./divide.js?v=7178a18317";
-import { MAX_BASES } from "./gene.js?v=7178a18317";
-import { GEL_TIME } from "./lab.js?v=7178a18317";
-import { OPS } from "./mutations.js?v=7178a18317";
-import { PUZZLE_IDS } from "./pedigree.js?v=7178a18317";
+import { ABO_CHOICES, MAX_FAMILIES, TRAITS, TRAIT_IDS, genotypes } from "./cross.js?v=a922cbabc8";
+import { MAX_PAIRS } from "./divide.js?v=a922cbabc8";
+import { MAX_BASES } from "./gene.js?v=a922cbabc8";
+import { GEL_TIME } from "./lab.js?v=a922cbabc8";
+import { OPS } from "./mutations.js?v=a922cbabc8";
+import { PUZZLE_IDS } from "./pedigree.js?v=a922cbabc8";
 
 /** The five benches and their scenes. */
 export const GROUPS = Object.freeze({

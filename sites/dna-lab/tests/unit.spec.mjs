@@ -602,6 +602,27 @@ test.describe("the clock and numbers", () => {
     for (const odd of [NaN, Infinity, undefined]) for (const f of [fixed, sig, percent]) expect(f(odd, "en")).not.toMatch(/NaN|Infinity|undefined/);
     expect(fill("{a} of {b} {c}", { a: 1, b: 0 })).toBe("1 of 0 {c}");
   });
+  test("the names in the workshop stay inside the picture, from the first letter to the last", () => {
+    let drawn = [];
+    const target = { textAlign: "left", measureText: (words) => ({ width: String(words).length * 7 }) };
+    target.fillText = (words, x) => drawn.push({ words, x, align: target.textAlign });
+    const ctx = new Proxy(target, { get: (o, key) => (key in o ? o[key] : () => {}) });
+    const seen = new Set();
+    for (const example of ["first", "hbb"]) for (const lang of UI_LANGS) for (const w of [296, 366, 720]) {
+      const world = viewGene.make({ ...defaults("gene") }, { seq: EXAMPLES[example] });
+      const { polymerase, spliceosome } = UI[lang].gene;
+      for (world.pos = 0; world.pos < world.count; world.pos += 0.5) {
+        drawn = [];
+        viewGene.draw({ ctx, w, h: 260 }, { world, t: UI[lang], calm: false });
+        for (const { words, x, align } of drawn.filter((d) => d.words === polymerase || d.words === spliceosome)) {
+          seen.add(words);
+          const half = words.length * 3.5;
+          must(align === "center" && x - half >= 0 && x + half <= w, `${words} at ${x} of ${w}, step ${world.pos}`);
+        }
+      }
+    }
+    expect(seen.size).toBeGreaterThanOrEqual(3);
+  });
   test("the same seed gives the same draws, and they are even", () => {
     const [a, b] = [makeRandom(5), makeRandom(5)];
     const counts = Array(10).fill(0);

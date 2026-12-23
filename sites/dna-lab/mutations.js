@@ -1,6 +1,6 @@
 // Mutations: making them, and sorting them by what they do to the protein. Pure.
-import { AMINO_ACIDS, three } from "./code.js?v=7178a18317";
-import { firstStart, segments, splice, transcribe, translate } from "./gene.js?v=7178a18317";
+import { AMINO_ACIDS, three } from "./code.js?v=a922cbabc8";
+import { firstStart, segments, splice, transcribe, translate } from "./gene.js?v=a922cbabc8";
 
 export const OPS = Object.freeze(["sub", "ins", "del", "rep"]);
 export const MAX_AFTER = 900; // letters after the change

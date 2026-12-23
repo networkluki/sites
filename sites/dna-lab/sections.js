@@ -1,13 +1,13 @@
 // The parts below the lab: numbers, myths, history, missions, quiz, glossary and sources. They are
 // built from data in the current language; what a button does is decided in app.js.
-import { HISTORY, MYTHS, NUMBERS } from "./content.js?v=7178a18317";
-import { $, h } from "./dom.js?v=7178a18317";
-import { fill } from "./format.js?v=7178a18317";
-import { searchTerms } from "./glossary.js?v=7178a18317";
-import { MISSIONS } from "./missions.js?v=7178a18317";
-import { QUESTIONS } from "./quiz.js?v=7178a18317";
-import { SOURCES, getSource, isSafeUrl } from "./sources.js?v=7178a18317";
-import { score } from "./storage.js?v=7178a18317";
+import { HISTORY, MYTHS, NUMBERS } from "./content.js?v=a922cbabc8";
+import { $, h } from "./dom.js?v=a922cbabc8";
+import { fill } from "./format.js?v=a922cbabc8";
+import { searchTerms } from "./glossary.js?v=a922cbabc8";
+import { MISSIONS } from "./missions.js?v=a922cbabc8";
+import { QUESTIONS } from "./quiz.js?v=a922cbabc8";
+import { SOURCES, getSource, isSafeUrl } from "./sources.js?v=a922cbabc8";
+import { score } from "./storage.js?v=a922cbabc8";
 
 /** Numbered links to entries in the list of sources. */
 export function refs(ids, t) {

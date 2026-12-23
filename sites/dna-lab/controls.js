@@ -1,7 +1,7 @@
 // The controls of the scenes. Each one is built once and registers a function that writes the present
 // value into it, so that a change never rebuilds the control that has the focus.
-import { h } from "./dom.js?v=7178a18317";
-import { SPECS } from "./settings.js?v=7178a18317";
+import { h } from "./dom.js?v=a922cbabc8";
+import { SPECS } from "./settings.js?v=a922cbabc8";
 
 /** A slider for a whole number. words(value, s) is its text. */
 export function slider(api, key, words) {

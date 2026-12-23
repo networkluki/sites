@@ -1,6 +1,6 @@
 // From DNA to protein: reading the text, transcription, splicing, translation and reading frames.
 // Pure. The text is the coding strand, 5′ to 3′: CAPITALS are exons and small letters are introns.
-import { AMINO_ACIDS, aminoOf } from "./code.js?v=7178a18317";
+import { AMINO_ACIDS, aminoOf } from "./code.js?v=a922cbabc8";
 
 export const MAX_BASES = 600;
 export const MAX_RAW = 20000; // a longer paste is refused without being read

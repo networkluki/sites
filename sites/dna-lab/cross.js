@@ -1,5 +1,5 @@
 // Crosses: gametes, Punnett squares by exact counting, simulated families and how well they fit. Pure.
-import { makeRandom } from "./prng.js?v=7178a18317";
+import { makeRandom } from "./prng.js?v=a922cbabc8";
 
 // A genotype is a text such as "Pp", "CrCw", "NnYy" or, for the X-linked trait, "XNXn" or "XnY".
 // loci: per gene the genotypes a parent can have, each as [allele, allele].

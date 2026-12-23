@@ -1,22 +1,22 @@
 // The page: wires the scenes (view-*.js) to the pictures, the controls, the address and the storage.
 // One animation loop, running only while something moves, the page is visible and the lab is on screen.
-import { DEFAULT_SPEED, SPEEDS, advance, nextStep, parseSpeed } from "./clock.js?v=7178a18317";
-import { $, h } from "./dom.js?v=7178a18317";
-import { DEFAULT_EXAMPLE, EXAMPLES, EXAMPLE_IDS } from "./examples.js?v=7178a18317";
-import { fill } from "./format.js?v=7178a18317";
-import { MAX_BASES, parseDna } from "./gene.js?v=7178a18317";
-import { UI, UI_LANGS, pickUiLang } from "./i18n.js?v=7178a18317";
-import { MISSIONS, solvedBy } from "./missions.js?v=7178a18317";
-import { answerQuestion, buildBelow, buildGlossary, buildMissions, buildQuiz, markSolved, refs } from "./sections.js?v=7178a18317";
-import { DEFAULT_SCENE, GROUPS, GROUP_IDS, SCENES, TIMED, USES_DNA, defaults, groupOf, settle } from "./settings.js?v=7178a18317";
-import { SCENE_SOURCES } from "./sources.js?v=7178a18317";
-import { KEYS, MAX_OWN, emptyProgress, formatFlag, formatOwn, formatProgress, parseFlag, parseOwn, parseProgress, putOwn } from "./storage.js?v=7178a18317";
-import { formatHash, parseHash, plainTarget } from "./urlstate.js?v=7178a18317";
-import { copy, meiosisScene, mitosisScene } from "./view-cell.js?v=7178a18317";
-import { abo, cross, many, pedigree } from "./view-family.js?v=7178a18317";
-import * as gene from "./view-gene.js?v=7178a18317";
-import * as mutate from "./view-mutate.js?v=7178a18317";
-import { compare, crispr, gel, pcr, reads } from "./view-tools.js?v=7178a18317";
+import { DEFAULT_SPEED, SPEEDS, advance, nextStep, parseSpeed } from "./clock.js?v=a922cbabc8";
+import { $, h } from "./dom.js?v=a922cbabc8";
+import { DEFAULT_EXAMPLE, EXAMPLES, EXAMPLE_IDS } from "./examples.js?v=a922cbabc8";
+import { fill } from "./format.js?v=a922cbabc8";
+import { MAX_BASES, parseDna } from "./gene.js?v=a922cbabc8";
+import { UI, UI_LANGS, pickUiLang } from "./i18n.js?v=a922cbabc8";
+import { MISSIONS, solvedBy } from "./missions.js?v=a922cbabc8";
+import { answerQuestion, buildBelow, buildGlossary, buildMissions, buildQuiz, markSolved, refs } from "./sections.js?v=a922cbabc8";
+import { DEFAULT_SCENE, GROUPS, GROUP_IDS, SCENES, TIMED, USES_DNA, defaults, groupOf, settle } from "./settings.js?v=a922cbabc8";
+import { SCENE_SOURCES } from "./sources.js?v=a922cbabc8";
+import { KEYS, MAX_OWN, emptyProgress, formatFlag, formatOwn, formatProgress, parseFlag, parseOwn, parseProgress, putOwn } from "./storage.js?v=a922cbabc8";
+import { formatHash, parseHash, plainTarget } from "./urlstate.js?v=a922cbabc8";
+import { copy, meiosisScene, mitosisScene } from "./view-cell.js?v=a922cbabc8";
+import { abo, cross, many, pedigree } from "./view-family.js?v=a922cbabc8";
+import * as gene from "./view-gene.js?v=a922cbabc8";
+import * as mutate from "./view-mutate.js?v=a922cbabc8";
+import { compare, crispr, gel, pcr, reads } from "./view-tools.js?v=a922cbabc8";
 
 const VIEWS = { gene, mutate, copy, mitosis: mitosisScene, meiosis: meiosisScene, cross, abo, pedigree, many, pcr, gel, reads, crispr, compare };
 

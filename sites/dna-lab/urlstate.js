@@ -4,9 +4,9 @@
 //   #v=cross&trait=peas&mother=RrYy&father=rryy&seed=7
 // The address is untrusted: every part is checked, and what does not fit is ignored and reported. An
 // address without "=" is a link to a place on the page.
-import { getExample, DEFAULT_EXAMPLE } from "./examples.js?v=7178a18317";
-import { MAX_BASES, isSequence } from "./gene.js?v=7178a18317";
-import { DEFAULT_SCENE, SCENES, SPECS, USES_DNA, defaults, settle, valid } from "./settings.js?v=7178a18317";
+import { getExample, DEFAULT_EXAMPLE } from "./examples.js?v=a922cbabc8";
+import { MAX_BASES, isSequence } from "./gene.js?v=a922cbabc8";
+import { DEFAULT_SCENE, SCENES, SPECS, USES_DNA, defaults, settle, valid } from "./settings.js?v=a922cbabc8";
 
 export const MAX_HASH = MAX_BASES + 400;
 

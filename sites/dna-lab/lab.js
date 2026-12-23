@@ -1,6 +1,6 @@
 // The methods of the DNA laboratory as simple models: PCR, gels, sequencing and comparing profiles.
 // Pure and seeded. All sequences are invented.
-import { makeRandom } from "./prng.js?v=7178a18317";
+import { makeRandom } from "./prng.js?v=a922cbabc8";
 
 /* --- PCR ------------------------------------------------------------------------------------------------- */
 export const MAX_CYCLES = 35;

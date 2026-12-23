@@ -528,6 +528,21 @@
       "created": "2026-12-13"
     },
     {
+      "slug": "dinosaurs",
+      "path": "sites/dinosaurs/",
+      "title": "Dinosaurs to Scale",
+      "description": "Forty-eight dinosaurs drawn to the same scale beside you, a car and a bus, with what the fossils show and what is a guess. Timeline, finds, family tree, track speeds, dating, myths, games and a quiz, in Swedish and English.",
+      "status": "done",
+      "tags": [
+        "biology",
+        "palaeontology",
+        "history",
+        "timeline",
+        "bilingual"
+      ],
+      "created": "2026-12-23"
+    },
+    {
       "slug": "dna-lab",
       "path": "sites/dna-lab/",
       "title": "DNA Lab",
