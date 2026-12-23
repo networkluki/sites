@@ -1,18 +1,18 @@
 // Entry point: the state, the language, the address bar, storage, the notices and the entry dialog.
 // The timeline is drawn by timeline.js and the other sections by sections.js.
-import { ENTRIES, getEntry, getExtinction } from "./data/index.js?v=f7e941184f";
-import { unitPath } from "./data/units.js?v=f7e941184f";
-import { getSource, isSafeUrl } from "./sources.js?v=f7e941184f";
-import { $, h, icon } from "./dom.js?v=f7e941184f";
-import { expand, EARTH_AGE } from "./facts.js?v=f7e941184f";
-import { age, ageRange, ago, clock, duration, num } from "./format.js?v=f7e941184f";
-import { UI, fill, pickUiLang } from "./i18n.js?v=f7e941184f";
-import { filterEntries } from "./logic.js?v=f7e941184f";
-import { KEYS, emptyProgress, formatProgress, parseProgress } from "./storage.js?v=f7e941184f";
-import { around, clockParts, secondOfDay, secondsLeft } from "./time.js?v=f7e941184f";
-import { defaultState, formatHash, parseHash, plainTarget } from "./urlstate.js?v=f7e941184f";
-import { CATEGORY_ICONS, createTimeline } from "./timeline.js?v=f7e941184f";
-import { createSections } from "./sections.js?v=f7e941184f";
+import { ENTRIES, getEntry, getExtinction } from "./data/index.js?v=57f6e233dd";
+import { unitPath } from "./data/units.js?v=57f6e233dd";
+import { getSource, isSafeUrl } from "./sources.js?v=57f6e233dd";
+import { $, h, icon } from "./dom.js?v=57f6e233dd";
+import { expand, EARTH_AGE } from "./facts.js?v=57f6e233dd";
+import { age, ageRange, ago, clock, duration, num } from "./format.js?v=57f6e233dd";
+import { UI, fill, pickUiLang } from "./i18n.js?v=57f6e233dd";
+import { filterEntries } from "./logic.js?v=57f6e233dd";
+import { KEYS, emptyProgress, formatProgress, parseProgress } from "./storage.js?v=57f6e233dd";
+import { around, clockParts, secondOfDay, secondsLeft } from "./time.js?v=57f6e233dd";
+import { defaultState, formatHash, parseHash, plainTarget } from "./urlstate.js?v=57f6e233dd";
+import { CATEGORY_ICONS, createTimeline } from "./timeline.js?v=57f6e233dd";
+import { createSections } from "./sections.js?v=57f6e233dd";
 
 // ---- Storage: falls back to memory when the browser says no -------------------------------------
 const memory = new Map();

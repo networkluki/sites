@@ -1,22 +1,22 @@
 // Everything on the page below the timeline: the day and the pitch, the scenes, the mass
 // extinctions, the dinosaurs, the tree, the dating tools, the game, the quiz, the glossary and
 // the sources. All ages come from data/index.js through facts.js and format.js.
-import { DINOSAURS, ENTRIES, EXTINCTIONS, LEAVES, SCENES, TREE_NODES, dayLength, getDinosaur, getEntry, sceneAt } from "./data/index.js?v=f7e941184f";
-import { unitPath, unitsOf } from "./data/units.js?v=f7e941184f";
-import { CHECKS, NOTE_SOURCES, SOURCES, getSource } from "./sources.js?v=f7e941184f";
-import { ISOTOPES, SLIDER_MAX, ageFromShare, getIsotope, shareLeft, sliderAtYears, usefulness, yearsAtSlider } from "./dating.js?v=f7e941184f";
-import { $, figure, h, icon, s } from "./dom.js?v=f7e941184f";
-import { EARTH_AGE, expand } from "./facts.js?v=f7e941184f";
-import { age, ageRange, ago, clock, duration, length, mass, num, range, significant } from "./format.js?v=f7e941184f";
-import { CARDS, ROUNDS_MAX, check, deal, move } from "./game.js?v=f7e941184f";
-import { GLOSSARY } from "./glossary.js?v=f7e941184f";
-import { fill } from "./i18n.js?v=f7e941184f";
-import { nearest, sharedAncestor, pathUp } from "./logic.js?v=f7e941184f";
-import { MYTHS } from "./myths.js?v=f7e941184f";
-import { QUIZ, quizScore } from "./quiz.js?v=f7e941184f";
-import { DAY_SECONDS, PITCH_METRES, clockParts, metresLeft, position, secondOfDay, secondsLeft, timeAt, timeOfSecond } from "./time.js?v=f7e941184f";
-import { silhouette } from "./silhouettes.js?v=f7e941184f";
-import { CATEGORY_ICONS } from "./timeline.js?v=f7e941184f";
+import { DINOSAURS, ENTRIES, EXTINCTIONS, LEAVES, SCENES, TREE_NODES, dayLength, getDinosaur, getEntry, sceneAt } from "./data/index.js?v=57f6e233dd";
+import { unitPath, unitsOf } from "./data/units.js?v=57f6e233dd";
+import { CHECKS, NOTE_SOURCES, SOURCES, getSource } from "./sources.js?v=57f6e233dd";
+import { ISOTOPES, SLIDER_MAX, ageFromShare, getIsotope, shareLeft, sliderAtYears, usefulness, yearsAtSlider } from "./dating.js?v=57f6e233dd";
+import { $, figure, h, icon, s } from "./dom.js?v=57f6e233dd";
+import { EARTH_AGE, expand } from "./facts.js?v=57f6e233dd";
+import { age, ageRange, ago, clock, duration, length, mass, num, range, significant } from "./format.js?v=57f6e233dd";
+import { CARDS, ROUNDS_MAX, check, deal, move } from "./game.js?v=57f6e233dd";
+import { GLOSSARY } from "./glossary.js?v=57f6e233dd";
+import { fill } from "./i18n.js?v=57f6e233dd";
+import { nearest, sharedAncestor, pathUp } from "./logic.js?v=57f6e233dd";
+import { MYTHS } from "./myths.js?v=57f6e233dd";
+import { QUIZ, quizScore } from "./quiz.js?v=57f6e233dd";
+import { DAY_SECONDS, PITCH_METRES, clockParts, metresLeft, position, secondOfDay, secondsLeft, timeAt, timeOfSecond } from "./time.js?v=57f6e233dd";
+import { silhouette } from "./silhouettes.js?v=57f6e233dd";
+import { CATEGORY_ICONS } from "./timeline.js?v=57f6e233dd";
 
 const MILESTONES = ["earth", "dresser", "goe", "leca", "snowball-1", "ediacara", "cambrian-explosion", "spores", "tiktaalik", "ext-permian", "first-dinosaurs", "birds", "ext-cretaceous", "human-chimp", "sapiens", "sweden-ice-leaves", "farming"].map(getEntry);
 const PERSON = 1.8; // metres

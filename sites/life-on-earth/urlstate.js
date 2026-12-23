@@ -5,9 +5,9 @@
 //   tree joined by a dot   y: clock and age in years joined by a dot
 // The hash is untrusted: every part is checked, and what does not fit is ignored and reported.
 // A hash without "=" is a plain link to a place in the page.
-import { CATEGORIES, CERTAINTIES, LEAVES, getDinosaur, getEntry } from "./data/index.js?v=f7e941184f";
-import { getIsotope } from "./dating.js?v=f7e941184f";
-import { OLDEST, MIN_SPAN, cleanWindow, isWhole } from "./time.js?v=f7e941184f";
+import { CATEGORIES, CERTAINTIES, LEAVES, getDinosaur, getEntry } from "./data/index.js?v=57f6e233dd";
+import { getIsotope } from "./dating.js?v=57f6e233dd";
+import { OLDEST, MIN_SPAN, cleanWindow, isWhole } from "./time.js?v=57f6e233dd";
 
 export const MAX_HASH = 900;
 export const MAX_QUERY = 60;

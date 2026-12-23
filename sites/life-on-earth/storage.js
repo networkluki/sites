@@ -1,7 +1,7 @@
 // What the page keeps in this browser, and how it is read back. Pure: the localStorage calls live
 // in app.js, wrapped in try/catch. Stored data is untrusted and validated here.
-import { QUIZ } from "./quiz.js?v=f7e941184f";
-import { ROUNDS_MAX } from "./game.js?v=f7e941184f";
+import { QUIZ } from "./quiz.js?v=57f6e233dd";
+import { ROUNDS_MAX } from "./game.js?v=57f6e233dd";
 
 export const NS = "sites.life-on-earth";
 export const KEYS = Object.freeze({ lang: `${NS}.lang`, progress: `${NS}.progress`, backup: `${NS}.progress.backup` });

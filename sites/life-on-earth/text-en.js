@@ -96,6 +96,6 @@ export const EN = Object.freeze({
   sourcesLead: "Every entry points to its sources. Many websites could not be opened when the page was made, so each source says how it was checked. Articles were found through PubMed.",
   sourcesHow: "How sure is this?", sourcesHowText: "Ages come from one place in the page's data, so all sections agree. Where a study gives limits, those are shown. Some limits have been rounded or set by this page, and then the text says so. The certainty label is this page's own judgement of what the sources say.",
   sourcesGroup: "{check} ({n})",
-  relatedTitle: "More to explore", related: { "big-bang": "Big Bang: what happened before the Earth", "evolution-sim": "Evolution simulator: try natural selection", "world-history": "World history: from 1900 to today", "snake-species": "Snake species: living relatives of Titanoboa" },
+  relatedTitle: "More to explore", related: { "big-bang": "Big Bang: what happened before the Earth", "evolution-sim": "Evolution simulator: try natural selection", "world-history": "World history: from 1900 to today", "snake-species": "Snake species: living relatives of Titanoboa", "plate-tectonics": "Plate tectonics: move the continents yourself" },
   privacy: "The page is calculated in your browser. Your language, your quiz answers and your solved rounds are saved only on this device.",
 });

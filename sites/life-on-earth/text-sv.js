@@ -96,6 +96,6 @@ export const SV = Object.freeze({
   sourcesLead: "Varje post pekar på sina källor. Många webbplatser gick inte att öppna när sidan gjordes, så vid varje källa står hur den kontrollerades. Artiklarna hittades genom PubMed.",
   sourcesHow: "Hur säkert är det här?", sourcesHowText: "Åldrarna kommer från ett enda ställe i sidans data, så alla avsnitt stämmer överens. När en studie anger gränser visas de. En del gränser är avrundade eller satta av den här sidan, och då står det i texten. Märkningen av säkerhet är sidans egen bedömning av vad källorna säger.",
   sourcesGroup: "{check} ({n})",
-  relatedTitle: "Utforska mer", related: { "big-bang": "Big Bang: vad som hände före jorden", "evolution-sim": "Evolutionssimulator: prova naturligt urval", "world-history": "Världshistoria: från 1900 till i dag", "snake-species": "Ormarter: levande släktingar till Titanoboa" },
+  relatedTitle: "Utforska mer", related: { "big-bang": "Big Bang: vad som hände före jorden", "evolution-sim": "Evolutionssimulator: prova naturligt urval", "world-history": "Världshistoria: från 1900 till i dag", "snake-species": "Ormarter: levande släktingar till Titanoboa", "plate-tectonics": "Plattektonik: flytta kontinenterna själv" },
   privacy: "Sidan räknas ut i din webbläsare. Språk, svar på frågorna och klarade omgångar sparas bara på den här enheten.",
 });

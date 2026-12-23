@@ -1,16 +1,16 @@
 // Puts the data files together and checks nothing: tests/unit.spec.mjs does the checking.
 // Everything else on the page reads ages from here, so no date is written down twice.
-import * as hadeanArchean from "./hadean-archean.js?v=f7e941184f";
-import * as proterozoic from "./proterozoic.js?v=f7e941184f";
-import * as paleozoic from "./paleozoic.js?v=f7e941184f";
-import * as mesozoic from "./mesozoic.js?v=f7e941184f";
-import * as cenozoic from "./cenozoic.js?v=f7e941184f";
-import * as quaternary from "./quaternary.js?v=f7e941184f";
-import { EXTINCTION_ROWS } from "./extinctions.js?v=f7e941184f";
-import { DINO_ROWS } from "./dinosaurs.js?v=f7e941184f";
-import { SCENE_ROWS, DAY_LENGTHS } from "./scenes.js?v=f7e941184f";
-import { NODES, LEAF_ROWS } from "./tree.js?v=f7e941184f";
-import { getUnit } from "./units.js?v=f7e941184f";
+import * as hadeanArchean from "./hadean-archean.js?v=57f6e233dd";
+import * as proterozoic from "./proterozoic.js?v=57f6e233dd";
+import * as paleozoic from "./paleozoic.js?v=57f6e233dd";
+import * as mesozoic from "./mesozoic.js?v=57f6e233dd";
+import * as cenozoic from "./cenozoic.js?v=57f6e233dd";
+import * as quaternary from "./quaternary.js?v=57f6e233dd";
+import { EXTINCTION_ROWS } from "./extinctions.js?v=57f6e233dd";
+import { DINO_ROWS } from "./dinosaurs.js?v=57f6e233dd";
+import { SCENE_ROWS, DAY_LENGTHS } from "./scenes.js?v=57f6e233dd";
+import { NODES, LEAF_ROWS } from "./tree.js?v=57f6e233dd";
+import { getUnit } from "./units.js?v=57f6e233dd";
 
 export const CATEGORIES = Object.freeze(["earth", "climate", "cells", "plants", "animals", "extinct", "humans", "sweden"]);
 export const CERTAINTIES = Object.freeze(["established", "debated", "hypothesis"]);
