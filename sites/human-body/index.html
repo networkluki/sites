@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="Explore 98 body parts in ten layers on a schematic figure, follow a blood cell, a breath, a sandwich and a nerve signal, run a heart lab and test your senses. In Swedish and English. General education, not medical advice.">
+  <meta name="color-scheme" content="light dark">
+  <title>The Human Body</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=6dd9f9a108">
+  <script type="module" src="app.js?v=6dd9f9a108"></script>
+</head>
+<body>
+  <a class="skip" href="#lab" data-i18n="skip">Skip to the body</a>
+
+  <header class="site-header">
+    <a class="back" href="../../">&larr; <span data-i18n="back">Dashboard</span></a>
+    <div class="ui-lang" role="group" aria-label="Language" data-i18n-label="langGroup">
+      <button type="button" data-ui-lang="sv" lang="sv" aria-pressed="false">Svenska</button>
+      <button type="button" data-ui-lang="en" lang="en" aria-pressed="true">English</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="intro">
+      <h1 data-i18n="title">The Human Body</h1>
+      <p class="lead" data-i18n="lead">Click your way through 98 parts in ten layers, follow a blood cell, a breath and a sandwich, run a heart and test your senses.</p>
+      <noscript><p class="notice">This page needs JavaScript. / Sidan behöver JavaScript.</p></noscript>
+    </header>
+
+    <div class="notice" id="notice" role="status" hidden>
+      <span id="notice-text"></span>
+      <button type="button" class="btn" id="notice-close" data-i18n="close">Close</button>
+    </div>
+    <p class="sr-only" id="live" role="status"></p>
+
+    <section class="lab" id="lab" aria-labelledby="lab-title" tabindex="-1">
+      <h2 class="sr-only" id="lab-title" data-i18n="labTitle">The body</h2>
+      <div class="views" id="views" role="group" aria-label="What to do" data-i18n-label="viewsLabel"></div>
+
+      <!-- Explore -->
+      <section class="view explore" id="view-explore" aria-labelledby="vh-explore">
+        <h3 class="sr-only" id="vh-explore" data-i18n="views.explore">Explore</h3>
+        <div class="stage" id="ex-stage">
+          <svg class="figure" id="figure" role="img" aria-labelledby="figure-label" aria-describedby="figure-help"></svg>
+          <p class="stage-label" id="figure-caption" aria-hidden="true"></p>
+        </div>
+        <span id="figure-label" hidden></span>
+        <span id="figure-help" hidden data-i18n="figureHelp"></span>
+        <div class="layers" id="layers" role="group" aria-label="Layers" data-i18n-label="layersLabel"></div>
+        <div class="fig-tools" id="fig-tools">
+          <label class="field" for="region"><span data-i18n="region">Zoom</span> <select id="region"></select></label>
+          <button type="button" class="btn" id="turn">Turn: back</button>
+          <label class="check"><input type="checkbox" id="combine"> <span data-i18n="combine">Several layers</span></label>
+          <button type="button" class="btn" id="share" data-i18n="share">Copy link</button>
+        </div>
+        <div class="card detail" id="detail"></div>
+        <div class="finder" id="finder">
+          <h4 class="small-title" data-i18n="listTitle">Find a part</h4>
+          <label class="stack" for="part-q"><span data-i18n="search">Search in Swedish, English or Latin</span> <input type="search" id="part-q" maxlength="60" autocomplete="off"></label>
+          <p class="note" id="part-count" role="status"></p>
+          <div class="part-list" id="part-list"></div>
+        </div>
+        <p class="note ex-note" data-i18n="figureNote"></p>
+      </section>
+
+      <!-- Journeys -->
+      <section class="view journey" id="view-journey" aria-labelledby="vh-journey" hidden>
+        <h3 class="sr-only" id="vh-journey" data-i18n="views.journey">Journeys</h3>
+        <div class="stage" id="jo-stage"><svg class="figure" id="jo-figure" role="img" aria-labelledby="jo-label"></svg></div>
+        <span id="jo-label" hidden></span>
+        <div class="choices" id="journeys" role="group" aria-label="Journeys" data-i18n-label="journeysLabel"></div>
+        <div class="transport" id="jo-transport" role="group" aria-label="Playback" data-i18n-label="transport">
+          <button type="button" class="btn primary play" id="jo-play"><svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z"/></svg><svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4.5h4.5v15H6zM13.5 4.5H18v15h-4.5z"/></svg><span class="play-label">Play</span></button>
+          <button type="button" class="btn" id="jo-previous" data-i18n="previous">Back</button>
+          <button type="button" class="btn" id="jo-step" data-i18n="step">Step</button>
+          <button type="button" class="btn" id="jo-reset" data-i18n="reset">Restart</button>
+          <label class="speed-pick" for="jo-speed"><span class="sr-only" data-i18n="speed">Speed</span><select id="jo-speed"></select></label>
+        </div>
+        <div class="card stop" id="jo-stop">
+          <div>
+            <p class="stop-n" id="jo-n"></p>
+            <h4 id="jo-name"></h4>
+            <p id="jo-text"></p>
+            <p class="stop-time"><span data-i18n="realTime">Time in reality</span>: <strong id="jo-time"></strong></p>
+          </div>
+        </div>
+        <div class="jo-more" id="jo-more">
+          <p class="note" id="jo-intro"></p>
+          <div class="tool-row" id="jo-options">
+            <label class="field" for="fibre" id="fibre-field"><span data-i18n="fibre">Which signal?</span> <select id="fibre"></select></label>
+            <div class="slider" id="jo-height-box"><label for="jo-height"></label><input type="range" id="jo-height"></div>
+          </div>
+          <p id="jo-calc"></p>
+          <ol class="stops" id="jo-stops"></ol>
+          <p><strong id="jo-total"></strong> <span class="note" data-i18n="notToScale"></span></p>
+          <p id="jo-refs"></p>
+        </div>
+      </section>
+
+      <!-- Heart lab -->
+      <section class="view heart" id="view-heart" aria-labelledby="vh-heart" hidden>
+        <h3 class="sr-only" id="vh-heart" data-i18n="views.heart">Heart lab</h3>
+        <div class="stage heart-stage" id="he-stage"><svg id="he-figure" role="img" aria-labelledby="he-label" viewBox="60 6 248 252"></svg></div>
+        <span id="he-label" hidden></span>
+        <div class="monitor" id="monitor" role="img" aria-labelledby="monitor-label">
+          <p class="chart-title" data-i18n="ecgTitle">ECG (schematic)</p>
+          <svg class="chart ecg" id="ecg" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <p class="chart-title"><span data-i18n="pressureTitle">Pressure, mmHg</span> <span class="key key-1"></span> <span data-i18n="keyVentricle">left ventricle</span> <span class="key key-2"></span> <span data-i18n="keyAorta">aorta</span></p>
+          <div class="chart-box"><svg class="chart pressure" id="pressure" viewBox="0 0 300 130" preserveAspectRatio="none" aria-hidden="true"></svg><span class="tick tick-120" aria-hidden="true">120</span><span class="tick tick-80" aria-hidden="true">80</span></div>
+        </div>
+        <span id="monitor-label" hidden></span>
+        <div class="phase" id="he-phase"><ol class="phase-list" id="phase-list"></ol><div class="phase-notes" id="phase-notes"><p id="phase-note"></p></div></div>
+        <div class="transport" id="he-transport" role="group" aria-label="Playback" data-i18n-label="transport">
+          <button type="button" class="btn primary play" id="he-play"><svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z"/></svg><svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4.5h4.5v15H6zM13.5 4.5H18v15h-4.5z"/></svg><span class="play-label">Play</span></button>
+          <button type="button" class="btn" id="he-step" data-i18n="step">Step</button>
+          <button type="button" class="btn" id="he-reset" data-i18n="reset">Restart</button>
+          <label class="speed-pick" for="he-speed"><span class="sr-only" data-i18n="speed">Speed</span><select id="he-speed"></select></label>
+        </div>
+        <div class="he-controls" id="he-controls">
+          <div class="slider"><label for="rate"></label><input type="range" id="rate"></div>
+          <div class="slider"><label for="stroke"></label><input type="range" id="stroke"></div>
+          <p class="formula" id="he-formula" role="status"></p>
+        </div>
+        <div class="he-more" id="he-more">
+          <div class="tool-row" id="he-presets" role="group" aria-label="Examples" data-i18n-label="heartPresets"></div>
+          <dl class="readouts" id="he-readouts"></dl>
+          <p class="note" data-i18n="presetNote"></p>
+        </div>
+        <section class="card tap-card" aria-labelledby="tap-title">
+          <h4 class="small-title" id="tap-title" data-i18n="tapTitle">Count your own pulse</h4>
+          <p data-i18n="tapHow"></p>
+          <button type="button" class="btn tap" id="tap" data-i18n="tap">Tap at each beat</button>
+          <p id="tap-out" role="status"></p>
+          <div class="tool-row"><button type="button" class="btn" id="tap-use" disabled data-i18n="tapUse">Use in the lab</button> <button type="button" class="btn" id="tap-reset" data-i18n="tapReset">Start over</button></div>
+          <p class="note" data-i18n="tapNote"></p>
+        </section>
+        <p class="note" id="he-model"><span data-i18n="heartModel"></span> <span id="he-refs"></span></p>
+      </section>
+
+      <!-- Numbers -->
+      <section class="view numbers" id="view-numbers" aria-labelledby="vh-numbers" hidden>
+        <h3 class="sr-only" id="vh-numbers" data-i18n="views.numbers">Numbers</h3>
+        <form class="card number-form" id="number-form" novalidate>
+          <p data-i18n="numbersIntro"></p>
+          <div class="number-fields">
+            <div class="stack"><label for="n-age" data-i18n="age">Age (years)</label><input type="text" inputmode="decimal" id="n-age" maxlength="8" autocomplete="off" aria-describedby="n-age-error"><p class="error" id="n-age-error" aria-live="polite"></p></div>
+            <div class="stack"><label for="n-height" data-i18n="heightField">Height (cm)</label><input type="text" inputmode="decimal" id="n-height" maxlength="8" autocomplete="off" aria-describedby="n-height-error"><p class="error" id="n-height-error" aria-live="polite"></p></div>
+            <div class="stack"><label for="n-weight" data-i18n="weightField">Weight (kg), optional</label><input type="text" inputmode="decimal" id="n-weight" maxlength="8" autocomplete="off" aria-describedby="n-weight-error"><p class="error" id="n-weight-error" aria-live="polite"></p></div>
+            <div class="stack"><label for="n-formula" data-i18n="formula">Blood volume formula</label><select id="n-formula"></select></div>
+          </div>
+          <label class="check"><input type="checkbox" id="remember"> <span data-i18n="remember">Remember my numbers in this browser</span></label>
+          <button type="button" class="btn" id="n-clear" data-i18n="clearNumbers">Clear</button>
+        </form>
+        <section class="card number-results" aria-labelledby="results-title">
+          <h4 class="small-title" id="results-title" data-i18n="resultsTitle">Roughly, in your body</h4>
+          <p id="results-empty" data-i18n="resultsEmpty">Write an age to begin.</p>
+          <dl class="readouts wide" id="results"></dl>
+          <p class="note" data-i18n="numbersNote"></p>
+          <p class="note" data-i18n="bloodNote"></p>
+        </section>
+        <details class="fold number-how">
+          <summary data-i18n="howTitle">How it is calculated</summary>
+          <ul id="how-list"></ul>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Usual values at rest" data-i18n-label="ageTable"><table id="age-table"></table></div>
+          <p class="pad" id="n-refs"></p>
+        </details>
+      </section>
+
+      <!-- Senses -->
+      <section class="view senses" id="view-senses" aria-labelledby="vh-senses" hidden>
+        <h3 class="sr-only" id="vh-senses" data-i18n="views.senses">Senses</h3>
+        <div class="choices four" id="experiments" role="group" aria-label="Experiments" data-i18n-label="experimentsLabel"></div>
+        <section class="experiment" id="ex-blind" aria-labelledby="xh-blind">
+          <h4 class="small-title" id="xh-blind" data-i18n="experiments.blind">Blind spot</h4>
+          <p id="blind-how"></p>
+          <div class="paper blind-paper" id="blind-paper"><svg id="blind-svg" role="img" aria-labelledby="blind-label"></svg></div>
+          <span id="blind-label" hidden></span>
+          <p id="blind-result" role="status"></p>
+          <div class="slider"><label for="blind-gap" data-i18n="blindGap">Distance between cross and dot</label><input type="range" id="blind-gap" min="30" max="100" step="1" value="80"></div>
+          <button type="button" class="btn" id="blind-swap" aria-pressed="false" data-i18n="blindLeft">Swap sides (left eye)</button>
+          <details class="fold">
+            <summary data-i18n="blindCard">Bank card on the screen</summary>
+            <p class="pad" data-i18n="blindCardHelp"></p>
+            <div class="slider pad"><label for="card-width" data-i18n="blindCard">Bank card on the screen</label><input type="range" id="card-width" min="180" max="560" step="1"></div>
+            <div class="card-wrap"><svg id="card-svg" aria-hidden="true" height="80"><rect x="1" y="1" height="78" rx="10"/></svg></div>
+          </details>
+          <p data-i18n="blindWhy"></p>
+        </section>
+        <section class="experiment" id="ex-reaction" aria-labelledby="xh-reaction" hidden>
+          <h4 class="small-title" id="xh-reaction" data-i18n="experiments.reaction">Reaction time</h4>
+          <p data-i18n="reactionHow"></p>
+          <button type="button" class="reaction-pad" id="reaction-pad" data-phase="idle"><svg viewBox="0 0 60 60" aria-hidden="true" focusable="false"><circle cx="30" cy="30" r="22"/><rect x="8" y="8" width="44" height="44" rx="3"/></svg><span id="reaction-text"></span></button>
+          <div class="tool-row"><button type="button" class="btn primary" id="reaction-start">Start</button></div>
+          <p id="reaction-list"></p>
+          <p role="status" id="reaction-out"></p>
+          <p data-i18n="reactionWhy"></p>
+        </section>
+        <section class="experiment" id="ex-afterimage" aria-labelledby="xh-afterimage" hidden>
+          <h4 class="small-title" id="xh-afterimage" data-i18n="experiments.afterimage">Afterimage</h4>
+          <p id="after-how"></p>
+          <div class="paper after-paper" id="after-paper" data-phase="idle"><svg viewBox="0 0 320 180" role="img" aria-labelledby="after-label"><rect class="after-a" width="160" height="180"/><rect class="after-b" x="160" width="160" height="180"/><circle cx="160" cy="90" r="4"/></svg></div>
+          <span id="after-label" hidden></span>
+          <p class="count" id="after-count"></p>
+          <p id="after-out" role="status"></p>
+          <div class="tool-row"><button type="button" class="btn primary" id="after-start">Start</button> <button type="button" class="btn" id="after-show" data-i18n="afterShow">Show the grey right away</button></div>
+          <p data-i18n="afterWhy"></p>
+        </section>
+        <section class="experiment" id="ex-arrows" aria-labelledby="xh-arrows" hidden>
+          <h4 class="small-title" id="xh-arrows" data-i18n="experiments.arrows">Arrow illusion</h4>
+          <p data-i18n="arrowsHow"></p>
+          <div class="paper"><svg id="arrows-svg" viewBox="0 0 320 170" role="img" aria-labelledby="arrows-label"></svg></div>
+          <span id="arrows-label" hidden data-i18n="arrowsPicture"></span>
+          <div class="slider"><label for="arrows-range" data-i18n="arrowsLength">Length of the lower line</label><input type="range" id="arrows-range"></div>
+          <div class="tool-row"><button type="button" class="btn" id="arrows-less" data-i18n="arrowsShorter">A little shorter</button> <button type="button" class="btn" id="arrows-more" data-i18n="arrowsLonger">A little longer</button> <button type="button" class="btn primary" id="arrows-check">Check</button></div>
+          <p id="arrows-out" role="status"></p>
+          <p data-i18n="arrowsWhy"></p>
+        </section>
+        <p class="note"><span data-i18n="yourEyes"></span> <span id="se-refs"></span></p>
+      </section>
+
+      <!-- Game -->
+      <section class="view game" id="view-game" aria-labelledby="vh-game" hidden>
+        <h3 class="sr-only" id="vh-game" data-i18n="views.game">Game</h3>
+        <div class="stage" id="ga-stage"><svg class="figure" id="ga-figure" role="img" aria-labelledby="ga-label"></svg></div>
+        <span id="ga-label" hidden></span>
+        <div class="ga-setup" id="ga-setup">
+          <label class="field" for="ga-mode"><span data-i18n="gameMode">Type</span> <select id="ga-mode"></select></label>
+          <label class="field" for="ga-layer"><span data-i18n="gameLayer">Layer</span> <select id="ga-layer"></select></label>
+          <button type="button" class="btn" id="ga-start" data-i18n="gameStart">New round</button>
+        </div>
+        <div class="card ga-card" id="ga-card">
+          <p class="stop-n"><span id="ga-n"></span> · <span id="ga-score"></span></p>
+          <h4 id="ga-q" tabindex="-1"></h4>
+          <p id="ga-clue"></p>
+          <div class="ga-options" id="ga-options"></div>
+          <p id="ga-feedback" role="status"></p>
+          <div class="tool-row"><button type="button" class="btn" id="ga-hint" data-i18n="gameHint">Give me choices</button> <button type="button" class="btn primary" id="ga-next" data-i18n="gameNext">Next</button></div>
+        </div>
+        <p class="note ga-how" data-i18n="gameHow"></p>
+      </section>
+
+      <p class="notice plain" id="reduced-note" hidden data-i18n="reducedNote"></p>
+      <p class="notice plain" id="medical" data-i18n="medical">General education, not medical advice, and not meant for diagnosis. In Sweden: call 112 in an emergency and 1177 for advice about health care.</p>
+      <details class="fold" id="help">
+        <summary data-i18n="helpTitle">Keyboard</summary>
+        <label class="check"><input type="checkbox" id="shortcuts" checked> <span data-i18n="shortcuts">Keyboard shortcuts on</span></label>
+        <table class="keys" id="keys"></table>
+      </details>
+    </section>
+
+    <nav class="page-nav" aria-label="Sections" data-i18n-label="navLabel">
+      <a href="#lab" data-i18n="navLab">The body</a>
+      <a href="#myths" data-i18n="navMyths">Myths</a>
+      <a href="#quiz" data-i18n="navQuiz">Quiz</a>
+      <a href="#glossary" data-i18n="navGlossary">Glossary</a>
+      <a href="#sources" data-i18n="navSources">Sources</a>
+    </nav>
+
+    <section id="myths" aria-labelledby="myths-title">
+      <h2 id="myths-title" data-i18n="mythsTitle">Myths about the body</h2>
+      <p data-i18n="mythsIntro"></p>
+      <div class="cards" id="myth-list"></div>
+    </section>
+
+    <section id="quiz" aria-labelledby="quiz-title">
+      <h2 id="quiz-title" data-i18n="quizTitle">Quiz</h2>
+      <p id="quiz-score" role="status"></p>
+      <div id="quiz-list"></div>
+      <button type="button" class="btn" id="quiz-reset" data-i18n="quizReset">Clear the answers</button>
+    </section>
+
+    <section id="glossary" aria-labelledby="glossary-title">
+      <h2 id="glossary-title" data-i18n="glossaryTitle">Glossary</h2>
+      <label class="field" for="glossary-q"><span data-i18n="glossarySearch">Search the glossary</span> <input type="search" id="glossary-q" maxlength="60" autocomplete="off"></label>
+      <p id="glossary-count" role="status"></p>
+      <dl class="glossary" id="glossary-list"></dl>
+    </section>
+
+    <section id="more" aria-labelledby="more-title">
+      <h2 id="more-title" data-i18n="moreTitle">More to explore</h2>
+      <ul class="more" id="more-list"></ul>
+    </section>
+
+    <section id="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title" data-i18n="sourcesTitle">Sources</h2>
+      <p data-i18n="sourcesIntro"></p>
+      <ol class="sources" id="source-list"></ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p data-i18n="footer">Everything is calculated in your browser. The page makes no network requests, and nothing you write is sent anywhere.</p>
+  </footer>
+</body>
+</html>
