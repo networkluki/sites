@@ -199,6 +199,21 @@
       "created": "2026-12-13"
     },
     {
+      "slug": "chemistry-lab",
+      "path": "sites/chemistry-lab/",
+      "title": "Chemistry Lab",
+      "description": "Build molecules atom by atom, balance equations, titrate acids and bases, and see what temperature, catalysts and pressure do to reactions. With a 3D view, household safety, challenges, a quiz and a glossary, in Swedish and English.",
+      "status": "done",
+      "tags": [
+        "chemistry",
+        "science",
+        "interactive",
+        "simulation",
+        "bilingual"
+      ],
+      "created": "2026-12-23"
+    },
+    {
       "slug": "chess-trainer",
       "path": "sites/chess-trainer/",
       "title": "Chess trainer",

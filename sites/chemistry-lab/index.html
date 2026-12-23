@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="Build molecules atom by atom, balance equations, titrate acids and bases, and see what temperature, catalysts and pressure do to reactions. With a 3D view, household safety, challenges, a quiz and a glossary, in Swedish and English.">
+  <meta name="color-scheme" content="light dark">
+  <title>Chemistry Lab</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=40013b9cc0">
+  <script type="module" src="app.js?v=40013b9cc0"></script>
+</head>
+<body>
+  <a class="skip" href="#lab" data-i18n="skip">Skip to the lab</a>
+
+  <header class="site-header">
+    <a class="back" href="../../">&larr; <span data-i18n="back">Dashboard</span></a>
+    <div class="ui-lang" role="group" aria-label="Language" data-i18n-label="langGroup">
+      <button type="button" data-ui-lang="sv" lang="sv" aria-pressed="false">Svenska</button>
+      <button type="button" data-ui-lang="en" lang="en" aria-pressed="true">English</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="intro">
+      <h1 data-i18n="title">Chemistry Lab</h1>
+      <p class="lead" data-i18n="lead">Build molecules, balance equations and watch reactions happen.</p>
+      <noscript><p class="notice">This page needs JavaScript. / Sidan behöver JavaScript.</p></noscript>
+    </header>
+
+    <div class="notice" id="notice" role="status" hidden>
+      <span id="notice-text"></span>
+      <button type="button" class="btn" id="notice-close" data-i18n="close">Close</button>
+    </div>
+    <p class="notice plain" id="reduced-note" hidden data-i18n="reducedNote"></p>
+    <p class="sr-only" id="live" role="status"></p>
+
+    <section class="sim" id="lab" aria-labelledby="lab-title" tabindex="-1">
+      <h2 class="sr-only" id="lab-title" data-i18n="labTitle">The lab</h2>
+      <div class="sim-core" id="lab-core">
+        <div class="scenes" id="scenes" role="group" aria-label="Bench" data-i18n-label="scenesLabel"></div>
+
+        <div class="stages" id="stages">
+          <div class="stage" id="stage">
+            <canvas id="view" role="img" aria-labelledby="view-label" aria-describedby="view-summary" width="640" height="400"></canvas>
+            <p class="toast" id="toast" hidden></p>
+          </div>
+          <div class="stage side" id="stage-side">
+            <canvas id="side" role="img" aria-labelledby="side-label" width="640" height="400"></canvas>
+          </div>
+        </div>
+        <span id="view-label" hidden></span>
+        <span id="side-label" hidden></span>
+        <span id="view-help" hidden data-i18n="canvasHelp"></span>
+        <p class="sr-only" id="view-summary"></p>
+
+        <div class="transport" id="transport" role="group" aria-label="Playback" data-i18n-label="transport">
+          <button type="button" class="btn primary" id="play">
+            <svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z"/></svg>
+            <svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4.5h4.5v15H6zM13.5 4.5H18v15h-4.5z"/></svg>
+            <span id="play-label">Play</span>
+          </button>
+          <button type="button" class="btn" id="step" data-i18n="step">Step</button>
+          <button type="button" class="btn" id="reset" data-i18n="reset">Reset</button>
+          <label class="speed-pick" for="speed"><span class="sr-only" data-i18n="speed">Speed</span><select id="speed"></select></label>
+        </div>
+
+        <p class="look" id="look"></p>
+
+        <section class="panel" id="panel" aria-label="Controls" data-i18n-label="controls"></section>
+      </div>
+
+      <div class="data" id="data">
+        <section class="card" aria-labelledby="readouts-title">
+          <h3 class="small-title" id="readouts-title" data-i18n="readoutsTitle">Readings</h3>
+          <dl class="readouts" id="readouts"></dl>
+          <button type="button" class="btn" id="share" data-i18n="share">Copy link</button>
+        </section>
+        <section class="card" aria-labelledby="table-caption">
+          <div class="table-wrap" tabindex="0" role="region" aria-labelledby="table-caption"><table id="table"><caption id="table-caption"></caption></table></div>
+        </section>
+      </div>
+      <p class="note" id="model"></p>
+
+      <details class="fold" id="help">
+        <summary data-i18n="helpTitle">Keyboard</summary>
+        <label class="check"><input type="checkbox" id="shortcuts" checked> <span data-i18n="shortcuts">Keyboard shortcuts on</span></label>
+        <table class="keys" id="keys"></table>
+      </details>
+    </section>
+
+    <nav class="page-nav" aria-label="Sections" data-i18n-label="navLabel">
+      <a href="#lab" data-i18n="navLab">Lab</a>
+      <a href="#safety" data-i18n="navSafety">Safety at home</a>
+      <a href="#challenges" data-i18n="navChallenges">Challenges</a>
+      <a href="#quiz" data-i18n="navQuiz">Quiz</a>
+      <a href="#glossary" data-i18n="navGlossary">Glossary</a>
+      <a href="#sources" data-i18n="navSources">Sources</a>
+    </nav>
+
+    <section id="safety" aria-labelledby="safety-title">
+      <h2 id="safety-title" data-i18n="safetyTitle">Chemistry at home, safely</h2>
+      <div class="notice emergency" id="emergency"></div>
+      <div class="cards wide" id="safety-list"></div>
+    </section>
+
+    <section id="challenges" aria-labelledby="challenges-title">
+      <h2 id="challenges-title" data-i18n="challengesTitle">Challenges</h2>
+      <p><span data-i18n="challengesIntro"></span> <strong id="challenges-score"></strong></p>
+      <ul class="cards" id="challenge-list"></ul>
+    </section>
+
+    <section id="quiz" aria-labelledby="quiz-title">
+      <h2 id="quiz-title" data-i18n="quizTitle">Quiz</h2>
+      <p id="quiz-score" role="status"></p>
+      <div id="quiz-list"></div>
+      <button type="button" class="btn" id="quiz-reset" data-i18n="quizReset">Clear the answers</button>
+    </section>
+
+    <section id="glossary" aria-labelledby="glossary-title">
+      <h2 id="glossary-title" data-i18n="glossaryTitle">Glossary</h2>
+      <label class="field" for="glossary-q"><span data-i18n="glossarySearch">Search the glossary</span> <input type="search" id="glossary-q" maxlength="60" autocomplete="off"></label>
+      <p id="glossary-count" role="status"></p>
+      <dl class="glossary" id="glossary-list"></dl>
+    </section>
+
+    <section id="more" aria-labelledby="more-title">
+      <h2 id="more-title" data-i18n="moreTitle">More to play with</h2>
+      <ul class="more" id="more-list"></ul>
+    </section>
+
+    <section id="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title" data-i18n="sourcesTitle">Sources</h2>
+      <p data-i18n="sourcesIntro"></p>
+      <ol class="sources" id="source-list"></ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p data-i18n="footer">Everything is computed in your browser. The page makes no network requests.</p>
+  </footer>
+</body>
+</html>
