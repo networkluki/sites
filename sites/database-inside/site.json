@@ -1,0 +1,14 @@
+{
+  "title": "Databases from the Inside",
+  "description": "See how a database finds and keeps your rows: a B+tree you can grow, pages and buffers, a query planner, transactions side by side, a crash lab and an LSM tree. Checked against PostgreSQL, MySQL and SQLite. In Swedish and English.",
+  "status": "done",
+  "tags": [
+    "databases",
+    "sql",
+    "algorithms",
+    "education",
+    "simulation",
+    "bilingual"
+  ],
+  "created": "2026-12-23"
+}

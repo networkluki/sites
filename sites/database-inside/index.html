@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="See how a database finds and keeps your rows: a B+tree you can grow, pages and buffers, a query planner, transactions side by side, a crash lab and an LSM tree. Checked against PostgreSQL, MySQL and SQLite. In Swedish and English.">
+  <meta name="color-scheme" content="light dark">
+  <title>Databases from the Inside</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=f84f24b8a6">
+  <script type="module" src="app.js?v=f84f24b8a6"></script>
+</head>
+<body>
+  <a class="skip" href="#lab" data-i18n="skip">Skip to the labs</a>
+
+  <header class="site-header">
+    <a class="back" href="../../">&larr; <span data-i18n="back">Dashboard</span></a>
+    <div class="ui-lang" role="group" aria-label="Language" data-i18n-label="langGroup">
+      <button type="button" data-ui-lang="sv" lang="sv" aria-pressed="false">Svenska</button>
+      <button type="button" data-ui-lang="en" lang="en" aria-pressed="true">English</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="intro">
+      <h1 data-i18n="title">Databases from the Inside</h1>
+      <p class="lead" data-i18n="lead">How does a database find one row among a billion, and why is it still there after a power cut?</p>
+      <noscript><p class="notice">This page needs JavaScript. / Sidan behöver JavaScript.</p></noscript>
+    </header>
+
+    <div class="notice" id="notice" role="status" hidden>
+      <span id="notice-text"></span>
+      <button type="button" class="btn" id="notice-close" data-i18n="close">Close</button>
+    </div>
+    <p class="sr-only" id="live" role="status"></p>
+
+    <section class="lab" id="lab" aria-labelledby="lab-title">
+      <div class="lab-buttons" id="lab-buttons" role="group" aria-label="Labs" data-i18n-label="labsLabel"></div>
+      <div class="lab-head">
+        <h2 id="lab-title" tabindex="-1">B+tree</h2>
+        <p id="lab-lead"></p>
+      </div>
+      <div class="lab-body" id="lab-body"></div>
+      <p class="lab-foot"><span id="lab-sources"></span> <button type="button" class="btn" id="share" data-i18n="share">Copy link to this</button></p>
+      <p class="toast" id="toast" role="status" hidden></p>
+    </section>
+
+    <nav class="page-nav" aria-label="Sections" data-i18n-label="navLabel">
+      <a href="#lab" data-i18n="navLabs">Labs</a>
+      <a href="#missions" data-i18n="navMissions">Missions</a>
+      <a href="#quiz" data-i18n="navQuiz">Quiz</a>
+      <a href="#glossary" data-i18n="navGlossary">Glossary</a>
+      <a href="#about" data-i18n="navAbout">How it was checked</a>
+      <a href="#sources" data-i18n="navSources">Sources</a>
+    </nav>
+
+    <section id="missions" aria-labelledby="missions-title">
+      <h2 id="missions-title" data-i18n="missionsTitle">Missions</h2>
+      <p><span data-i18n="missionsIntro"></span> <strong id="missions-score"></strong></p>
+      <ul class="cards" id="mission-list"></ul>
+    </section>
+
+    <section id="quiz" aria-labelledby="quiz-title">
+      <h2 id="quiz-title" data-i18n="quizTitle">Quiz</h2>
+      <p id="quiz-score" role="status"></p>
+      <div id="quiz-list"></div>
+      <button type="button" class="btn" id="quiz-reset" data-i18n="quizReset">Clear the answers</button>
+    </section>
+
+    <section id="glossary" aria-labelledby="glossary-title">
+      <h2 id="glossary-title" data-i18n="glossaryTitle">Glossary</h2>
+      <label class="field" for="glossary-q"><span data-i18n="glossarySearch">Search the glossary</span> <input type="search" id="glossary-q" maxlength="60" autocomplete="off"></label>
+      <p id="glossary-count" role="status"></p>
+      <dl class="glossary" id="glossary-list"></dl>
+    </section>
+
+    <section id="about" aria-labelledby="about-title">
+      <h2 id="about-title" data-i18n="aboutTitle">How it was checked</h2>
+      <p data-i18n="about1"></p>
+      <p data-i18n="about2"></p>
+      <p data-i18n="about3"></p>
+    </section>
+
+    <section id="more" aria-labelledby="more-title">
+      <h2 id="more-title" data-i18n="moreTitle">More to explore</h2>
+      <ul class="more" id="more-list"></ul>
+    </section>
+
+    <section id="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title" data-i18n="sourcesTitle">Sources</h2>
+      <p data-i18n="sourcesIntro"></p>
+      <ol class="sources" id="source-list"></ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p data-i18n="footer">Everything is computed in your browser. The page makes no network requests.</p>
+  </footer>
+</body>
+</html>
