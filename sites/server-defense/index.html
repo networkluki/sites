@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="Follow packets through a Linux server's defences: nftables rules, Apache or sshd, the log, fail2ban and an nft set. Edit the rules, run traffic scenarios and practise not locking yourself out. In Swedish and English.">
+  <meta name="color-scheme" content="light dark">
+  <title>Server Defense</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=37851ccf2d">
+  <script type="module" src="app.js?v=37851ccf2d"></script>
+</head>
+<body>
+  <a class="skip" href="#sim" data-i18n="skip">Skip to the server</a>
+
+  <header class="site-header">
+    <a class="back" href="../../">&larr; <span data-i18n="back">Dashboard</span></a>
+    <div class="ui-lang" role="group" aria-label="Language" data-i18n-label="langGroup">
+      <button type="button" data-ui-lang="sv" lang="sv" aria-pressed="false">Svenska</button>
+      <button type="button" data-ui-lang="en" lang="en" aria-pressed="true">English</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="intro">
+      <h1 data-i18n="title">Server Defense</h1>
+      <p class="lead" data-i18n="lead">Follow a packet through a Linux server.</p>
+      <noscript><p class="notice">This page needs JavaScript. / Sidan behöver JavaScript.</p></noscript>
+    </header>
+
+    <div class="notice" id="notice" role="status" hidden>
+      <span id="notice-text"></span>
+      <button type="button" class="btn" id="notice-close" data-i18n="close">Close</button>
+    </div>
+    <p class="notice plain" id="reduced-note" hidden data-i18n="reducedNote"></p>
+    <p class="sr-only" id="live" role="status"></p>
+
+    <section class="sim" id="sim" aria-labelledby="sim-title" tabindex="-1">
+      <h2 class="sr-only" id="sim-title" data-i18n="simTitle">The server</h2>
+      <div class="sim-core" id="sim-core">
+        <div class="picks" id="picks">
+          <label class="pick" for="scenario"><span data-i18n="scenario">Traffic</span><select id="scenario"></select></label>
+          <label class="pick" for="preset"><span data-i18n="ruleset">Rules</span><select id="preset"></select></label>
+        </div>
+        <div class="pipe" id="pipe" role="group" aria-label="Pipeline" data-i18n-label="pipeLabel">
+          <svg class="wires" id="wires" aria-hidden="true" focusable="false"></svg>
+          <div class="cell" id="cell">
+            <strong id="clock">03:14:00</strong>
+            <span class="legend-row"><svg viewBox="-8 -8 16 16" aria-hidden="true" focusable="false"><circle class="friend" r="6"/></svg><span data-i18n="legendFriend">friend</span></span>
+            <span class="legend-row"><svg viewBox="-8 -8 16 16" aria-hidden="true" focusable="false"><path class="foe" d="M0 -7 7 6H-7z"/></svg><span data-i18n="legendFoe">attacker</span></span>
+          </div>
+        </div>
+        <div class="transport" id="transport" role="group" aria-label="Playback" data-i18n-label="transport">
+          <button type="button" class="btn primary" id="play">
+            <svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z"/></svg>
+            <svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4.5h4.5v15H6zM13.5 4.5H18v15h-4.5z"/></svg>
+            <span id="play-label">Play</span>
+          </button>
+          <button type="button" class="btn" id="step" data-i18n="step">Step</button>
+          <button type="button" class="btn" id="to-end" data-i18n="toEnd">To the end</button>
+          <button type="button" class="btn" id="reset" data-i18n="reset">Reset</button>
+          <label class="speed-pick" for="speed"><span class="sr-only" data-i18n="speed">Speed</span><select id="speed"></select></label>
+        </div>
+        <dl class="score" id="score">
+          <div><dt data-i18n="scoreLegit">Friends served</dt><dd id="score-legit">–</dd></div>
+          <div><dt data-i18n="scoreHostile">Attacks stopped</dt><dd id="score-hostile">–</dd></div>
+          <div><dt data-i18n="scoreSpared">Requests Apache was spared</dt><dd id="score-spared">–</dd></div>
+        </dl>
+        <section class="card trace" id="trace" aria-labelledby="trace-title">
+          <h3 id="trace-title" data-i18n="traceTitle">Latest packet</h3>
+          <div class="trace-body" id="trace-body" tabindex="0" role="region" aria-labelledby="trace-title"></div>
+          <div class="trace-foot"><button type="button" class="btn" id="block-now" data-i18n="blockNow" disabled>Block the source for 10 minutes</button></div>
+        </section>
+        <div class="about" id="about">
+          <p id="scenario-text"></p>
+          <p id="stage-info"></p>
+          <p class="sr-only" id="summary"></p>
+          <div class="row">
+            <button type="button" class="btn" id="other-traffic" data-i18n="otherTraffic">Other traffic</button>
+            <button type="button" class="btn" id="share" data-i18n="share">Copy link</button>
+          </div>
+        </div>
+      </div>
+      <p class="toast" id="toast" hidden></p>
+      <details class="fold" id="help">
+        <summary data-i18n="helpTitle">Keyboard</summary>
+        <label class="check"><input type="checkbox" id="shortcuts" checked> <span data-i18n="shortcuts">Keyboard shortcuts on</span></label>
+        <table class="keys" id="keys"></table>
+      </details>
+    </section>
+
+    <nav class="page-nav" aria-label="Sections" data-i18n-label="navLabel">
+      <a href="#sim" data-i18n="navPlay">Server</a>
+      <a href="#rules" data-i18n="navRules">Rules</a>
+      <a href="#fail2ban" data-i18n="navF2b">fail2ban</a>
+      <a href="#lab" data-i18n="navLab">Lab</a>
+      <a href="#missions" data-i18n="navMissions">Missions</a>
+      <a href="#checklist" data-i18n="navCheck">Checklist</a>
+      <a href="#quiz" data-i18n="navQuiz">Quiz</a>
+      <a href="#glossary" data-i18n="navGlossary">Glossary</a>
+      <a href="#sources" data-i18n="navSources">Sources</a>
+    </nav>
+
+    <section id="rules" aria-labelledby="rules-title">
+      <h2 id="rules-title" data-i18n="rulesTitle">Rules</h2>
+      <p data-i18n="rulesIntro"></p>
+      <div class="two">
+        <div>
+          <div class="row">
+            <label class="field" for="policy"><span data-i18n="policy">Policy</span> <select id="policy"><option value="drop">drop</option><option value="accept">accept</option></select></label>
+            <button type="button" class="btn" id="add-rule" data-i18n="addRule">Add a rule</button>
+          </div>
+          <table class="rule-table" id="rule-table"></table>
+          <form class="card editor" id="editor" hidden></form>
+          <label class="check"><input type="checkbox" id="early"> <span data-i18n="earlyChain"></span></label>
+          <label class="check"><input type="checkbox" id="later"> <span data-i18n="laterChain"></span></label>
+          <label class="stack" for="admin-list"><span data-i18n="adminList"></span><input type="text" id="admin-list" maxlength="600" autocomplete="off" spellcheck="false" aria-describedby="list-error"></label>
+          <label class="stack" for="block-list"><span data-i18n="blockList"></span><input type="text" id="block-list" maxlength="600" autocomplete="off" spellcheck="false" aria-describedby="list-error"></label>
+          <p class="error" id="list-error" role="alert"></p>
+        </div>
+        <div>
+          <h3 id="nft-title" data-i18n="nftTitle"></h3>
+          <pre class="code" id="nft-text" tabindex="0" role="region" aria-labelledby="nft-title"></pre>
+          <p class="note" data-i18n="nftNote"></p>
+          <button type="button" class="btn" data-copy="nft-text" data-i18n="copy">Copy the text</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="fail2ban" aria-labelledby="f2b-title">
+      <h2 id="f2b-title" data-i18n="f2bTitle">fail2ban</h2>
+      <p data-i18n="f2bIntro"></p>
+      <div class="two">
+        <div>
+          <fieldset class="card"><legend data-i18n="f2bSettings">Settings</legend>
+            <label class="check"><input type="checkbox" id="jail-sshd"> <span data-i18n="sshdJail"></span></label>
+            <label class="check"><input type="checkbox" id="jail-apache"> <span data-i18n="apacheJail"></span></label>
+            <div class="row">
+              <label class="stack" for="maxretry"><span data-i18n="maxretry"></span><select id="maxretry"></select></label>
+              <label class="stack" for="findtime"><span data-i18n="findtime"></span><select id="findtime"></select></label>
+              <label class="stack" for="bantime"><span data-i18n="bantime"></span><select id="bantime"></select></label>
+            </div>
+            <label class="check"><input type="checkbox" id="increment"> <span data-i18n="increment"></span></label>
+            <div role="group" aria-labelledby="ignore-title"><span id="ignore-title" data-i18n="ignoreGroup"></span><div class="row" id="ignore"></div></div>
+            <label class="check"><input type="checkbox" id="edge"> <span data-i18n="edge"></span></label>
+          </fieldset>
+          <fieldset class="card"><legend data-i18n="webTitle">Apache</legend>
+            <label class="check"><input type="checkbox" id="deny"> <span data-i18n="denyRule"></span></label>
+            <label class="check"><input type="checkbox" id="remoteip"> <span data-i18n="remoteip"></span></label>
+            <p class="note" id="apache-title" data-i18n="apacheText"></p>
+            <pre class="code" id="apache-text" tabindex="0" role="region" aria-labelledby="apache-title"></pre>
+          </fieldset>
+        </div>
+        <div>
+          <h3 id="timeline-title" data-i18n="timelineTitle"></h3>
+          <div class="card" id="timeline"></div>
+          <p class="note" data-i18n="timelineNote"></p>
+          <ul class="events" id="events"></ul>
+          <h3 id="jail-title" data-i18n="jailLocalTitle">jail.local</h3>
+          <pre class="code" id="jail-text" tabindex="0" role="region" aria-labelledby="jail-title"></pre>
+          <button type="button" class="btn" data-copy="jail-text" data-i18n="copy">Copy the text</button>
+          <p class="note" data-i18n="jailLocalNote"></p>
+          <p class="note" data-i18n="findNote"></p>
+          <h3 id="f2b-table-title" data-i18n="f2bTableTitle"></h3>
+          <pre class="code" id="f2b-text" tabindex="0" role="region" aria-labelledby="f2b-table-title"></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="lab" aria-labelledby="lab-title">
+      <h2 id="lab-title" data-i18n="labTitle"></h2>
+      <p data-i18n="labIntro"></p>
+      <div class="two">
+        <div>
+          <label class="field" for="lab-file"><span data-i18n="labFile"></span> <select id="lab-file"></select></label>
+          <ol class="lab-steps" id="lab-steps"></ol>
+          <div class="row"><button type="button" class="btn" data-lab="wait" id="lab-wait"></button><button type="button" class="btn" id="lab-reset" data-i18n="labReset"></button></div>
+          <p class="note" data-i18n="labBefore"></p>
+        </div>
+        <div>
+          <h3 data-i18n="labStatus"></h3>
+          <dl class="score lab-status" id="lab-status"></dl>
+          <h3 id="lab-log-title" data-i18n="labLogTitle"></h3>
+          <ol class="lab-log" id="lab-log" role="log" tabindex="0" aria-labelledby="lab-log-title"></ol>
+          <h3 id="lab-text-title">/root/new.nft</h3>
+          <pre class="code" id="lab-text" tabindex="0" role="region" aria-labelledby="lab-text-title"></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="missions" aria-labelledby="missions-title">
+      <h2 id="missions-title" data-i18n="missionsTitle">Missions</h2>
+      <p><span data-i18n="missionsIntro"></span> <strong id="missions-score"></strong></p>
+      <ul class="cards" id="mission-list"></ul>
+    </section>
+
+    <section id="checklist" aria-labelledby="check-title">
+      <h2 id="check-title" data-i18n="checkTitle">Checklist</h2>
+      <p><span data-i18n="checkIntro"></span> <strong id="check-score" role="status"></strong></p>
+      <ul class="steps" id="step-list"></ul>
+    </section>
+
+    <section id="quiz" aria-labelledby="quiz-title">
+      <h2 id="quiz-title" data-i18n="quizTitle">Quiz</h2>
+      <p id="quiz-score" role="status"></p>
+      <div id="quiz-list"></div>
+      <button type="button" class="btn" id="quiz-reset" data-i18n="quizReset">Clear the answers</button>
+    </section>
+
+    <section id="glossary" aria-labelledby="glossary-title">
+      <h2 id="glossary-title" data-i18n="glossaryTitle">Glossary</h2>
+      <label class="field" for="glossary-q"><span data-i18n="glossarySearch">Search the glossary</span> <input type="search" id="glossary-q" maxlength="60" autocomplete="off"></label>
+      <p id="glossary-count" role="status"></p>
+      <dl class="glossary" id="glossary-list"></dl>
+    </section>
+
+    <section id="model" aria-labelledby="model-title">
+      <h2 id="model-title" data-i18n="modelTitle"></h2>
+      <ul class="more" id="model-list"></ul>
+    </section>
+
+    <section id="more" aria-labelledby="more-title">
+      <h2 id="more-title" data-i18n="moreTitle"></h2>
+      <ul class="more" id="more-list"></ul>
+    </section>
+
+    <section id="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title" data-i18n="sourcesTitle">Sources</h2>
+      <p data-i18n="sourcesIntro"></p>
+      <ol class="sources" id="source-list"></ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p data-i18n="footer">Everything is computed in your browser. The page makes no network requests.</p>
+  </footer>
+</body>
+</html>

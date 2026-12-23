@@ -1613,6 +1613,21 @@
       "created": "2026-12-18"
     },
     {
+      "slug": "server-defense",
+      "path": "sites/server-defense/",
+      "title": "Server Defense",
+      "description": "Follow packets through a Linux server's defences: nftables rules, Apache or sshd, the log, fail2ban and back to an nft set. Edit the rules, run traffic scenarios and practise not locking yourself out. In Swedish and English.",
+      "status": "done",
+      "tags": [
+        "security",
+        "linux",
+        "networking",
+        "simulation",
+        "bilingual"
+      ],
+      "created": "2026-12-23"
+    },
+    {
       "slug": "site-editor",
       "path": "sites/site-editor/",
       "title": "Site editor",
