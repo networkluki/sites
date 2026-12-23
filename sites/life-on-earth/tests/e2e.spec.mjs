@@ -325,7 +325,7 @@ test.describe("the other sections", () => {
     await page.locator('#dino-sources [data-source="nhm-dino"]').click();
     await expect(page.locator("#src-nhm-dino")).toBeVisible();
     const links = await page.locator("#related a").evaluateAll((els) => els.map((el) => el.href));
-    expect(links).toHaveLength(4);
+    expect(links).toHaveLength(5);
     for (const link of links) expect((await page.request.get(link)).status(), link).toBe(200);
     for (const id of await page.locator(".page-nav a").evaluateAll((els) => els.map((el) => el.hash))) await expect(page.locator(id)).toHaveCount(1);
   });

@@ -1,5 +1,5 @@
 // Small DOM helpers. Text always goes in as text, never as markup.
-import { silhouette } from "./silhouettes.js?v=f7e941184f";
+import { silhouette } from "./silhouettes.js?v=57f6e233dd";
 
 export const $ = (id) => document.getElementById(id);
 

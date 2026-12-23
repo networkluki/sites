@@ -1,6 +1,6 @@
 // Language choice. The words live in text-en.js and text-sv.js, with the same keys and shape in both.
-import { EN } from "./text-en.js?v=f7e941184f";
-import { SV } from "./text-sv.js?v=f7e941184f";
+import { EN } from "./text-en.js?v=57f6e233dd";
+import { SV } from "./text-sv.js?v=57f6e233dd";
 
 export const UI_LANGS = Object.freeze(["sv", "en"]);
 export const DEFAULT_UI_LANG = "en";

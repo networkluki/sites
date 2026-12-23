@@ -4,10 +4,10 @@
 //   {unit:id} a unit's limits      {clock:id} time of day          {left:id} time left of the day
 //   {pitch:id} distance from the goal line                         {gap:a,b} time between two entries
 //   {name:id} a unit's name        {loss:id} species lost in an extinction
-import { getEntry, getExtinction } from "./data/index.js?v=f7e941184f";
-import { getUnit } from "./data/units.js?v=f7e941184f";
-import { age, ago, ageRange, clock, duration, length, num } from "./format.js?v=f7e941184f";
-import { clockParts, metresLeft, secondOfDay, secondsLeft } from "./time.js?v=f7e941184f";
+import { getEntry, getExtinction } from "./data/index.js?v=57f6e233dd";
+import { getUnit } from "./data/units.js?v=57f6e233dd";
+import { age, ago, ageRange, clock, duration, length, num } from "./format.js?v=57f6e233dd";
+import { clockParts, metresLeft, secondOfDay, secondsLeft } from "./time.js?v=57f6e233dd";
 
 export const EARTH_AGE = getEntry("earth").ma;
 const MARKS = {

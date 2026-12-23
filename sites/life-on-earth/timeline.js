@@ -1,12 +1,12 @@
 // The timeline: a window onto 4.6 billion years with labels on lanes, an axis and the geological
 // units as coloured bands. All positions come from time.js and logic.js; this file only draws.
-import { CATEGORIES, CERTAINTIES, getEntry } from "./data/index.js?v=f7e941184f";
-import { CHART_VERSION, RANKS, UNITS, getUnit, unitsOf } from "./data/units.js?v=f7e941184f";
-import { $, h, icon, s } from "./dom.js?v=f7e941184f";
-import { ago, span, tick } from "./format.js?v=f7e941184f";
-import { fill } from "./i18n.js?v=f7e941184f";
-import { layout } from "./logic.js?v=f7e941184f";
-import { OLDEST, around, cleanWindow, isWhole, pan, place, ticks, zoom } from "./time.js?v=f7e941184f";
+import { CATEGORIES, CERTAINTIES, getEntry } from "./data/index.js?v=57f6e233dd";
+import { CHART_VERSION, RANKS, UNITS, getUnit, unitsOf } from "./data/units.js?v=57f6e233dd";
+import { $, h, icon, s } from "./dom.js?v=57f6e233dd";
+import { ago, span, tick } from "./format.js?v=57f6e233dd";
+import { fill } from "./i18n.js?v=57f6e233dd";
+import { layout } from "./logic.js?v=57f6e233dd";
+import { OLDEST, around, cleanWindow, isWhole, pan, place, ticks, zoom } from "./time.js?v=57f6e233dd";
 
 export const CATEGORY_ICONS = Object.freeze({ earth: "volcano", climate: "iceberg", cells: "bacterium", plants: "conifer", animals: "fish", extinct: "meteor", humans: "human", sweden: "deer" });
 const LANE = 48; // height of a lane with labels, in pixels

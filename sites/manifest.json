@@ -1401,6 +1401,21 @@
       "created": "2026-12-16"
     },
     {
+      "slug": "plate-tectonics",
+      "path": "sites/plate-tectonics/",
+      "title": "Plate Tectonics",
+      "description": "Move the plates and see ridges, trenches, volcanoes and mountains grow. With continents through time, a plate map of today, earthquake waves and an island chain, in Swedish and English.",
+      "status": "done",
+      "tags": [
+        "geology",
+        "earth",
+        "simulation",
+        "interactive",
+        "bilingual"
+      ],
+      "created": "2026-12-23"
+    },
+    {
       "slug": "pomodoro-focus",
       "path": "sites/pomodoro-focus/",
       "title": "Focus timer",

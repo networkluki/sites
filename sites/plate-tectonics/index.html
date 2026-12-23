@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="Move the plates and see ridges, trenches, volcanoes and mountains grow. With continents through time, a plate map of today, earthquake waves and an island chain, in Swedish and English.">
+  <meta name="color-scheme" content="light dark">
+  <title>Plate Tectonics</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=7074266cf0">
+  <script type="module" src="app.js?v=7074266cf0"></script>
+</head>
+<body>
+  <a class="skip" href="#sim" data-i18n="skip">Skip to the plate lab</a>
+
+  <header class="site-header">
+    <a class="back" href="../../">&larr; <span data-i18n="back">Dashboard</span></a>
+    <div class="ui-lang" role="group" aria-label="Language" data-i18n-label="langGroup">
+      <button type="button" data-ui-lang="sv" lang="sv" aria-pressed="false">Svenska</button>
+      <button type="button" data-ui-lang="en" lang="en" aria-pressed="true">English</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="intro">
+      <h1 data-i18n="title">Plate Tectonics</h1>
+      <p class="lead" data-i18n="lead">Pull the plates apart, push them together or let them slide, and see what grows over millions of years.</p>
+      <noscript><p class="notice">This page needs JavaScript. / Sidan behöver JavaScript.</p></noscript>
+    </header>
+
+    <div class="notice" id="notice" role="status" hidden>
+      <span id="notice-text"></span>
+      <button type="button" class="btn" id="notice-close" data-i18n="close">Close</button>
+    </div>
+    <p class="notice plain" id="reduced-note" hidden data-i18n="reduced"></p>
+    <p class="sr-only" id="live" role="status"></p>
+    <p class="toast" id="toast" hidden></p>
+
+    <section class="sim" id="sim" aria-labelledby="sim-title" tabindex="-1">
+      <h2 class="sr-only" id="sim-title" data-i18n="labTitle">The plate lab</h2>
+      <div class="sim-core" id="sim-core">
+        <div class="stage" id="stage">
+          <canvas id="view" tabindex="0" role="application" aria-label="The plate boundary" data-i18n-label="viewLabel" aria-describedby="view-summary" width="640" height="420"></canvas>
+          <p class="clock" id="clock" aria-hidden="true"></p>
+        </div>
+        <p class="sr-only" id="view-summary"></p>
+        <div class="controls" id="controls">
+          <div class="starts" id="starts" role="group" aria-label="Where to begin" data-i18n-label="startGroup"></div>
+          <div class="motions" id="motions" role="group" aria-label="How the plates move" data-i18n-label="motionGroup"></div>
+          <div class="slider">
+            <label for="speed" id="speed-label"></label>
+            <input type="range" id="speed" aria-describedby="speed-note">
+          </div>
+          <div class="transport" id="transport">
+            <button type="button" class="btn primary" id="play">
+              <svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z"/></svg>
+              <svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4.5h4.5v15H6zM13.5 4.5H18v15h-4.5z"/></svg>
+              <span id="play-label">Play</span>
+            </button>
+            <button type="button" class="btn" id="step" data-i18n="step" data-i18n-label="stepLabel">Step</button>
+            <button type="button" class="btn" id="reset" data-i18n="reset">Start over</button>
+            <label for="tempo"><span class="sr-only" data-i18n="tempo">Pace</span><select id="tempo"></select></label>
+          </div>
+        </div>
+        <p class="look" id="look"></p>
+      </div>
+
+      <div class="extras">
+        <label class="check"><input type="checkbox" id="deep"> <span data-i18n="deep">Look down to 700 km</span></label>
+        <div class="slider" id="age-left-row" hidden><label for="age-left" id="age-left-label"></label><input type="range" id="age-left"></div>
+        <div class="slider" id="age-right-row" hidden><label for="age-right" id="age-right-label"></label><input type="range" id="age-right"></div>
+      </div>
+      <p class="note" data-i18n="dragHint"></p>
+      <p class="note" id="speed-note"></p>
+      <p class="note" data-i18n="legend"></p>
+
+      <div class="data" id="data">
+        <section class="card" aria-labelledby="readings-title">
+          <h3 class="small-title" id="readings-title" data-i18n="readings">Readings</h3>
+          <dl class="readouts">
+            <div><dt data-i18n="out.moved"></dt><dd id="out-moved"></dd></div>
+            <div><dt data-i18n="out.width"></dt><dd id="out-width"></dd></div>
+            <div><dt data-i18n="out.oldest"></dt><dd id="out-oldest"></dd></div>
+            <div><dt data-i18n="out.crust"></dt><dd id="out-crust"></dd></div>
+            <div><dt data-i18n="out.height"></dt><dd id="out-height"></dd></div>
+            <div><dt data-i18n="out.slab"></dt><dd id="out-slab"></dd></div>
+            <div><dt data-i18n="out.quakes"></dt><dd id="out-quakes"></dd></div>
+            <div><dt data-i18n="out.deepest"></dt><dd id="out-deepest"></dd></div>
+          </dl>
+          <p class="note" id="crust-note"></p>
+        </section>
+        <section class="card" aria-labelledby="log-title">
+          <h3 class="small-title" id="log-title" data-i18n="logTitle">What has happened</h3>
+          <ol class="log" id="log" tabindex="0" aria-labelledby="log-title"></ol>
+        </section>
+      </div>
+      <details class="fold"><summary data-i18n="modelTitle">How the model works</summary><ul class="inside" id="model-list"></ul><p class="inside" id="refs-lab"></p></details>
+      <details class="fold"><summary data-i18n="keysTitle">Keyboard</summary><ul class="inside" id="keys-list"></ul></details>
+    </section>
+
+    <nav class="page-nav" aria-label="On this page" data-i18n-label="navGroup">
+      <a href="#continents" data-i18n="nav.time">Continents</a>
+      <a href="#today" data-i18n="nav.today">Today</a>
+      <a href="#waves" data-i18n="nav.waves">Earthquake waves</a>
+      <a href="#hotspot" data-i18n="nav.hotspot">Island chain</a>
+      <a href="#evidence" data-i18n="nav.evidence">How we know</a>
+      <a href="#sweden" data-i18n="nav.sweden">Sweden</a>
+      <a href="#safety" data-i18n="nav.safety">Safety</a>
+      <a href="#challenges" data-i18n="nav.challenges">Challenges</a>
+      <a href="#quiz" data-i18n="nav.quiz">Quiz</a>
+      <a href="#glossary" data-i18n="nav.glossary">Glossary</a>
+      <a href="#sources" data-i18n="nav.sources">Sources</a>
+    </nav>
+
+    <section id="continents" aria-labelledby="time-title">
+      <h2 id="time-title" data-i18n="timeTitle">The continents through time</h2>
+      <p data-i18n="timeLead"></p>
+      <div class="split">
+        <div class="stage world"><canvas id="paleo" tabindex="0" role="img" aria-describedby="paleo-sweden" width="640" height="320"></canvas><p class="mark" data-i18n="schematic">Schematic</p></div>
+        <div class="controls">
+          <p class="when"><strong id="when"></strong></p>
+          <div class="row">
+            <button type="button" class="btn primary" id="time-play">
+              <svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z"/></svg>
+              <svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4.5h4.5v15H6zM13.5 4.5H18v15h-4.5z"/></svg>
+              <span id="time-play-label">Play</span>
+            </button>
+            <div class="slider grow"><label class="sr-only" for="time" data-i18n="timeSlider">Time</label><input type="range" id="time" step="1"></div>
+          </div>
+          <div class="steps" id="time-steps" role="group" aria-label="Go to a time" data-i18n-label="stepsGroup"></div>
+          <label class="field" for="future"><span data-i18n="future">Which future?</span> <select id="future"></select></label>
+          <div class="row">
+            <div class="kinds" id="paleo-kind" role="group" aria-label="Kind of map" data-i18n-label="mapGroup"><button type="button" class="btn" data-kind="map" data-i18n="map" aria-pressed="true">Map</button><button type="button" class="btn" data-kind="globe" data-i18n="globe" aria-pressed="false">Globe</button></div>
+            <label class="check"><input type="checkbox" id="names" checked> <span data-i18n="names">Names</span></label>
+          </div>
+        </div>
+      </div>
+      <p class="era" id="era"></p>
+      <p class="notice plain" id="hypothesis" data-i18n="hypothesis" hidden></p>
+      <p class="note" id="paleo-sweden"></p>
+      <p class="note" data-i18n="timeNote"></p>
+      <p id="refs-time"></p>
+      <div class="card">
+        <h3 data-i18n="latTitle">Sweden's journey</h3>
+        <p data-i18n="latText"></p>
+        <canvas class="plot" id="latitude" role="img" aria-label="Latitude" data-i18n-label="latChart" width="640" height="220"></canvas>
+        <p class="note" data-i18n="latNote"></p>
+        <p id="refs-latitude"></p>
+        <details class="fold"><summary data-i18n="latTable">Table</summary><div class="table-wrap" tabindex="0" role="region" aria-label="Table" data-i18n-label="latTable"><table><thead><tr><th scope="col" data-i18n="latAge"></th><th scope="col" data-i18n="latValue"></th></tr></thead><tbody id="latitude-rows"></tbody></table></div></details>
+      </div>
+    </section>
+
+    <section id="today" aria-labelledby="today-title">
+      <h2 id="today-title" data-i18n="todayTitle">The plates today</h2>
+      <p data-i18n="todayLead"></p>
+      <div class="split">
+        <div class="stage world"><canvas id="now" tabindex="0" role="application" aria-label="Plates" data-i18n-label="nowLabel" width="640" height="320"></canvas><p class="mark" data-i18n="schematic">Schematic</p></div>
+        <div class="controls">
+          <label class="field" for="plate"><span data-i18n="plate">Plate</span> <select id="plate"></select></label>
+          <label class="field" for="event"><span data-i18n="place">Place or event</span> <select id="event"></select></label>
+          <div class="row">
+            <label class="check"><input type="checkbox" id="show-arrows" checked> <span data-i18n="show.arrows">Speeds</span></label>
+            <label class="check"><input type="checkbox" id="show-volcanoes" checked> <span data-i18n="show.volcanoes">Volcanoes</span></label>
+            <label class="check"><input type="checkbox" id="show-events" checked> <span data-i18n="show.events">Places</span></label>
+          </div>
+          <div class="kinds" id="now-kind" role="group" aria-label="Kind of map" data-i18n-label="mapGroup"><button type="button" class="btn" data-kind="map" data-i18n="map" aria-pressed="true">Map</button><button type="button" class="btn" data-kind="globe" data-i18n="globe" aria-pressed="false">Globe</button></div>
+        </div>
+      </div>
+      <div class="card info" id="now-info" role="status"></div>
+      <ul class="legend" id="now-legend"></ul>
+      <p data-i18n="ringNote"></p>
+      <p class="note" data-i18n="nowNote"></p>
+      <p id="refs-now"></p>
+    </section>
+
+    <section id="waves" aria-labelledby="waves-title">
+      <h2 id="waves-title" data-i18n="wavesTitle">Find the epicentre</h2>
+      <p data-i18n="wavesLead"></p>
+      <div class="split">
+        <div class="stage field-map"><canvas id="quake-map" tabindex="0" role="application" aria-label="Map" data-i18n-label="quakeLabel" aria-describedby="quake-text" width="640" height="420"></canvas></div>
+        <div class="controls">
+          <div class="stage traces"><canvas id="traces" role="img" aria-label="Seismograms" data-i18n-label="traceLabel" width="640" height="260"></canvas></div>
+          <div id="gaps" class="gaps"></div>
+        </div>
+      </div>
+      <p class="result" id="quake-text" role="status"></p>
+      <div class="row">
+        <button type="button" class="btn" id="send" data-i18n="sendWaves">Send the waves</button>
+        <button type="button" class="btn" id="solve" data-i18n="compute">Let the computer solve it</button>
+        <button type="button" class="btn" id="reveal" data-i18n="reveal">Show the answer</button>
+        <button type="button" class="btn" id="new-quake" data-i18n="newQuake">New earthquake</button>
+      </div>
+      <p class="note" data-i18n="wavesModel"></p>
+      <p id="refs-waves"></p>
+      <div class="card">
+        <h3 data-i18n="magTitle">What does the magnitude mean?</h3>
+        <div class="slider"><label for="mag-a" id="mag-a-label"></label><input type="range" id="mag-a"></div>
+        <div class="slider"><label for="mag-b" id="mag-b-label"></label><input type="range" id="mag-b"></div>
+        <p class="result" id="mag-text" role="status"></p>
+        <p class="note" data-i18n="magNote"></p>
+        <p id="refs-magnitude"></p>
+      </div>
+    </section>
+
+    <section id="hotspot" aria-labelledby="hotspot-title">
+      <h2 id="hotspot-title" data-i18n="hotTitle">An island chain as a speedometer</h2>
+      <p data-i18n="hotLead"></p>
+      <div class="split">
+        <div class="stage chain"><canvas id="chain" role="img" aria-label="Island chain" data-i18n-label="hotLabel" aria-describedby="hot-text" width="640" height="420"></canvas></div>
+        <div class="controls">
+          <div class="slider"><label for="hot" id="hot-label"></label><input type="range" id="hot"></div>
+          <p class="result" id="hot-text" role="status"></p>
+          <div class="row">
+            <button type="button" class="btn" id="hot-run" data-i18n="hotRun">Let the plate move</button>
+            <button type="button" class="btn" id="hot-fit" data-i18n="hotFit">Best line</button>
+          </div>
+        </div>
+      </div>
+      <p class="note" data-i18n="hotNote"></p>
+      <p id="refs-hotspot"></p>
+      <details class="fold"><summary data-i18n="hotTable">Table</summary><div class="table-wrap" tabindex="0" role="region" aria-label="Table" data-i18n-label="hotTable"><table><thead><tr><th scope="col" data-i18n="hotName"></th><th scope="col" data-i18n="hotWords.age"></th><th scope="col" data-i18n="hotWords.km"></th><th scope="col" data-i18n="hotOwn"></th></tr></thead><tbody id="hot-rows"></tbody></table></div></details>
+    </section>
+
+    <section id="evidence" aria-labelledby="evidence-title">
+      <h2 id="evidence-title" data-i18n="evidenceTitle">How do we know?</h2>
+      <ul class="cards" id="evidence-list"></ul>
+    </section>
+
+    <section id="sweden" aria-labelledby="sweden-title">
+      <h2 id="sweden-title" data-i18n="swedenTitle">Sweden</h2>
+      <p id="sweden-text"></p>
+      <div class="split">
+        <div class="stage shore"><canvas id="shore" role="img" aria-label="Shoreline" width="640" height="260"></canvas></div>
+        <div class="controls">
+          <div class="slider"><label for="years" id="years-label"></label><input type="range" id="years"></div>
+          <p class="result" id="rise-text" role="status"></p>
+        </div>
+      </div>
+      <p class="note" data-i18n="riseNote"></p>
+      <p id="refs-sweden"></p>
+    </section>
+
+    <section id="safety" aria-labelledby="safety-title">
+      <h2 id="safety-title" data-i18n="safetyTitle">Safety</h2>
+      <p data-i18n="safetyLead"></p>
+      <ul class="cards" id="safety-list"></ul>
+    </section>
+
+    <section id="challenges" aria-labelledby="challenges-title">
+      <h2 id="challenges-title" data-i18n="challengesTitle">Challenges</h2>
+      <p id="challenges-score" role="status"></p>
+      <ul class="cards" id="challenge-list"></ul>
+    </section>
+
+    <section id="quiz" aria-labelledby="quiz-title">
+      <h2 id="quiz-title" data-i18n="quizTitle">Quiz</h2>
+      <p id="quiz-score" role="status"></p>
+      <div id="quiz-list"></div>
+      <button type="button" class="btn" id="quiz-reset" data-i18n="quizReset">Clear the answers</button>
+    </section>
+
+    <section id="glossary" aria-labelledby="glossary-title">
+      <h2 id="glossary-title" data-i18n="glossaryTitle">Glossary</h2>
+      <label class="field" for="glossary-q"><span data-i18n="glossarySearch">Search the glossary</span> <input type="search" id="glossary-q" maxlength="60" autocomplete="off"></label>
+      <p id="glossary-count" role="status"></p>
+      <dl class="glossary" id="glossary-list"></dl>
+    </section>
+
+    <section id="more" aria-labelledby="more-title">
+      <h2 id="more-title" data-i18n="moreTitle">More on this dashboard</h2>
+      <ul class="more" id="more-list"></ul>
+    </section>
+
+    <section id="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title" data-i18n="sourcesTitle">Sources</h2>
+      <p data-i18n="sourcesLead"></p>
+      <p data-i18n="dataNote"></p>
+      <ol class="sources" id="source-list"></ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p data-i18n="footer">A simplified model for learning, not for forecasts.</p>
+  </footer>
+</body>
+</html>

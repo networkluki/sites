@@ -1,5 +1,5 @@
 // Pure logic: filters, search, how the timeline's labels are laid out, and the tree of life.
-import { place } from "./time.js?v=f7e941184f";
+import { place } from "./time.js?v=57f6e233dd";
 
 const fold = (text) => text.toLocaleLowerCase("sv").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 /** Entries that match the filters. Search looks in title and text in the chosen language. */
