@@ -1,13 +1,13 @@
 // The parts below the server: missions, checklist, quiz, glossary and sources. They are built from
 // data in the current language; what a button does is decided in app.js.
-import { STEPS } from "./checklist.js?v=37851ccf2d";
-import { $, h } from "./dom.js?v=37851ccf2d";
-import { fill } from "./format.js?v=37851ccf2d";
-import { searchTerms } from "./glossary.js?v=37851ccf2d";
-import { MISSIONS } from "./missions.js?v=37851ccf2d";
-import { QUESTIONS } from "./quiz.js?v=37851ccf2d";
-import { SOURCES, getSource, isSafeUrl } from "./sources.js?v=37851ccf2d";
-import { score } from "./storage.js?v=37851ccf2d";
+import { STEPS } from "./checklist.js?v=9f23131f69";
+import { $, h } from "./dom.js?v=9f23131f69";
+import { fill } from "./format.js?v=9f23131f69";
+import { searchTerms } from "./glossary.js?v=9f23131f69";
+import { MISSIONS } from "./missions.js?v=9f23131f69";
+import { QUESTIONS } from "./quiz.js?v=9f23131f69";
+import { SOURCES, getSource, isSafeUrl } from "./sources.js?v=9f23131f69";
+import { score } from "./storage.js?v=9f23131f69";
 
 /** Numbered links to entries in the list of sources. */
 export function refs(ids, t) {

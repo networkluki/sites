@@ -1,8 +1,8 @@
 // The whole server: traffic → nftables → socket → sshd or Apache → log → fail2ban → an nft set. Pure.
 // nextPacket() sends one packet all the way and returns a record of what happened at every stage.
-import { addTemp, filterPacket, forget, loadRules, makeKernel } from "./netfilter.js?v=37851ccf2d";
-import { DEFAULTS, JAILS, JAIL_PORTS, addFailure, configureJail, isBanned, makeJail, service, setName } from "./fail2ban.js?v=37851ccf2d";
-import { ADMIN4, MONITOR, PROBES, PROXY, SERVER4, SERVER6, isHostile, isNeutral, makeTraffic } from "./scenarios.js?v=37851ccf2d";
+import { addTemp, filterPacket, forget, loadRules, makeKernel } from "./netfilter.js?v=9f23131f69";
+import { DEFAULTS, JAILS, JAIL_PORTS, addFailure, configureJail, isBanned, makeJail, service, setName } from "./fail2ban.js?v=9f23131f69";
+import { ADMIN4, MONITOR, PROBES, PROXY, SERVER4, SERVER6, isHostile, isNeutral, makeTraffic } from "./scenarios.js?v=9f23131f69";
 
 /** The stages in the order a packet can pass them. */
 export const STAGES = Object.freeze(["nic", "prerouting", "f2b", "input", "later", "socket", "app", "log", "filter", "jail", "set"]);

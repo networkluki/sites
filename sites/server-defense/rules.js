@@ -1,5 +1,5 @@
 // The rule set: what a rule can say, how it is written as nftables text, and the ready-made sets. Pure.
-import { MAX_LIST, isExample, formatNet, parseNet } from "./addr.js?v=37851ccf2d";
+import { MAX_LIST, isExample, formatNet, parseNet } from "./addr.js?v=9f23131f69";
 
 export const MAX_RULES = 24;
 export const PROTOS = Object.freeze(["any", "tcp", "udp", "icmp", "icmpv6"]);

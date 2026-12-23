@@ -4,8 +4,8 @@
 //
 // A packet: { proto: "tcp" | "udp" | "icmp" | "icmpv6", src, dst, sport, dport, flags, icmp, iif }.
 // flags: "S" (SYN), "A" (ACK, with or without data) or "F" (FIN+ACK) for TCP; icmp: "echo", "ns", "na", "ra".
-import { addr, contains, net64, parseNet } from "./addr.js?v=37851ccf2d";
-import { EARLY, LATER, TEMP_SECONDS } from "./rules.js?v=37851ccf2d";
+import { addr, contains, net64, parseNet } from "./addr.js?v=9f23131f69";
+import { EARLY, LATER, TEMP_SECONDS } from "./rules.js?v=9f23131f69";
 
 const NS = 1e9;
 const PER_NS = { second: NS, minute: 60 * NS, hour: 3600 * NS };

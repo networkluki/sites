@@ -1,25 +1,25 @@
 // The page: wires the pure modules (sim, rules, lab, missions, urlstate, storage) to the DOM.
 // One animation loop, running only while packets are sent, the page is visible and on the screen.
-import { MAX_LIST, parseList } from "./addr.js?v=37851ccf2d";
-import { DEFAULT_SPEED, SPEEDS, advance, parseSpeed, travelTime } from "./clock.js?v=37851ccf2d";
-import { $, h } from "./dom.js?v=37851ccf2d";
-import { buildEditor, buildRules, changeRules, updateHits } from "./editor.js?v=37851ccf2d";
-import { TIMES, f2bTable, formatTime, jailLocal } from "./fail2ban.js?v=37851ccf2d";
-import { clock, fill, percent } from "./format.js?v=37851ccf2d";
-import { UI, UI_LANGS, pickUiLang } from "./i18n.js?v=37851ccf2d";
-import { act, chooseFile, makeLab } from "./lab.js?v=37851ccf2d";
-import { buildLab, updateLab } from "./labview.js?v=37851ccf2d";
-import { MISSIONS, solvedBy } from "./missions.js?v=37851ccf2d";
-import { tempLeft } from "./netfilter.js?v=37851ccf2d";
-import { addToken, buildStages, clearTokens, layoutPipe, markStages, moveTokens, tokenCount, updateStages } from "./pipeline.js?v=37851ccf2d";
-import { MAX_RULES, PRESETS, PRESET_IDS, makeRule, presetOf, rulesetLines } from "./rules.js?v=37851ccf2d";
-import { MAX_SEED, PROXY, SCENARIOS, isScenario } from "./scenarios.js?v=37851ccf2d";
-import { answerQuestion, buildChecklist, buildGlossary, buildMissions, buildQuiz, buildSources, markSolved } from "./sections.js?v=37851ccf2d";
-import { DEFAULT_F2B, IGNORABLE, STAGES, blockForNow, isDone, localJails, makeSim, nextPacket, runToEnd, setF2b, setRules, setWeb, shares } from "./sim.js?v=37851ccf2d";
-import { KEYS, emptyProgress, formatFlag, formatProgress, parseFlag, parseProgress } from "./storage.js?v=37851ccf2d";
-import { drawTimeline, eventTexts } from "./timeline.js?v=37851ccf2d";
-import { hitLines, scoreText, summaryText, traceNodes } from "./trace.js?v=37851ccf2d";
-import { MAX_RETRY, defaultState, formatHash, parseHash, plainTarget } from "./urlstate.js?v=37851ccf2d";
+import { MAX_LIST, parseList } from "./addr.js?v=9f23131f69";
+import { DEFAULT_SPEED, SPEEDS, advance, parseSpeed, travelTime } from "./clock.js?v=9f23131f69";
+import { $, h } from "./dom.js?v=9f23131f69";
+import { buildEditor, buildRules, changeRules, updateHits } from "./editor.js?v=9f23131f69";
+import { TIMES, f2bTable, formatTime, jailLocal } from "./fail2ban.js?v=9f23131f69";
+import { clock, fill, percent } from "./format.js?v=9f23131f69";
+import { UI, UI_LANGS, pickUiLang } from "./i18n.js?v=9f23131f69";
+import { act, chooseFile, makeLab } from "./lab.js?v=9f23131f69";
+import { buildLab, updateLab } from "./labview.js?v=9f23131f69";
+import { MISSIONS, solvedBy } from "./missions.js?v=9f23131f69";
+import { tempLeft } from "./netfilter.js?v=9f23131f69";
+import { addToken, buildStages, clearTokens, layoutPipe, markStages, moveTokens, tokenCount, updateStages } from "./pipeline.js?v=9f23131f69";
+import { MAX_RULES, PRESETS, PRESET_IDS, makeRule, presetOf, rulesetLines } from "./rules.js?v=9f23131f69";
+import { MAX_SEED, PROXY, SCENARIOS, isScenario } from "./scenarios.js?v=9f23131f69";
+import { answerQuestion, buildChecklist, buildGlossary, buildMissions, buildQuiz, buildSources, markSolved } from "./sections.js?v=9f23131f69";
+import { DEFAULT_F2B, IGNORABLE, STAGES, blockForNow, isDone, localJails, makeSim, nextPacket, runToEnd, setF2b, setRules, setWeb, shares } from "./sim.js?v=9f23131f69";
+import { KEYS, emptyProgress, formatFlag, formatProgress, parseFlag, parseProgress } from "./storage.js?v=9f23131f69";
+import { drawTimeline, eventTexts } from "./timeline.js?v=9f23131f69";
+import { hitLines, scoreText, summaryText, traceNodes } from "./trace.js?v=9f23131f69";
+import { MAX_RETRY, defaultState, formatHash, parseHash, plainTarget } from "./urlstate.js?v=9f23131f69";
 
 // --- Storage: every access can fail (blocked, full); then things last for the visit only ---------------
 const store = {
@@ -82,11 +82,15 @@ const setText = (id, text) => {
 
 function updateTrace() {
   const body = $("trace-body");
-  body.replaceChildren(...traceNodes(latest(), sim, state.config, state.lang, t));
+  // Read which lists are open from the page itself: the "toggle" event comes later, and the list may be replaced before it.
   for (const details of body.querySelectorAll("details")) {
     const { stage } = details.closest("[data-stage]").dataset;
-    details.open = unfolded.has(stage);
-    details.addEventListener("toggle", () => (details.open ? unfolded.add(stage) : unfolded.delete(stage)));
+    if (details.open) unfolded.add(stage);
+    else unfolded.delete(stage);
+  }
+  body.replaceChildren(...traceNodes(latest(), sim, state.config, state.lang, t));
+  for (const details of body.querySelectorAll("details")) {
+    details.open = unfolded.has(details.closest("[data-stage]").dataset.stage);
   }
   $("block-now").disabled = !latest() || latest().event.kind === "nd";
 }

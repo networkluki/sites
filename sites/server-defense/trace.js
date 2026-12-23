@@ -1,11 +1,11 @@
 // The latest packet in words: what it was, which rule decided in every chain and why, what was
 // written to the log and what fail2ban made of it.
-import { h } from "./dom.js?v=37851ccf2d";
-import { formatTime, setName } from "./fail2ban.js?v=37851ccf2d";
-import { clock, fill, percent } from "./format.js?v=37851ccf2d";
-import { EARLY, LATER, ruleText } from "./rules.js?v=37851ccf2d";
-import { marksOf } from "./pipeline.js?v=37851ccf2d";
-import { isDone, shares } from "./sim.js?v=37851ccf2d";
+import { h } from "./dom.js?v=9f23131f69";
+import { formatTime, setName } from "./fail2ban.js?v=9f23131f69";
+import { clock, fill, percent } from "./format.js?v=9f23131f69";
+import { EARLY, LATER, ruleText } from "./rules.js?v=9f23131f69";
+import { marksOf } from "./pipeline.js?v=9f23131f69";
+import { isDone, shares } from "./sim.js?v=9f23131f69";
 
 export function whatText({ event: e }, t) {
   const w = t.whats;
