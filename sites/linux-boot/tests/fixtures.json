@@ -1,0 +1,279 @@
+{
+ "made_with": "systemd 255.4-1ubuntu8.19: verdicts of systemd-analyze verify and output of systemd-fstab-generator",
+ "units": [
+  {
+   "systemd": "none",
+   "text": "# u0.service\n[Unit]\nDefaultDependencies=no\nAfter=u1.service\nWants=u3.service\nRequires=u4.service\nAfter=u4.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u1.service\n[Unit]\nDefaultDependencies=no\nAfter=u2.service\nAfter=u3.service\nAfter=u4.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u2.service\n[Unit]\nDefaultDependencies=no\nRequires=u3.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u3.service\n[Unit]\nDefaultDependencies=no\nAfter=u1.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u4.service\n[Unit]\nDefaultDependencies=no\nRequires=u0.service\nAfter=u1.service\nBefore=u3.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# goal.target\n[Unit]\nDefaultDependencies=no\nWants=u1.service\n"
+  },
+  {
+   "systemd": "none",
+   "text": "# u0.service\n[Unit]\nWants=u1.service\nRequires=u2.service\nWants=u5.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u1.service\n[Unit]\nWants=u0.service\nRequires=u4.service\nBefore=u4.service\nWants=sysinit.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u2.service\n[Unit]\nAfter=u0.service\nRequires=u1.service\nRequires=u5.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u3.service\n[Unit]\nWants=u2.service\nRequires=u4.service\nWants=u5.service\nAfter=u5.service\nWants=sysinit.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u4.service\n[Unit]\nAfter=u1.service\nWants=u3.service\nAfter=u5.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u5.service\n[Unit]\nRequires=u4.service\nWants=basic.target\nAfter=sysinit.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# sysinit.target\n[Unit]\n# basic.target\n[Unit]\nRequires=sysinit.target\nAfter=sysinit.target\n# shutdown.target\n[Unit]\nDefaultDependencies=no\n# goal.target\n[Unit]\nWants=u2.service\nRequires=u3.service\nWants=u4.service\nWants=u5.service\n"
+  },
+  {
+   "systemd": "none",
+   "text": "# u0.service\n[Unit]\nDefaultDependencies=no\nWants=u1.service\nRequires=u3.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u1.service\n[Unit]\nDefaultDependencies=no\nWants=u2.service\nAfter=u2.service\nWants=u4.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u2.service\n[Unit]\nDefaultDependencies=no\nRequires=u0.service\nAfter=u3.service\nAfter=u4.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u3.service\n[Unit]\nDefaultDependencies=no\nWants=u2.service\nAfter=u4.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u4.service\n[Unit]\nDefaultDependencies=no\nWants=u1.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# goal.target\n[Unit]\nDefaultDependencies=no\nWants=u1.service\nRequires=u2.service\nWants=u3.service\nWants=u4.service\n"
+  },
+  {
+   "systemd": "none",
+   "text": "# u0.service\n[Unit]\nAfter=u3.service\nAfter=u5.service\nRequires=basic.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u1.service\n[Unit]\nBefore=u5.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u2.service\n[Unit]\nWants=u0.service\nRequires=sysinit.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u3.service\n[Unit]\nWants=u0.service\nRequires=u2.service\nAfter=u4.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u4.service\n[Unit]\nRequires=u1.service\nBefore=u1.service\nWants=basic.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u5.service\n[Unit]\nAfter=u2.service\nWants=u4.service\nRequires=sysinit.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# sysinit.target\n[Unit]\n# basic.target\n[Unit]\nRequires=sysinit.target\nAfter=sysinit.target\n# shutdown.target\n[Unit]\nDefaultDependencies=no\n# goal.target\n[Unit]\nWants=u0.service\nRequires=u1.service\nWants=u2.service\nRequires=u3.service\n"
+  },
+  {
+   "systemd": "none",
+   "text": "# u0.service\n[Unit]\nDefaultDependencies=no\nWants=u2.service\nAfter=u4.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u1.service\n[Unit]\nDefaultDependencies=no\nBefore=u0.service\nRequires=u3.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u2.service\n[Unit]\nDefaultDependencies=no\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u3.service\n[Unit]\nDefaultDependencies=no\nWants=u0.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u4.service\n[Unit]\nDefaultDependencies=no\nWants=u0.service\nBefore=u0.service\nAfter=u3.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# goal.target\n[Unit]\nDefaultDependencies=no\nWants=u0.service\nWants=u4.service\n"
+  },
+  {
+   "systemd": "none",
+   "text": "# u0.service\n[Unit]\nAfter=u1.service\nBefore=u2.service\nRequires=u3.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u1.service\n[Unit]\nWants=u0.service\nAfter=u2.service\nWants=u3.service\nAfter=basic.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u2.service\n[Unit]\nWants=u1.service\nWants=u3.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u3.service\n[Unit]\nRequires=sysinit.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u4.service\n[Unit]\nRequires=u1.service\nRequires=u2.service\nBefore=sysinit.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# sysinit.target\n[Unit]\n# basic.target\n[Unit]\nRequires=sysinit.target\nAfter=sysinit.target\n# shutdown.target\n[Unit]\nDefaultDependencies=no\n# goal.target\n[Unit]\n\n"
+  },
+  {
+   "systemd": "broken",
+   "text": "# u0.service\n[Unit]\nRequires=u1.service\nRequires=u3.service\nWants=sysinit.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u1.service\n[Unit]\nWants=u0.service\nRequires=basic.target\nWants=sysinit.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u2.service\n[Unit]\nWants=u0.service\nAfter=u0.service\nWants=u1.service\nRequires=u3.service\nAfter=u3.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u3.service\n[Unit]\nAfter=u4.service\nBefore=basic.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u4.service\n[Unit]\nWants=sysinit.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# sysinit.target\n[Unit]\n# basic.target\n[Unit]\nRequires=sysinit.target\nAfter=sysinit.target\n# shutdown.target\n[Unit]\nDefaultDependencies=no\n# goal.target\n[Unit]\nWants=u0.service\nRequires=u2.service\nWants=u3.service\nWants=u4.service\n"
+  },
+  {
+   "systemd": "broken",
+   "text": "# u0.service\n[Unit]\nDefaultDependencies=no\nAfter=u2.service\nWants=u3.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u1.service\n[Unit]\nDefaultDependencies=no\nBefore=u0.service\nRequires=u2.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u2.service\n[Unit]\nDefaultDependencies=no\nBefore=u4.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u3.service\n[Unit]\nDefaultDependencies=no\nBefore=u0.service\nRequires=u1.service\nBefore=u4.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u4.service\n[Unit]\nDefaultDependencies=no\nWants=u1.service\nBefore=u3.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# goal.target\n[Unit]\nDefaultDependencies=no\nWants=u1.service\nWants=u3.service\nWants=u4.service\n"
+  },
+  {
+   "systemd": "broken",
+   "text": "# u0.service\n[Unit]\nRequires=u1.service\nAfter=u3.service\nRequires=u4.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u1.service\n[Unit]\nAfter=u0.service\nAfter=u2.service\nRequires=basic.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u2.service\n[Unit]\nWants=u3.service\nAfter=u3.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u3.service\n[Unit]\nWants=u0.service\nWants=u2.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u4.service\n[Unit]\nAfter=u0.service\nBefore=basic.target\nAfter=sysinit.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# sysinit.target\n[Unit]\n# basic.target\n[Unit]\nRequires=sysinit.target\nAfter=sysinit.target\n# shutdown.target\n[Unit]\nDefaultDependencies=no\n# goal.target\n[Unit]\nWants=u1.service\nWants=u2.service\nWants=u3.service\nWants=u4.service\n"
+  },
+  {
+   "systemd": "broken",
+   "text": "# u0.service\n[Unit]\nDefaultDependencies=no\nRequires=u4.service\nBefore=u6.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u1.service\n[Unit]\nDefaultDependencies=no\nWants=u2.service\nBefore=u3.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u2.service\n[Unit]\nDefaultDependencies=no\nWants=u4.service\nRequires=u6.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u3.service\n[Unit]\nDefaultDependencies=no\nBefore=u1.service\nWants=u2.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u4.service\n[Unit]\nDefaultDependencies=no\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u5.service\n[Unit]\nDefaultDependencies=no\nWants=u2.service\nAfter=u3.service\nAfter=u6.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u6.service\n[Unit]\nDefaultDependencies=no\nWants=u1.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# goal.target\n[Unit]\nDefaultDependencies=no\nWants=u0.service\nWants=u3.service\nRequires=u4.service\nRequires=u5.service\nRequires=u6.service\n"
+  },
+  {
+   "systemd": "broken",
+   "text": "# u0.service\n[Unit]\nRequires=u2.service\nRequires=u4.service\nWants=sysinit.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u1.service\n[Unit]\nWants=u5.service\nRequires=basic.target\nWants=sysinit.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u2.service\n[Unit]\nRequires=u0.service\nBefore=u1.service\nAfter=u3.service\nAfter=u4.service\nWants=sysinit.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u3.service\n[Unit]\nAfter=u0.service\nAfter=u2.service\nWants=basic.target\nWants=sysinit.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u4.service\n[Unit]\nWants=u3.service\nAfter=u3.service\nAfter=u5.service\nWants=basic.target\nBefore=basic.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u5.service\n[Unit]\nRequires=u0.service\nRequires=u1.service\nBefore=u2.service\nWants=basic.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# sysinit.target\n[Unit]\n# basic.target\n[Unit]\nRequires=sysinit.target\nAfter=sysinit.target\n# shutdown.target\n[Unit]\nDefaultDependencies=no\n# goal.target\n[Unit]\nRequires=u0.service\nWants=u1.service\nWants=u2.service\nWants=u3.service\nWants=u4.service\n"
+  },
+  {
+   "systemd": "broken",
+   "text": "# u0.service\n[Unit]\nDefaultDependencies=no\nWants=u1.service\nAfter=u1.service\nAfter=u5.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u1.service\n[Unit]\nDefaultDependencies=no\nBefore=u3.service\nBefore=u4.service\nAfter=u5.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u2.service\n[Unit]\nDefaultDependencies=no\nAfter=u0.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u3.service\n[Unit]\nDefaultDependencies=no\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u4.service\n[Unit]\nDefaultDependencies=no\nBefore=u0.service\nWants=u3.service\nAfter=u6.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u5.service\n[Unit]\nDefaultDependencies=no\nAfter=u0.service\nBefore=u1.service\nAfter=u3.service\nRequires=u4.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u6.service\n[Unit]\nDefaultDependencies=no\nWants=u3.service\nWants=u4.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# goal.target\n[Unit]\nDefaultDependencies=no\nWants=u1.service\nWants=u2.service\nWants=u3.service\nWants=u5.service\n"
+  },
+  {
+   "systemd": "broken",
+   "text": "# u0.service\n[Unit]\nDefaultDependencies=no\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u1.service\n[Unit]\nDefaultDependencies=no\nBefore=u0.service\nAfter=u3.service\nWants=u4.service\nWants=u5.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u2.service\n[Unit]\nDefaultDependencies=no\nAfter=u1.service\nAfter=u5.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u3.service\n[Unit]\nDefaultDependencies=no\nWants=u2.service\nAfter=u2.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u4.service\n[Unit]\nDefaultDependencies=no\nBefore=u0.service\nAfter=u1.service\nRequires=u3.service\nWants=u5.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u5.service\n[Unit]\nDefaultDependencies=no\nRequires=u1.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# goal.target\n[Unit]\nDefaultDependencies=no\nWants=u2.service\nWants=u4.service\nWants=u5.service\n"
+  },
+  {
+   "systemd": "broken",
+   "text": "# u0.service\n[Unit]\nRequires=u1.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u1.service\n[Unit]\nRequires=u0.service\nWants=u2.service\nRequires=u3.service\nAfter=sysinit.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u2.service\n[Unit]\nAfter=sysinit.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u3.service\n[Unit]\nWants=basic.target\nWants=sysinit.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u4.service\n[Unit]\nRequires=u2.service\nBefore=sysinit.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u5.service\n[Unit]\nRequires=u2.service\nWants=u6.service\nAfter=u6.service\nWants=basic.target\nBefore=basic.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u6.service\n[Unit]\nWants=u4.service\nAfter=u4.service\nRequires=sysinit.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# sysinit.target\n[Unit]\n# basic.target\n[Unit]\nRequires=sysinit.target\nAfter=sysinit.target\n# shutdown.target\n[Unit]\nDefaultDependencies=no\n# goal.target\n[Unit]\nWants=u0.service\nWants=u3.service\nRequires=u5.service\n"
+  },
+  {
+   "systemd": "fatal",
+   "text": "# u0.service\n[Unit]\nDefaultDependencies=no\nAfter=u1.service\nWants=u4.service\nBefore=u6.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u1.service\n[Unit]\nDefaultDependencies=no\nRequires=u3.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u2.service\n[Unit]\nDefaultDependencies=no\nBefore=u3.service\nAfter=u5.service\nAfter=u6.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u3.service\n[Unit]\nDefaultDependencies=no\nAfter=u0.service\nRequires=u6.service\nBefore=u6.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u4.service\n[Unit]\nDefaultDependencies=no\nRequires=u5.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u5.service\n[Unit]\nDefaultDependencies=no\nRequires=u3.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u6.service\n[Unit]\nDefaultDependencies=no\nRequires=u0.service\nWants=u2.service\nBefore=u3.service\nRequires=u5.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# goal.target\n[Unit]\nDefaultDependencies=no\nWants=u0.service\nRequires=u2.service\nWants=u3.service\nRequires=u4.service\nRequires=u5.service\n"
+  },
+  {
+   "systemd": "fatal",
+   "text": "# u0.service\n[Unit]\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u1.service\n[Unit]\nBefore=u0.service\nRequires=u3.service\nAfter=u4.service\nBefore=u6.service\nBefore=sysinit.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u2.service\n[Unit]\nAfter=u5.service\nRequires=u6.service\nWants=basic.target\nRequires=sysinit.target\nBefore=sysinit.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u3.service\n[Unit]\nAfter=u2.service\nBefore=u5.service\nBefore=sysinit.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u4.service\n[Unit]\nBefore=u0.service\nWants=u2.service\nRequires=u3.service\nRequires=u5.service\nBefore=u5.service\nRequires=basic.target\nRequires=sysinit.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u5.service\n[Unit]\nBefore=u0.service\nRequires=u1.service\nBefore=u1.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u6.service\n[Unit]\nWants=u1.service\nAfter=u3.service\nAfter=u5.service\nWants=basic.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# sysinit.target\n[Unit]\n# basic.target\n[Unit]\nRequires=sysinit.target\nAfter=sysinit.target\n# shutdown.target\n[Unit]\nDefaultDependencies=no\n# goal.target\n[Unit]\nWants=u1.service\nRequires=u4.service\nRequires=u5.service\nRequires=u6.service\n"
+  },
+  {
+   "systemd": "fatal",
+   "text": "# u0.service\n[Unit]\nWants=u1.service\nBefore=u2.service\nBefore=basic.target\nRequires=sysinit.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u1.service\n[Unit]\nRequires=u3.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u2.service\n[Unit]\nRequires=u3.service\nAfter=u3.service\nWants=u5.service\nRequires=basic.target\nWants=sysinit.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u3.service\n[Unit]\nRequires=u0.service\nRequires=u4.service\nAfter=sysinit.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u4.service\n[Unit]\nRequires=u1.service\nRequires=u2.service\nBefore=u3.service\nRequires=sysinit.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u5.service\n[Unit]\nRequires=u0.service\nWants=u1.service\nBefore=u1.service\nRequires=sysinit.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# sysinit.target\n[Unit]\n# basic.target\n[Unit]\nRequires=sysinit.target\nAfter=sysinit.target\n# shutdown.target\n[Unit]\nDefaultDependencies=no\n# goal.target\n[Unit]\nWants=u0.service\nWants=u2.service\nRequires=u3.service\nWants=u4.service\n"
+  },
+  {
+   "systemd": "fatal",
+   "text": "# u0.service\n[Unit]\nAfter=u2.service\nAfter=u4.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u1.service\n[Unit]\nWants=u0.service\nAfter=u2.service\nBefore=u4.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u2.service\n[Unit]\nRequires=u0.service\nRequires=u5.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u3.service\n[Unit]\nWants=u2.service\nWants=basic.target\nBefore=sysinit.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u4.service\n[Unit]\nWants=u0.service\nWants=u3.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u5.service\n[Unit]\nWants=u2.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# sysinit.target\n[Unit]\n# basic.target\n[Unit]\nRequires=sysinit.target\nAfter=sysinit.target\n# shutdown.target\n[Unit]\nDefaultDependencies=no\n# goal.target\n[Unit]\nWants=u2.service\nRequires=u3.service\nWants=u4.service\nWants=u5.service\n"
+  },
+  {
+   "systemd": "fatal",
+   "text": "# u0.service\n[Unit]\nDefaultDependencies=no\nBefore=u5.service\nBefore=u6.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u1.service\n[Unit]\nDefaultDependencies=no\nRequires=u0.service\nAfter=u0.service\nBefore=u2.service\nWants=u3.service\nRequires=u5.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u2.service\n[Unit]\nDefaultDependencies=no\nBefore=u0.service\nWants=u1.service\nBefore=u5.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u3.service\n[Unit]\nDefaultDependencies=no\nRequires=u0.service\nAfter=u0.service\nRequires=u5.service\nAfter=u5.service\nAfter=u6.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u4.service\n[Unit]\nDefaultDependencies=no\nRequires=u1.service\nWants=u3.service\nAfter=u3.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u5.service\n[Unit]\nDefaultDependencies=no\nBefore=u1.service\nRequires=u2.service\nBefore=u2.service\nWants=nope.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u6.service\n[Unit]\nDefaultDependencies=no\nWants=u0.service\nRequires=u5.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# goal.target\n[Unit]\nDefaultDependencies=no\nWants=u1.service\nRequires=u4.service\nWants=u5.service\n"
+  },
+  {
+   "systemd": "missing",
+   "text": "# u0.service\n[Unit]\nWants=u1.service\nWants=u6.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u1.service\n[Unit]\nAfter=u2.service\nBefore=u4.service\nAfter=basic.target\nRequires=sysinit.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u2.service\n[Unit]\nWants=u0.service\nWants=u6.service\nAfter=u6.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u3.service\n[Unit]\nWants=u6.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u4.service\n[Unit]\nWants=u1.service\nRequires=u3.service\nWants=u5.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u5.service\n[Unit]\nBefore=u1.service\nRequires=u3.service\nAfter=u3.service\nWants=u4.service\nRequires=nope.service\nAfter=nope.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u6.service\n[Unit]\nWants=u1.service\nBefore=u4.service\nAfter=sysinit.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# sysinit.target\n[Unit]\n# basic.target\n[Unit]\nRequires=sysinit.target\nAfter=sysinit.target\n# shutdown.target\n[Unit]\nDefaultDependencies=no\n# goal.target\n[Unit]\nWants=u0.service\nWants=u1.service\nRequires=u2.service\nRequires=u3.service\nRequires=u5.service\n"
+  },
+  {
+   "systemd": "missing",
+   "text": "# u0.service\n[Unit]\nDefaultDependencies=no\nRequires=u3.service\nAfter=u4.service\nRequires=u5.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u1.service\n[Unit]\nDefaultDependencies=no\nWants=u0.service\nRequires=u2.service\nRequires=u3.service\nBefore=u3.service\nWants=u4.service\nRequires=u5.service\nAfter=u6.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u2.service\n[Unit]\nDefaultDependencies=no\nBefore=u0.service\nWants=u1.service\nAfter=u4.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u3.service\n[Unit]\nDefaultDependencies=no\nWants=u4.service\nBefore=u5.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u4.service\n[Unit]\nDefaultDependencies=no\nWants=u0.service\nWants=u2.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u5.service\n[Unit]\nDefaultDependencies=no\nWants=u0.service\nWants=u1.service\nWants=u3.service\nRequires=nope.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u6.service\n[Unit]\nDefaultDependencies=no\nWants=u0.service\nAfter=u0.service\nRequires=u5.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# goal.target\n[Unit]\nDefaultDependencies=no\nWants=u3.service\nRequires=u4.service\nRequires=u5.service\n"
+  },
+  {
+   "systemd": "fatal",
+   "text": "# u0.service\n[Unit]\nWants=u4.service\nAfter=u4.service\nAfter=u5.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u1.service\n[Unit]\nRequires=u0.service\nAfter=u0.service\nWants=u4.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u2.service\n[Unit]\nWants=u1.service\nBefore=u1.service\nWants=u4.service\nWants=u5.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u3.service\n[Unit]\nWants=u0.service\nBefore=u0.service\nWants=u2.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u4.service\n[Unit]\nAfter=u0.service\nAfter=u5.service\nWants=sysinit.target\nAfter=sysinit.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u5.service\n[Unit]\nRequires=u0.service\nAfter=u3.service\nAfter=basic.target\nWants=sysinit.target\nBefore=sysinit.target\n[Service]\nType=oneshot\nExecStart=/bin/true\n# sysinit.target\n[Unit]\n# basic.target\n[Unit]\nRequires=sysinit.target\nAfter=sysinit.target\n# shutdown.target\n[Unit]\nDefaultDependencies=no\n# goal.target\n[Unit]\nWants=u0.service\nWants=u1.service\nWants=u2.service\nWants=u4.service\nRequires=u5.service\n"
+  },
+  {
+   "systemd": "fatal",
+   "text": "# u0.service\n[Unit]\nDefaultDependencies=no\nWants=u1.service\nRequires=u3.service\nBefore=u3.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u1.service\n[Unit]\nDefaultDependencies=no\nWants=u2.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u2.service\n[Unit]\nDefaultDependencies=no\nRequires=u3.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u3.service\n[Unit]\nDefaultDependencies=no\nBefore=u0.service\nRequires=u1.service\nAfter=u4.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# u4.service\n[Unit]\nDefaultDependencies=no\nAfter=u1.service\n[Service]\nType=oneshot\nExecStart=/bin/true\n# goal.target\n[Unit]\nDefaultDependencies=no\nRequires=u0.service\nWants=u2.service\n"
+  }
+ ],
+ "fstab": [
+  {
+   "line": "/dev/sdb1 /a.b/c_d nfs ro,defaults,x-systemd.automount 0 0",
+   "effect": "automount",
+   "unit": "a.b-c_d.mount"
+  },
+  {
+   "line": "/dev/sdb1 /x:y xfs auto 0 0",
+   "effect": "required",
+   "unit": "x:y.mount"
+  },
+  {
+   "line": "host:/x /data//x/ fuse.sshfs ro,auto 0 0",
+   "effect": "required",
+   "unit": "data-x.mount"
+  },
+  {
+   "line": "UUID=c0ffee00-2222-4333-8444-555566667777 /home/u\\011t nfs defaults 0 0",
+   "effect": "required",
+   "unit": "home-u\\x09t.mount"
+  },
+  {
+   "line": "/dev/sdb1 /srv/a xfs x-systemd.automount,auto,defaults 0 0",
+   "effect": "automount",
+   "unit": "srv-a.mount"
+  },
+  {
+   "line": "UUID=c0ffee00-2222-4333-8444-555566667777 /srv/my\\040x tmpfs auto,noauto,nofail 0 0",
+   "effect": "manual",
+   "unit": "srv-my\\x20x.mount"
+  },
+  {
+   "line": "host:/x /srv/a cifs ro 0 0",
+   "effect": "required",
+   "unit": "srv-a.mount"
+  },
+  {
+   "line": "UUID=c0ffee00-2222-4333-8444-555566667777 /srv/a btrfs x-systemd.automount 0 0",
+   "effect": "automount",
+   "unit": "srv-a.mount"
+  },
+  {
+   "line": "/dev/sdb1 /a.b/c_d xfs _netdev,auto 0 0",
+   "effect": "required",
+   "unit": "a.b-c_d.mount"
+  },
+  {
+   "line": "UUID=c0ffee00-2222-4333-8444-555566667777 /opt/.hid vfat _netdev,auto,defaults 0 0",
+   "effect": "required",
+   "unit": "opt-.hid.mount"
+  },
+  {
+   "line": "UUID=c0ffee00-2222-4333-8444-555566667777 /home/u\\011t nfs _netdev,defaults 0 0",
+   "effect": "required",
+   "unit": "home-u\\x09t.mount"
+  },
+  {
+   "line": "host:/x /data//x/ xfs x-systemd.automount,ro 0 0",
+   "effect": "automount",
+   "unit": "data-x.mount"
+  },
+  {
+   "line": "host:/x /srv/my\\040x fuse.sshfs auto,x-systemd.automount,ro 0 0",
+   "effect": "automount",
+   "unit": "srv-my\\x20x.mount"
+  },
+  {
+   "line": "/dev/sdb1 /data//x/ xfs nofail,defaults,ro 0 0",
+   "effect": "wanted",
+   "unit": "data-x.mount"
+  },
+  {
+   "line": "UUID=c0ffee00-2222-4333-8444-555566667777 /data//x/ ext4 defaults 0 0",
+   "effect": "required",
+   "unit": "data-x.mount"
+  },
+  {
+   "line": "UUID=c0ffee00-2222-4333-8444-555566667777 /srv/a xfs noauto,x-systemd.automount 0 0",
+   "effect": "automount",
+   "unit": "srv-a.mount"
+  },
+  {
+   "line": "UUID=c0ffee00-2222-4333-8444-555566667777 /srv/a-b tmpfs ro 0 0",
+   "effect": "required",
+   "unit": "srv-a\\x2db.mount"
+  },
+  {
+   "line": "UUID=c0ffee00-2222-4333-8444-555566667777 /srv/a nfs4 x-systemd.automount 0 0",
+   "effect": "automount",
+   "unit": "srv-a.mount"
+  },
+  {
+   "line": "/dev/sdb1 /srv/a cifs x-systemd.automount,_netdev 0 0",
+   "effect": "automount",
+   "unit": "srv-a.mount"
+  },
+  {
+   "line": "UUID=c0ffee00-2222-4333-8444-555566667777 /home/u\\011t cifs ro,x-systemd.automount,defaults 0 0",
+   "effect": "automount",
+   "unit": "home-u\\x09t.mount"
+  },
+  {
+   "line": "host:/x /home/u\\011t fuse.sshfs nofail,ro 0 0",
+   "effect": "wanted",
+   "unit": "home-u\\x09t.mount"
+  },
+  {
+   "line": "UUID=c0ffee00-2222-4333-8444-555566667777 /data//x/ vfat ro,noauto 0 0",
+   "effect": "manual",
+   "unit": "data-x.mount"
+  },
+  {
+   "line": "/dev/sdb1 /x:y xfs noauto 0 0",
+   "effect": "manual",
+   "unit": "x:y.mount"
+  },
+  {
+   "line": "host:/x /srv/my\\040x ext4 noauto,ro 0 0",
+   "effect": "manual",
+   "unit": "srv-my\\x20x.mount"
+  },
+  {
+   "line": "host:/x /home/u\\011t nfs4 nofail 0 0",
+   "effect": "wanted",
+   "unit": "home-u\\x09t.mount"
+  },
+  {
+   "line": "host:/x /srv/a fuse.sshfs defaults,noauto,ro 0 0",
+   "effect": "manual",
+   "unit": "srv-a.mount"
+  },
+  {
+   "line": "/dev/sdb1 /srv/a-b fuse.sshfs auto,nofail 0 0",
+   "effect": "wanted",
+   "unit": "srv-a\\x2db.mount"
+  },
+  {
+   "line": "UUID=c0ffee00-2222-4333-8444-555566667777 /srv/a fuse.sshfs auto,noauto,defaults 0 0",
+   "effect": "manual",
+   "unit": "srv-a.mount"
+  },
+  {
+   "line": "/dev/sdb1 /home/u\\011t nfs auto,noauto 0 0",
+   "effect": "manual",
+   "unit": "home-u\\x09t.mount"
+  },
+  {
+   "line": "UUID=c0ffee00-2222-4333-8444-555566667777 /opt/.hid nfs4 nofail,auto 0 0",
+   "effect": "wanted",
+   "unit": "opt-.hid.mount"
+  },
+  {
+   "line": "host:/x /a.b/c_d ext4 ro,nofail 0 0",
+   "effect": "wanted",
+   "unit": "a.b-c_d.mount"
+  },
+  {
+   "line": "host:/x /data//x/ ext4 nofail 0 0",
+   "effect": "wanted",
+   "unit": "data-x.mount"
+  },
+  {
+   "line": "/dev/sdb1 /opt/.hid xfs auto,defaults,noauto 0 0",
+   "effect": "manual",
+   "unit": "opt-.hid.mount"
+  },
+  {
+   "line": "host:/x /a.b/c_d xfs nofail 0 0",
+   "effect": "wanted",
+   "unit": "a.b-c_d.mount"
+  },
+  {
+   "line": "host:/x /a.b/c_d xfs nofail,noauto,_netdev 0 0",
+   "effect": "manual",
+   "unit": "a.b-c_d.mount"
+  },
+  {
+   "line": "UUID=c0ffee00-2222-4333-8444-555566667777 /a.b/c_d ext4 nofail,_netdev 0 0",
+   "effect": "wanted",
+   "unit": "a.b-c_d.mount"
+  }
+ ]
+}

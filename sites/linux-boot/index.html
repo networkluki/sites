@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="From the power button to the login prompt: a boot simulator for UEFI or BIOS, Debian or Arch, GRUB, systemd-boot or UKI, with 16 faults to diagnose and repair, a systemd dependency explorer, and explainers for unit files, fstab and the kernel command line. In Swedish and English.">
+  <meta name="color-scheme" content="light dark">
+  <title>How Linux Boots</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=e264f95735">
+  <script type="module" src="app.js?v=e264f95735"></script>
+</head>
+<body>
+  <a class="skip" href="#sim" data-i18n="skip">Skip to the simulator</a>
+
+  <header class="site-header">
+    <a class="back" href="../../">&larr; <span data-i18n="back">Dashboard</span></a>
+    <div class="ui-lang" role="group" aria-label="Language" data-i18n-label="langGroup">
+      <button type="button" data-ui-lang="sv" lang="sv" aria-pressed="false">Svenska</button>
+      <button type="button" data-ui-lang="en" lang="en" aria-pressed="true">English</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="intro">
+      <h1 data-i18n="title">How Linux Boots</h1>
+      <p class="lead" data-i18n="lead">Follow a server from the power button to the login prompt, break it, and learn to repair it.</p>
+      <noscript><p class="notice">This page needs JavaScript. / Sidan behöver JavaScript.</p></noscript>
+    </header>
+
+    <div class="notice" id="notice" role="status" hidden>
+      <span id="notice-text"></span>
+      <button type="button" class="btn" id="notice-close" data-i18n="close">Close</button>
+    </div>
+    <p class="sr-only" id="live" role="status"></p>
+
+    <section class="sim" id="sim" aria-labelledby="sim-title" tabindex="-1">
+      <h2 class="sr-only" id="sim-title" data-i18n="simTitle">Boot simulator</h2>
+      <div class="sim-core" id="sim-core">
+        <ol class="strip" id="strip" aria-label="Stages" data-i18n-label="stripLabel"></ol>
+
+        <div class="screen" id="screen">
+          <p class="screen-head"><span data-i18n="screenHead">Console (example)</span> <span id="time"></span></p>
+          <div class="console" id="console" lang="en" tabindex="0" role="region" aria-label="Console" data-i18n-label="consoleLabel"></div>
+          <p class="result" id="result" data-how=""></p>
+        </div>
+
+        <div class="transport" id="transport" role="group" aria-label="Playback" data-i18n-label="transport">
+          <button type="button" class="btn primary" id="play">
+            <svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z"/></svg>
+            <svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4.5h4.5v15H6zM13.5 4.5H18v15h-4.5z"/></svg>
+            <span id="play-label">Play</span>
+          </button>
+          <button type="button" class="btn" id="step" data-i18n="step">Next line</button>
+          <button type="button" class="btn" id="next-stage" data-i18n="nextStage">Next stage</button>
+          <button type="button" class="btn" id="to-end" data-i18n="toEnd">To the end</button>
+          <button type="button" class="btn" id="restart" data-i18n="restart">Restart</button>
+          <label class="speed-pick" for="speed"><span class="sr-only" data-i18n="speed">Speed</span><select id="speed"></select></label>
+        </div>
+
+        <div class="mission-slot" id="mission-slot-sim"></div>
+        <div class="setup" id="setup">
+          <label class="field wide fault-pick" for="fault"><span data-i18n="faultPick">Break something</span> <select id="fault"></select></label>
+          <div class="machine" id="machine" role="group" aria-label="The machine" data-i18n-label="machine"></div>
+          <p class="note" id="setup-note" role="status"></p>
+        </div>
+
+        <section class="info card" id="info" aria-labelledby="info-title">
+          <h3 id="info-title"></h3>
+          <div id="info-body"></div>
+        </section>
+      </div>
+
+      <section class="card fault-card" id="fault-card" aria-labelledby="fault-title" hidden>
+        <h3 id="fault-title"></h3>
+        <div id="fault-body"></div>
+      </section>
+
+      <div class="after-sim">
+        <button type="button" class="btn" id="share" data-i18n="share">Copy link</button>
+        <details class="fold" id="help">
+          <summary data-i18n="helpTitle">Keyboard</summary>
+          <label class="check"><input type="checkbox" id="shortcuts" checked> <span data-i18n="shortcuts">Keyboard shortcuts on</span></label>
+          <table class="keys" id="keys"></table>
+        </details>
+      </div>
+      <p class="notice plain" data-i18n="simModel"></p>
+    </section>
+
+    <nav class="page-nav" aria-label="Sections" data-i18n-label="navLabel">
+      <a href="#sim" data-i18n="navSim">Simulator</a>
+      <a href="#units" data-i18n="navUnits">Dependencies</a>
+      <a href="#readers" data-i18n="navReaders">Line by line</a>
+      <a href="#security" data-i18n="navSecurity">Security</a>
+      <a href="#missions" data-i18n="navMissions">Missions</a>
+      <a href="#quiz" data-i18n="navQuiz">Quiz</a>
+      <a href="#glossary" data-i18n="navGlossary">Glossary</a>
+      <a href="#sources" data-i18n="navSources">Sources</a>
+    </nav>
+
+    <section id="units" aria-labelledby="units-title">
+      <h2 id="units-title" data-i18n="unitsTitle">systemd: who waits for whom?</h2>
+      <p data-i18n="unitsIntro"></p>
+      <div id="mission-slot-units"></div>
+      <div class="units-grid">
+        <div class="units-edit">
+          <label class="field wide" for="preset"><span data-i18n="example">Example</span> <select id="preset"></select></label>
+          <p class="note" id="preset-text"></p>
+          <label class="area-label" for="unit-text" data-i18n="unitText">Unit files</label>
+          <textarea id="unit-text" lang="en" rows="18" maxlength="6000" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="unit-errors"></textarea>
+          <ul class="errors" id="unit-errors" role="status"></ul>
+          <fieldset class="adder">
+            <legend data-i18n="addTitle">Add a dependency</legend>
+            <label class="field" for="dep-from"><span class="sr-only" data-i18n="addFrom">Unit</span><select id="dep-from"></select></label>
+            <label class="field" for="dep-kind"><span class="sr-only" data-i18n="addKind">Kind of dependency</span><select id="dep-kind"></select></label>
+            <label class="field" for="dep-to"><span class="sr-only" data-i18n="addTo">On which unit</span><select id="dep-to"></select></label>
+            <button type="button" class="btn" id="dep-add" data-i18n="add">Add</button>
+          </fieldset>
+        </div>
+        <div class="units-out">
+          <p class="plan" id="plan" role="status"></p>
+          <h3 data-i18n="timelineTitle">What starts when</h3>
+          <ul class="timeline" id="timeline"></ul>
+          <div class="card" id="unit-info" aria-live="polite"></div>
+          <h3 data-i18n="graphTitle">The same as a picture</h3>
+          <div class="graph" id="graph"></div>
+          <ul class="legend" id="legend"></ul>
+        </div>
+      </div>
+      <p class="note" data-i18n="unitsModel"></p>
+      <p id="units-refs"></p>
+    </section>
+
+    <section id="readers" aria-labelledby="readers-title">
+      <h2 id="readers-title" data-i18n="readersTitle">Line by line</h2>
+      <p data-i18n="readersIntro"></p>
+      <div id="mission-slot-fstab"></div>
+      <section class="reader" id="reader-fstab" aria-labelledby="fstab-title">
+        <h3 id="fstab-title" data-i18n="fstabTitle">A line in /etc/fstab</h3>
+        <label class="field wide" for="fstab-sample"><span data-i18n="example">Example</span> <select id="fstab-sample"></select></label>
+        <label class="area-label" for="fstab-line" data-i18n="fstabLine">The line</label>
+        <textarea id="fstab-line" lang="en" rows="3" maxlength="1100" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+        <div id="fstab-out" aria-live="polite"></div>
+      </section>
+      <div id="mission-slot-cmdline"></div>
+      <section class="reader" id="reader-cmdline" aria-labelledby="cmdline-title">
+        <h3 id="cmdline-title" data-i18n="cmdlineTitle">The kernel command line</h3>
+        <label class="field wide" for="cmdline-sample"><span data-i18n="example">Example</span> <select id="cmdline-sample"></select></label>
+        <label class="area-label" for="cmdline-line" data-i18n="cmdlineLine">The command line</label>
+        <textarea id="cmdline-line" lang="en" rows="4" maxlength="2200" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+        <div id="cmdline-out" aria-live="polite"></div>
+      </section>
+      <section class="reader" id="reader-unit" aria-labelledby="unitfile-title">
+        <h3 id="unitfile-title" data-i18n="unitfileTitle">A unit file</h3>
+        <label class="field wide" for="unitfile-sample"><span data-i18n="example">Example</span> <select id="unitfile-sample"></select></label>
+        <p class="note" id="unitfile-note"></p>
+        <details class="fold" id="unitfile-edit">
+          <summary data-i18n="unitfileEdit">Change the text or paste your own</summary>
+          <label class="area-label" for="unitfile-text" data-i18n="unitfileText">Unit file</label>
+          <textarea id="unitfile-text" lang="en" rows="14" maxlength="6000" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+        </details>
+        <ol class="unit-lines" id="unitfile-out"></ol>
+      </section>
+      <p id="readers-refs"></p>
+    </section>
+
+    <section id="security" aria-labelledby="security-title">
+      <h2 id="security-title" data-i18n="securityTitle">How safe is the start?</h2>
+      <p data-i18n="securityIntro"></p>
+      <div class="defences" id="defences" role="group" aria-label="Protections" data-i18n-label="defencesLabel"></div>
+      <p id="security-sum" role="status"></p>
+      <ul class="attacks" id="attacks"></ul>
+      <p class="notice plain" data-i18n="securityModel"></p>
+      <details class="fold" id="pcr-details">
+        <summary data-i18n="pcrTitle">What the TPM measures</summary>
+        <p data-i18n="pcrIntro"></p>
+        <table class="plain-table" id="pcr-table"></table>
+      </details>
+      <details class="fold" id="howto-details">
+        <summary data-i18n="howtoTitle">Useful commands</summary>
+        <ul class="steps" id="howto"></ul>
+      </details>
+    </section>
+
+    <section id="missions" aria-labelledby="missions-title">
+      <h2 id="missions-title" data-i18n="missionsTitle">Repair missions</h2>
+      <p><span data-i18n="missionsIntro"></span> <strong id="missions-score"></strong></p>
+      <ol class="cards" id="mission-list"></ol>
+    </section>
+
+    <section id="quiz" aria-labelledby="quiz-title">
+      <h2 id="quiz-title" data-i18n="quizTitle">Quiz</h2>
+      <p id="quiz-score" role="status"></p>
+      <div id="quiz-list"></div>
+      <button type="button" class="btn" id="quiz-reset" data-i18n="quizReset">Clear the answers</button>
+    </section>
+
+    <section id="glossary" aria-labelledby="glossary-title">
+      <h2 id="glossary-title" data-i18n="glossaryTitle">Glossary</h2>
+      <label class="field" for="glossary-q"><span data-i18n="glossarySearch">Search the glossary</span> <input type="search" id="glossary-q" maxlength="60" autocomplete="off"></label>
+      <p id="glossary-count" role="status"></p>
+      <dl class="glossary" id="glossary-list"></dl>
+    </section>
+
+    <section id="more" aria-labelledby="more-title">
+      <h2 id="more-title" data-i18n="moreTitle">More on this site</h2>
+      <ul class="more" id="more-list"></ul>
+    </section>
+
+    <section id="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title" data-i18n="sourcesTitle">Sources</h2>
+      <p data-i18n="sourcesIntro"></p>
+      <ol class="sources" id="source-list"></ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p data-i18n="footer">Everything is computed in your browser. The page makes no network requests.</p>
+  </footer>
+</body>
+</html>
