@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="The history of life in 4.6 billion years: a zoomable timeline with official geological periods, scenes from lost worlds, dinosaurs to scale, a tree of life and how we know. Sourced, with disputes marked. In Swedish and English.">
+  <meta name="color-scheme" content="light dark">
+  <title>Life on Earth</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=f7e941184f">
+  <script type="module" src="app.js?v=f7e941184f"></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+  <header class="site-header">
+    <a class="back" href="../../">&larr; <span data-i18n="back">Dashboard</span></a>
+    <div class="ui-lang" role="group" aria-label="Language" data-i18n-label="langGroup">
+      <button type="button" data-ui-lang="sv" lang="sv" aria-pressed="false">Svenska</button>
+      <button type="button" data-ui-lang="en" lang="en" aria-pressed="true">English</button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <header class="intro">
+      <p class="kicker" data-i18n="kicker">From a molten planet to today</p>
+      <h1 data-i18n="title">Life on Earth</h1>
+      <p class="lead" data-i18n="lead">The history of the Earth and of life.</p>
+      <noscript><p class="notice">This page needs JavaScript. / Sidan behöver JavaScript.</p></noscript>
+    </header>
+
+    <nav class="page-nav" aria-label="Sections" data-i18n-label="navLabel">
+      <a href="#timeline" data-i18n="navTimeline">Timeline</a>
+      <a href="#day" data-i18n="navDay">As one day</a>
+      <a href="#then" data-i18n="navThen">What lived then?</a>
+      <a href="#extinctions" data-i18n="navExtinctions">Mass extinctions</a>
+      <a href="#dinosaurs" data-i18n="navDinos">Dinosaurs</a>
+      <a href="#tree" data-i18n="navTree">Tree of life</a>
+      <a href="#dating" data-i18n="navDating">How we know</a>
+      <a href="#game" data-i18n="navGame">Game and quiz</a>
+      <a href="#glossary" data-i18n="navGlossary">Glossary</a>
+      <a href="#sources" data-i18n="navSources">Sources</a>
+    </nav>
+
+    <div class="notice" id="notice" role="status" hidden>
+      <p id="notice-text"></p>
+      <button type="button" class="btn" id="notice-close" data-i18n="close">Close</button>
+    </div>
+    <p class="sr-only" id="status" role="status" aria-live="polite"></p>
+
+    <section id="timeline" aria-labelledby="timeline-title">
+      <h2 id="timeline-title" data-i18n="timelineTitle">Timeline</h2>
+      <div class="tl" id="tl">
+        <div class="tl-bar">
+          <label class="jump"><span class="sr-only" data-i18n="jump">Go to a time</span><select id="jump"></select></label>
+          <div class="zoomers" role="group" aria-label="Timeline" data-i18n-label="navTimeline">
+            <button type="button" class="btn icon-btn" id="earlier" aria-label="Earlier" data-i18n-label="earlier">&larr;</button>
+            <button type="button" class="btn icon-btn" id="later" aria-label="Later" data-i18n-label="later">&rarr;</button>
+            <button type="button" class="btn icon-btn" id="zoom-out" aria-label="Zoom out" data-i18n-label="zoomOut">&minus;</button>
+            <button type="button" class="btn icon-btn" id="zoom-in" aria-label="Zoom in" data-i18n-label="zoomIn">+</button>
+          </div>
+        </div>
+        <div class="stage" id="stage" role="group" tabindex="0" aria-describedby="summary">
+          <svg class="wires" id="wires" aria-hidden="true" focusable="false"></svg>
+          <div class="markers" id="markers"></div>
+          <div class="axis" id="axis" aria-hidden="true"></div>
+          <div class="bands" id="bands" aria-hidden="true"></div>
+        </div>
+        <div class="overview" id="overview" aria-hidden="true"><span id="overview-label"></span><div class="overview-bar" id="overview-bar"><div id="overview-window"></div></div></div>
+      </div>
+      <p class="summary" id="summary"></p>
+      <div class="tl-options">
+        <div class="seg" role="group" aria-label="Scale" data-i18n-label="scaleLabel">
+          <button type="button" class="btn" data-scale="readable" aria-pressed="true" data-i18n="scaleReadable">Readable scale</button>
+          <button type="button" class="btn" data-scale="true" aria-pressed="false" data-i18n="scaleTrue">True scale</button>
+        </div>
+        <div class="seg" role="group" aria-label="View" data-i18n-label="viewLabel">
+          <button type="button" class="btn" data-table="0" aria-pressed="true" data-i18n="viewTimeline">Timeline</button>
+          <button type="button" class="btn" data-table="1" aria-pressed="false" data-i18n="viewTable">Table</button>
+        </div>
+        <button type="button" class="btn" id="copy" data-i18n="copyLink">Copy link</button>
+      </div>
+      <details class="filters" id="filters">
+        <summary data-i18n="filters">Filter and search</summary>
+        <div class="filter-body">
+          <label class="field"><span data-i18n="search">Search</span><input type="search" id="q" maxlength="60" autocomplete="off" spellcheck="false"></label>
+          <label class="field"><span data-i18n="certainty">Certainty</span><select id="cert"></select></label>
+          <fieldset><legend data-i18n="categories">Subjects</legend><div class="checks" id="cats"></div></fieldset>
+          <button type="button" class="btn" id="filter-reset" data-i18n="reset">Clear filters</button>
+        </div>
+      </details>
+      <div class="table-wrap" id="table-wrap" tabindex="0" role="region" aria-labelledby="entry-caption" hidden>
+        <table class="data" id="entry-table">
+          <caption><span id="entry-caption" data-i18n="tableCaption">Matching entries, oldest first</span></caption>
+          <thead><tr><th scope="col" data-i18n="thWhen">When</th><th scope="col" data-i18n="thWhat">What</th><th scope="col" data-i18n="thSubject">Subject</th><th scope="col" data-i18n="thCertainty">Certainty</th></tr></thead>
+          <tbody id="entry-rows"></tbody>
+        </table>
+      </div>
+      <p class="note" id="scale-note"></p>
+      <p class="note" data-i18n="stageHelp">Drag sideways to move.</p>
+      <ul class="legend" id="cert-legend"></ul>
+      <p class="note" id="chart-note"></p>
+    </section>
+
+    <section id="day" aria-labelledby="day-title">
+      <h2 id="day-title" data-i18n="dayTitle">The whole history as one day</h2>
+      <p id="day-lead"></p>
+      <div class="day">
+        <div id="clock-box"></div>
+        <div class="day-side">
+          <p class="day-now" id="day-now"></p>
+          <p class="day-last" id="day-last"></p>
+          <label class="slider"><span data-i18n="daySlider">Time of day</span><input type="range" id="day-slider" min="0" max="86400" step="60" value="86400"></label>
+          <button type="button" class="btn primary" id="day-play" data-i18n="dayPlay">Play the day</button>
+          <h3 data-i18n="pitchTitle">The same on a football pitch</h3>
+          <p id="pitch-lead"></p>
+          <div id="pitch-box"></div>
+        </div>
+      </div>
+      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="day-caption">
+        <table class="data">
+          <caption><span id="day-caption" data-i18n="dayCaption">Milestones</span></caption>
+          <thead><tr><th scope="col" data-i18n="thEvent">Event</th><th scope="col" data-i18n="thClock">Time of day</th><th scope="col" data-i18n="thLeft">Left of the day</th><th scope="col" data-i18n="thPitch">To the goal line</th></tr></thead>
+          <tbody id="day-rows"></tbody>
+        </table>
+      </div>
+      <p class="note" data-i18n="pitchNote">The pitch is taken to be 105 metres long.</p>
+    </section>
+
+    <section id="then" aria-labelledby="then-title">
+      <h2 id="then-title" data-i18n="thenTitle">What lived then?</h2>
+      <div class="then-core" id="then-core">
+        <div class="then-tools">
+          <button type="button" class="btn icon-btn" id="then-prev" aria-label="Earlier world" data-i18n-label="thenPrev">&larr;</button>
+          <label class="slider"><span class="sr-only" data-i18n="thenSlider">Choose a time</span><input type="range" id="then-slider" min="0" max="1000" step="1"></label>
+          <button type="button" class="btn icon-btn" id="then-next" aria-label="Later world" data-i18n-label="thenNext">&rarr;</button>
+        </div>
+        <p class="then-time" id="then-time"></p>
+        <div class="scene" id="scene"></div>
+        <h3 id="scene-title"></h3>
+        <ul class="cast" id="cast"></ul>
+      </div>
+      <dl class="facts" id="then-facts"></dl>
+      <p id="then-sources" class="cites"></p>
+      <h3 data-i18n="nearTitle">Close in time</h3>
+      <div class="chips" id="near"></div>
+      <h3 data-i18n="dinosThen">Dinosaurs in the list from this time</h3>
+      <div class="chips" id="then-dinos"></div>
+      <p class="note" data-i18n="sceneNote">The picture is schematic.</p>
+      <p class="note" id="climate-note"></p>
+    </section>
+
+    <section id="extinctions" aria-labelledby="ext-title">
+      <h2 id="ext-title" data-i18n="extTitle">The five great mass extinctions</h2>
+      <p data-i18n="extLead">Five times since the Cambrian, most species have vanished.</p>
+      <ol class="ext" id="ext-list"></ol>
+      <h3 data-i18n="extNow">Is a sixth under way?</h3>
+      <p id="ext-now"></p>
+      <button type="button" class="btn" id="ext-now-open"></button>
+    </section>
+
+    <section id="dinosaurs" aria-labelledby="dino-title">
+      <h2 id="dino-title" data-i18n="dinoTitle">Dinosaurs</h2>
+      <p data-i18n="dinoLead">Sizes are drawn to scale.</p>
+      <div class="dino-core" id="dino-core">
+        <div class="dino-tools">
+          <label class="field"><span data-i18n="dinoPick">Dinosaur</span><select id="dino"></select></label>
+          <label class="field"><span data-i18n="dinoOther">Compare with</span><select id="dino2"></select></label>
+          <div class="pair">
+            <button type="button" class="btn" id="dino-prev" data-i18n="dinoPrev">Previous</button>
+            <button type="button" class="btn" id="dino-next" data-i18n="dinoNext">Next</button>
+          </div>
+        </div>
+        <div class="dino-stage" id="dino-stage"></div>
+      </div>
+      <p id="dino-note"></p>
+      <dl class="facts" id="dino-facts"></dl>
+      <p id="dino-sources" class="cites"></p>
+      <p class="note" id="mass-note"></p>
+      <details>
+        <summary data-i18n="dinoTable">All dinosaurs in a table</summary>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="dino-caption">
+          <table class="data">
+            <caption><span id="dino-caption"></span></caption>
+            <thead><tr id="dino-head"></tr></thead>
+            <tbody id="dino-rows"></tbody>
+          </table>
+        </div>
+      </details>
+      <h3 data-i18n="mythTitle">True or false?</h3>
+      <div id="myths"></div>
+    </section>
+
+    <section id="tree" aria-labelledby="tree-title">
+      <h2 id="tree-title" data-i18n="treeTitle">The tree of life</h2>
+      <p data-i18n="treeLead">Everything alive is related.</p>
+      <div class="tree-core" id="tree-core">
+        <div class="tree-tools">
+          <label class="field"><span data-i18n="treeA">First</span><select id="leaf-a"></select></label>
+          <label class="field"><span data-i18n="treeB">Second</span><select id="leaf-b"></select></label>
+        </div>
+        <p class="answer" id="tree-answer" role="status"></p>
+        <p id="tree-more"></p>
+      </div>
+      <div class="tree" id="tree-box"></div>
+      <p class="note" data-i18n="treeNote">The tree is heavily simplified.</p>
+      <details>
+        <summary data-i18n="treeTable">All branch points in a table</summary>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="tree-caption">
+          <table class="data">
+            <caption><span id="tree-caption" data-i18n="treeCaption">Branch points, oldest first</span></caption>
+            <thead><tr><th scope="col" data-i18n="thGroup">Shared ancestor of</th><th scope="col" data-i18n="thAge">Age</th><th scope="col" data-i18n="thLimits">Limits</th><th scope="col" data-i18n="thCertainty">Certainty</th></tr></thead>
+            <tbody id="tree-rows"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section id="dating" aria-labelledby="dating-title">
+      <h2 id="dating-title" data-i18n="datingTitle">How do we know?</h2>
+      <h3 data-i18n="halfTitle">Radioactive clocks</h3>
+      <p data-i18n="halfLead">Some atoms fall apart at a steady pace.</p>
+      <div class="half">
+        <div>
+          <label class="field"><span data-i18n="isotope">Clock</span><select id="isotope"></select></label>
+          <label class="slider"><span><span data-i18n="halfAge">Age of the sample</span>: <output id="half-age" for="half-slider"></output></span><input type="range" id="half-slider" min="0" max="1000" step="1"></label>
+          <div class="chips" role="group" aria-label="Try" data-i18n-label="presets">
+            <button type="button" class="btn" data-preset="mammoth" data-i18n="presetMammoth">A mammoth from Scania</button>
+            <button type="button" class="btn" data-preset="rex" data-i18n="presetRex">A Tyrannosaurus</button>
+            <button type="button" class="btn" data-preset="earth" data-i18n="presetEarth">The Earth</button>
+          </div>
+          <dl class="facts" id="half-facts"></dl>
+          <p class="answer" id="half-verdict" role="status"></p>
+          <form id="share-form" novalidate>
+            <label class="field"><span data-i18n="shareInput">Or enter the share left, in per cent</span><input type="text" inputmode="decimal" id="share" maxlength="12" autocomplete="off"></label>
+            <button type="submit" class="btn" data-i18n="shareGo">Work out the age</button>
+            <p id="share-out" role="status"></p>
+          </form>
+        </div>
+        <div id="half-curve"></div>
+      </div>
+      <p class="note" data-i18n="halfNote">Simplified.</p>
+      <h3 data-i18n="c14Title">Why carbon-14 cannot date dinosaurs</h3>
+      <p id="c14-text"></p>
+      <h3 data-i18n="layersTitle">Layers</h3>
+      <div class="two">
+        <p data-i18n="layersText">The lowest layer is the oldest.</p>
+        <div id="layers"></div>
+      </div>
+      <h3 data-i18n="dnaTitle">Clocks in DNA</h3>
+      <p data-i18n="dnaText">Small changes gather in DNA.</p>
+    </section>
+
+    <section id="game" aria-labelledby="game-title">
+      <h2 id="game-title" data-i18n="gameTitle">Put them in order</h2>
+      <p data-i18n="gameLead">Place the five events with the oldest at the top.</p>
+      <ol class="cards" id="cards"></ol>
+      <div class="chips">
+        <button type="button" class="btn primary" id="game-check" data-i18n="gameCheck">Check the order</button>
+        <button type="button" class="btn" id="game-new" data-i18n="gameNew">New round</button>
+      </div>
+      <p class="answer" id="game-out" role="status"></p>
+      <p id="game-solved"></p>
+      <h2 id="quiz" data-i18n="quizTitle">Quiz</h2>
+      <p id="quiz-score" role="status"></p>
+      <ol class="quiz" id="quiz-list"></ol>
+      <button type="button" class="btn" id="quiz-reset" data-i18n="quizReset">Start the quiz again</button>
+    </section>
+
+    <section id="glossary" aria-labelledby="glossary-title">
+      <h2 id="glossary-title" data-i18n="glossaryTitle">Glossary</h2>
+      <label class="field"><span data-i18n="glossarySearch">Search the glossary</span><input type="search" id="glossary-q" maxlength="60" autocomplete="off" spellcheck="false"></label>
+      <p id="glossary-count" role="status"></p>
+      <dl class="glossary" id="glossary-list"></dl>
+    </section>
+
+    <section id="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title" data-i18n="sourcesTitle">Sources and method</h2>
+      <p data-i18n="sourcesLead">Every entry points to its sources.</p>
+      <h3 data-i18n="sourcesHow">How sure is this?</h3>
+      <p data-i18n="sourcesHowText">Ages come from one place in the page's data.</p>
+      <div id="source-groups"></div>
+      <h3 data-i18n="relatedTitle">More to explore</h3>
+      <ul class="related" id="related"></ul>
+    </section>
+  </main>
+
+  <footer class="site-footer"><p data-i18n="privacy">The page is calculated in your browser.</p></footer>
+
+  <dialog id="detail" aria-labelledby="detail-title">
+    <div class="detail-head">
+      <h2 id="detail-title" tabindex="-1"></h2>
+      <button type="button" class="btn icon-btn" id="detail-close" aria-label="Close" data-i18n-label="close">&times;</button>
+    </div>
+    <div class="detail-body" id="detail-body"></div>
+    <div class="detail-foot">
+      <button type="button" class="btn" id="detail-older" data-i18n="detail.older">Older</button>
+      <button type="button" class="btn" id="detail-younger" data-i18n="detail.younger">Younger</button>
+      <button type="button" class="btn" id="detail-show" data-i18n="detail.show">Show on the timeline</button>
+      <button type="button" class="btn" id="detail-scene" data-i18n="detail.scene">What did it look like then?</button>
+    </div>
+  </dialog>
+</body>
+</html>
