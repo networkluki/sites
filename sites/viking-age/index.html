@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="What we know about the Viking Age and how we know it: every statement labelled by its evidence, a voyage map with a travel-time model, ships to scale, a rune transliterator, silver by weight, timeline and myths, in Swedish and English.">
+  <meta name="color-scheme" content="light dark">
+  <title>The Viking Age</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=655997b2db">
+  <script type="module" src="app.js?v=655997b2db"></script>
+</head>
+<body>
+  <a class="skip" href="#evidence" data-i18n="skip">Skip to the evidence</a>
+
+  <header class="site-header">
+    <a class="back" href="../../">&larr; <span data-i18n="back">Dashboard</span></a>
+    <div class="ui-lang" role="group" aria-label="Language" data-i18n-label="langGroup">
+      <button type="button" data-ui-lang="sv" lang="sv" aria-pressed="false">Svenska</button>
+      <button type="button" data-ui-lang="en" lang="en" aria-pressed="true">English</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="intro">
+      <h1 data-i18n="title">The Viking Age</h1>
+      <p class="lead" data-i18n="lead">What do we really know, and how do we know it? Every statement here carries a label that says what it rests on.</p>
+      <noscript><p class="notice">This page needs JavaScript. / Sidan behöver JavaScript.</p></noscript>
+    </header>
+
+    <div class="notice" id="notice" role="status" hidden>
+      <span id="notice-text"></span>
+      <button type="button" class="btn" id="notice-close" data-i18n="close">Close</button>
+    </div>
+    <p class="sr-only" id="live" role="status"></p>
+
+    <section id="evidence" aria-labelledby="evidence-title" tabindex="-1">
+      <h2 id="evidence-title" data-i18n="evidenceTitle">What do we know?</h2>
+      <p data-i18n="evidenceIntro"></p>
+      <div class="board" id="board">
+        <div class="questions" id="questions" role="group" aria-label="Question" data-i18n-label="questionLabel"></div>
+        <label class="check only" for="only"><input type="checkbox" id="only" role="switch"> <span><strong data-i18n="only">Only evidence from the time itself</strong><br><small data-i18n="onlyHelp">Applies to the whole page</small></span></label>
+        <div class="picture" id="picture" aria-live="polite">
+          <p class="small-title" id="picture-kind"></p>
+          <p id="picture-text"></p>
+        </div>
+      </div>
+      <h3 data-i18n="board">What it rests on</h3>
+      <ul class="claims" id="board-claims"></ul>
+      <div id="board-gone"></div>
+      <p id="counts"></p>
+      <details class="fold" id="legend">
+        <summary data-i18n="legendTitle">The six labels</summary>
+        <dl class="legend" id="legend-list"></dl>
+        <p class="note" data-i18n="legendNote"></p>
+      </details>
+      <p><button type="button" class="btn" id="share" data-i18n="share">Copy link</button></p>
+    </section>
+
+    <nav class="page-nav" id="page-nav" aria-label="Sections" data-i18n-label="navLabel"></nav>
+
+    <section id="map" aria-labelledby="map-title" tabindex="-1">
+      <h2 id="map-title" data-i18n="mapTitle">Voyages</h2>
+      <p data-i18n="mapIntro"></p>
+      <div class="map-core" id="map-core">
+        <label class="field route" for="route"><span data-i18n="route">Route</span> <select id="route"></select></label>
+        <div class="map-stage" id="map-stage" tabindex="0" role="application" aria-labelledby="map-label" aria-describedby="map-summary map-help"></div>
+        <span id="map-label" hidden data-i18n="mapLabel"></span>
+        <span id="map-help" hidden data-i18n="mapHelp"></span>
+        <p class="sr-only" id="map-summary"></p>
+        <div class="transport" id="transport" role="group" aria-label="Playback" data-i18n-label="transport">
+          <button type="button" class="btn primary" id="play">
+            <svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z"/></svg>
+            <svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4.5h4.5v15H6zM13.5 4.5H18v15h-4.5z"/></svg>
+            <span id="play-label">Play</span>
+          </button>
+          <button type="button" class="btn" id="previous" data-i18n="previous">Previous stop</button>
+          <button type="button" class="btn" id="next" data-i18n="next">Next stop</button>
+          <button type="button" class="btn" id="restart" data-i18n="restart">Start over</button>
+        </div>
+        <div class="map-side">
+          <p class="map-now" id="map-now"></p>
+          <p class="map-total" id="map-total"></p>
+          <div class="map-options" id="map-options" role="group" aria-label="How they travelled" data-i18n-label="mapControls"></div>
+          <label class="check whole"><input type="checkbox" id="whole"> <span data-i18n="wholeMap">Show the whole map</span></label>
+          <p class="note" id="map-warning" role="status"></p>
+        </div>
+      </div>
+      <div class="stop-card card" id="stop-card" aria-live="polite"></div>
+      <h3 class="gap" data-i18n="stopsLabel">Stops on the route</h3>
+      <ol class="stops" id="stops"></ol>
+      <h3 class="gap" data-i18n="routeFacts">What we know about this route</h3>
+      <ul class="claims" id="route-claims"></ul>
+      <div class="filter-note" data-section="map"></div>
+      <details class="fold" id="legs">
+        <summary data-i18n="legsTitle">The voyage leg by leg</summary>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="The voyage leg by leg" data-i18n-label="legsTitle"><table id="legs-table"></table></div>
+        <p class="note" data-i18n="placesNote"></p>
+      </details>
+      <details class="fold" id="assumptions">
+        <summary data-i18n="assumptionsTitle">How the time is worked out, and what is guessed</summary>
+        <ul id="assumptions-list"></ul>
+        <p id="assumptions-sources"></p>
+      </details>
+      <details class="fold" id="checks">
+        <summary data-i18n="checksTitle">Does the model fit what people wrote down?</summary>
+        <p data-i18n="checksIntro"></p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Does the model fit" data-i18n-label="checksTitle"><table id="checks-table"></table></div>
+        <p class="note" data-i18n="checksNote"></p>
+        <p id="checks-sources"></p>
+      </details>
+    </section>
+
+    <section id="ships" aria-labelledby="ships-title" tabindex="-1">
+      <h2 id="ships-title" data-i18n="shipsTitle">Ships</h2>
+      <p data-i18n="shipsIntro"></p>
+      <div class="ship-list" id="ship-list"></div>
+      <p class="note" data-i18n="shipDrawNote"></p>
+      <h3 class="gap" data-i18n="shipsMore">More about the ships</h3>
+      <ul class="claims" id="ship-claims"></ul>
+      <div class="filter-note" data-section="ships"></div>
+      <h3 class="gap" data-i18n="buildTitle">Build a ship</h3>
+      <p data-i18n="buildIntro"></p>
+      <div class="build card" id="build">
+        <div class="build-picture" id="build-picture"></div>
+        <div>
+          <p class="small-title" id="build-step"></p>
+          <div id="build-text" aria-live="polite"></div>
+          <div class="row">
+            <button type="button" class="btn" id="build-back" data-i18n="buildBack">Back</button>
+            <button type="button" class="btn primary" id="build-next" data-i18n="buildNext">Next step</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="runes" aria-labelledby="runes-title" tabindex="-1">
+      <h2 id="runes-title" data-i18n="runesTitle">Runes</h2>
+      <p data-i18n="runesIntro"></p>
+      <div class="rune-tool card" id="rune-tool">
+        <div class="row" id="rune-options"></div>
+        <label class="field wide" for="rune-text"><span id="rune-text-label"></span> <input type="text" id="rune-text" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="rune-help"></label>
+        <p class="note" id="rune-help" data-i18n="toHelp"></p>
+        <div class="rune-keys" id="rune-keys" role="group" aria-label="Rune keyboard" data-i18n-label="keyboard"></div>
+        <div id="rune-out"></div>
+        <p class="sr-only" id="rune-live" role="status"></p>
+      </div>
+      <h3 class="gap" data-i18n="runesFacts">About runes</h3>
+      <ul class="claims" id="rune-claims"></ul>
+      <div class="filter-note" data-section="runes"></div>
+      <details class="fold" id="rows">
+        <summary data-i18n="tableTitle">The two rows</summary>
+        <p data-i18n="tableIntro"></p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="The two rows" data-i18n-label="tableTitle"><table id="younger-table"></table></div>
+        <p class="note" data-i18n="soundNote"></p>
+        <p class="note" data-i18n="nameNote"></p>
+        <p class="note" data-i18n="dottedNote"></p>
+        <h3 data-i18n="elderTitle">The elder futhark, for comparison: 24 runes</h3>
+        <ul class="elder" id="elder-list"></ul>
+      </details>
+      <details class="fold" id="proof">
+        <summary data-i18n="proofTitle">How good is it? Tested on real inscriptions</summary>
+        <p id="proof-text"></p>
+        <h3 data-i18n="spellingsTitle">How carvers really spelled</h3>
+        <p data-i18n="spellingsIntro"></p>
+        <div class="cards" id="spellings"></div>
+        <p id="proof-sources"></p>
+      </details>
+      <h3 class="gap" data-i18n="misuseTitle">When symbols are misused</h3>
+      <ul class="claims" id="misuse-claims"></ul>
+    </section>
+
+    <section id="stones" aria-labelledby="stones-title" tabindex="-1">
+      <h2 id="stones-title" data-i18n="stonesTitle">Read real stones</h2>
+      <p id="stones-intro"></p>
+      <label class="field" for="stone"><span data-i18n="stonePick">Stone</span> <select id="stone"></select></label>
+      <div class="card stone" id="stone-card" aria-live="polite"></div>
+    </section>
+
+    <section id="life" aria-labelledby="life-title" tabindex="-1">
+      <h2 id="life-title" data-i18n="lifeTitle">Everyday life</h2>
+      <p data-i18n="lifeIntro"></p>
+      <div class="filter-note" data-section="life"></div>
+      <div class="card year" id="farm-year">
+        <h3 data-i18n="yearTitle">The year on the farm</h3>
+        <div class="row" id="seasons" role="group" aria-label="Season" data-i18n-label="yearLabel"></div>
+        <p id="season-text" aria-live="polite"></p>
+        <p class="note" data-i18n="yearNote"></p>
+        <p id="season-tags" class="tags"></p>
+      </div>
+      <div class="topics" id="topics"></div>
+    </section>
+
+    <section id="silver" aria-labelledby="silver-title" tabindex="-1">
+      <h2 id="silver-title" data-i18n="silverTitle">Silver by weight</h2>
+      <p data-i18n="silverIntro"></p>
+      <div class="scales card" id="scales">
+        <label class="field" for="task"><span data-i18n="task">To pay</span> <select id="task"></select></label>
+        <div class="scale-picture" id="scale-picture"></div>
+        <p class="scale-state" id="scale-state" role="status"></p>
+        <div>
+          <p class="small-title" data-i18n="heap">The heap</p>
+          <ul class="heap" id="heap"></ul>
+          <div class="row">
+            <button type="button" class="btn" id="pan-clear" data-i18n="clearPan">Empty the pan</button>
+            <button type="button" class="btn" id="heap-new" data-i18n="newHeap">New heap</button>
+          </div>
+        </div>
+        <p class="note" id="silver-coins"></p>
+        <p class="note" data-i18n="silverNote"></p>
+        <p class="note" data-i18n="oxNote"></p>
+      </div>
+      <ul class="claims" id="silver-claims"></ul>
+      <div class="filter-note" data-section="silver"></div>
+    </section>
+
+    <section id="timeline" aria-labelledby="timeline-title" tabindex="-1">
+      <h2 id="timeline-title" data-i18n="timelineTitle">Timeline</h2>
+      <p data-i18n="timelineIntro"></p>
+      <h3 data-i18n="bordersTitle">Four ways to draw the borders</h3>
+      <div class="borders" id="borders"></div>
+      <div class="look card" id="look">
+        <label for="year"><span data-i18n="year">Look around the year</span> <output id="year-out" for="year"></output></label>
+        <input type="range" id="year" min="700" max="1100" step="5" value="845">
+        <div id="look-list" aria-live="polite"></div>
+      </div>
+      <div class="row" id="sides" role="group" aria-label="Show" data-i18n-label="side"></div>
+      <div class="filter-note" data-section="timeline"></div>
+      <ol class="events" id="events"></ol>
+    </section>
+
+    <section id="myths" aria-labelledby="myths-title" tabindex="-1">
+      <h2 id="myths-title" data-i18n="mythsTitle">Twelve myths</h2>
+      <p data-i18n="mythsIntro"></p>
+      <div class="myths" id="myth-cards"></div>
+    </section>
+
+    <section id="missions" aria-labelledby="missions-title" tabindex="-1">
+      <h2 id="missions-title" data-i18n="missionsTitle">Eight missions</h2>
+      <p data-i18n="missionsIntro"></p>
+      <p id="missions-count"></p>
+      <ol class="missions" id="mission-list"></ol>
+      <button type="button" class="btn" id="missions-reset" data-i18n="missionReset">Start the missions over</button>
+    </section>
+
+    <section id="quiz" aria-labelledby="quiz-title" tabindex="-1">
+      <h2 id="quiz-title" data-i18n="quizTitle">Quiz</h2>
+      <p id="quiz-score" role="status"></p>
+      <div id="quiz-list"></div>
+      <button type="button" class="btn" id="quiz-reset" data-i18n="quizReset">Clear the answers</button>
+    </section>
+
+    <section id="glossary" aria-labelledby="glossary-title" tabindex="-1">
+      <h2 id="glossary-title" data-i18n="glossaryTitle">Glossary</h2>
+      <label class="field" for="glossary-q"><span data-i18n="glossarySearch">Search the glossary</span> <input type="search" id="glossary-q" maxlength="60" autocomplete="off"></label>
+      <p id="glossary-count" role="status"></p>
+      <dl class="glossary" id="glossary-list"></dl>
+    </section>
+
+    <section id="more" aria-labelledby="more-title">
+      <h2 id="more-title" data-i18n="moreTitle">More on this site</h2>
+      <ul class="more" id="more-list"></ul>
+    </section>
+
+    <section id="sources" aria-labelledby="sources-title" tabindex="-1">
+      <h2 id="sources-title" data-i18n="sourcesTitle">Sources</h2>
+      <p data-i18n="sourcesIntro"></p>
+      <p class="note" data-i18n="howText"></p>
+      <ol class="sources" id="source-list"></ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p data-i18n="footer">Everything runs in your browser. The page makes no network requests, and your answers and words stay on this device.</p>
+  </footer>
+</body>
+</html>

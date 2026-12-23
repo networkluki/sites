@@ -1,0 +1,53 @@
+// Words explained: [id, English term, Swedish term, English text, Swedish text].
+const ROWS = [
+  ["althing", "Althing", "alltinget", "The common assembly of Iceland, according to Ari from about 930.", "Islands gemensamma ting, enligt Ari från omkring 930."],
+  ["annals", "annals", "annaler", "Notes made year by year, often in a monastery.", "Anteckningar år för år, ofta i ett kloster."],
+  ["birka", "Birka", "Birka", "A trading town on Björkö in Mälaren, about 750–975.", "Handelsstad på Björkö i Mälaren, ungefär 750–975."],
+  ["bryti", "bryti", "bryte", "A steward who ran a farm for the king or another lord. Some may have been thralls.", "En förvaltare som skötte en gård åt kungen eller en annan herre. En del kan ha varit trälar."],
+  ["clinker", "clinker-built", "klinkbyggd", "Built with planks that overlap and are riveted together.", "Byggd med plankor som ligger om lott och nitas ihop."],
+  ["danegeld", "danegeld", "danagäld", "Silver paid to make a hostile fleet go away. The word itself is later.", "Silver som betalades för att en fientlig flotta skulle fara. Själva ordet är senare."],
+  ["dendro", "tree-ring dating", "årsringsdatering", "Counting and comparing the rings in wood to find the year when a tree was felled.", "Att räkna och jämföra årsringar i trä för att hitta året då ett träd fälldes."],
+  ["dirham", "dirham", "dirhem", "A silver coin from the Islamic world, by law 2.97 grams.", "Ett silvermynt från den islamiska världen, enligt lag 2,97 gram."],
+  ["edda", "Edda", "Edda", "Two works from Iceland in the 13th century: Snorri’s textbook and a collection of older poems.", "Två verk från Island på 1200-talet: Snorres lärobok och en samling äldre dikter."],
+  ["elder", "elder futhark", "den äldre futharken", "The rune row with 24 runes, used until about the 8th century.", "Runraden med 24 runor, använd till ungefär 700-talet."],
+  ["felag", "félag", "félag", "A partnership in which people put their money together, for example in a ship. A partner was a félagi.", "Ett bolag där flera lade ihop pengar, till exempel i ett skepp. En kompanjon hette félagi."],
+  ["futhark", "futhark", "futhark", "The rune row, named after its first six runes: f u þ a r k.", "Runraden, uppkallad efter de sex första runorna: f u þ a r k."],
+  ["hacksilver", "hacksilver", "hacksilver", "Silver cut into pieces to pay by weight.", "Silver som klippts i bitar för att betala efter vikt."],
+  ["hedeby", "Hedeby", "Hedeby", "The largest trading town in the north, now in northern Germany.", "Nordens största handelsstad, i dag i norra Tyskland."],
+  ["hoard", "hoard", "skatt (depåfynd)", "Things buried or hidden together, often silver.", "Saker som grävts ner eller gömts tillsammans, ofta silver."],
+  ["hundred", "hundred", "hundare", "A district with its own thing.", "En bygd med eget ting."],
+  ["ingvar", "Ingvar stones", "Ingvarsstenar", "About 26 runestones for people who died on Ingvar’s voyage to the east.", "Ungefär 26 runstenar efter människor som dog på Ingvars färd österut."],
+  ["keel", "keel", "köl", "The long timber at the bottom of a ship.", "Den långa balken i skeppets botten."],
+  ["keelson", "keelson", "kölsvin", "The heavy block over the keel that holds the foot of the mast.", "Den tunga klossen över kölen som håller mastens fot."],
+  ["knarr", "knarr", "knarr", "A broad cargo ship for the open sea.", "Ett brett lastskepp för öppet hav."],
+  ["knot", "knot", "knop", "One nautical mile (1.852 km) an hour.", "En sjömil (1,852 km) i timmen."],
+  ["longtwig", "long-branch runes", "långkvistrunor", "Runes with full side strokes, common on stones in the 11th century.", "Runor med hela sidostreck, vanliga på stenar på 1000-talet."],
+  ["shorttwig", "short-twig runes", "kortkvistrunor", "Runes with short or half side strokes, quicker to cut in wood.", "Runor med korta eller halva sidostreck, snabbare att skära i trä."],
+  ["mark", "mark", "mark", "A weight, about 210 grams of silver, divided into 8 öre.", "En vikt, ungefär 210 gram silver, delad i 8 öre."],
+  ["miklagard", "Miklagard", "Miklagård", "The Norse name for Constantinople, today Istanbul: the great town.", "Det nordiska namnet på Konstantinopel, i dag Istanbul: den stora staden."],
+  ["normalised", "normalised text", "normaliserad text", "A runic text rewritten in a regular spelling, so that the words can be recognised.", "En runtext omskriven med regelbunden stavning, så att orden går att känna igen."],
+  ["ore", "öre", "öre", "An eighth of a mark, about 26 grams of silver.", "En åttondels mark, ungefär 26 gram silver."],
+  ["picturestone", "picture stone", "bildsten", "A stone with pictures, almost all of them on Gotland.", "En sten med bilder, nästan alla på Gotland."],
+  ["portage", "portage", "drag, landtransport av båt", "A stretch where boats and goods had to be moved over land between two waters.", "En sträcka där båtar och varor måste flyttas över land mellan två vatten."],
+  ["radiocarbon", "radiocarbon", "kol-14", "A kind of carbon that decays slowly and tells how old wood or bone is.", "En sorts kol som sönderfaller långsamt och visar hur gammalt trä eller ben är."],
+  ["rus", "Rus", "ruser", "A name in the east for people from the north who traded and ruled along the rivers.", "Ett namn i öster på människor från norr som handlade och styrde längs floderna."],
+  ["saga", "saga", "saga (isländsk)", "A long story in prose, written down in Iceland mostly in the 13th and 14th centuries.", "En lång berättelse på prosa, nerskriven på Island mest på 1200- och 1300-talen."],
+  ["sarkland", "Särkland", "Särkland", "The lands of the Muslims in the east.", "Muslimernas länder i öster."],
+  ["sami", "Sámi", "samer", "The people of the far north, who lived beside the Norse and traded furs with them.", "Folket längst i norr, som levde vid sidan av nordborna och handlade med päls."],
+  ["signum", "signum", "signum", "The number of an inscription: letters for the province or country and a figure, as in U 344 (Uppland).", "En inskrifts nummer: bokstäver för landskapet eller landet och en siffra, som i U 344 (Uppland)."],
+  ["skald", "skald", "skald", "A poet, often at a king’s court.", "En diktare, ofta vid en kungs hov."],
+  ["starboard", "starboard", "styrbord", "The right side of a ship, where the steering oar was.", "Skeppets högra sida, där styråran satt."],
+  ["stoneship", "stone ship", "skeppssättning", "Stones set in the outline of a ship, usually at a grave.", "Stenar ställda i formen av ett skepp, oftast vid en grav."],
+  ["tephra", "tephra", "tefra", "Ash from a volcano. A layer of it can date what lies above and below.", "Aska från en vulkan. Ett lager kan datera det som ligger över och under."],
+  ["thing", "thing", "ting", "An assembly where free people settled disputes and took decisions.", "Ett möte där fria människor löste tvister och fattade beslut."],
+  ["thrall", "thrall", "träl", "A slave.", "En slav."],
+  ["transliteration", "transliteration", "translitterering", "Each rune written with one fixed letter.", "Varje runa skriven med en bestämd bokstav."],
+  ["varangian", "Varangian", "väring", "A Scandinavian soldier in the service of the emperor in Constantinople.", "En nordisk soldat i kejsarens tjänst i Konstantinopel."],
+  ["younger", "younger futhark", "den yngre futharken", "The rune row with 16 runes, used in the Viking Age.", "Runraden med 16 runor, använd under vikingatiden."],
+];
+export const GLOSSARY = Object.freeze(ROWS.map(([id, en, sv, enText, svText]) => Object.freeze({ id, en: Object.freeze({ term: en, text: enText }), sv: Object.freeze({ term: sv, text: svText }) })));
+/** Entries whose term or text contains the words, in the order of the language. */
+export function searchGlossary(query, lang) {
+  const needle = String(query ?? "").trim().toLowerCase().slice(0, 60);
+  return GLOSSARY.filter((g) => !needle || g[lang].term.toLowerCase().includes(needle) || g[lang].text.toLowerCase().includes(needle)).sort((a, b) => a[lang].term.localeCompare(b[lang].term, lang));
+}

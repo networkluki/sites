@@ -42,7 +42,8 @@ const camera = async (page) => page.locator("#canvas").getAttribute("data-camera
 // Clicks an element in the page and counts animation frames until a canvas attribute
 // changes. A jump shows on the very next drawn frame; a flight or transition takes over a second
 // of frames. Counting frames instead of milliseconds keeps this true on a slow machine,
-// where a single software-rendered frame can take hundreds of milliseconds.
+// where a single software-rendered frame can take hundreds of milliseconds. The elapsed time is
+// measured in the page as well: a slow machine can only make it longer, never shorter.
 const framesUntilChange = (page, selector, attribute) =>
   page.evaluate(([selector, attribute]) => new Promise((resolve, reject) => {
     const canvas = document.getElementById("canvas");
@@ -53,9 +54,10 @@ const framesUntilChange = (page, selector, attribute) =>
       if (done || canvas.getAttribute(attribute) === before) return;
       done = true;
       observer.disconnect();
-      resolve({ frames, value: canvas.getAttribute(attribute) });
+      resolve({ frames, ms: performance.now() - started, value: canvas.getAttribute(attribute) });
     });
     observer.observe(canvas, { attributes: true, attributeFilter: [attribute] });
+    const started = performance.now();
     const tick = () => {
       if (done) return;
       frames += 1;
@@ -240,7 +242,11 @@ test.describe("page", () => {
     const problems = watchConsole(page);
     await ready(page);
     await pause(page);
-    await page.locator("#body-list button[data-body=mars]").click();
+    // The flight is animated (no reduced motion): the camera arrives after more than a second.
+    expect(await camera(page)).toMatch(/^overview\|/);
+    const flight = await framesUntilChange(page, "#body-list button[data-body=mars]", "data-camera");
+    expect(flight.value).toMatch(/^mars\|/);
+    expect(flight.ms).toBeGreaterThan(1000);
     await expect(page.locator("#body-list button[data-body=mars]")).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator("#info")).toHaveAttribute("data-body", "mars");
     await expect(page.locator("#info-name")).toHaveText("Mars");
@@ -251,9 +257,6 @@ test.describe("page", () => {
     await expect(page.locator("#info-fact")).toContainText("Olympus Mons");
     await expect(page.locator("#interior-list li")).toHaveCount(2);
     await expect(page.locator("#interior-list li").first()).toHaveText("Core: 0–1,830 km from the centre");
-    // The flight is animated (no reduced motion): the camera arrives after a moment.
-    expect(await camera(page)).toMatch(/^overview\|/);
-    await expect.poll(() => camera(page)).toMatch(/^mars\|/);
     await page.locator("#body-list button[data-body=jupiter]").click();
     await expect(page.locator("#info-stats")).toContainText("95 (according to NASA as of 18 March 2025)");
     await expect(page.locator("#info-interior")).toBeHidden();
