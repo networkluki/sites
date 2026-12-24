@@ -1333,6 +1333,21 @@
       "created": "2026-12-17"
     },
     {
+      "slug": "nftables-lab",
+      "path": "sites/nftables-lab/",
+      "title": "nftables Lab",
+      "description": "Paste your own nftables rules and see what happens to a packet, line by line, before you load them. With findings, a regression list, a comparison of old and new and a safe way to roll out. Nothing leaves the browser. In Swedish and English.",
+      "status": "done",
+      "tags": [
+        "security",
+        "linux",
+        "networking",
+        "tool",
+        "bilingual"
+      ],
+      "created": "2026-12-23"
+    },
+    {
       "slug": "notes-snippets",
       "path": "sites/notes-snippets/",
       "title": "Notes & snippets",
