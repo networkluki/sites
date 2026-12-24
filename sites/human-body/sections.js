@@ -1,12 +1,12 @@
 // The parts below the body: myths, quiz, glossary, links and sources. They are built from data in the
 // current language; what a button does is decided in app.js.
-import { $, h } from "./dom.js?v=6dd9f9a108";
-import { fill } from "./format.js?v=6dd9f9a108";
-import { searchTerms } from "./glossary.js?v=6dd9f9a108";
-import { MYTHS } from "./myths.js?v=6dd9f9a108";
-import { QUESTIONS } from "./quiz.js?v=6dd9f9a108";
-import { SOURCES, getSource, isSafeUrl } from "./sources.js?v=6dd9f9a108";
-import { score } from "./storage.js?v=6dd9f9a108";
+import { $, h } from "./dom.js?v=6c142c7041";
+import { fill } from "./format.js?v=6c142c7041";
+import { searchTerms } from "./glossary.js?v=6c142c7041";
+import { MYTHS } from "./myths.js?v=6c142c7041";
+import { QUESTIONS } from "./quiz.js?v=6c142c7041";
+import { SOURCES, getSource, isSafeUrl } from "./sources.js?v=6c142c7041";
+import { score } from "./storage.js?v=6c142c7041";
 
 /** Numbered links to entries in the list of sources. */
 export function refs(ids, t) {

@@ -1,10 +1,10 @@
 // The game on the page: name the marked part, or find the part with a given name.
-import { $, h, s, setText } from "./dom.js?v=6dd9f9a108";
-import { REGIONS, REGION_IDS, sides } from "./figure.js?v=6dd9f9a108";
-import { buildFigure, pickPart, showFigure } from "./figureview.js?v=6dd9f9a108";
-import { fill } from "./format.js?v=6dd9f9a108";
-import { MODES, isRight, makeRound } from "./game.js?v=6dd9f9a108";
-import { LAYERS, getPart } from "./parts.js?v=6dd9f9a108";
+import { $, h, s, setText } from "./dom.js?v=6c142c7041";
+import { REGIONS, REGION_IDS, sides } from "./figure.js?v=6c142c7041";
+import { buildFigure, pickPart, showFigure } from "./figureview.js?v=6c142c7041";
+import { fill } from "./format.js?v=6c142c7041";
+import { MODES, isRight, makeRound } from "./game.js?v=6c142c7041";
+import { LAYERS, getPart } from "./parts.js?v=6c142c7041";
 
 export function makeGame(ctx) {
   const figure = buildFigure($("ga-figure"));

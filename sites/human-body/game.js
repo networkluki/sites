@@ -1,7 +1,7 @@
 // The game "name the part": pure and seeded, so that a round can be repeated in the tests.
-import { sides } from "./figure.js?v=6dd9f9a108";
-import { LAYERS, PARTS, partsOf } from "./parts.js?v=6dd9f9a108";
-import { makeRandom, shuffle } from "./prng.js?v=6dd9f9a108";
+import { sides } from "./figure.js?v=6c142c7041";
+import { LAYERS, PARTS, partsOf } from "./parts.js?v=6c142c7041";
+import { makeRandom, shuffle } from "./prng.js?v=6c142c7041";
 
 export const ROUND = 10;
 export const MODES = Object.freeze(["name", "find"]);

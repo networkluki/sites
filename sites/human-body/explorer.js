@@ -1,10 +1,10 @@
 // The body explorer: layers, the figure, the list with search, and the card about the chosen part.
-import { $, h, setText } from "./dom.js?v=6dd9f9a108";
-import { REGIONS, REGION_IDS, sides } from "./figure.js?v=6dd9f9a108";
-import { buildFigure, pickPart, showFigure } from "./figureview.js?v=6dd9f9a108";
-import { fill } from "./format.js?v=6dd9f9a108";
-import { LAYERS, PARTS, getPart, partsOf, searchParts } from "./parts.js?v=6dd9f9a108";
-import { refs } from "./sections.js?v=6dd9f9a108";
+import { $, h, setText } from "./dom.js?v=6c142c7041";
+import { REGIONS, REGION_IDS, sides } from "./figure.js?v=6c142c7041";
+import { buildFigure, pickPart, showFigure } from "./figureview.js?v=6c142c7041";
+import { fill } from "./format.js?v=6c142c7041";
+import { LAYERS, PARTS, getPart, partsOf, searchParts } from "./parts.js?v=6c142c7041";
+import { refs } from "./sections.js?v=6c142c7041";
 
 export function makeExplorer(ctx) {
   const { state } = ctx;

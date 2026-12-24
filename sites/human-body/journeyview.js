@@ -1,14 +1,14 @@
 // The journeys on the page: a marker that moves along the figure, and what happens at every stop.
-import { STEP } from "./clock.js?v=6dd9f9a108";
-import { $, h, s, setText } from "./dom.js?v=6dd9f9a108";
-import { SHAPE_IDS } from "./figure.js?v=6dd9f9a108";
-import { buildFigure, showFigure } from "./figureview.js?v=6dd9f9a108";
-import { fill, fixed, timeRange } from "./format.js?v=6dd9f9a108";
-import { FIBRES, FIBRE_IDS, HEIGHT, JOURNEY_IDS, JOURNEYS, arrival, distances, getJourney, journeyLength, pathTo, position, reflexStages, stopsOf, total, totalTime, viewOf, voluntaryKick, middle } from "./journey.js?v=6dd9f9a108";
-import { LAYERS } from "./parts.js?v=6dd9f9a108";
-import { makePlayer } from "./player.js?v=6dd9f9a108";
-import { refs } from "./sections.js?v=6dd9f9a108";
-import { VIEW_SOURCES } from "./sources.js?v=6dd9f9a108";
+import { STEP } from "./clock.js?v=6c142c7041";
+import { $, h, s, setText } from "./dom.js?v=6c142c7041";
+import { SHAPE_IDS } from "./figure.js?v=6c142c7041";
+import { buildFigure, showFigure } from "./figureview.js?v=6c142c7041";
+import { fill, fixed, timeRange } from "./format.js?v=6c142c7041";
+import { FIBRES, FIBRE_IDS, HEIGHT, JOURNEY_IDS, JOURNEYS, arrival, distances, getJourney, journeyLength, pathTo, position, reflexStages, stopsOf, total, totalTime, viewOf, voluntaryKick, middle } from "./journey.js?v=6c142c7041";
+import { LAYERS } from "./parts.js?v=6c142c7041";
+import { makePlayer } from "./player.js?v=6c142c7041";
+import { refs } from "./sections.js?v=6c142c7041";
+import { VIEW_SOURCES } from "./sources.js?v=6c142c7041";
 
 export function makeJourneys(ctx) {
   const { state } = ctx;

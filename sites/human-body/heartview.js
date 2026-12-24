@@ -1,12 +1,12 @@
 // The heart lab on the page: a beating heart in cross-section, a monitor with ECG and pressure,
 // the sliders, and counting your own pulse by tapping.
-import { STEP } from "./clock.js?v=6dd9f9a108";
-import { $, h, s, setText } from "./dom.js?v=6dd9f9a108";
-import { count, fill, fixed } from "./format.js?v=6dd9f9a108";
-import { PHASES, RATE, STROKE, TAPS, addTap, atrium, cardiacOutput, clampTo, ecg, phase, pressure, pumpingShare, rescale, tapRate, turnoverTime, valves, volume } from "./heart.js?v=6dd9f9a108";
-import { makePlayer } from "./player.js?v=6dd9f9a108";
-import { refs } from "./sections.js?v=6dd9f9a108";
-import { VIEW_SOURCES } from "./sources.js?v=6dd9f9a108";
+import { STEP } from "./clock.js?v=6c142c7041";
+import { $, h, s, setText } from "./dom.js?v=6c142c7041";
+import { count, fill, fixed } from "./format.js?v=6c142c7041";
+import { PHASES, RATE, STROKE, TAPS, addTap, atrium, cardiacOutput, clampTo, ecg, phase, pressure, pumpingShare, rescale, tapRate, turnoverTime, valves, volume } from "./heart.js?v=6c142c7041";
+import { makePlayer } from "./player.js?v=6c142c7041";
+import { refs } from "./sections.js?v=6c142c7041";
+import { VIEW_SOURCES } from "./sources.js?v=6c142c7041";
 
 export const WINDOW = 3; // seconds on the monitor
 const EVERY = 1; // steps of the clock per point on the curves
