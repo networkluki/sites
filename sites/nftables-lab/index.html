@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="Test your own nftables rules in the browser: paste the file, send packets through it, see which line decides, find rules that are never reached and load the result without locking yourself out. In Swedish and English.">
+  <meta name="color-scheme" content="light dark">
+  <title>nftables Lab</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=7b76a23bcf">
+  <script type="module" src="app.js?v=7b76a23bcf"></script>
+</head>
+<body>
+  <a class="skip" href="#lab" data-i18n="skip">Skip to the rules</a>
+
+  <header class="site-header">
+    <a class="back" href="../../">&larr; <span data-i18n="back">Dashboard</span></a>
+    <div class="ui-lang" role="group" aria-label="Language" data-i18n-label="langGroup">
+      <button type="button" data-ui-lang="sv" lang="sv" aria-pressed="false">Svenska</button>
+      <button type="button" data-ui-lang="en" lang="en" aria-pressed="true">English</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="intro">
+      <h1 data-i18n="title">nftables Lab</h1>
+      <p class="lead" data-i18n="lead">Paste your own firewall rules and send test packets through them.</p>
+      <p class="warning" data-i18n="warning"></p>
+      <noscript><p class="notice">This page needs JavaScript. / Sidan behöver JavaScript.</p></noscript>
+    </header>
+
+    <div class="notice" id="notice" role="status" hidden>
+      <span id="notice-text"></span>
+      <button type="button" class="btn" id="notice-close" data-i18n="close">Close</button>
+    </div>
+    <p class="sr-only" id="live" role="status"></p>
+
+    <section class="lab" id="lab" aria-labelledby="lab-title" tabindex="-1">
+      <h2 class="sr-only" id="lab-title" data-i18n="labTitle">Rules and verdict</h2>
+      <div class="lab-core" id="lab-core">
+        <div class="picks" id="picks">
+          <label class="pick" for="example"><span data-i18n="example">Example</span><select id="example"></select></label>
+          <label class="pick" for="preset"><span data-i18n="packet">Packet</span><select id="preset"></select></label>
+        </div>
+        <div class="editor" id="editor">
+          <div class="gutter" id="gutter" aria-hidden="true"></div>
+          <div class="paper">
+            <div class="bands" id="bands" aria-hidden="true"></div>
+            <textarea id="source" aria-label="Rules" data-i18n-label="source" aria-describedby="state-text" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" dir="ltr"></textarea>
+          </div>
+        </div>
+        <div class="state" id="state" data-status="ok"><span id="state-text"></span> <a id="state-link" href="#problems" data-i18n="show" hidden>Show</a></div>
+        <div class="verdict" id="verdict" data-verdict="accept">
+          <strong id="verdict-word"></strong>
+          <span id="verdict-why"></span>
+        </div>
+        <div class="actions" id="actions">
+          <button type="button" class="btn primary" id="save-test" data-i18n="saveTest">Save as test</button>
+          <button type="button" class="btn" id="reply" data-i18n="reply" data-i18n-title="replyHint">The answer</button>
+          <button type="button" class="btn" id="share" data-i18n="share">Copy link</button>
+        </div>
+        <div class="hops" id="hops">
+          <h3 data-i18n="hopsTitle">Chain by chain</h3>
+          <ol id="hop-list"></ol>
+        </div>
+      </div>
+      <p class="toast" id="toast" hidden><span id="toast-text"></span> <button type="button" class="btn" id="undo" data-i18n="undo" hidden>Undo</button></p>
+      <p class="legend note" data-i18n="legend"></p>
+      <div class="row">
+        <label class="btn file" for="file"><span data-i18n="openFile">Open a file</span><input type="file" id="file"></label>
+        <button type="button" class="btn" id="copy-rules" data-i18n="copyRules">Copy the rules</button>
+        <button type="button" class="btn" id="clear" data-i18n="clear">Empty</button>
+      </div>
+      <p class="note" data-i18n="privacy"></p>
+      <label class="check" for="keep"><input type="checkbox" id="keep" aria-describedby="keep-note"> <span data-i18n="keep">Keep my rules and tests in this browser</span></label>
+      <p class="note" id="keep-note" data-i18n="keepNote"></p>
+      <div id="held" hidden>
+        <p class="note" role="status" data-i18n="held"></p>
+        <div class="row">
+          <button type="button" class="btn" id="held-back" data-i18n="heldBack">Show my saved rules</button>
+          <button type="button" class="btn" id="held-over" data-i18n="heldOver">Save this instead</button>
+        </div>
+      </div>
+    </section>
+
+    <nav class="page-nav" aria-label="Sections" data-i18n-label="navLabel">
+      <a href="#lab" data-i18n="nav.lab">Rules</a>
+      <a href="#packet" data-i18n="nav.packet">Packet</a>
+      <a href="#review" data-i18n="nav.review">Review</a>
+      <a href="#tests" data-i18n="nav.tests">Tests</a>
+      <a href="#compare" data-i18n="nav.compare">Compare</a>
+      <a href="#rollout" data-i18n="nav.rollout">Load safely</a>
+      <a href="#missions" data-i18n="nav.missions">Missions</a>
+      <a href="#quiz" data-i18n="nav.quiz">Quiz</a>
+      <a href="#glossary" data-i18n="nav.glossary">Glossary</a>
+      <a href="#subset" data-i18n="nav.subset">What it understands</a>
+      <a href="#sources" data-i18n="nav.sources">Sources</a>
+    </nav>
+
+    <section id="problems" aria-labelledby="problems-title" tabindex="-1">
+      <h2 id="problems-title" data-i18n="problemsTitle"></h2>
+      <div id="problem-list"></div>
+    </section>
+
+    <section id="packet" aria-labelledby="packet-title">
+      <h2 id="packet-title" data-i18n="packetTitle">The packet</h2>
+      <div class="two">
+        <form class="card packet-form" id="packet-form" autocomplete="off">
+          <label class="stack wide" for="f-path"><span data-i18n="path"></span><select id="f-path"></select></label>
+          <label class="stack" for="f-iif" id="l-iif"><span data-i18n="iif"></span><input type="text" id="f-iif" maxlength="15" autocapitalize="off" spellcheck="false"></label>
+          <label class="stack" for="f-oif" id="l-oif"><span data-i18n="oif"></span><input type="text" id="f-oif" maxlength="15" autocapitalize="off" spellcheck="false"></label>
+          <label class="stack" for="f-saddr"><span data-i18n="saddr"></span><input type="text" id="f-saddr" maxlength="60" autocapitalize="off" spellcheck="false"></label>
+          <label class="stack" for="f-daddr"><span data-i18n="daddr"></span><input type="text" id="f-daddr" maxlength="60" autocapitalize="off" spellcheck="false"></label>
+          <label class="stack" for="f-proto"><span data-i18n="proto"></span><select id="f-proto"></select></label>
+          <label class="stack" for="f-ct"><span data-i18n="ct"></span><select id="f-ct"></select></label>
+          <label class="stack" for="f-sport" id="l-sport"><span data-i18n="sport"></span><input type="text" inputmode="numeric" id="f-sport" maxlength="5"></label>
+          <label class="stack" for="f-dport" id="l-dport"><span data-i18n="dport"></span><input type="text" inputmode="numeric" id="f-dport" maxlength="5"></label>
+          <label class="stack" for="f-flags" id="l-flags"><span data-i18n="flags"></span><select id="f-flags"></select></label>
+          <label class="stack" for="f-icmpType" id="l-icmpType"><span data-i18n="icmpType"></span><select id="f-icmpType"></select></label>
+          <label class="stack" for="f-icmpCode" id="l-icmpCode"><span data-i18n="icmpCode"></span><input type="text" inputmode="numeric" id="f-icmpCode" maxlength="3"></label>
+          <label class="stack" for="f-mark"><span data-i18n="mark"></span><input type="text" id="f-mark" maxlength="10" spellcheck="false"></label>
+          <label class="stack" for="f-limits"><span data-i18n="limits"></span><select id="f-limits"></select></label>
+          <p class="error wide" id="packet-error" role="alert"></p>
+        </form>
+        <section class="card trace" id="trace" aria-labelledby="trace-title">
+          <h3 id="trace-title" data-i18n="traceTitle">The way through the rules</h3>
+          <div class="trace-body" id="trace-body" tabindex="0" role="region" aria-labelledby="trace-title"></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="review" aria-labelledby="review-title">
+      <h2 id="review-title" data-i18n="reviewTitle">Review</h2>
+      <p data-i18n="reviewIntro"></p>
+      <div class="settings">
+        <label class="stack" for="set-iif"><span data-i18n="setIif"></span><input type="text" id="set-iif" maxlength="15" autocapitalize="off" spellcheck="false" autocomplete="off" aria-describedby="settings-error"></label>
+        <label class="stack" for="set-admin"><span data-i18n="setAdmin"></span><input type="text" id="set-admin" maxlength="45" autocapitalize="off" spellcheck="false" autocomplete="off" aria-describedby="settings-error"></label>
+        <label class="stack" for="set-port"><span data-i18n="setPort"></span><input type="text" inputmode="numeric" id="set-port" maxlength="5" autocomplete="off" aria-describedby="settings-error"></label>
+      </div>
+      <p class="error" id="settings-error" role="alert"></p>
+      <p id="review-count"></p>
+      <ul class="findings" id="finding-list"></ul>
+      <div class="card" id="open-box" hidden>
+        <h3 data-i18n="openTitle">Open to everyone</h3>
+        <p id="open-intro"></p>
+        <ul id="open-list"></ul>
+      </div>
+    </section>
+
+    <section id="tests" aria-labelledby="tests-title">
+      <h2 id="tests-title" data-i18n="testsTitle">Your own tests</h2>
+      <p data-i18n="testsIntro"></p>
+      <div class="row">
+        <button type="button" class="btn" id="add-standard" data-i18n="addStandard">Add standard tests</button>
+        <button type="button" class="btn" id="add-current" data-i18n="addCurrent">Add the packet above</button>
+        <button type="button" class="btn" id="export-tests" data-i18n="exportTests">Save as a file</button>
+        <label class="btn file" for="import-tests"><span data-i18n="importTests">Read from a file</span><input type="file" id="import-tests" accept=".json,application/json"></label>
+        <button type="button" class="btn" id="remove-all" data-i18n="removeAll">Remove all</button>
+      </div>
+      <p id="tests-tally" role="status"></p>
+      <ul class="test-list" id="test-list"></ul>
+    </section>
+
+    <section id="compare" aria-labelledby="compare-title">
+      <h2 id="compare-title" data-i18n="compareTitle">Compare with other rules</h2>
+      <p data-i18n="compareIntro"></p>
+      <div class="two">
+        <div>
+          <label class="stack" for="old-example"><span data-i18n="oldExample">Old rules from</span><select id="old-example"></select></label>
+          <label class="stack" for="old-source"><span data-i18n="oldSource">The old rules</span><textarea id="old-source" class="code-area" rows="12" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" dir="ltr"></textarea></label>
+          <div class="row">
+            <button type="button" class="btn primary" id="compare-run" data-i18n="compareRun">Compare</button>
+            <button type="button" class="btn" id="take-current" data-i18n="takeCurrent">Use the rules above as the old ones</button>
+          </div>
+        </div>
+        <div>
+          <p id="compare-status" role="status"></p>
+          <ul class="changes" id="change-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="rollout" aria-labelledby="rollout-title">
+      <h2 id="rollout-title" data-i18n="rolloutTitle"></h2>
+      <p data-i18n="rolloutIntro"></p>
+      <p id="rollout-scope"></p>
+      <p id="rollout-goes" data-i18n="rolloutGoes"></p>
+      <ol class="steps" id="step-list"></ol>
+      <h3 data-i18n="statesTitle"></h3>
+      <p data-i18n="statesIntro"></p>
+      <dl class="glossary" id="state-list"></dl>
+      <h3 data-i18n="promiseTitle"></h3>
+      <ul id="promise-list"></ul>
+      <p><span data-i18n="rolloutMore"></span> <a href="../server-defense/#lab">Server Defense</a></p>
+    </section>
+
+    <section id="missions" aria-labelledby="missions-title">
+      <h2 id="missions-title" data-i18n="missionsTitle">Missions</h2>
+      <p data-i18n="missionsIntro"></p>
+      <p id="missions-score"></p>
+      <ol class="cards" id="mission-list"></ol>
+    </section>
+
+    <section id="quiz" aria-labelledby="quiz-title">
+      <h2 id="quiz-title" data-i18n="quizTitle">Quiz</h2>
+      <p data-i18n="quizIntro"></p>
+      <p id="quiz-score" role="status"></p>
+      <div id="quiz-list"></div>
+      <button type="button" class="btn" id="quiz-reset" data-i18n="quizReset">Start again</button>
+    </section>
+
+    <section id="glossary" aria-labelledby="glossary-title">
+      <h2 id="glossary-title" data-i18n="glossaryTitle">Glossary</h2>
+      <label class="stack" for="glossary-search"><span data-i18n="glossarySearch">Search the glossary</span><input type="search" id="glossary-search" maxlength="60" autocomplete="off"></label>
+      <p id="glossary-count" role="status"></p>
+      <dl class="glossary" id="glossary-list"></dl>
+    </section>
+
+    <section id="subset" aria-labelledby="subset-title">
+      <h2 id="subset-title" data-i18n="subsetTitle"></h2>
+      <p data-i18n="subsetIntro"></p>
+      <h3 data-i18n="subsetYes"></h3>
+      <ul id="subset-yes"></ul>
+      <h3 data-i18n="subsetSome"></h3>
+      <ul id="subset-some"></ul>
+      <h3 data-i18n="subsetNo"></h3>
+      <ul id="subset-no"></ul>
+      <h3 data-i18n="subsetModel"></h3>
+      <ul id="model-list"></ul>
+    </section>
+
+    <section id="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title" data-i18n="sourcesTitle">Sources</h2>
+      <ul id="checked-list"></ul>
+      <ol class="sources" id="source-list"></ol>
+      <h3 data-i18n="moreTitle">More on this site</h3>
+      <ul class="more" id="more-list"></ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p data-i18n="footer"></p>
+  </footer>
+</body>
+</html>
