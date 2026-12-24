@@ -1,0 +1,100 @@
+{
+ "note": "Every way in, tried with real packets. o = answered, c = no answer. Order: firewalls, then published ports, then visitors, as in the lists here.",
+ "tools": "Docker 29.9.3, iptables 1.8.10 (nf_tables), nftables 1.0.9, Linux 6.8.0",
+ "how": "tests/observe/net-run.sh with net-cases.mjs",
+ "firewalls": [
+  "none",
+  "input",
+  "user",
+  "both",
+  "fwddrop",
+  "wrongport",
+  "origport"
+ ],
+ "publish": [
+  "all",
+  "local",
+  "addr",
+  "none",
+  "host"
+ ],
+ "from": [
+  "inet4",
+  "inet6",
+  "near",
+  "admin",
+  "self",
+  "box",
+  "far"
+ ],
+ "rules": {
+  "iptables": "4e58699ca2a7d2e3",
+  "nftables": "3e42aac8f7f59877"
+ },
+ "iptables": "oooooooccccoccocoooooccccoocoooooooocooococcccoccocooococcccoocccccocccocooooccccocccccooooccccoocooooooocccoococcccocccccoococcccoocccccocccoccoocccccoccccccoocccccoccooooooooooooooccccoccocoooooccccoocooooooococcoooccccoccccccoooccccoocooooooo",
+ "nftables": "oooooooccccoccocoooooccccoocoooooooocooococcccoccocooococcccoocccccocccocooooccccocccccooooccccoocooooooocccoococcccocccccoococcccoocccccocccoccoocccccoccccccoocccccoccooooooooooooooccccoccocoooooccccoocooooooococcoooccccoccccccoooccccoocooooooo",
+ "forwardOpen": "closed",
+ "timer": {
+  "lines": [
+   [
+    "pkill -xf 'sh -c sleep 120; nft delete table inet my-filter'",
+    "nohup sh -c 'sleep 120; nft delete table inet my-filter' > /dev/null 2>&1 &"
+   ],
+   [
+    "pkill -xf 'sh -c sleep 120; nft delete table inet my-filter'",
+    "nft list table inet my-filter"
+   ]
+  ],
+  "went": {
+   "set": "there",
+   "hung-up": "gone",
+   "too-late": "says so",
+   "twice": "1",
+   "off-shows": "the rules",
+   "called-off": "there",
+   "after": "gone"
+  }
+ },
+ "older": {
+  "26.1.4": {
+   "other": [
+    "none local near open",
+    "input all far closed",
+    "input local near open",
+    "input addr far closed",
+    "both all far closed",
+    "both addr far closed",
+    "fwddrop all far open",
+    "fwddrop addr far open",
+    "wrongport local near open",
+    "origport local near open"
+   ],
+   "forwardOpen": "open"
+  },
+  "20.10.24": {
+   "other": [
+    "none local near open",
+    "input all far closed",
+    "input local near open",
+    "input addr far closed",
+    "both all far closed",
+    "both addr far closed",
+    "fwddrop all far open",
+    "fwddrop addr far open",
+    "wrongport local near open",
+    "origport local near open"
+   ],
+   "forwardOpen": "open"
+  }
+ },
+ "six": {
+  "with": {
+   "dhcpv6": "came in",
+   "mld": "came in"
+  },
+  "without": {
+   "dhcpv6": "dropped",
+   "mld": "dropped"
+  }
+ }
+}
