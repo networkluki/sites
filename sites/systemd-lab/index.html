@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="Write and check systemd units, harden services, see when timers run and follow start order and restarts step by step. Compared with real systemd 255, 257 and 263. In Swedish and English.">
+  <meta name="color-scheme" content="light dark">
+  <title>systemd Lab</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=e5c169374e">
+  <script type="module" src="app.js?v=e5c169374e"></script>
+</head>
+<body>
+  <a class="skip" href="#lab" data-i18n="skip">Skip to the lab</a>
+
+  <header class="site-header">
+    <a class="back" href="../../">&larr; <span data-i18n="back">Dashboard</span></a>
+    <div class="ui-lang" role="group" aria-label="Language" data-i18n-label="langGroup">
+      <button type="button" data-ui-lang="sv" lang="sv" aria-pressed="false">Svenska</button>
+      <button type="button" data-ui-lang="en" lang="en" aria-pressed="true">English</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="intro">
+      <h1 data-i18n="title">systemd Lab</h1>
+      <p class="lead" data-i18n="lead">Write units, lock services in, read timers and see what happens when something crashes.</p>
+      <noscript><p class="notice">This page needs JavaScript. / Sidan behöver JavaScript.</p></noscript>
+    </header>
+
+    <div class="notice" id="notice" role="status" hidden>
+      <span id="notice-text"></span>
+      <button type="button" class="btn" id="notice-close" data-i18n="close">Close</button>
+    </div>
+    <p class="sr-only" id="live" role="status"></p>
+
+    <section class="lab" id="lab" aria-labelledby="lab-title" tabindex="-1">
+      <h2 class="sr-only" id="lab-title" data-i18n="labTitle">The lab</h2>
+      <div class="lab-head">
+        <div class="tabs" id="tabs" role="tablist" aria-label="Tools" data-i18n-label="tabsLabel">
+          <button type="button" class="btn tab" role="tab" id="tab-unit" data-tab="unit" aria-controls="panel-unit">Unit</button>
+          <button type="button" class="btn tab" role="tab" id="tab-harden" data-tab="harden" aria-controls="panel-harden">Harden</button>
+          <button type="button" class="btn tab" role="tab" id="tab-timers" data-tab="timers" aria-controls="panel-timers">Timers</button>
+          <button type="button" class="btn tab" role="tab" id="tab-order" data-tab="order" aria-controls="panel-order">Order</button>
+          <button type="button" class="btn tab" role="tab" id="tab-limits" data-tab="limits" aria-controls="panel-limits">Limits</button>
+        </div>
+        <label class="field version" for="version"><span data-i18n="versionLabel">systemd</span> <select id="version"></select></label>
+      </div>
+
+      <div class="panel" id="panel-unit" role="tabpanel" aria-labelledby="tab-unit" hidden>
+        <div class="side">
+          <div class="row">
+            <label class="field grow" for="unit-example"><span data-i18n="example">Example</span> <select id="unit-example"></select></label>
+            <button type="button" class="btn" id="unit-clear" data-i18n="clear">Empty</button>
+          </div>
+          <div class="row" id="unit-before" hidden><button type="button" class="btn" id="unit-back" data-i18n="bringBack">Bring back my text</button><p class="note grow" id="unit-before-note"></p></div>
+          <label class="label" for="unit-text" data-i18n="unitText">Unit files</label>
+          <textarea id="unit-text" class="code" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-describedby="unit-hint"></textarea>
+          <p class="summary" id="unit-summary" role="status"></p>
+          <div class="this-line" id="unit-line"></div>
+          <p class="note" id="unit-hint" data-i18n="unitHint"></p>
+          <div class="row">
+            <label class="field grow" for="unit-name"><span data-i18n="unitName">Name if the text has none</span> <input type="text" id="unit-name" maxlength="120" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+          </div>
+          <label class="check" for="unit-keep"><input type="checkbox" id="unit-keep"> <span data-i18n="unitKeep">Remember what I write in this browser</span></label>
+          <details class="fold" id="unit-build">
+            <summary data-i18n="buildTitle">Build a new unit</summary>
+            <form id="build-form">
+              <label class="field" for="build-kind"><span data-i18n="buildKind">What is it?</span> <select id="build-kind"></select></label>
+              <label class="field" for="build-name"><span data-i18n="buildName">Name</span> <input type="text" id="build-name" maxlength="31" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="build-problem"></label>
+              <label class="field wide" for="build-program"><span data-i18n="buildProgram">Program with its options</span> <input type="text" id="build-program" maxlength="400" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+              <label class="field" for="build-account"><span data-i18n="buildAccount">Runs as</span> <select id="build-account"></select></label>
+              <label class="field" for="build-restart"><span data-i18n="buildRestart">If it stops</span> <select id="build-restart"></select></label>
+              <label class="field" for="build-when"><span data-i18n="buildWhen">When</span> <select id="build-when"></select></label>
+              <p class="bad-text" id="build-problem" role="status"></p>
+              <button type="submit" class="btn primary" data-i18n="buildGo">Write the unit</button>
+              <p class="note" data-i18n="buildNote"></p>
+            </form>
+          </details>
+        </div>
+        <div class="side" id="unit-side">
+          <div id="unit-free"></div>
+          <div id="unit-results"></div>
+        </div>
+      </div>
+
+      <div class="panel" id="panel-harden" role="tabpanel" aria-labelledby="tab-harden" hidden>
+        <div class="side">
+          <label class="field" for="harden-profile"><span data-i18n="profile">Service</span> <select id="harden-profile"></select></label>
+          <div class="score" id="harden-score" role="status"></div>
+          <div class="row even" role="group" aria-label="Presets" data-i18n-label="presets">
+            <button type="button" class="btn" data-preset="off" data-i18n="presetOff">Nothing</button>
+            <button type="button" class="btn" data-preset="best" data-i18n="presetBest">Recommended</button>
+            <button type="button" class="btn" data-preset="all" data-i18n="presetAll">Everything</button>
+          </div>
+          <p class="note" id="harden-about"></p>
+          <details class="fold" id="harden-why"><summary data-i18n="whyBest">Why the recommendation looks like this</summary><p id="harden-why-text"></p></details>
+          <div id="harden-switches"></div>
+        </div>
+        <div class="side" id="harden-side">
+          <section class="card" aria-labelledby="breaks-title"><h3 id="breaks-title" data-i18n="breaksTitle">What stops working</h3><div id="harden-breaks"></div></section>
+          <section class="card" aria-labelledby="reach-title"><h3 id="reach-title" data-i18n="reachTitle">What an intruder could do</h3><p class="note" data-i18n="reachNote"></p><ul class="reach" id="harden-reach"></ul></section>
+          <section class="card" aria-labelledby="dropin-title"><h3 id="dropin-title" data-i18n="dropinTitle">Your drop-in</h3><div id="harden-dropin"></div></section>
+          <details class="fold" id="harden-table"><summary data-i18n="tableTitle">The table of systemd-analyze security</summary><div id="harden-rows"></div></details>
+        </div>
+      </div>
+
+      <div class="panel" id="panel-timers" role="tabpanel" aria-labelledby="tab-timers" hidden>
+        <div class="side">
+          <label class="field wide" for="timer-calendar"><span><code>OnCalendar=</code></span> <input type="text" class="code" id="timer-calendar" maxlength="200" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="timer-problem"></label>
+          <p class="bad-text" id="timer-problem" role="status"></p>
+          <div class="row">
+            <label class="field grow" for="timer-example"><span data-i18n="example">Example</span> <select id="timer-example"></select></label>
+            <label class="field grow" for="timer-zone"><span data-i18n="zone">Time zone of the computer</span> <select id="timer-zone"></select></label>
+          </div>
+          <div class="row">
+            <label class="field grow" for="timer-from"><span data-i18n="timerFrom">The timer starts</span> <input type="datetime-local" id="timer-from" step="60" min="2001-01-01T00:00" max="2190-01-01T00:00"></label>
+            <button type="button" class="btn" id="timer-now" data-i18n="timerNow">Now</button>
+            <button type="button" class="btn" id="timer-change" data-i18n="timerChange">Next clock change</button>
+          </div>
+          <details class="fold" id="timer-more">
+            <summary data-i18n="timerMore">More timer settings</summary>
+            <div class="grid2">
+              <label class="field" for="timer-boot"><span><code>OnBootSec=</code></span> <input type="text" class="code" id="timer-boot" maxlength="40" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+              <label class="field" for="timer-active"><span><code>OnUnitActiveSec=</code></span> <input type="text" class="code" id="timer-active" maxlength="40" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+              <label class="field" for="timer-random"><span><code>RandomizedDelaySec=</code></span> <input type="text" class="code" id="timer-random" maxlength="40" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+              <label class="field" for="timer-accuracy"><span><code>AccuracySec=</code></span> <input type="text" class="code" id="timer-accuracy" maxlength="40" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+              <label class="field" for="timer-run"><span data-i18n="timerRun">The job takes</span> <input type="text" class="code" id="timer-run" maxlength="40" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+            </div>
+            <label class="check" for="timer-persistent"><input type="checkbox" id="timer-persistent"> <code>Persistent=yes</code></label>
+            <label class="check" for="timer-wake"><input type="checkbox" id="timer-wake"> <code>WakeSystem=yes</code></label>
+            <ul class="notes" id="timer-notes"></ul>
+          </details>
+        </div>
+        <div class="side" id="timer-side">
+          <p class="summary" id="timer-explain" role="status"></p>
+          <p class="note" id="timer-own" hidden data-i18n="timerOwn"></p>
+          <div id="timer-runs"></div>
+          <div id="timer-dst"></div>
+          <details class="fold" id="timer-files"><summary data-i18n="timerFiles">The timer as a file</summary><div id="timer-file"></div></details>
+        </div>
+        <section class="card wide-card" id="cron" aria-labelledby="cron-title">
+          <h3 id="cron-title" data-i18n="cronTitle">From crontab to timer</h3>
+          <div class="row">
+            <label class="field grow" for="cron-line"><span data-i18n="cronLine">Crontab line</span> <input type="text" class="code" id="cron-line" maxlength="1000" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="cron-problem"></label>
+          </div>
+          <label class="check" for="cron-system"><input type="checkbox" id="cron-system"> <span data-i18n="cronSystem">The line has a user name (/etc/crontab, /etc/cron.d)</span></label>
+          <label class="field" for="cron-who" id="cron-who-field"><span data-i18n="cronWho">Whose crontab is it?</span> <input type="text" class="code" id="cron-who" maxlength="31" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="cron-who-hint"> <span class="note" id="cron-who-hint" data-i18n="cronWhoHint"></span></label>
+          <label class="check" for="cron-exact"><input type="checkbox" id="cron-exact"> <span data-i18n="cronExact">Start on the second (AccuracySec=1s)</span></label>
+          <p class="bad-text" id="cron-problem" role="status"></p>
+          <div id="cron-result"></div>
+        </section>
+      </div>
+
+      <div class="panel" id="panel-order" role="tabpanel" aria-labelledby="tab-order" hidden>
+        <div class="side">
+          <label class="field" for="order-scenario"><span data-i18n="scenario">Situation</span> <select id="order-scenario"></select></label>
+          <div class="graph-box" id="graph-box"><svg id="graph" role="img" aria-labelledby="graph-label"><title id="graph-label"></title></svg></div>
+          <div class="transport" role="group" aria-label="Playback" data-i18n-label="transport">
+            <button type="button" class="btn primary" id="order-play">
+              <svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z"/></svg>
+              <svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4.5h4.5v15H6zM13.5 4.5H18v15h-4.5z"/></svg>
+              <span id="order-play-label">Play</span>
+            </button>
+            <button type="button" class="btn" id="order-step" data-i18n="step">Step</button>
+            <button type="button" class="btn" id="order-reset" data-i18n="toStart">To start</button>
+            <label for="order-speed"><span class="sr-only" data-i18n="speed">Speed</span><select id="order-speed"></select></label>
+          </div>
+          <label class="field wide time-field" for="order-time"><span><span data-i18n="time">Time</span> <output id="order-clock" for="order-time"></output></span> <input type="range" id="order-time" min="0" step="100"></label>
+          <p class="look" id="order-look" role="status" tabindex="0"></p>
+          <p class="note" id="order-about"></p>
+        </div>
+        <div class="side">
+          <div class="timeline" id="timeline" role="group" aria-label="Timeline" data-i18n-label="timeline"></div>
+          <ul class="legend" id="order-legend"></ul>
+          <div class="act" role="group" aria-labelledby="act-title">
+            <h3 id="act-title" data-i18n="actTitle">Make something happen now</h3>
+            <div class="row">
+              <label class="field grow" for="act-unit"><span data-i18n="actUnit">Unit</span> <select id="act-unit"></select></label>
+              <label class="field grow" for="act-do"><span data-i18n="actDo">What</span> <select id="act-do"></select></label>
+              <button type="button" class="btn" id="act-go" data-i18n="actGo">Do it</button>
+            </div>
+          </div>
+          <div id="order-warnings"></div>
+          <details class="fold" id="order-log-fold" open><summary data-i18n="logTitle">What happened</summary><ol class="log" id="order-log" tabindex="0" aria-label="What happened" data-i18n-label="logTitle"></ol></details>
+          <details class="fold" id="order-edit"><summary data-i18n="editTitle">Change the units</summary><div id="order-editor"></div></details>
+        </div>
+      </div>
+
+      <div class="panel" id="panel-limits" role="tabpanel" aria-labelledby="tab-limits" hidden>
+        <div class="side" id="limit-head">
+          <div class="row even" id="limit-kinds" role="group" aria-label="Limit" data-i18n-label="limitKinds"></div>
+          <p class="note" id="limit-about"></p>
+        </div>
+        <div class="side" id="limit-side">
+          <p class="summary" id="limit-summary" role="status"></p>
+          <div class="chart" id="limit-chart"></div>
+          <ul class="notes" id="limit-events"></ul>
+          <p class="note" id="limit-note"></p>
+        </div>
+        <div class="side" id="limit-controls">
+          <div class="grid2" id="limit-sliders"></div>
+          <div id="limit-lines"></div>
+        </div>
+      </div>
+
+      <div class="lab-foot">
+        <button type="button" class="btn" id="share" data-i18n="share">Copy link</button>
+        <p class="note" data-i18n="shareNote"></p>
+      </div>
+    </section>
+
+    <nav class="page-nav" aria-label="Sections" data-i18n-label="navLabel">
+      <a href="#lab" data-i18n="navLab">Lab</a>
+      <a href="#commands" data-i18n="navCommands">Commands</a>
+      <a href="#missions" data-i18n="navMissions">Missions</a>
+      <a href="#quiz" data-i18n="navQuiz">Quiz</a>
+      <a href="#glossary" data-i18n="navGlossary">Glossary</a>
+      <a href="#sources" data-i18n="navSources">Sources</a>
+    </nav>
+
+    <section id="commands" aria-labelledby="commands-title">
+      <h2 id="commands-title" data-i18n="commandsTitle">What do I type?</h2>
+      <p data-i18n="commandsIntro"></p>
+      <div class="row">
+        <label class="field grow" for="command-unit"><span data-i18n="commandUnit">Your unit</span> <input type="text" class="code" id="command-unit" maxlength="120" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="command-problem"></label>
+        <label class="field grow" for="command-group"><span data-i18n="commandGroup">I want to</span> <select id="command-group"></select></label>
+      </div>
+      <p class="bad-text" id="command-problem" role="status"></p>
+      <div class="commands" id="command-list"></div>
+    </section>
+
+    <section id="missions" aria-labelledby="missions-title">
+      <h2 id="missions-title" data-i18n="missionsTitle">Missions</h2>
+      <p><span data-i18n="missionsIntro"></span> <strong id="missions-score"></strong></p>
+      <ul class="cards" id="mission-list"></ul>
+    </section>
+
+    <section id="quiz" aria-labelledby="quiz-title">
+      <h2 id="quiz-title" data-i18n="quizTitle">Quiz</h2>
+      <p id="quiz-score" role="status"></p>
+      <div id="quiz-list"></div>
+      <button type="button" class="btn" id="quiz-reset" data-i18n="quizReset">Clear the answers</button>
+    </section>
+
+    <section id="glossary" aria-labelledby="glossary-title">
+      <h2 id="glossary-title" data-i18n="glossaryTitle">Glossary</h2>
+      <label class="field" for="glossary-q"><span data-i18n="glossarySearch">Search the glossary</span> <input type="search" id="glossary-q" maxlength="60" autocomplete="off"></label>
+      <p id="glossary-count" role="status"></p>
+      <dl class="glossary" id="glossary-list"></dl>
+    </section>
+
+    <section id="limits-of-page" aria-labelledby="honest-title">
+      <h2 id="honest-title" data-i18n="honestTitle">How far you can trust this page</h2>
+      <ul class="notes" id="honest-list"></ul>
+    </section>
+
+    <section id="more" aria-labelledby="more-title">
+      <h2 id="more-title" data-i18n="moreTitle">More to explore</h2>
+      <ul class="more" id="more-list"></ul>
+    </section>
+
+    <section id="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title" data-i18n="sourcesTitle">Sources</h2>
+      <p data-i18n="sourcesIntro"></p>
+      <ol class="sources" id="source-list"></ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p data-i18n="footer">Everything is computed in your browser. The page makes no network requests.</p>
+  </footer>
+</body>
+</html>
