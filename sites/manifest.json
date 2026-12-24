@@ -1987,6 +1987,21 @@
       "created": "2026-12-16"
     },
     {
+      "slug": "systemd-lab",
+      "path": "sites/systemd-lab/",
+      "title": "systemd Lab",
+      "description": "Build and check units, harden services, read timers and see start order and restarts step by step. Checked against real systemd tools.",
+      "status": "done",
+      "tags": [
+        "linux",
+        "systemd",
+        "security",
+        "tool",
+        "bilingual"
+      ],
+      "created": "2026-12-23"
+    },
+    {
       "slug": "text-crypto",
       "path": "sites/text-crypto/",
       "title": "Encrypt & decrypt text",

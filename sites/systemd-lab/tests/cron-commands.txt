@@ -1,0 +1,42 @@
+echo "a  b" 'c  d'
+echo $((1+2)) $NOT_SET.
+echo 100\% it\'s
+printf '<\%s>\n' a "b c"
+echo "back\\slash" 'one\two' 'two\\two' three\\\three
+cat%hello%there\% %s \%
+x=1; echo "$x" ${x}2 $x
+echo a | tr a b && false || echo or
+echo "tab\tis" 'tab\tis'
+for i in 1 2; do echo "$i;"; done # end
+echo `echo inner` $(echo "$(echo deep)")
+echo {a,b} ~ | wc -w
+cat%a\n%b\\%c\%d\\\%e\x41%f\
+cat%  two blanks first%and last  
+cat%	a tab first%last	
+cat%
+cat%%
+cat%%%
+cat%one%
+cat%one%%
+echo \\%x
+echo '\\\%'; cat%y
+echo "%%"
+echo a\\\\b "\$HOME" '$HOME' "\\$x"
+printf '\%s\n' \\ '\' "\\\\"
+date +\%Y | wc -c
+echo '%n' "%i"
+echo \%n \%i \%\% '\%%x'
+echo ö ’ " ” "
+echo [xyz]* ; echo "[Unit]" '=' ; # x
+echo 'it'\''s' "it's"
+echo a;echo b & wait
+echo end\
+echo "quote
+exit 3
+no-such-program-here
+echo $# "$@"
+test -t 0 || echo no terminal; cat | wc -c
+	  echo blanks first
+echo ends with blanks   
+echo $$ | tr -d '0-9'; echo $$$$ | tr -d '0-9'
+echo "a'b'c" 'a"b"c'; echo \"
