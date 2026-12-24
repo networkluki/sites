@@ -1,0 +1,33 @@
+{
+ "made": "docker load of the file that imageFile() makes from the recipe \"secret\", then docker image inspect (Docker 29.9.3, containerd image store)",
+ "recipe": "secret",
+ "ignore": false,
+ "loaded": "shop:page",
+ "id": "sha256:efb861b4f6128ecd6e039dacc5cb6c473a48a9b16bc78f9d7c4f5ad2e793420b",
+ "layers": [
+  "sha256:10fdab39d1a07d943c531c724b88b5e382909cc6b325226df6959a33d064e5af",
+  "sha256:5f8abbbabec5fb5c057814b6bb0853b32a539b10d95b26b00e136d6de648eeab",
+  "sha256:249e1679f2135d5113dd7a1ad8bfe66f362c3ba1cc069db499c2a6ea81e33caf",
+  "sha256:5d98b139c751f96da9d8570037defed28162e6086094aa667f7011c36d371397",
+  "sha256:2b1619ecb80279749ab3da303dc1a84b27b5fe599d9e4411b48483ef87484478",
+  "sha256:15d6a3dbbd2b504b8344aa53900f950d28abd99f179c16f643f85232183273e7"
+ ],
+ "cmd": [
+  "node",
+  "server.js"
+ ],
+ "files": [
+  "app/node_modules/packages",
+  "app/package-lock.json",
+  "app/package.json",
+  "app/server.js",
+  "etc/base"
+ ],
+ "older": {
+  "note": "The same blobs with a manifest.json added: these versions stop without one.",
+  "ids": {
+   "26.1.4": "sha256:b8e990272085a2a6b53179c99a4f5a8e2da405fd10a8b53ae908931748ac18fd",
+   "20.10.24": "sha256:b8e990272085a2a6b53179c99a4f5a8e2da405fd10a8b53ae908931748ac18fd"
+  }
+ }
+}

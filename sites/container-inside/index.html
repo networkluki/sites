@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="Build a Linux container wall by wall and see what leaks when one is missing. Image layers, published ports and the firewall, limits, risky flags, and an explainer for docker run and podman run. In Swedish and English.">
+  <meta name="color-scheme" content="light dark">
+  <title>Containers from the Inside</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=c8717b70ed">
+  <script type="module" src="app.js?v=c8717b70ed"></script>
+</head>
+<body>
+  <a class="skip" href="#sim" data-i18n="skip">Skip to the container</a>
+
+  <header class="site-header">
+    <a class="back" href="../../">&larr; <span data-i18n="back">Dashboard</span></a>
+    <div class="ui-lang" role="group" aria-label="Language" data-i18n-label="langGroup">
+      <button type="button" data-ui-lang="sv" lang="sv" aria-pressed="false">Svenska</button>
+      <button type="button" data-ui-lang="en" lang="en" aria-pressed="true">English</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="intro">
+      <h1 data-i18n="title">Containers from the Inside</h1>
+      <p class="lead" data-i18n="lead">A container is an ordinary process with walls around it.</p>
+      <noscript><p class="notice">This page needs JavaScript. / Sidan behöver JavaScript.</p></noscript>
+    </header>
+
+    <div class="notice" id="notice" role="status" hidden>
+      <span id="notice-text"></span>
+      <button type="button" class="btn" id="notice-close" data-i18n="close">Close</button>
+    </div>
+    <p class="notice plain" id="reduced-note" hidden data-i18n="reducedNote"></p>
+    <p class="sr-only" id="live" role="status"></p>
+
+    <section class="sim" id="sim" aria-labelledby="sim-title" tabindex="-1">
+      <h2 class="sr-only" id="sim-title" data-i18n="simTitle">Build a container</h2>
+      <div class="sim-core" id="sim-core">
+        <div class="presets" id="presets" role="group" aria-label="Walls" data-i18n-label="wallsLabel">
+          <button type="button" class="btn primary" id="next" data-i18n="next">Next wall</button>
+          <button type="button" class="btn" id="preset-none" data-i18n="allOff">None</button>
+          <button type="button" class="btn" id="preset-docker" data-i18n="docker">Like Docker</button>
+          <button type="button" class="btn" id="preset-all" data-i18n="allOn">All</button>
+        </div>
+        <div class="walls" id="walls" role="group" aria-label="Walls" data-i18n-label="wallsLabel"></div>
+        <div class="views" id="views" role="group" aria-label="What is shown" data-i18n-label="viewsLabel"></div>
+        <div class="panes" id="panes">
+          <div class="pane-box"><h3 id="inside-title" data-i18n="insidePane">The program sees (! leaks from the machine)</h3><pre class="pane" id="inside" tabindex="0" role="region" aria-labelledby="inside-title"></pre></div>
+          <div class="pane-box"><h3 id="host-title" data-i18n="hostPane">The machine sees (◂ belongs to the program)</h3><pre class="pane host" id="host" tabindex="0" role="region" aria-labelledby="host-title"></pre></div>
+        </div>
+        <div class="card about" id="about">
+          <div class="variants" id="view-text"></div>
+          <div class="variants" id="wall-text"></div>
+          <p class="sr-only" id="summary"></p>
+          <button type="button" class="btn" id="share" data-i18n="share">Copy link</button>
+        </div>
+        <section class="card reach" aria-labelledby="reach-title">
+          <h3 id="reach-title" data-i18n="reachTitle">What can the program do?</h3>
+          <p class="reach-count" id="reach-count"></p>
+          <div class="variants reach-over" id="reach-over"></div>
+          <ul class="questions" id="questions"></ul>
+          <p class="note" data-i18n="reachNote"></p>
+        </section>
+      </div>
+      <details class="fold" id="commands">
+        <summary data-i18n="commandsTitle">The same thing by hand</summary>
+        <div class="fold-body">
+          <p id="commands-intro"></p>
+          <p class="notice" data-i18n="commandsWarn"></p>
+          <p class="note" data-i18n="commandsNeed"></p>
+          <div id="command-list"></div>
+          <p class="note" id="seccomp-note" data-i18n="seccompNote" hidden></p>
+        </div>
+      </details>
+      <p class="toast" id="toast" hidden></p>
+      <details class="fold" id="help">
+        <summary data-i18n="helpTitle">Keyboard</summary>
+        <label class="check"><input type="checkbox" id="shortcuts" checked> <span data-i18n="shortcuts">Keyboard shortcuts on</span></label>
+        <table class="keys" id="keys"></table>
+      </details>
+    </section>
+
+    <nav class="page-nav" id="page-nav" aria-label="Parts of the page" data-i18n-label="navLabel">
+      <a href="#sim" data-nav="sim">Build</a><a href="#layers" data-nav="layers">Layers</a><a href="#network" data-nav="network">Network</a><a href="#limits" data-nav="limits">Limits</a><a href="#risks" data-nav="risks">Risks</a><a href="#run" data-nav="run">Your line</a><a href="#missions" data-nav="missions">Missions</a><a href="#quiz" data-nav="quiz">Quiz</a><a href="#glossary" data-nav="glossary">Glossary</a><a href="#sources" data-nav="sources">Sources</a>
+    </nav>
+
+    <section id="layers" aria-labelledby="layers-title">
+      <h2 id="layers-title" data-i18n="layersTitle">Images are layers</h2>
+      <p data-i18n="layersIntro"></p>
+      <div class="row">
+        <div class="group" role="group" aria-label="Container" data-i18n-label="who" id="who"><button type="button" class="btn" data-who="a" aria-pressed="true">A</button><button type="button" class="btn" data-who="b" aria-pressed="false">B</button></div>
+        <label class="pick" for="file"><span data-i18n="file">File</span><select id="file"></select></label>
+        <button type="button" class="btn" data-op="read" data-i18n="opRead">Read</button>
+        <button type="button" class="btn" data-op="change" data-i18n="opChange">Add a line</button>
+        <button type="button" class="btn" data-op="delete" data-i18n="opDelete">Delete</button>
+        <button type="button" class="btn" id="ov-reset" data-i18n="opReset">Start over</button>
+      </div>
+      <p class="log" id="ov-log" role="status"></p>
+      <pre class="code small-code" id="ov-text" hidden></pre>
+      <div class="stack" id="stack"></div>
+      <h3 data-i18n="keepTitle">What disappears, and what stays</h3>
+      <ul class="more" id="keep"></ul>
+      <p class="note" data-i18n="overlayNote"></p>
+      <p class="note" id="overlay-cmd-title" data-i18n="overlayCmd"></p>
+      <pre class="code" id="overlay-cmd" tabindex="0" role="region" aria-labelledby="overlay-cmd-title"></pre>
+    </section>
+
+    <section id="build" aria-labelledby="build-title">
+      <h2 id="build-title" data-i18n="buildTitle">From Dockerfile to layers</h2>
+      <p data-i18n="buildIntro"></p>
+      <div class="row">
+        <label class="pick" for="recipe"><span data-i18n="recipe">Dockerfile</span><select id="recipe"></select></label>
+        <label class="pick" for="edit"><span data-i18n="editPick">Changed since last time</span><select id="edit"></select></label>
+        <button type="button" class="btn primary" id="do-build" data-i18n="doBuild">Build</button>
+        <button type="button" class="btn" id="reset-cache" data-i18n="resetCache">Empty the cache</button>
+      </div>
+      <label class="check"><input type="checkbox" id="ignore"> <span data-i18n="ignore"></span></label>
+      <div class="two">
+        <ol class="dockerfile" id="dockerfile" aria-labelledby="build-title"></ol>
+        <div><div class="card build-result" id="build-result" role="status"></div>
+          <h3 data-i18n="digestTitle">Named after their contents</h3>
+          <p class="note" data-i18n="digestText"></p>
+          <p class="note" data-i18n="buildNote"></p>
+        </div>
+      </div>
+      <h3 data-i18n="leakTitle">Where a secret can be read</h3>
+      <ul class="more" id="leaks"></ul>
+    </section>
+
+    <section id="network" aria-labelledby="network-title">
+      <h2 id="network-title" data-i18n="netTitle">The way into a container</h2>
+      <p data-i18n="netIntro"></p>
+      <div class="picks">
+        <label class="pick" for="publish"><span data-i18n="publishPick">Port</span><select id="publish"></select></label>
+        <label class="pick" for="from"><span data-i18n="fromPick">Visitor</span><select id="from"></select></label>
+        <label class="pick" for="fw"><span data-i18n="fwPick">Your firewall</span><select id="fw"></select></label>
+        <label class="pick" for="backend"><span data-i18n="backendPick">Docker writes rules with</span><select id="backend"></select></label>
+      </div>
+      <div class="two">
+        <div>
+          <div class="way" id="way" aria-hidden="true"></div>
+          <p class="verdict" id="net-verdict" role="status"></p>
+          <ol class="stops" id="stops"></ol>
+        </div>
+        <div>
+          <h3 data-i18n="whoTitle">Who gets in with these choices?</h3>
+          <ul class="who" id="who-list"></ul>
+          <h3 data-i18n="rulesTitle">Your rules</h3>
+          <div id="rules"></div>
+          <p class="note" data-i18n="rulesWarn"></p>
+          <p class="note" data-i18n="rulesKeep"></p>
+        </div>
+      </div>
+      <ul class="more" id="net-facts"></ul>
+      <p class="note" id="net-note"></p>
+    </section>
+
+    <section id="limits" aria-labelledby="limits-title">
+      <h2 id="limits-title" data-i18n="limitsTitle">Limits</h2>
+      <p data-i18n="limitsIntro"></p>
+      <div class="picks">
+        <label class="pick" for="load"><span data-i18n="load">The program</span><select id="load"></select></label>
+        <label class="pick" for="memory"><span data-i18n="memory">Memory</span><select id="memory"></select></label>
+        <label class="pick" for="cpu"><span data-i18n="cpu">Processor</span><select id="cpu"></select></label>
+        <label class="pick" for="pids"><span data-i18n="pids">Processes</span><select id="pids"></select></label>
+      </div>
+      <div class="two">
+        <div>
+          <div class="row transport" role="group" aria-labelledby="limits-title">
+            <button type="button" class="btn primary" id="play">
+              <svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z"/></svg>
+              <svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4.5h4.5v15H6zM13.5 4.5H18v15h-4.5z"/></svg>
+              <span id="play-label">Play</span>
+            </button>
+            <button type="button" class="btn" id="step" data-i18n="step">Step</button>
+            <button type="button" class="btn" id="limit-reset" data-i18n="reset">Reset</button>
+          </div>
+          <dl class="meters" id="meters"></dl>
+          <div class="variants" id="limit-state"></div>
+          <p class="note" id="limit-more"></p>
+        </div>
+        <div>
+          <h3 id="limit-files-title" data-i18n="limitFilesTitle">The same thing in the kernel's files</h3>
+          <pre class="code" id="limit-files" tabindex="0" role="region" aria-labelledby="limit-files-title"></pre>
+          <ul class="more" id="limit-facts"></ul>
+        </div>
+      </div>
+      <p class="note" data-i18n="limitNote"></p>
+    </section>
+
+    <section id="risks" aria-labelledby="risks-title">
+      <h2 id="risks-title" data-i18n="risksTitle">What opens a hole</h2>
+      <p data-i18n="risksIntro"></p>
+      <ul class="cards" id="risk-list"></ul>
+      <h3 class="sub" data-i18n="measuredTitle">Measured: what one flag changes</h3>
+      <label class="pick" for="measured"><span data-i18n="measuredPick">docker run with</span><select id="measured"></select></label>
+      <div class="measured" id="measured-result" role="status"></div>
+      <p class="note" data-i18n="measuredNote"></p>
+      <h3 class="sub" data-i18n="survivesTitle">Does the program still work?</h3>
+      <p data-i18n="survivesIntro"></p>
+      <ul class="flag-list" id="survives"></ul>
+      <p class="note" data-i18n="survivesNote"></p>
+      <h3 class="sub" id="compare-title" data-i18n="compareTitle">Container, sandbox or virtual machine</h3>
+      <table class="compare" id="compare" aria-labelledby="compare-title"></table>
+      <p class="note" data-i18n="compareNote"></p>
+    </section>
+
+    <section id="run" aria-labelledby="run-title">
+      <h2 id="run-title" data-i18n="runTitle">Explain a run line</h2>
+      <p data-i18n="runIntro"></p>
+      <label class="run-label" for="run-line" data-i18n="runLabel">Your line</label>
+      <textarea id="run-line" rows="6" maxlength="4100" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+      <div class="row">
+        <button type="button" class="btn primary" id="run-go" data-i18n="runGo">Explain</button>
+        <button type="button" class="btn" id="run-clear" data-i18n="runClear">Clear</button>
+        <label class="pick" for="run-example"><span data-i18n="runExample">Example</span><select id="run-example"></select></label>
+      </div>
+      <p class="note" id="run-own" role="status"></p>
+      <p class="sr-only" id="run-live" role="status"></p>
+      <div id="run-result"></div>
+      <p class="note" data-i18n="runLimits"></p>
+    </section>
+
+    <section id="missions" aria-labelledby="missions-title">
+      <h2 id="missions-title" data-i18n="missionsTitle">Missions</h2>
+      <p><span data-i18n="missionsIntro"></span> <strong id="missions-score"></strong></p>
+      <ul class="cards" id="mission-list"></ul>
+    </section>
+
+    <section id="quiz" aria-labelledby="quiz-title">
+      <h2 id="quiz-title" data-i18n="quizTitle">Quiz</h2>
+      <p id="quiz-score" role="status"></p>
+      <div id="quiz-list"></div>
+      <button type="button" class="btn" id="quiz-reset" data-i18n="quizReset">Clear the answers</button>
+    </section>
+
+    <section id="glossary" aria-labelledby="glossary-title">
+      <h2 id="glossary-title" data-i18n="glossaryTitle">Glossary</h2>
+      <label class="field" for="glossary-q"><span data-i18n="glossarySearch">Search the glossary</span> <input type="search" id="glossary-q" maxlength="60" autocomplete="off"></label>
+      <p id="glossary-count" role="status"></p>
+      <dl class="glossary" id="glossary-list"></dl>
+    </section>
+
+    <section id="model" aria-labelledby="model-title">
+      <h2 id="model-title" data-i18n="modelTitle"></h2>
+      <ul class="more" id="model-list"></ul>
+    </section>
+
+    <section id="more" aria-labelledby="more-title">
+      <h2 id="more-title" data-i18n="moreTitle"></h2>
+      <ul class="more" id="more-list"></ul>
+    </section>
+
+    <section id="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title" data-i18n="sourcesTitle">Sources</h2>
+      <p data-i18n="sourcesIntro"></p>
+      <ol class="sources" id="source-list"></ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p data-i18n="footer">Everything is computed in your browser. The page makes no network requests.</p>
+  </footer>
+</body>
+</html>

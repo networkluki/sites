@@ -1,0 +1,36 @@
+{
+ "made": "Docker 29.9.3 on Linux 6.8.0 in a virtual machine, without AppArmor or SELinux",
+ "how": "docker run with one flag at a time and a program inside that asks the kernel; the program is not published",
+ "order": "procs kill files write hostname mount ifaces sniff netconf ipc setuid fork settings disk clock module newns",
+ "flags": {
+  "default": "nnnynnnynnyynnnnn",
+  "privileged": "nnnyyynyynyyyyyyy",
+  "net-host": "nnnynnyynnyynnnnn",
+  "pid-host": "yynynnnynnyynnnnn",
+  "ipc-host": "nnnynnnynyyynnnnn",
+  "uts-host": "nnnynnnynnyynnnnn",
+  "sys-admin": "nnnyyynynnyyynnny",
+  "net-admin": "nnnynnnyynyynnnnn",
+  "seccomp-off": "nnnynnnynnyyynnny",
+  "readonly": "nnnnnnnynnyynnnnn",
+  "nnp": "nnnynnnynnnynnnnn",
+  "pids": "nnnynnnynnynnnnnn",
+  "cap-drop": "nnnynnnnnnnynnnnn",
+  "user": "nnnnnnnnnnyynnnnn",
+  "remap": "nnnynnnynnyynnnnn"
+ },
+ "machine": {
+  "privileged": [
+   "settings"
+  ],
+  "pid-host": [
+   "kill"
+  ],
+  "sys-admin": [
+   "settings"
+  ],
+  "seccomp-off": [
+   "settings"
+  ]
+ }
+}

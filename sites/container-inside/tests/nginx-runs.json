@@ -1,0 +1,83 @@
+{
+ "made": "nginx 1.24.0 in Docker 29.9.3 on Linux 6.8.0 in a virtual machine; every run reads one page and uploads 200,000 bytes",
+ "how": "tests/observe/nginx-run.sh",
+ "runs": [
+  {
+   "flags": "",
+   "page": true,
+   "upload": true,
+   "state": "running",
+   "error": ""
+  },
+  {
+   "flags": "--read-only",
+   "page": false,
+   "upload": false,
+   "state": "exited",
+   "error": "mkdir() \"/var/lib/nginx/body\" failed (30: Read-only file system)"
+  },
+  {
+   "flags": "--read-only --tmpfs /tmp --tmpfs /run",
+   "page": false,
+   "upload": false,
+   "state": "exited",
+   "error": "mkdir() \"/var/lib/nginx/body\" failed (30: Read-only file system)"
+  },
+  {
+   "flags": "--read-only --tmpfs /run --tmpfs /var/lib/nginx --tmpfs /var/log/nginx",
+   "page": true,
+   "upload": true,
+   "state": "running",
+   "error": ""
+  },
+  {
+   "flags": "--cap-drop ALL",
+   "page": false,
+   "upload": false,
+   "state": "exited",
+   "error": "chown(\"/var/lib/nginx/body\", 33) failed (1: Operation not permitted)"
+  },
+  {
+   "flags": "--cap-drop ALL --cap-add CHOWN --cap-add SETGID --cap-add SETUID",
+   "page": true,
+   "upload": true,
+   "state": "running",
+   "error": ""
+  },
+  {
+   "flags": "--user 1000:1000",
+   "page": false,
+   "upload": false,
+   "state": "exited",
+   "error": "mkdir() \"/var/lib/nginx/body\" failed (13: Permission denied)"
+  },
+  {
+   "flags": "--security-opt no-new-privileges",
+   "page": true,
+   "upload": true,
+   "state": "running",
+   "error": ""
+  },
+  {
+   "flags": "--pids-limit 100 --memory 256m --cpus 0.5",
+   "page": true,
+   "upload": true,
+   "state": "running",
+   "error": ""
+  },
+  {
+   "flags": "--read-only --tmpfs /run --tmpfs /var/lib/nginx --tmpfs /var/log/nginx --cap-drop ALL --cap-add CHOWN --cap-add SETGID --cap-add SETUID --security-opt no-new-privileges --pids-limit 100 --memory 256m --cpus 0.5",
+   "page": true,
+   "upload": true,
+   "state": "running",
+   "error": ""
+  }
+ ],
+ "example": {
+  "line": "docker run -d --name web --user 1000:1000 \\\n  -p 127.0.0.1:8080:8080 --network front \\\n  --read-only --tmpfs /tmp --cap-drop ALL \\\n  --security-opt no-new-privileges \\\n  --memory 256m --cpus 0.5 --pids-limit 100 \\\n  example/web:1.4.2",
+  "page": true,
+  "upload": true,
+  "state": "running",
+  "error": ""
+ }
+}

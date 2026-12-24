@@ -1,0 +1,20 @@
+{
+ "made": "Podman 4.9.3 as root, with crun 1.14.1, netavark 1.4.0 and slirp4netns 1.2.1, on Linux 6.8.0 in a virtual machine, without AppArmor or SELinux",
+ "how": "tests/observe/podman-run.sh",
+ "facts": {
+  "ro-inner": "yes",
+  "ro-inner-self": "no",
+  "ro-root-settings": "yes",
+  "rro": "exit 125",
+  "capitals": "exit 125",
+  "caps-comma": "820415fb",
+  "caps": "800405fb",
+  "volume-prune": "unused gone, used kept",
+  "system-prune": "unused kept",
+  "system-prune-volumes": "unused gone, used kept",
+  "loopback-host": "open",
+  "loopback-bridge": "closed",
+  "loopback-slirp": "closed",
+  "loopback-slirp-allowed": "open"
+ }
+}

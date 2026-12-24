@@ -351,6 +351,22 @@
       "created": "2026-12-17"
     },
     {
+      "slug": "container-inside",
+      "path": "sites/container-inside/",
+      "title": "Containers from the Inside",
+      "description": "Build a container wall by wall and see what the process and the machine see: namespaces, capabilities, cgroups, image layers, published ports and your firewall, risky flags. A run-line explainer, missions, a quiz and a glossary, in Swedish and English.",
+      "status": "done",
+      "tags": [
+        "linux",
+        "containers",
+        "security",
+        "education",
+        "simulation",
+        "bilingual"
+      ],
+      "created": "2026-12-23"
+    },
+    {
       "slug": "cpu-sim",
       "path": "sites/cpu-sim/",
       "title": "Bygg en dator",
