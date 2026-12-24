@@ -1,8 +1,8 @@
 // Puts the schematic figure on the page: layers, the chosen part, front and back, and picking a part
 // with the mouse or a finger. The list of parts next to it is the equivalent way in for the keyboard.
-import { s } from "./dom.js?v=6dd9f9a108";
-import { BOX, CLOTHES, OUTLINE, REGIONS, SHAPES } from "./figure.js?v=6dd9f9a108";
-import { getPart } from "./parts.js?v=6dd9f9a108";
+import { s } from "./dom.js?v=6c142c7041";
+import { BOX, CLOTHES, OUTLINE, REGIONS, SHAPES } from "./figure.js?v=6c142c7041";
+import { getPart } from "./parts.js?v=6c142c7041";
 
 const MIRROR = `matrix(-1 0 0 1 ${BOX[2]} 0)`;
 

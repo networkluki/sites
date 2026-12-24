@@ -1,18 +1,18 @@
 // The page: language, the six views, keyboard, links and what is remembered. The models and the data
 // live in modules of their own; here they are only put together.
-import { parseSpeed } from "./clock.js?v=6dd9f9a108";
-import { $, h, setText } from "./dom.js?v=6dd9f9a108";
-import { makeExplorer } from "./explorer.js?v=6dd9f9a108";
-import { makeGame } from "./gameview.js?v=6dd9f9a108";
-import { makeHeart } from "./heartview.js?v=6dd9f9a108";
-import { UI, UI_LANGS, pickUiLang } from "./i18n.js?v=6dd9f9a108";
-import { makeJourneys } from "./journeyview.js?v=6dd9f9a108";
-import { makeNumbers } from "./numbersview.js?v=6dd9f9a108";
-import { QUESTIONS } from "./quiz.js?v=6dd9f9a108";
-import { answerQuestion, buildGlossary, buildMyths, buildQuiz, buildSources } from "./sections.js?v=6dd9f9a108";
-import { makeSenses } from "./sensesview.js?v=6dd9f9a108";
-import { KEYS, formatFlag, formatProgress, parseFlag, parseNumbers, parseProgress } from "./storage.js?v=6dd9f9a108";
-import { VIEWS, defaultState, formatHash, parseHash, plainTarget } from "./urlstate.js?v=6dd9f9a108";
+import { parseSpeed } from "./clock.js?v=6c142c7041";
+import { $, h, setText } from "./dom.js?v=6c142c7041";
+import { makeExplorer } from "./explorer.js?v=6c142c7041";
+import { makeGame } from "./gameview.js?v=6c142c7041";
+import { makeHeart } from "./heartview.js?v=6c142c7041";
+import { UI, UI_LANGS, pickUiLang } from "./i18n.js?v=6c142c7041";
+import { makeJourneys } from "./journeyview.js?v=6c142c7041";
+import { makeNumbers } from "./numbersview.js?v=6c142c7041";
+import { QUESTIONS } from "./quiz.js?v=6c142c7041";
+import { answerQuestion, buildGlossary, buildMyths, buildQuiz, buildSources } from "./sections.js?v=6c142c7041";
+import { makeSenses } from "./sensesview.js?v=6c142c7041";
+import { KEYS, formatFlag, formatProgress, parseFlag, parseNumbers, parseProgress } from "./storage.js?v=6c142c7041";
+import { VIEWS, defaultState, formatHash, parseHash, plainTarget } from "./urlstate.js?v=6c142c7041";
 
 // Storage may be blocked. Then the choices live in memory for as long as the page is open.
 const memory = new Map();

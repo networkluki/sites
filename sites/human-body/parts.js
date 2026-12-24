@@ -1,6 +1,6 @@
 // The body parts and the layers they belong to. Pure data and search; the shapes are in figure.js.
-import { FRAME } from "./parts-frame.js?v=6dd9f9a108";
-import { ORGANS } from "./parts-organs.js?v=6dd9f9a108";
+import { FRAME } from "./parts-frame.js?v=6c142c7041";
+import { ORGANS } from "./parts-organs.js?v=6c142c7041";
 
 export const LAYERS = Object.freeze(["skeleton", "muscles", "circulation", "breathing", "digestion", "nerves", "urinary", "hormones", "immune", "skin"]);
 const words = ([name, does, size, fact]) => Object.freeze({ name, does, size, fact });

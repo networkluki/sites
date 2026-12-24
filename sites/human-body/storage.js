@@ -1,7 +1,7 @@
 // What the page keeps in this browser, and how it is read back. Pure: the localStorage calls live
 // in app.js, wrapped in try/catch. Stored data is untrusted and validated here.
-import { FORMULAS, readNumber } from "./numbers.js?v=6dd9f9a108";
-import { QUESTIONS } from "./quiz.js?v=6dd9f9a108";
+import { FORMULAS, readNumber } from "./numbers.js?v=6c142c7041";
+import { QUESTIONS } from "./quiz.js?v=6c142c7041";
 
 export const NS = "sites.human-body";
 export const KEYS = Object.freeze({

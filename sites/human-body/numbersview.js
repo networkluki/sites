@@ -1,11 +1,11 @@
 // "Body in numbers" on the page. What is written stays in the form; it is saved only when the box
 // is ticked, and it never goes into the address.
-import { $, h, setText } from "./dom.js?v=6dd9f9a108";
-import { count, fill, fixed, range, sig } from "./format.js?v=6dd9f9a108";
-import { BREATHS, FIELDS, FORMULAS, LIMITS, PULSE, estimate, readNumber } from "./numbers.js?v=6dd9f9a108";
-import { refs } from "./sections.js?v=6dd9f9a108";
-import { VIEW_SOURCES } from "./sources.js?v=6dd9f9a108";
-import { formatNumbers } from "./storage.js?v=6dd9f9a108";
+import { $, h, setText } from "./dom.js?v=6c142c7041";
+import { count, fill, fixed, range, sig } from "./format.js?v=6c142c7041";
+import { BREATHS, FIELDS, FORMULAS, LIMITS, PULSE, estimate, readNumber } from "./numbers.js?v=6c142c7041";
+import { refs } from "./sections.js?v=6c142c7041";
+import { VIEW_SOURCES } from "./sources.js?v=6c142c7041";
+import { formatNumbers } from "./storage.js?v=6c142c7041";
 
 const EXAMPLES = Object.freeze({ age: "35", height: "172", weight: "68" });
 /** How each result is written. */

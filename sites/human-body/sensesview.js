@@ -1,10 +1,10 @@
 // The four experiments on the page. Nothing here flashes: every change happens once, and calmly.
-import { $, h, s, setText } from "./dom.js?v=6dd9f9a108";
-import { fill, fixed } from "./format.js?v=6dd9f9a108";
-import { makeRandom } from "./prng.js?v=6dd9f9a108";
-import { refs } from "./sections.js?v=6dd9f9a108";
-import { ARROWS, BLIND_ANGLE, CARD_CM, DEFAULT_PX_PER_CM, EXPERIMENTS, STARE_SECONDS, TRIALS, arrowError, arrowStart, median, newRun, pixelsPerCm, react, viewingDistance, waitTime } from "./senses.js?v=6dd9f9a108";
-import { VIEW_SOURCES } from "./sources.js?v=6dd9f9a108";
+import { $, h, s, setText } from "./dom.js?v=6c142c7041";
+import { fill, fixed } from "./format.js?v=6c142c7041";
+import { makeRandom } from "./prng.js?v=6c142c7041";
+import { refs } from "./sections.js?v=6c142c7041";
+import { ARROWS, BLIND_ANGLE, CARD_CM, DEFAULT_PX_PER_CM, EXPERIMENTS, STARE_SECONDS, TRIALS, arrowError, arrowStart, median, newRun, pixelsPerCm, react, viewingDistance, waitTime } from "./senses.js?v=6c142c7041";
+import { VIEW_SOURCES } from "./sources.js?v=6c142c7041";
 
 export function makeSenses(ctx) {
   const { state } = ctx;

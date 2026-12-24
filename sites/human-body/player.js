@@ -1,7 +1,7 @@
 // Playing, pausing and stepping, shared by the journeys and the heart lab. The loop runs only while
 // something is playing, its view is on the screen and the tab is visible.
-import { SPEEDS, advance, parseSpeed } from "./clock.js?v=6dd9f9a108";
-import { h, setText } from "./dom.js?v=6dd9f9a108";
+import { SPEEDS, advance, parseSpeed } from "./clock.js?v=6c142c7041";
+import { h, setText } from "./dom.js?v=6c142c7041";
 
 export function makePlayer({ button, select, stage, run, isShown, onSpeed }) {
   let playing = false;

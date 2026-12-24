@@ -3,6 +3,8 @@
 // picture and its controls on one screen without overlap, and nothing that moves while playing.
 import { EXPERIMENTS } from "../senses.js";
 import { JOURNEY_IDS } from "../journey.js";
+import { fill } from "../format.js";
+import { UI } from "../i18n.js";
 import { PARTS } from "../parts.js";
 import { expect, open, overflow, press, test } from "./helpers.mjs";
 
@@ -114,13 +116,25 @@ for (const size of SIZES) {
             await press(page, "ga-hint");
             await look("game with choices");
             // The round is drawn by lot, so every name is tried in the narrow card.
-            const names = PARTS.map((part) => part[lang].name);
-            const long = await page.evaluate((list) => list.filter((name) => {
-              document.getElementById("ga-q").textContent = name;
-              const card = document.getElementById("ga-card");
-              return card.scrollWidth > card.clientWidth + 1;
-            }), names);
-            expect(long, "names too long for the card").toEqual([]);
+            // The same goes for the clues and the answers, in both types of game: the card is not equally wide in them.
+            const t = UI[lang];
+            const texts = PARTS.flatMap((part) => {
+              const { name, does } = part[lang];
+              return [["ga-q", name], ["ga-clue", fill(t.gameClue, { does })], ["ga-feedback", fill(t.gameRight, { name })], ["ga-feedback", fill(t.gameWrongFind, { picked: name, name })]];
+            });
+            for (const mode of ["find", "name"]) {
+              await page.locator("#ga-mode").selectOption(mode);
+              const long = await page.evaluate((list) => list.filter(([id, text]) => {
+                const el = document.getElementById(id);
+                const before = el.textContent;
+                el.textContent = text;
+                const card = document.getElementById("ga-card");
+                const wide = card.scrollWidth > card.clientWidth + 1 || document.documentElement.scrollWidth > document.documentElement.clientWidth;
+                el.textContent = before;
+                return wide;
+              }).map(([id, text]) => `${id}: ${text}`), texts);
+              expect(long, `texts too long for the card, ${mode}`).toEqual([]);
+            }
           }
         }
       });

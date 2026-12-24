@@ -4,11 +4,11 @@
 // The hash never holds anything personal: not age, height, weight, tapped pulse or test results.
 // It is untrusted: every part is checked, and what does not fit is ignored and reported. A hash
 // without "=" is a plain link to a place in the page.
-import { REGION_IDS } from "./figure.js?v=6dd9f9a108";
-import { RATE, STROKE } from "./heart.js?v=6dd9f9a108";
-import { JOURNEY_IDS, getJourney } from "./journey.js?v=6dd9f9a108";
-import { LAYERS, getPart, isLayer } from "./parts.js?v=6dd9f9a108";
-import { EXPERIMENTS } from "./senses.js?v=6dd9f9a108";
+import { REGION_IDS } from "./figure.js?v=6c142c7041";
+import { RATE, STROKE } from "./heart.js?v=6c142c7041";
+import { JOURNEY_IDS, getJourney } from "./journey.js?v=6c142c7041";
+import { LAYERS, getPart, isLayer } from "./parts.js?v=6c142c7041";
+import { EXPERIMENTS } from "./senses.js?v=6c142c7041";
 
 export const MAX_HASH = 300;
 export const VIEWS = Object.freeze(["explore", "journey", "heart", "numbers", "senses", "game"]);

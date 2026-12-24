@@ -1266,7 +1266,8 @@ input[aria-invalid="true"] {
   padding: 0.5rem 0.7rem;
 }
 
-.card :is(h3, h4) {
+.card :is(h3, h4),
+.ga-card p {
   overflow-wrap: anywhere;
   hyphens: auto;
 }
