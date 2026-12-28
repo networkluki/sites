@@ -1361,6 +1361,23 @@
       "created": "2026-12-12"
     },
     {
+      "slug": "nuclear-weapons",
+      "path": "sites/nuclear-weapons/",
+      "title": "Nuclear weapons: knowledge and a simulator over Sweden",
+      "description": "Read about nuclear weapons: history, physics, the nine nuclear states, effects, protection and treaties. Then pick a weapon and a place in Sweden and see simplified damage zones. Swedish and English.",
+      "status": "done",
+      "tags": [
+        "nuclear",
+        "history",
+        "simulator",
+        "map",
+        "sweden",
+        "civil-defence",
+        "science"
+      ],
+      "created": "2026-12-28"
+    },
+    {
       "slug": "ocean-deep",
       "path": "sites/ocean-deep/",
       "title": "Ocean Deep",
