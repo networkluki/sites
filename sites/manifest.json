@@ -1268,6 +1268,22 @@
       "created": "2026-12-16"
     },
     {
+      "slug": "network-simulator",
+      "path": "sites/network-simulator/",
+      "title": "NetworkLuki Network Simulator",
+      "description": "Build a network in 3D and follow packets through routers, firewalls and servers. Edit firewall rules, cut cables, switch on simulated attacks and defend the network in eight missions. In Swedish and English.",
+      "status": "done",
+      "tags": [
+        "3d",
+        "networking",
+        "security",
+        "simulation",
+        "game",
+        "bilingual"
+      ],
+      "created": "2026-12-28"
+    },
+    {
       "slug": "networkluki",
       "path": "sites/networkluki/",
       "title": "networkluki",

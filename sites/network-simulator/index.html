@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="An interactive 3D simulator for networks, firewalls, routing, servers and cyber defence. Build, send packets, cut cables and stop simulated attacks. Swedish and English.">
+  <meta name="color-scheme" content="dark light">
+  <title>NetworkLuki Network Simulator</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=f20a57e8e7">
+  <script type="module" src="app.js?v=f20a57e8e7"></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+  <header class="top">
+    <a class="back" href="../../">&larr; <span data-i18n="back">Dashboard</span></a>
+    <div class="lang" role="group" aria-label="Language" data-i18n-label="langGroup">
+      <button type="button" data-lang="sv" lang="sv" aria-pressed="false">Svenska</button>
+      <button type="button" data-lang="en" lang="en" aria-pressed="true">English</button>
+    </div>
+    <details class="display" id="display">
+      <summary data-i18n="display.title">Appearance</summary>
+      <div class="display-body" id="display-body"></div>
+    </details>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <header class="hero">
+      <h1><span class="brand">NetworkLuki</span> Network Simulator</h1>
+      <p class="lead" data-i18n="lead">Build a network in 3D and send packets through it.</p>
+      <p class="help" data-i18n="safe">Everything happens in your browser.</p>
+      <noscript><p class="notice">This page needs JavaScript. / Sidan behöver JavaScript.</p></noscript>
+    </header>
+
+    <section class="card mission" id="mission" aria-live="off" hidden></section>
+
+    <div class="sim" id="sim">
+      <section class="stage" id="stage" aria-label="The network" data-i18n-label="view.label">
+        <div class="view-tools" id="view-tools"></div>
+        <div class="view" id="view">
+          <canvas id="canvas" tabindex="0" role="application" aria-label="The network in 3D"></canvas>
+          <div class="labels" id="labels" aria-hidden="true"></div>
+          <div class="flat" id="flat" hidden></div>
+        </div>
+        <div class="bar" id="bar" role="group" aria-label="Simulation" data-i18n-label="run.group"></div>
+        <dl class="hud" id="hud"></dl>
+        <p class="help" id="view-help"></p>
+        <ul class="legend" id="legend"></ul>
+      </section>
+
+      <section class="side">
+        <div class="tabs" role="tablist" aria-label="Tools" data-i18n-label="tabsLabel" id="tabs"></div>
+        <div class="card panel" role="tabpanel" id="panel" tabindex="0"></div>
+        <p class="status" id="status" role="status"></p>
+      </section>
+    </div>
+
+    <section class="block" id="missions"></section>
+    <section class="block" id="learn"></section>
+  </main>
+
+  <footer>
+    <p data-i18n="footer">The network is saved only in this browser.</p>
+    <p>Written by Luki Hackwell @networkluki</p>
+  </footer>
+</body>
+</html>
