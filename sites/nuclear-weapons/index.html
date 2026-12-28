@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="Read about nuclear weapons: history, physics, effects, the nine nuclear states, protection and treaties. Then pick a weapon and a place in Sweden and see simplified damage zones. Swedish and English.">
+  <meta name="color-scheme" content="dark light">
+  <title>Nuclear weapons – knowledge and a simulator over Sweden</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=2d2f7d4d1b">
+  <script type="module" src="app.js?v=2d2f7d4d1b"></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+  <header class="top">
+    <a class="back" href="../../">&larr; <span data-i18n="back">Dashboard</span></a>
+    <div class="lang" role="group" aria-label="Language" data-i18n-label="langGroup">
+      <button type="button" data-lang="sv" lang="sv" aria-pressed="false">Svenska</button>
+      <button type="button" data-lang="en" lang="en" aria-pressed="true">English</button>
+    </div>
+    <details class="display" id="display">
+      <summary data-i18n="display.title">Appearance</summary>
+      <div class="display-body" id="display-body"></div>
+    </details>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <header class="hero">
+      <p class="kicker" data-i18n="kicker">Learning page</p>
+      <h1><span data-i18n="title1">Nuclear weapons</span> <span class="hot" data-i18n="title2">explained</span></h1>
+      <p class="lead" data-i18n="lead">Read about the history, physics, effects and disarmament of nuclear weapons.</p>
+      <noscript><p class="notice">This page needs JavaScript. / Sidan behöver JavaScript.</p></noscript>
+      <dl class="stats" id="hero-stats"></dl>
+    </header>
+
+    <div class="tabs" role="tablist" aria-label="Sections" data-i18n-label="tabsLabel" id="tabs"></div>
+
+    <section class="panel" role="tabpanel" id="panel-simulator" aria-labelledby="tab-simulator" tabindex="0">
+      <h2 data-i18n="sim.title">Simulator over Sweden</h2>
+      <p class="intro" data-i18n="sim.intro">Choose a weapon, a place and a type of explosion.</p>
+      <p class="caveat" data-i18n="sim.caveat">A simplified model. It is not a prediction.</p>
+
+      <div class="sim">
+        <form class="card controls" id="controls">
+          <div class="field">
+            <label for="weapon" data-i18n="sim.weapon">Weapon</label>
+            <select id="weapon"></select>
+          </div>
+          <div class="field">
+            <label for="kt" data-i18n="sim.yield">Yield (kilotons)</label>
+            <div class="pair">
+              <input type="range" id="kt-range" min="0" max="1000" step="1" aria-labelledby="kt-label" aria-describedby="kt-help">
+              <input type="number" id="kt" min="1" max="50000" step="any" inputmode="decimal" aria-describedby="kt-help">
+            </div>
+            <span class="sr" id="kt-label" data-i18n="sim.yield">Yield (kilotons)</span>
+            <p class="help" id="kt-help" data-i18n="sim.yieldHelp">1 to 50,000 kilotons.</p>
+          </div>
+          <div class="field">
+            <label for="place" data-i18n="sim.place">Place</label>
+            <select id="place"></select>
+            <p class="help" id="place-near"></p>
+          </div>
+          <fieldset class="field">
+            <legend data-i18n="sim.burst">Type of explosion</legend>
+            <div class="choice">
+              <label><input type="radio" name="burst" value="air"> <span data-i18n="sim.bursts.air">In the air</span></label>
+              <label><input type="radio" name="burst" value="ground"> <span data-i18n="sim.bursts.ground">At the ground</span></label>
+            </div>
+            <p class="help" id="burst-help"></p>
+          </fieldset>
+          <div class="field" id="wind-field" hidden>
+            <label for="wind" data-i18n="sim.wind">The wind blows from</label>
+            <select id="wind"></select>
+          </div>
+        </form>
+
+        <div class="map-col">
+          <div class="map-wrap">
+            <canvas id="map" tabindex="0" role="application" aria-describedby="map-hint"></canvas>
+            <div class="map-zoom">
+              <button type="button" id="zoom-in" data-i18n-label="sim.zoomIn">+</button>
+              <button type="button" id="zoom-out" data-i18n-label="sim.zoomOut">&minus;</button>
+            </div>
+          </div>
+          <div class="map-bar">
+            <button type="button" class="btn" id="fit" data-i18n="sim.fit">Show the zones</button>
+            <button type="button" class="btn" id="fit-fallout" data-i18n="sim.fitFallout" hidden>Show the fallout</button>
+            <button type="button" class="btn" id="fit-all" data-i18n="sim.all">All of Sweden</button>
+            <button type="button" class="btn" id="share" data-i18n="sim.share">Copy link</button>
+            <span id="share-status" role="status"></span>
+          </div>
+          <p class="help" id="map-hint" data-i18n="sim.mapHint">Click to choose a place.</p>
+          <p class="help" data-i18n="sim.towns">Orange areas: towns.</p>
+          <p class="notice" id="map-fail" role="alert" hidden data-i18n="sim.mapFail">The map data could not be loaded.</p>
+        </div>
+      </div>
+
+      <section class="card result" aria-labelledby="result-title">
+        <h3 id="result-title" data-i18n="sim.result">Result</h3>
+        <p id="summary" role="status"></p>
+        <dl class="stats" id="result-stats"></dl>
+        <p id="abroad" hidden></p>
+        <p class="help" data-i18n="sim.casualtyNote">A rough estimate.</p>
+        <p><a class="btn" href="#protection" data-goto="protection" data-i18n="sim.toProtection">How to protect yourself</a></p>
+      </section>
+
+      <section class="card" aria-labelledby="zones-title">
+        <h3 id="zones-title" data-i18n="sim.zones">Damage zones</h3>
+        <ul class="zones" id="zones"></ul>
+      </section>
+
+      <div class="two">
+        <section class="card" aria-labelledby="probe-title">
+          <h3 id="probe-title" data-i18n="sim.probe">What happens at a given distance?</h3>
+          <label for="probe" data-i18n="sim.probeLabel">Distance from the explosion</label>
+          <input type="range" id="probe" min="0" max="1000" step="1" value="0">
+          <div id="probe-out" aria-live="polite"></div>
+        </section>
+        <section class="card" aria-labelledby="fallout-title">
+          <h3 id="fallout-title" data-i18n="sim.fallout">Radioactive fallout</h3>
+          <div id="fallout"></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="panel" role="tabpanel" id="panel-weapons" aria-labelledby="tab-weapons" tabindex="0" hidden></section>
+    <section class="panel" role="tabpanel" id="panel-effects" aria-labelledby="tab-effects" tabindex="0" hidden></section>
+    <section class="panel" role="tabpanel" id="panel-history" aria-labelledby="tab-history" tabindex="0" hidden></section>
+    <section class="panel" role="tabpanel" id="panel-countries" aria-labelledby="tab-countries" tabindex="0" hidden></section>
+    <section class="panel" role="tabpanel" id="panel-protection" aria-labelledby="tab-protection" tabindex="0" hidden></section>
+    <section class="panel" role="tabpanel" id="panel-peace" aria-labelledby="tab-peace" tabindex="0" hidden></section>
+    <section class="panel" role="tabpanel" id="panel-sources" aria-labelledby="tab-sources" tabindex="0" hidden></section>
+  </main>
+
+  <footer>
+    <p data-i18n="footer">Everything is calculated in your browser.</p>
+    <p>Written by Luki Hackwell @networkluki</p>
+  </footer>
+</body>
+</html>
