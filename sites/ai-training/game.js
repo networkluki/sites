@@ -1,5 +1,5 @@
 // The rules of the game about the singularity. All numbers are made up to make the choices interesting.
-import { dice } from "./dice.js?v=44e151c688";
+import { dice } from "./dice.js?v=9cc900341a";
 
 export const TURNS = 24;
 export const SELF = 50; // from here the AI can improve itself

@@ -1,7 +1,7 @@
 // Experiment 6: the game. You run a lab and decide how fast the AI may grow.
-import { fill, number } from "./format.js?v=44e151c688";
-import { act, answer, canDo, canLetGo, COST, gain, GOAL, income, newGame, SAFE, SELF, TURNS } from "./game.js?v=44e151c688";
-import { INK, TAU } from "./view.js?v=44e151c688";
+import { fill, number } from "./format.js?v=9cc900341a";
+import { act, answer, canDo, canLetGo, COST, gain, GOAL, income, newGame, SAFE, SELF, TURNS } from "./game.js?v=9cc900341a";
+import { INK, TAU } from "./view.js?v=9cc900341a";
 
 const TODO = ["train", "safe", "compute", "data", "sell"];
 const { min, PI } = Math;

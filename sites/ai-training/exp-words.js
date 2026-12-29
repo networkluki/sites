@@ -1,8 +1,8 @@
 // Experiment 3: a language model reads sentences and gets better at guessing the next word.
-import { number, percent } from "./format.js?v=44e151c688";
-import { choices, END, heat, quality, shuffled, train, vocabularyOf, write } from "./words.js?v=44e151c688";
-import { dice } from "./dice.js?v=44e151c688";
-import { INK } from "./view.js?v=44e151c688";
+import { number, percent } from "./format.js?v=9cc900341a";
+import { choices, END, heat, quality, shuffled, train, vocabularyOf, write } from "./words.js?v=9cc900341a";
+import { dice } from "./dice.js?v=9cc900341a";
+import { INK } from "./view.js?v=9cc900341a";
 
 const { min } = Math;
 export const MILES = [0, 1, 4, 12, 36];

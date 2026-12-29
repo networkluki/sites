@@ -1,7 +1,7 @@
 // Experiment 1: a small network learns to tell two colours apart, live.
-import { number, percent } from "./format.js?v=44e151c688";
-import { correct, errorOf, learn, makeData, makeNet, think } from "./net.js?v=44e151c688";
-import { INK } from "./view.js?v=44e151c688";
+import { number, percent } from "./format.js?v=9cc900341a";
+import { correct, errorOf, learn, makeData, makeNet, think } from "./net.js?v=9cc900341a";
+import { INK } from "./view.js?v=9cc900341a";
 
 export const ROUNDS = 900;
 const RATES = { slow: 0.01, good: 0.3, wild: 9 };

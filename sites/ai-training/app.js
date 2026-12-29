@@ -1,16 +1,16 @@
 // The page itself: experiments as tabs, the clock, controls, readings, language and appearance.
-import { $, ext, h } from "./dom.js?v=44e151c688";
-import focus from "./exp-focus.js?v=44e151c688";
-import game from "./exp-game.js?v=44e151c688";
-import hill from "./exp-hill.js?v=44e151c688";
-import net from "./exp-net.js?v=44e151c688";
-import teach from "./exp-teach.js?v=44e151c688";
-import words from "./exp-words.js?v=44e151c688";
-import { fill, number } from "./format.js?v=44e151c688";
-import { SOURCES } from "./sources.js?v=44e151c688";
-import { EN } from "./text-en.js?v=44e151c688";
-import { SV } from "./text-sv.js?v=44e151c688";
-import { makePainter } from "./view.js?v=44e151c688";
+import { $, ext, h } from "./dom.js?v=9cc900341a";
+import focus from "./exp-focus.js?v=9cc900341a";
+import game from "./exp-game.js?v=9cc900341a";
+import hill from "./exp-hill.js?v=9cc900341a";
+import net from "./exp-net.js?v=9cc900341a";
+import teach from "./exp-teach.js?v=9cc900341a";
+import words from "./exp-words.js?v=9cc900341a";
+import { fill, number } from "./format.js?v=9cc900341a";
+import { SOURCES } from "./sources.js?v=9cc900341a";
+import { EN } from "./text-en.js?v=9cc900341a";
+import { SV } from "./text-sv.js?v=9cc900341a";
+import { makePainter } from "./view.js?v=9cc900341a";
 
 const NS = "sites.ai-training.";
 const root = document.documentElement;
@@ -92,6 +92,7 @@ const announce = (text) => put($("status"), text);
 // ---- Clock --------------------------------------------------------------------------------------
 
 let last = 0;
+let next = 0; // the waiting animation frame, so that a pause really ends the loop
 let shown = 0;
 function step(dt) {
   const s = state();
@@ -110,15 +111,16 @@ function frame(now) {
     shown = now;
     readings();
   }
-  if (S.playing) requestAnimationFrame(frame);
+  if (S.playing) next = requestAnimationFrame(frame);
 }
 function setPlaying(on) {
   if (on === S.playing || (on && still())) return;
   S.playing = on;
   put($("play"), S.t.ui[on ? "pause" : "play"]);
+  cancelAnimationFrame(next);
   if (on) {
     last = performance.now();
-    requestAnimationFrame(frame);
+    next = requestAnimationFrame(frame);
   }
 }
 function restart() {

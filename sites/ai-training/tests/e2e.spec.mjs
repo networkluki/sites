@@ -194,6 +194,25 @@ test("starts by itself, can be paused, and rests when motion is unwanted", async
   expect((await state(page)).rounds).toBe(0);
 });
 
+test("switching experiments while one is running keeps a single animation loop", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.perFrame = {};
+    const real = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (run) => real((now) => {
+      window.perFrame[now] = (window.perFrame[now] ?? 0) + 1;
+      run(now);
+    });
+  });
+  await open(page, { motion: "no-preference" });
+  await page.evaluate(() => {
+    const tabs = [...document.querySelectorAll('[role="tab"]')];
+    for (const i of [1, 0, 1, 0, 1, 0]) tabs[i].click();
+    window.perFrame = {};
+  });
+  await expect.poll(() => page.evaluate(() => Object.keys(window.perFrame).length)).toBeGreaterThan(5);
+  expect(await page.evaluate(() => Math.max(...Object.values(window.perFrame)))).toBe(1);
+});
+
 test("tabs follow the keyboard, the address and the next button", async ({ page }) => {
   await open(page, { url: "?x=nonsense" });
   await page.locator("#tab-net").focus();

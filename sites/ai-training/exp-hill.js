@@ -1,6 +1,6 @@
 // Experiment 2: gradient descent with a single weight. The height is the error.
-import { number } from "./format.js?v=44e151c688";
-import { INK } from "./view.js?v=44e151c688";
+import { number } from "./format.js?v=9cc900341a";
+import { INK } from "./view.js?v=9cc900341a";
 
 const { abs, max, min } = Math;
 export const WIDE = 3.1;

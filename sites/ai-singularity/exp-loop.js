@@ -1,7 +1,7 @@
 // Experiment 1: an AI that helps to make the next AI.
-import { fill, number, percent } from "./format.js?v=ed7b40eb39";
-import { aiShare, at, CEILING, dice, doublingTime, grow, TOP, YEARS } from "./model.js?v=ed7b40eb39";
-import { INK, TAU } from "./view.js?v=ed7b40eb39";
+import { fill, number, percent } from "./format.js?v=a355162e41";
+import { aiShare, at, CEILING, dice, doublingTime, grow, TOP, YEARS } from "./model.js?v=a355162e41";
+import { INK, TAU } from "./view.js?v=a355162e41";
 
 const options = (s) => ({ returns: s.returns, help: s.help, ceiling: s.roof === "yes" ? CEILING : null });
 const memory = { key: "", curve: null };

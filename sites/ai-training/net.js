@@ -1,5 +1,5 @@
 // A small neural network that really learns: two inputs, one hidden layer (tanh) and one output (sigmoid).
-import { dice, normal } from "./dice.js?v=44e151c688";
+import { dice, normal } from "./dice.js?v=9cc900341a";
 
 const { exp, hypot, log, max, min, sign, tanh } = Math;
 export const POINTS = 140;
