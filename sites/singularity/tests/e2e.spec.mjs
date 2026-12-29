@@ -195,7 +195,7 @@ test("switches language everywhere and keeps the state", async ({ page }) => {
   await expect(k(page, "a")).toHaveValue("50");
   for (const id of IDS) {
     await page.locator(`#tab-${id}`).click();
-    expect(await page.locator("#panel").evaluate((el) => el.innerText)).not.toMatch(/undefined|NaN|\[object|\{\w+\}|horizon\b|What you/);
+    expect(await page.locator("#panel").evaluate((el) => el.innerText)).not.toMatch(/undefined|NaN|\bfalse\b|\bnull\b|\[object|\{\w+\}|horizon\b|What you/);
   }
   await page.reload();
   await expect(page.locator("h1")).toHaveText("Singulariteten");

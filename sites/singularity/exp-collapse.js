@@ -1,7 +1,7 @@
 // Experiment 1: a star falls in on itself.
-import { collapse, density, seconds } from "./physics.js?v=552a65621e";
-import { fill, length, number, time } from "./format.js?v=552a65621e";
-import { dice, INK, TAU } from "./view.js?v=552a65621e";
+import { collapse, density, seconds } from "./physics.js?v=95943540a7";
+import { fill, length, number, time } from "./format.js?v=95943540a7";
+import { dice, INK, TAU } from "./view.js?v=95943540a7";
 
 const NUCLEUS = 2.3e17; // kg/m³, the density of an atomic nucleus
 const random = dice(3);

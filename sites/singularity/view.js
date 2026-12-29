@@ -1,5 +1,5 @@
 // Everything the experiments share when they draw: the canvas, colours, labels and the river of space.
-import { flow } from "./physics.js?v=552a65621e";
+import { flow } from "./physics.js?v=95943540a7";
 
 // The stage shows space, so it is dark in both themes.
 export const INK = Object.freeze({
