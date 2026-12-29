@@ -1,7 +1,7 @@
 // Experiment 3: a flash of light from a lamp that falls with space.
-import { escapeShare, flow, newRay, rayEscapes, rayStep } from "./physics.js?v=95943540a7";
-import { length, number, percent } from "./format.js?v=95943540a7";
-import { drawHole, INK, makeRiver, TAU } from "./view.js?v=95943540a7";
+import { escapeShare, flow, newRay, rayEscapes, rayStep } from "./physics.js?v=57bb2271b2";
+import { length, number, percent } from "./format.js?v=57bb2271b2";
+import { drawHole, INK, makeRiver, TAU } from "./view.js?v=57bb2271b2";
 
 const RAYS = 64;
 const FAR = 9;

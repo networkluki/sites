@@ -1,7 +1,7 @@
 // Experiment 5: a spinning hole, where the singularity is a ring.
-import { ergo, kerr, spheroid } from "./physics.js?v=95943540a7";
-import { length, percent, time } from "./format.js?v=95943540a7";
-import { INK, TAU } from "./view.js?v=95943540a7";
+import { ergo, kerr, spheroid } from "./physics.js?v=57bb2271b2";
+import { length, percent, time } from "./format.js?v=57bb2271b2";
+import { INK, TAU } from "./view.js?v=57bb2271b2";
 
 const clampTilt = (x) => Math.max(-1.45, Math.min(1.45, x));
 

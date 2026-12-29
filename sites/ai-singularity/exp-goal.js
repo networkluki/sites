@@ -1,7 +1,7 @@
 // Experiment 5: a robot that does exactly what it was told.
-import { fill, number } from "./format.js?v=ed7b40eb39";
-import { dice } from "./model.js?v=ed7b40eb39";
-import { INK, TAU } from "./view.js?v=ed7b40eb39";
+import { fill, number } from "./format.js?v=a355162e41";
+import { dice } from "./model.js?v=a355162e41";
+import { INK, TAU } from "./view.js?v=a355162e41";
 
 export const RUBBISH = 12;
 export const THINGS = 7; // four pots and three boxes

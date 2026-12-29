@@ -1,16 +1,16 @@
 // The page itself: experiments as tabs, the clock, controls, readings, language and appearance.
-import { $, ext, h } from "./dom.js?v=95943540a7";
-import collapse from "./exp-collapse.js?v=95943540a7";
-import fall from "./exp-fall.js?v=95943540a7";
-import light from "./exp-light.js?v=95943540a7";
-import spin from "./exp-spin.js?v=95943540a7";
-import zoom from "./exp-zoom.js?v=95943540a7";
-import { fill, number } from "./format.js?v=95943540a7";
-import { HOLES, metres, seconds } from "./physics.js?v=95943540a7";
-import { SOURCES } from "./sources.js?v=95943540a7";
-import { EN } from "./text-en.js?v=95943540a7";
-import { SV } from "./text-sv.js?v=95943540a7";
-import { makePainter } from "./view.js?v=95943540a7";
+import { $, ext, h } from "./dom.js?v=57bb2271b2";
+import collapse from "./exp-collapse.js?v=57bb2271b2";
+import fall from "./exp-fall.js?v=57bb2271b2";
+import light from "./exp-light.js?v=57bb2271b2";
+import spin from "./exp-spin.js?v=57bb2271b2";
+import zoom from "./exp-zoom.js?v=57bb2271b2";
+import { fill, number } from "./format.js?v=57bb2271b2";
+import { HOLES, metres, seconds } from "./physics.js?v=57bb2271b2";
+import { SOURCES } from "./sources.js?v=57bb2271b2";
+import { EN } from "./text-en.js?v=57bb2271b2";
+import { SV } from "./text-sv.js?v=57bb2271b2";
+import { makePainter } from "./view.js?v=57bb2271b2";
 
 const NS = "sites.singularity.";
 const root = document.documentElement;
@@ -83,6 +83,7 @@ const announce = (text) => put($("status"), text);
 // ---- Clock --------------------------------------------------------------------------------------
 
 let last = 0;
+let next = 0; // the waiting animation frame, so that a pause really ends the loop
 let shown = 0;
 function step(dt) {
   const s = state();
@@ -101,15 +102,16 @@ function frame(now) {
     shown = now;
     readings();
   }
-  if (S.playing) requestAnimationFrame(frame);
+  if (S.playing) next = requestAnimationFrame(frame);
 }
 function setPlaying(on) {
   if (on === S.playing) return;
   S.playing = on;
   put($("play"), S.t.ui[on ? "pause" : "play"]);
+  cancelAnimationFrame(next);
   if (on) {
     last = performance.now();
-    requestAnimationFrame(frame);
+    next = requestAnimationFrame(frame);
   }
 }
 function restart() {

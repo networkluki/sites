@@ -1,15 +1,15 @@
 // The page itself: experiments as tabs, the clock, controls, readings, language and appearance.
-import { $, ext, h } from "./dom.js?v=ed7b40eb39";
-import chain from "./exp-chain.js?v=ed7b40eb39";
-import double from "./exp-double.js?v=ed7b40eb39";
-import futures from "./exp-futures.js?v=ed7b40eb39";
-import goal from "./exp-goal.js?v=ed7b40eb39";
-import loop from "./exp-loop.js?v=ed7b40eb39";
-import { fill, number } from "./format.js?v=ed7b40eb39";
-import { SOURCES } from "./sources.js?v=ed7b40eb39";
-import { EN } from "./text-en.js?v=ed7b40eb39";
-import { SV } from "./text-sv.js?v=ed7b40eb39";
-import { makePainter } from "./view.js?v=ed7b40eb39";
+import { $, ext, h } from "./dom.js?v=a355162e41";
+import chain from "./exp-chain.js?v=a355162e41";
+import double from "./exp-double.js?v=a355162e41";
+import futures from "./exp-futures.js?v=a355162e41";
+import goal from "./exp-goal.js?v=a355162e41";
+import loop from "./exp-loop.js?v=a355162e41";
+import { fill, number } from "./format.js?v=a355162e41";
+import { SOURCES } from "./sources.js?v=a355162e41";
+import { EN } from "./text-en.js?v=a355162e41";
+import { SV } from "./text-sv.js?v=a355162e41";
+import { makePainter } from "./view.js?v=a355162e41";
 
 const NS = "sites.ai-singularity.";
 const root = document.documentElement;
@@ -84,6 +84,7 @@ const announce = (text) => put($("status"), text);
 // ---- Clock --------------------------------------------------------------------------------------
 
 let last = 0;
+let next = 0; // the waiting animation frame, so that a pause really ends the loop
 let shown = 0;
 function step(dt) {
   const s = state();
@@ -102,15 +103,16 @@ function frame(now) {
     shown = now;
     readings();
   }
-  if (S.playing) requestAnimationFrame(frame);
+  if (S.playing) next = requestAnimationFrame(frame);
 }
 function setPlaying(on) {
   if (on === S.playing) return;
   S.playing = on;
   put($("play"), S.t.ui[on ? "pause" : "play"]);
+  cancelAnimationFrame(next);
   if (on) {
     last = performance.now();
-    requestAnimationFrame(frame);
+    next = requestAnimationFrame(frame);
   }
 }
 function restart() {

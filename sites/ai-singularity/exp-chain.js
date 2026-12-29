@@ -1,7 +1,7 @@
 // Experiment 3: the bottleneck. The slowest step decides how fast everything goes.
-import { fill, number, percent } from "./format.js?v=ed7b40eb39";
-import { chain, STEPS } from "./model.js?v=ed7b40eb39";
-import { INK } from "./view.js?v=ed7b40eb39";
+import { fill, number, percent } from "./format.js?v=a355162e41";
+import { chain, STEPS } from "./model.js?v=a355162e41";
+import { INK } from "./view.js?v=a355162e41";
 
 const { floor, log10, max, min } = Math;
 const LAP = 6; // seconds for one discovery without AI

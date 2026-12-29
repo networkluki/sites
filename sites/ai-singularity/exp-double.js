@@ -1,7 +1,7 @@
 // Experiment 2: the pond. Why doublings take us by surprise.
-import { number, percent } from "./format.js?v=ed7b40eb39";
-import { covered, dice, FULL, fullDay } from "./model.js?v=ed7b40eb39";
-import { INK } from "./view.js?v=ed7b40eb39";
+import { number, percent } from "./format.js?v=a355162e41";
+import { covered, dice, FULL, fullDay } from "./model.js?v=a355162e41";
+import { INK } from "./view.js?v=a355162e41";
 
 const { ceil, floor, min, sqrt } = Math;
 const memory = { key: "", order: [] };

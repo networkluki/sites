@@ -1,7 +1,7 @@
 // Experiment 4: 200 futures from the same start, to show where forecasts stop being useful.
-import { fill, number, percent } from "./format.js?v=ed7b40eb39";
-import { FUTURES, futures, MOMENTS, YEARS } from "./model.js?v=ed7b40eb39";
-import { INK } from "./view.js?v=ed7b40eb39";
+import { fill, number, percent } from "./format.js?v=a355162e41";
+import { FUTURES, futures, MOMENTS, YEARS } from "./model.js?v=a355162e41";
+import { INK } from "./view.js?v=a355162e41";
 
 export const KINDS = ["wall", "roof", "steady"];
 const COLOR = { wall: INK.bad, roof: INK.human, steady: INK.good };

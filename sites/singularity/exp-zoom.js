@@ -1,7 +1,7 @@
 // Experiment 4: go closer and closer, until the theory has nothing more to say.
-import { curvature, curvatureCore, limitRadius, mapFactor, PLANCK, stretch, tide } from "./physics.js?v=95943540a7";
-import { length, number } from "./format.js?v=95943540a7";
-import { dice, INK, TAU } from "./view.js?v=95943540a7";
+import { curvature, curvatureCore, limitRadius, mapFactor, PLANCK, stretch, tide } from "./physics.js?v=57bb2271b2";
+import { length, number } from "./format.js?v=57bb2271b2";
+import { dice, INK, TAU } from "./view.js?v=57bb2271b2";
 
 const G0 = 9.80665;
 const BODY = 1.8;
