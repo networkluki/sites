@@ -1,16 +1,16 @@
 // The page itself: experiments as tabs, the clock, controls, readings, language and appearance.
-import { $, ext, h } from "./dom.js?v=552a65621e";
-import collapse from "./exp-collapse.js?v=552a65621e";
-import fall from "./exp-fall.js?v=552a65621e";
-import light from "./exp-light.js?v=552a65621e";
-import spin from "./exp-spin.js?v=552a65621e";
-import zoom from "./exp-zoom.js?v=552a65621e";
-import { fill, number } from "./format.js?v=552a65621e";
-import { HOLES, metres, seconds } from "./physics.js?v=552a65621e";
-import { SOURCES } from "./sources.js?v=552a65621e";
-import { EN } from "./text-en.js?v=552a65621e";
-import { SV } from "./text-sv.js?v=552a65621e";
-import { makePainter } from "./view.js?v=552a65621e";
+import { $, ext, h } from "./dom.js?v=95943540a7";
+import collapse from "./exp-collapse.js?v=95943540a7";
+import fall from "./exp-fall.js?v=95943540a7";
+import light from "./exp-light.js?v=95943540a7";
+import spin from "./exp-spin.js?v=95943540a7";
+import zoom from "./exp-zoom.js?v=95943540a7";
+import { fill, number } from "./format.js?v=95943540a7";
+import { HOLES, metres, seconds } from "./physics.js?v=95943540a7";
+import { SOURCES } from "./sources.js?v=95943540a7";
+import { EN } from "./text-en.js?v=95943540a7";
+import { SV } from "./text-sv.js?v=95943540a7";
+import { makePainter } from "./view.js?v=95943540a7";
 
 const NS = "sites.singularity.";
 const root = document.documentElement;
@@ -175,10 +175,10 @@ function controls() {
     ...S.exp.controls(state(), c, ui),
     ui.choice("hole", t.ui.hole, t.ui.holes, () => S.hole, (v) => { S.hole = v; }),
     h("div", { class: "see" }, h("h3", {}, t.ui.see), h("ul", {}, w.see.map((x) => h("li", {}, x)))),
-    at < EXPERIMENTS.length - 1 && h("button", { type: "button", class: "next", "data-k": "next", onclick: () => {
+    ...(at < EXPERIMENTS.length - 1 ? [h("button", { type: "button", class: "next", "data-k": "next", onclick: () => {
       choose(EXPERIMENTS[at + 1]);
       $("exp-title").focus();
-    } }, `${t.ui.next}: ${t.exp[EXPERIMENTS[at + 1].id].tab} →`),
+    } }, `${t.ui.next}: ${t.exp[EXPERIMENTS[at + 1].id].tab} →`)] : []),
   );
 }
 function build() {

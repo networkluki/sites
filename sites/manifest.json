@@ -17,6 +17,22 @@
       "created": "2026-12-13"
     },
     {
+      "slug": "ai-singularity",
+      "path": "sites/ai-singularity/",
+      "title": "The AI Singularity",
+      "description": "A simulator that shows what the AI singularity is and how it would work: an AI that improves itself, doublings, bottlenecks, 200 possible futures and a robot with the wrong goal. In Swedish and English.",
+      "status": "done",
+      "tags": [
+        "ai",
+        "future",
+        "simulation",
+        "math",
+        "safety",
+        "bilingual"
+      ],
+      "created": "2026-12-29"
+    },
+    {
       "slug": "asteroid-impact",
       "path": "sites/asteroid-impact/",
       "title": "Asteroid impact",
