@@ -48,7 +48,9 @@ button, select, input { font: inherit; color: inherit; }
 button, select, .display summary { min-block-size: 2.75rem; border: 1px solid var(--control); border-radius: 0.5rem; background: var(--surface2); }
 button { display: inline-flex; align-items: center; justify-content: center; min-inline-size: 2.75rem; padding: 0.4rem 0.95rem; cursor: pointer; }
 button:hover { border-color: var(--accent); }
-select { inline-size: 100%; min-inline-size: 0; padding: 0.4rem 0.6rem; }
+select, input[type="text"] { inline-size: 100%; min-inline-size: 0; padding: 0.4rem 0.6rem; }
+input[type="text"] { min-block-size: 2.75rem; border: 1px solid var(--control); border-radius: 0.5rem; background: var(--surface2); font-size: max(1rem, 16px); }
+[data-k="list"] { overflow-wrap: anywhere; }
 input[type="checkbox"] { flex: none; inline-size: 1.35rem; block-size: 1.35rem; margin: 0; accent-color: var(--accent); }
 .primary, [aria-pressed="true"], [role="tab"][aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
 

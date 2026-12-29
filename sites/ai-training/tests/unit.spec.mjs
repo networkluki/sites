@@ -7,6 +7,7 @@ import game from "../exp-game.js";
 import hill, { BEST, height, OTHER, tilt } from "../exp-hill.js";
 import net, { ROUNDS } from "../exp-net.js";
 import teach from "../exp-teach.js";
+import tokens, { advance, look, MOST, PAIRS } from "../exp-tokens.js";
 import words, { modelOf, sample } from "../exp-words.js";
 import { looks } from "../focus.js";
 import * as F from "../format.js";
@@ -16,6 +17,7 @@ import { SOURCES } from "../sources.js";
 import * as T from "../teach.js";
 import { EN } from "../text-en.js";
 import { SV } from "../text-sv.js";
+import * as K from "../tokens.js";
 import * as W from "../words.js";
 import { computeToken, references } from "./version.mjs";
 
@@ -119,6 +121,81 @@ test.describe("the language model", () => {
       expect(own.some((s) => !book.read.includes(s))).toBe(true);
     });
   }
+});
+
+test.describe("tokens", () => {
+  const TEXTS = ["", " ", "katten dricker", "Hundkojan  är BLÅ!", "Hej 🙂 2026", "e\u0301 ñ 日本", "<b>&amp;</b>", "a.b,c..."];
+  for (const t of [SV, EN]) {
+    const { book } = t.exp.words;
+    const read = book.read.map((x) => `${x}.`);
+    const pairs = K.learnPairs(read, PAIRS);
+    test(`text survives the way to tokens and back, with any number of pairs (${t.code})`, () => {
+      expect(pairs.length).toBe(PAIRS);
+      for (const n of [0, 1, 20, 60, PAIRS]) for (const text of [...TEXTS, ...book.fresh]) {
+        const p = pairs.slice(0, n);
+        const ids = K.encode(text, p);
+        expect(K.decode(ids, p)).toBe(text);
+        expect(ids.every((id) => id >= 0 && id < K.BYTES + n)).toBe(true);
+        expect(ids.every((id) => K.show(id, p).length > 0)).toBe(true);
+      }
+    });
+    test(`the first pair is the most common one, and more pairs give fewer tokens (${t.code})`, () => {
+      const count = {};
+      for (const word of read.flatMap((x) => x.match(/\s?\p{L}+/gu))) {
+        const b = [...new TextEncoder().encode(word)];
+        for (let i = 1; i < b.length; i += 1) count[`${b[i - 1]},${b[i]}`] = (count[`${b[i - 1]},${b[i]}`] ?? 0) + 1;
+      }
+      expect(count[pairs[0].join()]).toBe(Math.max(...Object.values(count)));
+      const sizes = [0, 20, 60, PAIRS].map((n) => read.flatMap((x) => K.encode(x, pairs.slice(0, n))).length);
+      expect(sizes).toEqual([...sizes].sort((a, b) => b - a));
+      const p = pairs.slice(0, 60); // the start value
+      const known = book.starts.a;
+      expect(K.encode(known, p).length).toBe(1);
+      expect(K.encode(` ${known}`, p)).not.toEqual(K.encode(known, p)); // the space belongs to the word
+      expect(K.encode(t.code === "sv" ? "hundkojan" : "doghouse", p).length).toBeGreaterThan(3);
+      expect(K.encode("🙂", p).length).toBe(4);
+    });
+    test(`the guess uses the longest known run inside the window (${t.code})`, () => {
+      const p = pairs.slice(0, 60);
+      const streams = read.map((x) => K.encode(x, p));
+      for (const window of [1, 3, 12]) for (const text of ["", ...book.fresh, "xyz"]) {
+        const { used, list } = K.guessNext(streams, K.encode(text, p), window);
+        expect(used).toBeLessThanOrEqual(window);
+        expect(list.reduce((sum, [, v]) => sum + v, 0)).toBeCloseTo(1, 9);
+      }
+      expect(K.guessNext(streams, streams[0].slice(0, -1), 12)).toMatchObject({ used: streams[0].length - 1 });
+      expect(K.pickFrom([[1, 0.4], [2, 0.6]], 0.39)).toBe(1);
+      expect(K.pickFrom([[1, 0.4], [2, 0.6]], 0.9999999)).toBe(2);
+    });
+    test(`tokens in the same places get the same kind of list (${t.code})`, () => {
+      const p = pairs.slice(0, 60);
+      const v = K.vectors(read.map((x) => K.encode(x, p)));
+      const of = (word) => v.get(K.encode(word, p)[0]);
+      const like = (a, b) => of(a).reduce((sum, x, i) => sum + x * of(b)[i], 0) / Math.hypot(...of(a)) / Math.hypot(...of(b));
+      const [a, b] = t.code === "sv" ? [" solen", " parken"] : [" sun", " park"];
+      expect(like(a, b)).toBeGreaterThan(0.95);
+      expect(like(book.starts.a, book.starts.b)).toBeGreaterThan(like(book.starts.a, a));
+    });
+    test(`always stops, at a full stop or at the limit (${t.code})`, () => {
+      const ctx = { t, x: t.exp.tokens };
+      const ends = new Set();
+      for (const text of TEXTS.filter((x) => x.trim())) for (const [n, window] of [[0, 1], [0, 6], [60, 6], [PAIRS, 12]]) for (let round = 0; round < 15; round += 1) {
+        const s = tokens.make({ text, pairs: n, window, round });
+        for (let i = 0; i < 60 && !s.ended; i += 1) advance(s, ctx);
+        expect(s.ended).toBe(true);
+        expect(s.extra.length).toBeLessThanOrEqual(MOST);
+        ends.add(s.extra.at(-1) === K.STOP ? "stop" : s.extra.length === MOST ? "limit" : s.extra.length ? "?" : "already");
+      }
+      expect(ends).toEqual(new Set(["stop", "limit", "already"]));
+    });
+  }
+  test("another language starts over with its own tokens", () => {
+    const s = tokens.make();
+    for (let i = 0; i < 7; i += 1) advance(s, { t: SV, x: SV.exp.tokens });
+    expect(s.extra.length).toBeGreaterThan(0);
+    expect(look(s, { t: EN, x: EN.exp.tokens }).written).toBe("cats drink");
+    expect(s.extra).toEqual([]);
+  });
 });
 
 test.describe("attention", () => {
@@ -238,8 +315,8 @@ test.describe("texts and files", () => {
     expect(F.number(0.0123, SV)).toBe("0,0123");
   });
   test("every reading, event and line of text exists in both languages, at every stage", () => {
-    const starts = { net: [{}, { hidden: 1, rate: "wild" }, { rate: "slow", wrong: 0.3 }], hill: [{}, { size: 1.6 }], words: [{}, { start: "d", temperature: 0 }], focus: [{}, { end: "rotten" }], teach: [{ teacher: "careful" }, { teacher: "hurried" }] };
-    for (const t of [SV, EN]) for (const e of [net, hill, words, focus, teach]) for (const old of starts[e.id]) {
+    const starts = { net: [{}, { hidden: 1, rate: "wild" }, { rate: "slow", wrong: 0.3 }], hill: [{}, { size: 1.6 }], tokens: [{}, { text: "Hundkoja 🙂 åäö", pairs: 0, window: 1 }, { text: "sol." }], words: [{}, { start: "d", temperature: 0 }], focus: [{}, { end: "rotten" }], teach: [{ teacher: "careful" }, { teacher: "hurried" }] };
+    for (const t of [SV, EN]) for (const e of [net, hill, tokens, words, focus, teach]) for (const old of starts[e.id]) {
       const ctx = { t, x: t.exp[e.id] };
       const s = e.make(old);
       for (let i = 0; i < 1000; i += 1) {
@@ -250,6 +327,7 @@ test.describe("texts and files", () => {
         expect(rows.map((r) => r[0])).toEqual(Object.keys(ctx.x.hud));
         expect(`${rows.flat().join("|")}|${e.say(s, ctx)}`, `${e.id} ${i}`).not.toMatch(/undefined|NaN|\{|null/);
       }
+      if (e.id === "tokens") runAll(e, s, ctx);
       expect(e.done(s), e.id).toBe(true);
     }
     for (const t of [SV, EN]) for (let seed = 0; seed < 6; seed += 1) {

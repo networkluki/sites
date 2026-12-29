@@ -81,8 +81,8 @@ export function makePainter(canvas) {
     }
     g.globalAlpha = 1;
   };
-  /** Text with a dark edge, moved so that it stays inside the box. */
-  p.label = (text, x, y, { color = INK.text, align = "center", box = null, size = p.font, bold = false } = {}) => {
+  /** Text with a dark edge (unless it stands on a colour), moved so that it stays inside the box. */
+  p.label = (text, x, y, { color = INK.text, align = "center", box = null, size = p.font, bold = false, edge = true } = {}) => {
     g.font = `${bold ? 600 : 400} ${size}px "Space Grotesk", system-ui, sans-serif`;
     const w = g.measureText(text).width;
     let left = align === "center" ? x - w / 2 : align === "right" ? x - w : x;
@@ -93,7 +93,7 @@ export function makePainter(canvas) {
     g.lineWidth = 4;
     g.lineJoin = "round";
     g.strokeStyle = INK.bg;
-    g.strokeText(text, left, top);
+    if (edge) g.strokeText(text, left, top);
     g.fillStyle = color;
     g.fillText(text, left, top);
   };

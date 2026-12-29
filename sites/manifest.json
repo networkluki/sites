@@ -36,7 +36,7 @@
       "slug": "ai-training",
       "path": "sites/ai-training/",
       "title": "How AI Is Trained",
-      "description": "Train an AI in the browser and see how it works: a neural network that really learns, gradient descent, a tiny language model, attention and human feedback. Ends with a game about the singularity. In Swedish and English.",
+      "description": "Train an AI in the browser and see how it works: a neural network that really learns, gradient descent, tokens, a tiny language model, attention and human feedback. Ends with a game about the singularity. In Swedish and English.",
       "status": "done",
       "tags": [
         "ai",

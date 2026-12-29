@@ -1,6 +1,6 @@
 // A tiny language model. It counts which word follows the last one or two words in the texts it has read.
 // Large language models use neural networks and far more text, but the task is the same: guess what comes next.
-import { dice } from "./dice.js?v=9cc900341a";
+import { dice } from "./dice.js?v=9c951987c2";
 
 export const END = ".";
 const split = (sentence) => [...sentence.split(" "), END];

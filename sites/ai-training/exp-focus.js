@@ -1,7 +1,7 @@
-// Experiment 4: attention. Which earlier words does a word look at?
-import { percent } from "./format.js?v=9cc900341a";
-import { looks } from "./focus.js?v=9cc900341a";
-import { INK } from "./view.js?v=9cc900341a";
+// Experiment 5: attention. Which earlier words does a word look at?
+import { percent } from "./format.js?v=9c951987c2";
+import { looks } from "./focus.js?v=9c951987c2";
+import { INK } from "./view.js?v=9c951987c2";
 
 /** The words of the sentence and what kind each of them is. */
 export const parts = (s, x) => [...x.words, [x.ends[s.end], s.end]];
