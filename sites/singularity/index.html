@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="A simulator that shows what a singularity is and how it works. Collapse a star, fall in, send light, zoom in and turn the ring. Swedish and English.">
+  <meta name="color-scheme" content="dark light">
+  <title>The Singularity – a simulator</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=552a65621e">
+  <script type="module" src="app.js?v=552a65621e"></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+  <header class="top">
+    <a class="back" href="../../">&larr; <span data-i18n="back">Dashboard</span></a>
+    <div class="lang" role="group" aria-label="Language" data-i18n-label="langGroup">
+      <button type="button" data-lang="sv" lang="sv" aria-pressed="false">Svenska</button>
+      <button type="button" data-lang="en" lang="en" aria-pressed="true">English</button>
+    </div>
+    <details class="display" id="display">
+      <summary data-i18n="display.title">Appearance</summary>
+      <div class="display-body" id="display-body"></div>
+    </details>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <header class="hero">
+      <h1 data-i18n="h1">The Singularity</h1>
+      <p class="lead" data-i18n="lead">A singularity is where the equations of physics stop working.</p>
+      <noscript><p class="notice">This page needs JavaScript. / Sidan behöver JavaScript.</p></noscript>
+    </header>
+
+    <div class="tabs" role="tablist" aria-label="Experiments" data-i18n-label="ui.tabs" id="tabs"></div>
+    <div class="sim" role="tabpanel" id="panel" tabindex="-1">
+      <section class="stage">
+        <canvas id="canvas" tabindex="0" role="img" aria-label="The experiment"></canvas>
+        <div class="bar" id="bar" role="group" aria-label="Control time" data-i18n-label="ui.run"></div>
+        <p class="say" id="say"></p>
+        <dl class="hud" id="hud" aria-label="Readings" data-i18n-label="ui.hud"></dl>
+      </section>
+      <section class="card side" id="side"></section>
+      <p class="sr" id="status" role="status"></p>
+    </div>
+
+    <p class="card short" data-i18n="short">A singularity can be a place or a moment in time.</p>
+    <div id="more"></div>
+  </main>
+
+  <footer>
+    <p data-i18n="footer">Only your choices are saved in your browser.</p>
+    <p>Written by Luki Hackwell @networkluki</p>
+  </footer>
+</body>
+</html>
