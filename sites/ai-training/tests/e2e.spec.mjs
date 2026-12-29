@@ -1,6 +1,6 @@
 import { expect, NS, open, run, state, test } from "./helpers.mjs";
 
-const IDS = ["net", "hill", "words", "focus", "teach", "game"];
+const IDS = ["net", "hill", "tokens", "words", "focus", "teach", "game"];
 const k = (page, key) => page.locator(`[data-k="${key}"]`);
 const hud = (page, key) => page.locator(`#hud-${key} dd`);
 const set = (page, key, value) => k(page, key).evaluate((el, v) => {
@@ -68,6 +68,47 @@ test("the ball ends in the valley that its start and step lead to", async ({ pag
   await set(page, "size", 1.6);
   await run(page, 1300);
   await expect(page.locator("#say")).toContainText("bounces between the sides");
+});
+
+test("your own text becomes tokens, and the model carries on from them", async ({ page }) => {
+  await open(page, { url: "?x=tokens" });
+  await expect(page.locator("#say")).toHaveText("You write ordinary text.");
+  await expect(k(page, "list")).toHaveText(/^The model gets: cats = \d+, ·drink = \d+$/);
+  await run(page, 400);
+  await expect(page.locator("#say")).toContainText("The model writes: “cats drink");
+  await run(page, 1500);
+  await expect(page.locator("#say")).toContainText("The full stop is its sign to end");
+  await expect(page.locator("#status")).toHaveText("The model has stopped writing.");
+  await expect(k(page, "one")).toHaveAttribute("aria-disabled", "true");
+  await k(page, "text").fill("<b>Zebra</b> 🙂");
+  await expect(k(page, "example-a")).toHaveAttribute("aria-pressed", "false");
+  await expect(k(page, "list")).toContainText("< = 60, b = 98, > = 62, Z = 90");
+  await expect(k(page, "list")).toContainText("F0 = 240, 9F = 159");
+  await k(page, "one").click();
+  await k(page, "one").click();
+  await expect(hud(page, "seen")).toContainText("it has forgotten the rest");
+  await k(page, "text").fill("");
+  await expect(page.locator("#say")).toHaveText("Write something and it will be split.");
+  await run(page, 200);
+  await k(page, "example-c").click();
+  await expect(k(page, "text")).toHaveValue("Hello 🙂 2026");
+  await expect(k(page, "example-c")).toBeFocused();
+});
+
+test("more pairs give fewer tokens, and a small window forgets", async ({ page }) => {
+  await open(page, { url: "?x=tokens" });
+  const count = async () => Number(await hud(page, "count").locator("span").textContent());
+  await set(page, "pairs", 0);
+  expect(await count()).toBe(10);
+  await expect(hud(page, "size")).toContainText("256");
+  await set(page, "pairs", 100);
+  expect(await count()).toBe(2);
+  await expect(hud(page, "seen")).toContainText("2 of 2");
+  await set(page, "window", 1);
+  await expect(hud(page, "seen")).toContainText("1 of 2");
+  await page.locator('[data-lang="sv"]').click();
+  await expect(k(page, "text")).toHaveValue("katten dricker");
+  await expect(k(page, "window")).toHaveValue("1");
 });
 
 test("the language model writes better the more it reads", async ({ page }) => {
@@ -234,7 +275,7 @@ test("the quiz explains every answer and counts", async ({ page }) => {
   await expect(page.locator(".quiz li").first()).toContainText("Not quite. People decide how it is trained");
   await k(page, "q0-false").click();
   await k(page, "q1-true").click();
-  await expect(page.locator("#score")).toHaveText("2 of 6 right");
+  await expect(page.locator("#score")).toHaveText("2 of 7 right");
 });
 
 test("switches language everywhere and keeps the state", async ({ page }) => {

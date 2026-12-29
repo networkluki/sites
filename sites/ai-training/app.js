@@ -1,20 +1,21 @@
 // The page itself: experiments as tabs, the clock, controls, readings, language and appearance.
-import { $, ext, h } from "./dom.js?v=9cc900341a";
-import focus from "./exp-focus.js?v=9cc900341a";
-import game from "./exp-game.js?v=9cc900341a";
-import hill from "./exp-hill.js?v=9cc900341a";
-import net from "./exp-net.js?v=9cc900341a";
-import teach from "./exp-teach.js?v=9cc900341a";
-import words from "./exp-words.js?v=9cc900341a";
-import { fill, number } from "./format.js?v=9cc900341a";
-import { SOURCES } from "./sources.js?v=9cc900341a";
-import { EN } from "./text-en.js?v=9cc900341a";
-import { SV } from "./text-sv.js?v=9cc900341a";
-import { makePainter } from "./view.js?v=9cc900341a";
+import { $, ext, h } from "./dom.js?v=9c951987c2";
+import focus from "./exp-focus.js?v=9c951987c2";
+import game from "./exp-game.js?v=9c951987c2";
+import hill from "./exp-hill.js?v=9c951987c2";
+import net from "./exp-net.js?v=9c951987c2";
+import teach from "./exp-teach.js?v=9c951987c2";
+import tokens from "./exp-tokens.js?v=9c951987c2";
+import words from "./exp-words.js?v=9c951987c2";
+import { fill, number } from "./format.js?v=9c951987c2";
+import { SOURCES } from "./sources.js?v=9c951987c2";
+import { EN } from "./text-en.js?v=9c951987c2";
+import { SV } from "./text-sv.js?v=9c951987c2";
+import { makePainter } from "./view.js?v=9c951987c2";
 
 const NS = "sites.ai-training.";
 const root = document.documentElement;
-const EXPERIMENTS = [net, hill, words, focus, teach, game];
+const EXPERIMENTS = [net, hill, tokens, words, focus, teach, game];
 const oneOf = (x, list, other) => (list.includes(x) ? x : other);
 const load = (key) => {
   try {
@@ -164,6 +165,17 @@ const ui = {
     syncs.push(() => buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(Object.keys(options)[i] === value()))));
     return h("div", { class: "field", role: "group", "aria-labelledby": `l-${key}` }, h("span", { class: "name", id: `l-${key}` }, label), h("div", { class: "seg" }, buttons));
   },
+  text(key, label, { most, value, set }) {
+    const input = h("input", { type: "text", id: `c-${key}`, "data-k": key, maxlength: String(most), autocomplete: "off", autocapitalize: "none", spellcheck: "false" });
+    input.addEventListener("input", () => {
+      set(input.value);
+      refresh();
+    });
+    syncs.push(() => {
+      if (document.activeElement !== input && input.value !== value()) input.value = value();
+    });
+    return h("div", { class: "field" }, h("label", { class: "name", for: `c-${key}` }, label), input);
+  },
   checks: (key, label, options, values) => h("fieldset", {}, h("legend", {}, label), Object.entries(options).map(([id, name]) => h("label", { class: "check" }, h("input", { type: "checkbox", checked: values[id], "data-k": `${key}-${id}`, onchange: (e) => {
     values[id] = e.target.checked;
     refresh();
@@ -201,9 +213,9 @@ const ui = {
     return el;
   },
   restart: () => restart(),
-  /** A line of text that follows the state; empty means hidden. */
-  note(key, text) {
-    const el = h("p", { class: "help", "data-k": key, role: "status" });
+  /** A line of text that follows the state; empty means hidden. A live one is read out when it changes. */
+  note(key, text, live = true) {
+    const el = h("p", { class: "help", "data-k": key, ...(live && { role: "status" }) });
     syncs.push(() => {
       put(el, text());
       el.hidden = !el.textContent;
@@ -291,9 +303,11 @@ function more() {
     show();
     return item;
   };
+  const steps = ({ title, items }) => h("section", { class: "block" }, h("h2", {}, title), h("ol", { class: "history" }, items.map(([name, text]) => h("li", {}, h("strong", {}, name), h("p", {}, text)))));
   $("more").replaceChildren(
     h("section", { class: "block" }, h("h2", {}, t.kinds.title), h("div", { class: "cards" }, t.kinds.items.map(([name, text, url, link]) => h("div", { class: "card" }, h("h3", {}, name), h("p", {}, text), url && h("a", { class: "go", href: url }, link))))),
-    h("section", { class: "block" }, h("h2", {}, t.history.title), h("ol", { class: "history" }, t.history.items.map(([year, text]) => h("li", {}, h("strong", {}, year), h("p", {}, text))))),
+    steps(t.path),
+    steps(t.history),
     h("section", { class: "block" }, h("h2", {}, t.quiz.title), h("ul", { class: "cards quiz" }, t.quiz.items.map(question)), score),
     h("section", { class: "block" }, h("h2", {}, t.known.title), h("div", { class: "cards two" }, h("div", { class: "card" }, h("h3", {}, t.known.yes), list(t.known.items)), h("div", { class: "card" }, h("h3", {}, t.known.no), list(t.known.open)))),
     h("section", { class: "block" }, h("h2", {}, t.model.title), list(t.model.items)),

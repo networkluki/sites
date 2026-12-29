@@ -1,7 +1,7 @@
-// Experiment 5: you are the teacher. The model only hears which answer you liked better.
-import { percent } from "./format.js?v=9cc900341a";
-import { finalAnswer, guess, learnFrom, PAIRS, prefers, TRAITS } from "./teach.js?v=9cc900341a";
-import { INK } from "./view.js?v=9cc900341a";
+// Experiment 6: you are the teacher. The model only hears which answer you liked better.
+import { percent } from "./format.js?v=9c951987c2";
+import { finalAnswer, guess, learnFrom, PAIRS, prefers, TRAITS } from "./teach.js?v=9c951987c2";
+import { INK } from "./view.js?v=9c951987c2";
 
 const over = (s) => s.picks.length >= PAIRS.length;
 export function pick(s, i) {
