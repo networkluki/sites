@@ -2407,6 +2407,22 @@
       "created": "2026-12-16"
     },
     {
+      "slug": "wind-tunnel",
+      "path": "sites/wind-tunnel/",
+      "title": "Wind Tunnel",
+      "description": "A wind tunnel that calculates the air while you watch. Tilt a wing until it stalls, spin a ball, compare a drop, a box, a car and a truck, or draw your own shape. In Swedish and English.",
+      "status": "done",
+      "tags": [
+        "physics",
+        "aerodynamics",
+        "simulation",
+        "flight",
+        "education",
+        "bilingual"
+      ],
+      "created": "2026-12-31"
+    },
+    {
       "slug": "windows-history",
       "path": "sites/windows-history/",
       "title": "Windows History Desktop",
