@@ -101,6 +101,19 @@ export async function waitFor(page, name, state = "ok") {
   await expect(card(page, name)).toHaveAttribute("data-state", state);
 }
 
+/**
+ * Runs the page's clock a second at a time until `name` asks its provider again, at most
+ * `seconds`. One long jump would go on after the request has started, and can then pass the
+ * page's own 12 s timeout before the mocked answer has had any real time to arrive.
+ */
+export async function runUntilRequest(page, name, calls, seconds) {
+  const before = calls[name].length;
+  for (let s = 0; s < seconds; s += 1) {
+    await page.clock.runFor(1000);
+    if (calls[name].length > before || (await card(page, name).getAttribute("aria-busy")) === "true") return;
+  }
+}
+
 export const storage = (page, kind, key) => page.evaluate(([kind, key]) => window[kind].getItem(key), [kind, key]);
 
 /** Makes the page believe the tab was hidden or shown again. */
