@@ -1,6 +1,6 @@
 // The lock as a model: what holds, what falls and what opens.
 import { expect, test } from "@playwright/test";
-import { binding, fit, GOALS, HIGH, hold, idle, least, LOCKS, loose, LOW, makeLock, makePins, mix, pushed, shaky, step } from "../model.js";
+import { binding, FAR, fit, GOALS, HIGH, hold, idle, least, LOCKS, loose, LOW, makeLock, makePins, mix, pushed, shaky, step } from "../model.js";
 import { dice } from "../paint.js";
 import { EN } from "../text-en.js";
 import { SV } from "../text-sv.js";
@@ -49,7 +49,7 @@ test("without turning nothing is ever set, and letting go drops everything", () 
     Object.assign(s.w, { x: i, y: 5 });
     go(s, 0.5);
   }
-  expect(kinds(s.L)).toEqual(Array(5).fill("lift")); // they go up, and nothing more
+  expect(kinds(s.L)).toEqual([]);
   s.w.y = -1;
   s.w.down = true;
   go(s, 0.3);
@@ -101,7 +101,7 @@ test("a spool pin hangs when turned hard, gives a large false turn and gives way
   go(s, 2);
   expect(p).toMatchObject({ set: false, hung: true });
   expect(s.L.angle).toBeCloseTo(10, 5);
-  expect(kinds(s.L)).toEqual(["lift", "hang"]);
+  expect(kinds(s.L)).toEqual(["hang"]);
   s.w.force = 0.4;
   go(s, 2);
   expect(s.L.open).toBe(true);
@@ -110,7 +110,7 @@ test("a serrated pin clicks twice before it is set", () => {
   const s = start("safe", 2, { count: 1, spool: 0, serrated: 1 });
   Object.assign(s.w, { x: 0, y: s.L.pins[0].need });
   go(s, 3);
-  expect(kinds(s.L)).toEqual(["lift", "tick", "tick", "set", "open"]);
+  expect(kinds(s.L)).toEqual(["tick", "tick", "set", "open"]);
 });
 test("harder turning makes more pins bind", () => {
   const s = start("door");
@@ -138,7 +138,7 @@ test("every pin is either set, squeezed or loose while D is held, and none is lo
   }
   expect(loose(s.L)).toEqual([]);
 });
-test("a loose pin rattles from the moment it is lifted, the right one never does, and each lift clicks once", () => {
+test("a loose pin rattles from the moment it is lifted, and the right one never does", () => {
   const s = start("door");
   go(s, 0.3);
   expect(shaky(s.L, "hook")).toEqual([]);
@@ -151,13 +151,52 @@ test("a loose pin rattles from the moment it is lifted, the right one never does
     go(s, 0.3);
     expect(pushed(s.L, "hook")).toEqual([p]);
     expect(shaky(s.L, "hook")).toEqual(p === right ? [] : [p]);
-    expect(kinds(s.L)).toEqual(["lift"]);
+    expect(kinds(s.L)).toEqual([]);
     expect(p.set).toBe(false);
   });
   expect(shaky(s.L, "key")).toEqual([]); // a key lifts every pin and tells nothing
   s.w.down = false;
   go(s, 1);
   expect(shaky(s.L, "hook")).toEqual([]);
+});
+test("lifting a loose pin too far makes every pin fall, until the pick is lowered", () => {
+  const s = start("door");
+  const { L, w } = s;
+  w.strict = true;
+  go(s, 0.3);
+  const [right] = binding(L);
+  Object.assign(w, { x: L.pins.indexOf(right), y: -1 });
+  go(s, 0.4);
+  w.y = right.need;
+  go(s, 1);
+  w.y = -1;
+  go(s, 0.3);
+  expect(right.set).toBe(true);
+  const [bad] = loose(L);
+  w.x = L.pins.indexOf(bad);
+  go(s, 0.4);
+  w.y = FAR - 0.3; // it shakes, but not too far
+  go(s, 2);
+  expect(shaky(L, "hook")).toEqual([bad]);
+  expect(right.set).toBe(true);
+  w.y = -1;
+  go(s, 0.4);
+  L.events.length = 0;
+  w.y = 5;
+  go(s, 0.4); // even a quick hand has time to stop
+  expect(right.set).toBe(true);
+  go(s, 0.5);
+  expect(kinds(L)).toEqual(["fail"]);
+  expect(L).toMatchObject({ slip: true, press: 0, angle: 0, jams: 1 });
+  expect(L.pins.every((p) => !p.set && p.lift === 0)).toBe(true);
+  go(s, 2);
+  expect(L.slip).toBe(true); // the pick is still held high
+  w.y = -1;
+  go(s, 0.5);
+  expect(L.slip).toBe(false);
+  expect(binding(L)).toHaveLength(1);
+  pick(s);
+  expect(L.open).toBe(true);
 });
 test("a new order can put any pin first, and always holds every place once", () => {
   const { L } = start("door");
