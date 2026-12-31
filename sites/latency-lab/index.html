@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="A lab that shows why a web service gets slow: queues, servers, cache, timeouts, retries and a retry storm that does not end by itself. Swedish and English.">
+  <meta name="color-scheme" content="dark light">
+  <title>Latency lab – why does a site get slow?</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=20e3c90364">
+  <script type="module" src="app.js?v=20e3c90364"></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+  <header class="top">
+    <a class="back" href="../../">&larr; <span data-i18n="back">Dashboard</span></a>
+    <div class="lang" role="group" aria-label="Language" data-i18n-label="langGroup">
+      <button type="button" data-lang="sv" lang="sv" aria-pressed="false">Svenska</button>
+      <button type="button" data-lang="en" lang="en" aria-pressed="true">English</button>
+    </div>
+    <details class="display" id="display">
+      <summary data-i18n="display.title">Appearance</summary>
+      <div class="display-body" id="display-body"></div>
+    </details>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <header class="hero">
+      <h1 data-i18n="h1">Why does a site get slow?</h1>
+      <p class="lead" data-i18n="lead">Every dot is a visitor waiting for an answer. Change the traffic and the servers and see when it all breaks.</p>
+      <noscript><p class="notice">This page needs JavaScript. / Sidan behöver JavaScript.</p></noscript>
+    </header>
+    <div id="app"></div>
+    <p class="sr" id="status" role="status"></p>
+    <div id="more"></div>
+  </main>
+
+  <footer>
+    <p data-i18n="footer">Everything runs in your browser and nothing is sent anywhere.</p>
+    <p>Written by Luki Hackwell @networkluki</p>
+  </footer>
+</body>
+</html>

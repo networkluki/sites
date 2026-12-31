@@ -1,0 +1,7 @@
+{
+  "title": "Latency Lab",
+  "description": "Every dot is a visitor waiting for an answer. Change traffic, servers, cache, timeouts and retries, watch the queue grow, start a retry storm and stop it. In Swedish and English.",
+  "status": "done",
+  "tags": ["servers", "latency", "queueing", "reliability", "simulation", "education", "bilingual"],
+  "created": "2026-12-31"
+}
