@@ -577,8 +577,8 @@ test.describe("page", () => {
     const link = page.locator("#grid a.thumb").first();
     await expect(link).toHaveAttribute("href", IMAGES[0].large.src);
     const [popup] = await Promise.all([context.waitForEvent("page"), link.click({ modifiers: ["Control"] })]);
-    await popup.waitForLoadState();
-    expect(popup.url()).toMatch(new RegExp(`${IMAGES[0].large.src}$`));
+    // A new tab starts at about:blank, which counts as loaded, so wait for the address itself.
+    await expect(popup).toHaveURL(new RegExp(`${IMAGES[0].large.src}$`));
     await expect(dialog(page)).toBeHidden();
     await popup.close();
   });
