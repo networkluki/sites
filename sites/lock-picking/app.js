@@ -1,28 +1,29 @@
 // The lock on the canvas, the hand (mouse, finger or arrows), the D key and the controls.
-import { $, h } from "./dom.js?v=b52fe6143e";
-import { binding, fit, GOALS, HIGH, hold, idle, LOCKS, loose, makeLock, makePins, mix, NOTCH, pushed, shaky, SOFT, step, TOOLS, TYPES } from "./model.js?v=b52fe6143e";
-import { makePainter } from "./paint.js?v=b52fe6143e";
-import { drawScene, place } from "./scene.js?v=b52fe6143e";
-import { calm, fill, makeClock, makeHud, makeShell, makeUi, put } from "./shell.js?v=b52fe6143e";
-import { makeSound } from "./sound.js?v=b52fe6143e";
-import { SOURCES } from "./sources.js?v=b52fe6143e";
-import { EN } from "./text-en.js?v=b52fe6143e";
-import { SV } from "./text-sv.js?v=b52fe6143e";
+import { $, h } from "./dom.js?v=32d899d9fa";
+import { binding, fit, GOALS, HIGH, hold, idle, LOCKS, loose, makeLock, makePins, mix, NOTCH, pushed, shaky, SOFT, step, TOOLS, TYPES } from "./model.js?v=32d899d9fa";
+import { makePainter } from "./paint.js?v=32d899d9fa";
+import { drawFront, drawScene, place } from "./scene.js?v=32d899d9fa";
+import { calm, fill, makeClock, makeHud, makeShell, makeUi, put } from "./shell.js?v=32d899d9fa";
+import { makeSound } from "./sound.js?v=32d899d9fa";
+import { SOURCES } from "./sources.js?v=32d899d9fa";
+import { EN } from "./text-en.js?v=32d899d9fa";
+import { SV } from "./text-sv.js?v=32d899d9fa";
 
 const STEP = 1 / 120;
 const G = {
   kind: "first", spec: { ...LOCKS.first }, seed: 1, pins: null, lock: null, edit: 0, see: "all", hints: false, shake: true, mix: true, sound: true, latch: false,
-  want: { x: -0.8, y: -1, down: false, force: 0.45, tool: "hook" }, tools: new Set(), last: null, over: false, touch: null, left: 0, heard: [], blind: true, done: new Set(), best: {},
+  want: { x: 1.2, y: -4, down: false, force: 0.45, tool: "hook" }, tools: new Set(), last: null, over: false, touch: null, left: 0, heard: [], blind: true, done: new Set(), best: {},
 };
 const shell = makeShell({ slug: "lock-picking", SV, EN, SOURCES, build });
 const { S } = shell;
 const sound = makeSound();
 let painter = null;
+let front = null;
 let hud = null;
 const num = (x, d = 0) => (Math.abs(x) < 1e-9 ? 0 : x).toLocaleString(S.t.locale, { minimumFractionDigits: d, maximumFractionDigits: d });
 const percent = (x) => x.toLocaleString(S.t.locale, { style: "percent" });
 for (const id of (shell.load("goals") ?? "").split(",")) if (GOALS.some((g) => g.id === id)) G.done.add(id);
-for (const part of (shell.load("best") ?? "").split(",")) {
+for (const part of (shell.load("times") ?? "").split(",")) {
   const [kind, time] = part.split(":");
   if (Object.hasOwn(LOCKS, kind) && Number(time) > 0) G.best[kind] = Number(time);
 }
@@ -51,7 +52,7 @@ function goals() {
   }
   if (lock.open && r.picked && Object.hasOwn(LOCKS, G.kind) && !(G.best[G.kind] <= lock.time)) {
     G.best[G.kind] = Math.round(lock.time * 10) / 10 || 0.1;
-    shell.save("best", Object.entries(G.best).map(([k, t]) => `${k}:${t}`).join());
+    shell.save("times", Object.entries(G.best).map(([k, t]) => `${k}:${t}`).join());
   }
 }
 function heard() {
@@ -69,7 +70,8 @@ function heard() {
   G.heard.splice(0, G.heard.length - 40);
 }
 function draw() {
-  if (painter?.w) drawScene(painter, { lock: G.lock, tool: G.want.tool, see: G.see, hints: G.hints, shake: G.shake, calm: calm.matches, down: G.want.down, words: S.t.canvas });
+  if (painter?.w) drawScene(painter, { lock: G.lock, tool: G.want.tool, see: G.see, hints: G.hints, shake: G.shake, calm: calm.matches, words: S.t.canvas });
+  if (front?.w) drawFront(front, G.lock, { down: G.want.down, words: S.t.canvas });
 }
 const clock = makeClock({
   step: (dt) => {
@@ -166,8 +168,8 @@ const toggle = (down) => {
   else if (down) press(!G.want.down);
 };
 function aim(x, y) {
-  G.want.x = Math.min(G.lock.pins.length - 0.6, Math.max(-1.4, x));
-  G.want.y = Math.min(HIGH + 2, Math.max(-1.2, y));
+  G.want.x = Math.min(G.lock.pins.length + 0.4, Math.max(-0.4, x));
+  G.want.y = Math.min(HIGH + 2, Math.max(-4.2, y));
   wake();
 }
 function force(v) {
@@ -241,10 +243,10 @@ function hand(canvas) {
   }, { passive: false });
   canvas.addEventListener("keydown", (e) => {
     const { x, y } = G.want;
-    const go = { ArrowLeft: [Math.ceil(x) - 1, -1], ArrowRight: [Math.floor(x) + 1, -1], ArrowUp: [x, y + 0.2], ArrowDown: [x, y - 0.2] }[e.key];
+    const go = { ArrowLeft: [Math.ceil(x) - 1, -1], ArrowRight: [Math.floor(x) + 1, -1], ArrowUp: [x, y < 0 ? 0 : y + 0.2], ArrowDown: [x, y - 0.2] }[e.key];
     if (!go) return;
     e.preventDefault();
-    aim(e.key === "ArrowLeft" || e.key === "ArrowRight" ? Math.max(0, go[0]) : go[0], go[1]);
+    aim(e.key === "ArrowLeft" || e.key === "ArrowRight" ? Math.min(G.lock.pins.length - 1, Math.max(0, go[0])) : go[0], go[1]);
   });
 }
 function holdButton(t) {
@@ -303,7 +305,7 @@ function build(t) {
       refresh();
     } }, t.locks[k][0]))), h("p", { id: "intro" })),
     h("div", { class: "sim" },
-      h("section", { class: "stage" }, h("p", { id: "how" }, t.how), canvas, h("p", { class: "say", id: "say" }),
+      h("section", { class: "stage" }, h("p", { id: "how" }, t.how), h("div", { class: "view" }, canvas, h("canvas", { id: "front", role: "img", "aria-label": t.frontScene })), h("p", { class: "say", id: "say" }),
         h("div", { class: "seg", role: "group", "aria-label": t.ui.run }, holdButton(t),
           h("button", { type: "button", "data-k": "again", onclick: () => {
             reset();
@@ -341,13 +343,17 @@ function build(t) {
   });
   watch.disconnect();
   painter = makePainter(canvas);
-  watch.observe(canvas);
-  painter.resize();
+  front = makePainter($("front"));
+  for (const p of [painter, front]) {
+    p.resize();
+    watch.observe(p.g.canvas);
+  }
   hand(canvas);
   refresh();
 }
 const watch = new ResizeObserver(() => {
-  if (painter?.resize()) draw();
+  const [a, b] = [painter?.resize(), front?.resize()];
+  if (a || b) draw();
 });
 choose("first");
 shell.start();

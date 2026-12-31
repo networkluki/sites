@@ -44,6 +44,7 @@ test("a calm hand opens every lock, whatever the pins are", () => {
 test("without turning nothing is ever set, and letting go drops everything", () => {
   const s = start("door");
   s.w.down = false;
+  go(s, 0.5); // the pick comes in under the pins
   for (let i = 0; i < 5; i += 1) {
     Object.assign(s.w, { x: i, y: 5 });
     go(s, 0.5);

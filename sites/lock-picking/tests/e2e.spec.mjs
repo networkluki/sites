@@ -128,19 +128,22 @@ test("a pin clicks when it goes up and when it is in place, and then it turns gr
   const colour = () => page.evaluate((i) => {
     const c = document.getElementById("canvas");
     const k2 = c.width / c.clientWidth;
-    const [x, y] = window.__site.at(i, window.__site.state().pins[i].lift + 0.8);
+    const [x, y] = window.__site.at(i, window.__site.state().pins[i].drive + 0.8);
     const copy = new OffscreenCanvas(1, 1).getContext("2d", { willReadFrequently: true });
     copy.drawImage(c, -Math.round(x * k2), -Math.round(y * k2));
     return [...copy.getImageData(0, 0, 1, 1).data].slice(0, 3);
   }, pin);
-  expect(await colour()).toEqual([232, 194, 90]);
+  const [red, , blue] = await colour();
+  expect(red).toBeGreaterThan(blue + 60); // brass
   await pick(page, 1);
   const s = await state(page);
   expect(s.pins[pin].set).toBe(true);
   expect(s.heard.filter((e) => e === "set")).toHaveLength(1);
   expect(s.heard.indexOf("lift")).toBeLessThan(s.heard.indexOf("set"));
   expect(s.heard).toContain("lift");
-  expect(await colour()).toEqual([111, 220, 154]);
+  const [r, g, b] = await colour();
+  expect(g).toBeGreaterThan(Math.max(r, b) + 30);
+  expect(s.pins[pin]).toMatchObject({ lift: 0, drive: s.pins[pin].need }); // it stays up after the pick has gone down
 });
 
 test("the clicks can be heard, and the one for a pin in place is the louder", async ({ page }) => {
@@ -219,9 +222,9 @@ test("the arrow keys can do everything the mouse can", async ({ page }) => {
   await page.locator("#canvas").focus();
   await page.keyboard.down("d");
   await run(page, 20);
-  for (let n = 0; n < 2; n += 1) {
+  for (let n = 0; n < 6; n += 1) {
     const [pin] = (await state(page)).bound;
-    for (let i = 0; i < 3; i += 1) await page.keyboard.press("ArrowLeft");
+    for (let i = 0; i < 7; i += 1) await page.keyboard.press("ArrowLeft");
     for (let i = 0; i < pin; i += 1) await page.keyboard.press("ArrowRight");
     await run(page, 30);
     expect((await state(page)).want.x).toBeCloseTo(pin, 9);
@@ -317,7 +320,7 @@ test("only the pick is seen in the hard way, and it can still be opened", async 
 });
 
 test("odd saved values are ignored", async ({ page }) => {
-  await open(page, { local: { [`${NS}goals`]: "constructor,open", [`${NS}best`]: "door:x,__proto__:3,pad:-1,first:4.2" } });
+  await open(page, { local: { [`${NS}goals`]: "constructor,open", [`${NS}times`]: "door:x,__proto__:3,pad:-1,first:4.2" } });
   expect(await state(page)).toMatchObject({ goals: ["open"], best: { first: 4.2 } });
   expect(Object.keys((await state(page)).best)).toEqual(["first"]);
 });
@@ -330,8 +333,8 @@ test("a finger pushes the pick along while the button is held", async ({ browser
     const send = (type, x, y) => el.dispatchEvent(new PointerEvent(type, { pointerId: 1, pointerType: "touch", clientX: x, clientY: y, bubbles: true }));
     el.setPointerCapture = () => {};
     send("pointerdown", 200, 200);
-    send("pointermove", 260, 170);
-    send("pointerup", 260, 170);
+    send("pointermove", 260, 130);
+    send("pointerup", 260, 130);
   });
   await run(page, 60);
   const { want } = await state(page);

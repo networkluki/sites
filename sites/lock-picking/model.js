@@ -1,5 +1,5 @@
-// A pin tumbler lock. Heights are in millimetres from where the key pins rest; pins are counted from the front.
-import { dice } from "./paint.js?v=b52fe6143e";
+// A pin tumbler lock. Heights are in millimetres from where the key pins rest; pins are counted from the inside, as the pick comes in from the right.
+import { dice } from "./paint.js?v=32d899d9fa";
 
 export const SHEAR = 6; // the height where the cylinder ends and the housing begins
 export const LOW = 0.6;
@@ -12,7 +12,7 @@ export const SOFT = 0.55; // press no harder than this to get past a spool pin
 export const TYPES = Object.freeze(["plain", "spool", "serrated"]);
 export const TOOLS = Object.freeze(["hook", "rake", "key", "wrong"]);
 export const LOCKS = Object.freeze({
-  first: { count: 2, wear: 0.8, spring: 0.3, spool: 0, serrated: 0, look: "pad" },
+  first: { count: 6, wear: 0.8, spring: 0.3, spool: 0, serrated: 0, look: "pad" },
   pad: { count: 4, wear: 0.6, spring: 0.4, spool: 0, serrated: 0, look: "pad" },
   door: { count: 5, wear: 0.4, spring: 0.5, spool: 0, serrated: 0, look: "door" },
   safe: { count: 5, wear: 0.4, spring: 0.5, spool: 2, serrated: 0, look: "door" },
@@ -54,7 +54,7 @@ export function makePins(spec, seed) {
 export function makeLock(spec, pins) {
   return {
     wear: spec.wear, spring: spec.spring, pins: pins.map((p) => ({ ...p, ...REST })),
-    tip: { x: -1, y: -1 }, press: 0, angle: 0, open: false, time: 0, jams: 0, begun: false, events: [],
+    tip: { x: pins.length, y: -4 }, press: 0, angle: 0, open: false, time: 0, jams: 0, begun: false, events: [],
   };
 }
 const REST = { lift: 0, drive: 0, set: false, over: false, hung: false, notch: 0, wait: 0, up: false };
@@ -69,7 +69,7 @@ export function heights(lock, tool) {
       const d = Math.abs(i - at);
       return d < 0.45 ? h - d * d : 0;
     };
-    if (tool === "rake") return Math.max(0, under(x, y), under(x - 1, y - 0.9), under(x - 2, y - 0.3));
+    if (tool === "rake") return Math.max(0, under(x, y), under(x + 1, y - 0.9), under(x + 2, y - 0.3));
     return Math.max(0, under(x, y));
   });
 }
