@@ -1,6 +1,6 @@
 // The lock cut open from the side, and in a picture of its own the same lock from the front.
-import { binding, heights, shaky } from "./model.js?v=32d899d9fa";
-import { dice, TAU } from "./paint.js?v=32d899d9fa";
+import { binding, heights, shaky } from "./model.js?v=55c6bcd56b";
+import { dice, TAU } from "./paint.js?v=55c6bcd56b";
 
 const INK = Object.freeze({ back: "#15181d", house: "#8e9096", houseEdge: "#c4c6cb", plug: "#c39a45", plugOpen: "#3f9d68", plugEdge: "#ecd48a", slot: "#1b1b1b", steel: "#c9cbd0", good: "#6fdc9a", wrench: "#ffb072", text: "#f1f2f5", band: "#292929", hole: "#6e6e6e", tool: "#918f8d" });
 // Every pin is shaded across: from its left edge to its right one.

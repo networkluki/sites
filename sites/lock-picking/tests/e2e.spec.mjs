@@ -119,7 +119,7 @@ test("with reduced motion nothing shakes, and loose pins are marked instead", as
   expect(await shot()).toBe(before);
 });
 
-test("a pin clicks when it goes up and when it is in place, and then it turns green", async ({ page }) => {
+test("a pin in place turns green and stays up without a sound", async ({ page }) => {
   await open(page);
   await ready(page);
   await page.keyboard.down("d");
@@ -138,28 +138,66 @@ test("a pin clicks when it goes up and when it is in place, and then it turns gr
   await pick(page, 1);
   const s = await state(page);
   expect(s.pins[pin].set).toBe(true);
-  expect(s.heard.filter((e) => e === "set")).toHaveLength(1);
-  expect(s.heard.indexOf("lift")).toBeLessThan(s.heard.indexOf("set"));
-  expect(s.heard).toContain("lift");
+  expect(s.clicks).toBe(0);
   const [r, g, b] = await colour();
   expect(g).toBeGreaterThan(Math.max(r, b) + 30);
   expect(s.pins[pin]).toMatchObject({ lift: 0, drive: s.pins[pin].need }); // it stays up after the pick has gone down
 });
 
-test("the clicks can be heard, and the one for a pin in place is the louder", async ({ page }) => {
+test("one click is heard, and only when every pin is in place and the lock opens", async ({ page }) => {
   await open(page);
-  const [lift, done] = await page.evaluate(async () => {
+  await ready(page);
+  await page.keyboard.down("d");
+  await pick(page, 5);
+  expect(await state(page)).toMatchObject({ open: false, clicks: 0 });
+  await pick(page);
+  expect(await state(page)).toMatchObject({ open: true, clicks: 1 });
+  const loudest = await page.evaluate(async () => {
     const { sing } = await import(new URL("sound.js", location.href).href);
-    return Promise.all(["lift", "set"].map(async (kind) => {
-      const audio = new OfflineAudioContext(1, 22050, 44100);
-      sing(audio, kind);
-      const wave = (await audio.startRendering()).getChannelData(0);
-      return wave.reduce((a, b) => Math.max(a, Math.abs(b)), 0);
-    }));
+    const audio = new OfflineAudioContext(1, 22050, 44100);
+    sing(audio);
+    return (await audio.startRendering()).getChannelData(0).reduce((a, b) => Math.max(a, Math.abs(b)), 0);
   });
-  expect(lift).toBeGreaterThan(0.08);
-  expect(done).toBeGreaterThan(2 * lift);
-  expect(done).toBeLessThan(1);
+  expect(loudest).toBeGreaterThan(0.3);
+  expect(loudest).toBeLessThan(1);
+});
+
+test("lifting a shaking pin too far starts everything over, unless that is turned off", async ({ page }) => {
+  await open(page);
+  await ready(page);
+  await page.keyboard.down("d");
+  await pick(page, 2);
+  const s = await state(page);
+  expect(s.pins.filter((p) => p.set)).toHaveLength(2);
+  const wrong = async () => {
+    const [pin] = (await state(page)).loose;
+    await mouse(page, pin, -1);
+    await run(page, 40);
+    await mouse(page, pin, 5);
+    await run(page, 90);
+  };
+  await mouse(page, s.loose[0], -1);
+  await run(page, 40);
+  await mouse(page, s.loose[0], 1);
+  await expect(say(page)).toContainText("if you go further you have to start over");
+  await wrong();
+  await expect(say(page)).toContainText("Too far!");
+  await expect(hud(page, "pins")).toContainText("0 / 6");
+  expect(await state(page)).toMatchObject({ slip: true, jams: 1 });
+  await mouse(page, s.loose[0], -1); // the mouse goes down, and the next try works
+  await run(page, 40);
+  expect((await state(page)).slip).toBe(false);
+  await pick(page);
+  expect(await state(page)).toMatchObject({ open: true, clicks: 1 });
+  await page.keyboard.up("d");
+  await k(page, "again").click();
+  await k(page, "is-strict").uncheck();
+  await ready(page);
+  await page.keyboard.down("d");
+  await pick(page, 2);
+  await wrong();
+  expect(await state(page)).toMatchObject({ slip: false, jams: 0 });
+  expect((await state(page)).pins.filter((p) => p.set)).toHaveLength(2);
 });
 
 test("which pin is right is drawn again at every new try, unless that is turned off", async ({ page }) => {

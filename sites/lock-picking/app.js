@@ -1,18 +1,18 @@
 // The lock on the canvas, the hand (mouse, finger or arrows), the D key and the controls.
-import { $, h } from "./dom.js?v=32d899d9fa";
-import { binding, fit, GOALS, HIGH, hold, idle, LOCKS, loose, makeLock, makePins, mix, NOTCH, pushed, shaky, SOFT, step, TOOLS, TYPES } from "./model.js?v=32d899d9fa";
-import { makePainter } from "./paint.js?v=32d899d9fa";
-import { drawFront, drawScene, place } from "./scene.js?v=32d899d9fa";
-import { calm, fill, makeClock, makeHud, makeShell, makeUi, put } from "./shell.js?v=32d899d9fa";
-import { makeSound } from "./sound.js?v=32d899d9fa";
-import { SOURCES } from "./sources.js?v=32d899d9fa";
-import { EN } from "./text-en.js?v=32d899d9fa";
-import { SV } from "./text-sv.js?v=32d899d9fa";
+import { $, h } from "./dom.js?v=55c6bcd56b";
+import { binding, fit, GOALS, HIGH, hold, idle, LOCKS, loose, makeLock, makePins, mix, NOTCH, pushed, shaky, SOFT, step, TOOLS, TYPES } from "./model.js?v=55c6bcd56b";
+import { makePainter } from "./paint.js?v=55c6bcd56b";
+import { drawFront, drawScene, place } from "./scene.js?v=55c6bcd56b";
+import { calm, fill, makeClock, makeHud, makeShell, makeUi, put } from "./shell.js?v=55c6bcd56b";
+import { makeSound } from "./sound.js?v=55c6bcd56b";
+import { SOURCES } from "./sources.js?v=55c6bcd56b";
+import { EN } from "./text-en.js?v=55c6bcd56b";
+import { SV } from "./text-sv.js?v=55c6bcd56b";
 
 const STEP = 1 / 120;
 const G = {
-  kind: "first", spec: { ...LOCKS.first }, seed: 1, pins: null, lock: null, edit: 0, see: "all", hints: false, shake: true, mix: true, sound: true, latch: false,
-  want: { x: 1.2, y: -4, down: false, force: 0.45, tool: "hook" }, tools: new Set(), last: null, over: false, touch: null, left: 0, heard: [], blind: true, done: new Set(), best: {},
+  kind: "first", spec: { ...LOCKS.first }, seed: 1, pins: null, lock: null, edit: 0, see: "all", hints: false, shake: true, strict: true, mix: true, sound: true, latch: false,
+  want: { x: 1.2, y: -4, down: false, force: 0.45, tool: "hook" }, tools: new Set(), last: null, over: false, touch: null, left: 0, clicks: 0, byMouse: false, blind: true, done: new Set(), best: {},
 };
 const shell = makeShell({ slug: "lock-picking", SV, EN, SOURCES, build });
 const { S } = shell;
@@ -57,17 +57,20 @@ function goals() {
 }
 function heard() {
   for (const e of G.lock.events) {
-    G.heard.push(e.kind);
-    if (G.sound) sound.play(e.kind);
-    if (["set", "hang", "jam", "open"].includes(e.kind) || (e.kind === "tick" && G.last?.kind !== "set")) G.last = { ...e, at: performance.now() };
+    if (["set", "hang", "jam", "fail", "open"].includes(e.kind) || (e.kind === "tick" && G.last?.kind !== "set")) G.last = { ...e, at: performance.now() };
     if (e.kind === "drop" && G.lock.press === 0) G.last = null;
+    if (e.kind === "fail") {
+      if (!G.byMouse) G.want.y = -1; // a mouse has to be lowered by hand
+      if (G.mix) mix(G.lock, Math.random);
+    }
     if (e.kind === "open") {
+      G.clicks += 1;
+      if (G.sound) sound.click();
       goals();
       shell.announce(fill(S.t.say.open, { t: num(G.lock.time, 1) }));
-    } else if (!["drop", "tick", "lift"].includes(e.kind)) shell.announce(fill(S.t.say[e.kind], { n: G.see === "all" ? num(e.pin + 1) : "?" }));
+    } else if (!["drop", "tick"].includes(e.kind)) shell.announce(fill(S.t.say[e.kind], { n: G.see === "all" ? num(e.pin + 1) : "?" }));
   }
   G.lock.events.length = 0;
-  G.heard.splice(0, G.heard.length - 40);
 }
 function draw() {
   if (painter?.w) drawScene(painter, { lock: G.lock, tool: G.want.tool, see: G.see, hints: G.hints, shake: G.shake, calm: calm.matches, words: S.t.canvas });
@@ -78,6 +81,7 @@ const clock = makeClock({
     G.left += dt;
     while (G.left >= STEP) {
       G.left -= STEP;
+      G.want.strict = G.strict && G.shake; // without the shaking there would be no warning
       step(G.lock, G.want, STEP);
       if (G.want.down) {
         G.tools.add(G.want.tool);
@@ -98,6 +102,7 @@ function told() {
   const key = want.tool === "key" || want.tool === "wrong";
   if (lock.open) return [fill(key ? say.key : say.open, { t: num(lock.time, 1) }), "good"];
   if (!want.down && !lock.press) return [lock.begun ? say.released : key ? say.keyFirst : say.start, ""];
+  if (lock.slip || (last?.kind === "fail" && performance.now() - last.at < 2500)) return [say.fail, "bad"];
   if (want.down && want.force < hold(lock.spring)) return [say.loose, "warn"];
   const n = (p) => num(lock.pins.indexOf(p) + 1);
   const jammed = lock.pins.find((p) => p.over);
@@ -113,7 +118,7 @@ function told() {
   if (first.hung) return [fill(want.force > SOFT ? say.hang : say.hangSoft, { n: n(first) }), "warn"];
   if (G.shake && !G.hints) {
     const [bad] = shaky(lock, want.tool);
-    if (bad) return [fill(calm.matches ? say.marked : say.shaky, { n: n(bad) }), "warn"];
+    if (bad) return [`${fill(calm.matches ? say.marked : say.shaky, { n: n(bad) })} ${G.strict && want.tool === "hook" ? say.careful : say.other}`, "warn"];
     const right = pushed(lock, want.tool).find((p) => !p.set);
     if (right) return [fill(say.right, { n: n(right) }), "good"];
   }
@@ -167,7 +172,8 @@ const toggle = (down) => {
   if (!G.latch) press(down);
   else if (down) press(!G.want.down);
 };
-function aim(x, y) {
+function aim(x, y, byMouse = false) {
+  G.byMouse = byMouse;
   G.want.x = Math.min(G.lock.pins.length + 0.4, Math.max(-0.4, x));
   G.want.y = Math.min(HIGH + 2, Math.max(-4.2, y));
   wake();
@@ -222,7 +228,7 @@ function hand(canvas) {
   });
   canvas.addEventListener("pointermove", (e) => {
     const at = where(e);
-    if (e.pointerType === "mouse") aim(at.x, at.y);
+    if (e.pointerType === "mouse") aim(at.x, at.y, true);
     else if (G.touch?.id === e.pointerId) { // a finger pushes the pick along, so that it does not hide it
       aim(G.want.x + at.x - G.touch.x, G.want.y + at.y - G.touch.y);
       Object.assign(G.touch, at);
@@ -326,7 +332,7 @@ function build(t) {
           } }), h("p", {}, t.forceText),
           ui.choice("see", t.see, t.sees, () => G.see, (v) => {
             G.see = v;
-          }), flag("shake"), flag("mix"), flag("hints"), flag("sound"), flag("latch")),
+          }), flag("shake"), flag("strict"), flag("mix"), flag("hints"), flag("sound"), flag("latch")),
         h("section", { class: "card side" }, h("h2", {}, t.lockTitle), h("p", {}, t.lockText),
           slider("count", { min: 1, max: 7 }), slider("wear", { max: 1, step: 0.05, text: percent }), slider("spring", { max: 1, step: 0.05, text: percent }),
           ui.slider("spool", t.spool, { min: 0, max: 7, step: 1, value: () => G.spec.spool, text: num, set: own("spool", (v) => Math.min(v, G.spec.count)) }),
@@ -361,7 +367,7 @@ document.fonts.ready.then(draw);
 /** For the tests: moves time by n steps of 1/60 s, whatever the clock does. */
 window.__site = {
   run: (n) => clock.run(n),
-  state: () => ({ kind: G.kind, spec: G.spec, seed: G.seed, want: { ...G.want }, see: G.see, open: G.lock.open, angle: G.lock.angle, time: G.lock.time, jams: G.lock.jams, tip: { ...G.lock.tip }, pins: G.lock.pins.map((p) => ({ ...p })), bound: binding(G.lock).map((p) => G.lock.pins.indexOf(p)), loose: loose(G.lock).map((p) => G.lock.pins.indexOf(p)), shaky: shaky(G.lock, G.want.tool).map((p) => G.lock.pins.indexOf(p)), heard: [...G.heard], goals: [...G.done], best: { ...G.best }, playing: clock.playing }),
+  state: () => ({ kind: G.kind, spec: G.spec, seed: G.seed, want: { ...G.want }, see: G.see, open: G.lock.open, angle: G.lock.angle, time: G.lock.time, jams: G.lock.jams, tip: { ...G.lock.tip }, pins: G.lock.pins.map((p) => ({ ...p })), bound: binding(G.lock).map((p) => G.lock.pins.indexOf(p)), loose: loose(G.lock).map((p) => G.lock.pins.indexOf(p)), shaky: shaky(G.lock, G.want.tool).map((p) => G.lock.pins.indexOf(p)), slip: G.lock.slip, clicks: G.clicks, goals: [...G.done], best: { ...G.best }, playing: clock.playing }),
   /** Where on the canvas a height at a pin is. */
   at: (i, mm) => {
     const p = place(painter, G.lock.pins.length);

@@ -1,5 +1,5 @@
 // A pin tumbler lock. Heights are in millimetres from where the key pins rest; pins are counted from the inside, as the pick comes in from the right.
-import { dice } from "./paint.js?v=32d899d9fa";
+import { dice } from "./paint.js?v=55c6bcd56b";
 
 export const SHEAR = 6; // the height where the cylinder ends and the housing begins
 export const LOW = 0.6;
@@ -9,6 +9,7 @@ export const OPEN = 90; // degrees
 export const SLACK = 12; // degrees the cylinder has given when every pin is set
 export const EXTRA = 10; // degrees more when a spool pin hangs
 export const SOFT = 0.55; // press no harder than this to get past a spool pin
+export const FAR = 2.4; // how far a loose pin can be lifted before everything starts over
 export const TYPES = Object.freeze(["plain", "spool", "serrated"]);
 export const TOOLS = Object.freeze(["hook", "rake", "key", "wrong"]);
 export const LOCKS = Object.freeze({
@@ -54,10 +55,10 @@ export function makePins(spec, seed) {
 export function makeLock(spec, pins) {
   return {
     wear: spec.wear, spring: spec.spring, pins: pins.map((p) => ({ ...p, ...REST })),
-    tip: { x: pins.length, y: -4 }, press: 0, angle: 0, open: false, time: 0, jams: 0, begun: false, events: [],
+    tip: { x: pins.length, y: -4 }, press: 0, angle: 0, open: false, slip: false, time: 0, jams: 0, begun: false, events: [],
   };
 }
-const REST = { lift: 0, drive: 0, set: false, over: false, hung: false, notch: 0, wait: 0, up: false };
+const REST = { lift: 0, drive: 0, set: false, over: false, hung: false, notch: 0, wait: 0, shook: 0 };
 
 /** How high the tool pushes every pin. The key has a cut for each of them; one cut is wrong on the wrong key. */
 export function heights(lock, tool) {
@@ -112,16 +113,20 @@ export function mix(lock, roll) {
 }
 const drop = (p) => Object.assign(p, { set: false, over: false, hung: false, notch: 0, wait: 0 });
 
-/** Moves everything dt seconds. want: { x, y, down, force, tool }; x and y are where the hand wants the tip. */
+/**
+ * Moves everything dt seconds. want: { x, y, down, force, tool, strict }; x and y are where the hand wants the tip.
+ * strict: lifting a loose pin too far makes every pin fall, and nothing is turned again until the pick is lowered or D is let go.
+ */
 export function step(lock, want, dt) {
   const { tip, pins } = lock;
   const say = (kind, pin = null) => lock.events.push({ kind, pin: pin && pins.indexOf(pin) });
   const need = hold(lock.spring);
+  if (!want.down || want.y < 0) lock.slip = false;
   if (want.down && !lock.begun && !lock.open) lock.begun = true;
   if (lock.begun && !lock.open) lock.time += dt;
-  lock.press = want.down ? near(lock.press, want.force, 8 * dt) : Math.max(0, lock.press - 1.5 * dt);
+  lock.press = want.down && !lock.slip ? near(lock.press, want.force, 8 * dt) : Math.max(0, lock.press - 1.5 * dt);
   tip.x = near(tip.x, want.x, 16 * dt);
-  tip.y = near(tip.y, want.y, (lock.caught > 0 ? 3 : 25) * dt);
+  tip.y = near(tip.y, lock.slip ? -1 : want.y, (lock.caught > 0 ? 3 : 25) * dt);
   lock.caught = Math.max(0, (lock.caught ?? 0) - dt);
   if (lock.open) return;
   if (lock.angle < SLACK + EXTRA + 1) {
@@ -129,11 +134,10 @@ export function step(lock, want, dt) {
     const up = heights(lock, want.tool);
     const free = play(lock.wear);
     const most = margin(lock.wear) + (want.tool === "rake" ? 1.2 : 0);
-    const touched = pushed(lock, want.tool);
+    const wrong = want.strict && want.tool === "hook" && lock.press >= need ? pushed(lock, want.tool) : [];
+    let failed = null;
     let kept = 0;
     pins.forEach((p, i) => {
-      if (!p.up && !p.set && touched.includes(p)) say("lift", p);
-      p.up = touched.includes(p);
       if (p.over && lock.press < 1.6 * need) drop(p);
       if (p.set && lock.press < need * (1 - (0.5 * kept) / pins.length)) {
         drop(p);
@@ -155,7 +159,12 @@ export function step(lock, want, dt) {
       }
       if (p.over) return;
       if (!bound.includes(p)) {
-        p.lift = near(p.lift, up[i], (up[i] > p.lift ? 60 : 25 + 30 * lock.spring) * dt);
+        // A loose pin goes up slowly enough for the hand to feel that it shakes and stop.
+        const slow = wrong.includes(p);
+        p.shook = slow ? p.shook + dt : 0;
+        p.lift = near(p.lift, up[i], (up[i] <= p.lift ? 25 + 30 * lock.spring : slow ? 4 : 60) * dt);
+        if (slow && Math.abs(tip.x - i) < 0.45) tip.y = Math.min(tip.y, p.lift + (tip.x - i) ** 2 + 0.05);
+        if (p.shook > 0.5 && p.lift > FAR) failed = p;
         p.drive = p.lift;
         p.hung = false;
         p.notch = 0;
@@ -190,6 +199,11 @@ export function step(lock, want, dt) {
         say("set", p);
       } else if (up[i] > p.lift && want.tool === "hook" && Math.abs(tip.x - i) < 0.45) tip.y = Math.min(tip.y, p.lift + (tip.x - i) ** 2 + 0.05); // the tip feels the pin
     });
+    if (failed) {
+      pins.forEach(drop);
+      Object.assign(lock, { slip: true, press: 0, jams: lock.jams + 1 });
+      say("fail", failed);
+    }
   }
   const all = pins.every((p) => p.set);
   const hung = pins.find((p) => p.hung);
