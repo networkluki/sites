@@ -1,0 +1,7 @@
+{
+  "title": "Inside the Search Engine",
+  "description": "A small invented web with a real search engine in miniature. Fetch the pages, write the index, weigh the links and change how the hits are sorted, with junk pages that try to win. In Swedish and English.",
+  "status": "done",
+  "tags": ["search", "algorithms", "internet", "simulation", "education", "bilingual"],
+  "created": "2026-12-31"
+}
