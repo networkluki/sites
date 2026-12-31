@@ -1509,6 +1509,23 @@
       "created": "2026-12-12"
     },
     {
+      "slug": "os-inside",
+      "path": "sites/os-inside/",
+      "title": "Inside the Operating System",
+      "description": "Four labs, step by step: who gets the processor, which pages stay in memory, how programs lock each other for ever and why adding 1 can go wrong. In Swedish and English.",
+      "status": "done",
+      "tags": [
+        "operating-system",
+        "scheduling",
+        "memory",
+        "concurrency",
+        "simulation",
+        "education",
+        "bilingual"
+      ],
+      "created": "2026-12-31"
+    },
+    {
       "slug": "osint-checklist",
       "path": "sites/osint-checklist/",
       "title": "OSINT checklist",
