@@ -53,20 +53,21 @@ test("the mouse picks the lock while D is held, and letting go drops the pins", 
   await expect(page.locator("#goal-clean")).toHaveClass("done");
 });
 
-test("loose pins shake, and only the right one is still", async ({ page }) => {
+test("a loose pin shakes as soon as it is lifted, and the right one is still", async ({ page }) => {
   await open(page, { motion: "no-preference" });
   await k(page, "lock-door").click();
   await ready(page);
   await page.keyboard.down("d");
-  await expect(say(page)).toContainText("Lift the one that is still");
+  await expect(say(page)).toContainText("If it shakes it is wrong");
   const s = await state(page);
   expect(s.bound).toHaveLength(1);
   expect([...s.bound, ...s.loose].sort()).toEqual([0, 1, 2, 3, 4]);
+  expect(s.shaky).toEqual([]);
   // The colours in a thin strip across the point of a pin change from one moment to the next only if it shakes.
   const moves = (pin) => page.evaluate((i) => {
     const c = document.getElementById("canvas");
     const k2 = c.width / c.clientWidth;
-    const [x, y] = window.__site.at(i, 0.35);
+    const [x, y] = window.__site.at(i, 0.5);
     const copy = new OffscreenCanvas(Math.round(48 * k2), 2).getContext("2d", { willReadFrequently: true });
     const looks = new Set();
     for (let n = 0; n < 12; n += 1) {
@@ -76,10 +77,29 @@ test("loose pins shake, and only the right one is still", async ({ page }) => {
     }
     return looks.size;
   }, pin);
-  expect(await moves(s.bound[0])).toBe(1);
-  for (const pin of s.loose) expect(await moves(pin)).toBeGreaterThan(5);
+  const lift = async (pin) => {
+    await mouse(page, pin, -1);
+    await run(page, 40);
+    await mouse(page, pin, 0.2);
+    await run(page, 40);
+  };
+  await run(page, 40);
+  for (const pin of s.loose) expect(await moves(pin)).toBe(1); // nothing is lifted yet
+  for (const pin of s.loose) {
+    await lift(pin);
+    expect(await moves(pin)).toBeGreaterThan(5);
+    expect(await moves(s.bound[0])).toBe(1);
+    await expect(say(page)).toContainText(`Pin ${pin + 1} shakes`);
+  }
+  await lift(s.bound[0]);
+  for (const pin of [...s.bound, ...s.loose]) expect(await moves(pin)).toBe(1);
+  await expect(say(page)).toContainText(`Pin ${s.bound[0] + 1} is still`);
+  await mouse(page, s.bound[0], -1);
+  await run(page, 40);
   await k(page, "is-shake").uncheck();
-  for (const pin of s.loose) expect(await moves(pin)).toBe(1);
+  await ready(page);
+  await lift(s.loose[0]);
+  expect(await moves(s.loose[0])).toBe(1);
   await expect(say(page)).toContainText("Look for the one that binds");
 });
 
@@ -88,12 +108,58 @@ test("with reduced motion nothing shakes, and loose pins are marked instead", as
   await k(page, "lock-door").click();
   await page.keyboard.down("d");
   await run(page, 20);
-  await expect(say(page)).toContainText("Those with ~ are loose");
+  await ready(page);
+  const [pin] = (await state(page)).loose;
+  await mouse(page, pin, 0.2);
+  await expect(say(page)).toContainText(`Pin ${pin + 1} is loose (~)`);
   const shot = () => page.locator("#canvas").evaluate((c) => c.toDataURL());
   await run(page, 30);
   const before = await shot();
   await run(page, 7);
   expect(await shot()).toBe(before);
+});
+
+test("a pin clicks when it goes up and when it is in place, and then it turns green", async ({ page }) => {
+  await open(page);
+  await ready(page);
+  await page.keyboard.down("d");
+  await run(page, 20);
+  const [pin] = (await state(page)).bound;
+  const colour = () => page.evaluate((i) => {
+    const c = document.getElementById("canvas");
+    const k2 = c.width / c.clientWidth;
+    const [x, y] = window.__site.at(i, window.__site.state().pins[i].drive + 0.8);
+    const copy = new OffscreenCanvas(1, 1).getContext("2d", { willReadFrequently: true });
+    copy.drawImage(c, -Math.round(x * k2), -Math.round(y * k2));
+    return [...copy.getImageData(0, 0, 1, 1).data].slice(0, 3);
+  }, pin);
+  const [red, , blue] = await colour();
+  expect(red).toBeGreaterThan(blue + 60); // brass
+  await pick(page, 1);
+  const s = await state(page);
+  expect(s.pins[pin].set).toBe(true);
+  expect(s.heard.filter((e) => e === "set")).toHaveLength(1);
+  expect(s.heard.indexOf("lift")).toBeLessThan(s.heard.indexOf("set"));
+  expect(s.heard).toContain("lift");
+  const [r, g, b] = await colour();
+  expect(g).toBeGreaterThan(Math.max(r, b) + 30);
+  expect(s.pins[pin]).toMatchObject({ lift: 0, drive: s.pins[pin].need }); // it stays up after the pick has gone down
+});
+
+test("the clicks can be heard, and the one for a pin in place is the louder", async ({ page }) => {
+  await open(page);
+  const [lift, done] = await page.evaluate(async () => {
+    const { sing } = await import(new URL("sound.js", location.href).href);
+    return Promise.all(["lift", "set"].map(async (kind) => {
+      const audio = new OfflineAudioContext(1, 22050, 44100);
+      sing(audio, kind);
+      const wave = (await audio.startRendering()).getChannelData(0);
+      return wave.reduce((a, b) => Math.max(a, Math.abs(b)), 0);
+    }));
+  });
+  expect(lift).toBeGreaterThan(0.08);
+  expect(done).toBeGreaterThan(2 * lift);
+  expect(done).toBeLessThan(1);
 });
 
 test("which pin is right is drawn again at every new try, unless that is turned off", async ({ page }) => {
@@ -156,9 +222,9 @@ test("the arrow keys can do everything the mouse can", async ({ page }) => {
   await page.locator("#canvas").focus();
   await page.keyboard.down("d");
   await run(page, 20);
-  for (let n = 0; n < 2; n += 1) {
+  for (let n = 0; n < 6; n += 1) {
     const [pin] = (await state(page)).bound;
-    for (let i = 0; i < 3; i += 1) await page.keyboard.press("ArrowLeft");
+    for (let i = 0; i < 7; i += 1) await page.keyboard.press("ArrowLeft");
     for (let i = 0; i < pin; i += 1) await page.keyboard.press("ArrowRight");
     await run(page, 30);
     expect((await state(page)).want.x).toBeCloseTo(pin, 9);
@@ -254,7 +320,7 @@ test("only the pick is seen in the hard way, and it can still be opened", async 
 });
 
 test("odd saved values are ignored", async ({ page }) => {
-  await open(page, { local: { [`${NS}goals`]: "constructor,open", [`${NS}best`]: "door:x,__proto__:3,pad:-1,first:4.2" } });
+  await open(page, { local: { [`${NS}goals`]: "constructor,open", [`${NS}times`]: "door:x,__proto__:3,pad:-1,first:4.2" } });
   expect(await state(page)).toMatchObject({ goals: ["open"], best: { first: 4.2 } });
   expect(Object.keys((await state(page)).best)).toEqual(["first"]);
 });
@@ -267,8 +333,8 @@ test("a finger pushes the pick along while the button is held", async ({ browser
     const send = (type, x, y) => el.dispatchEvent(new PointerEvent(type, { pointerId: 1, pointerType: "touch", clientX: x, clientY: y, bubbles: true }));
     el.setPointerCapture = () => {};
     send("pointerdown", 200, 200);
-    send("pointermove", 260, 170);
-    send("pointerup", 260, 170);
+    send("pointermove", 260, 130);
+    send("pointerup", 260, 130);
   });
   await run(page, 60);
   const { want } = await state(page);

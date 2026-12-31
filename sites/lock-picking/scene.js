@@ -1,125 +1,206 @@
-// The lock cut open from the side, and beside it the same lock from the front.
-import { binding, heights, loose, OPEN, SHEAR } from "./model.js?v=3ffad50b52";
+// The lock cut open from the side, and in a picture of its own the same lock from the front.
+import { binding, heights, shaky } from "./model.js?v=32d899d9fa";
+import { dice, TAU } from "./paint.js?v=32d899d9fa";
 
-export const INK = Object.freeze({ back: "#15181d", house: "#4a5160", houseEdge: "#6b7386", plug: "#8a7440", plugOpen: "#3f7d58", plugEdge: "#c9ad68", slot: "#0d0f12", brass: "#e8c25a", steel: "#c3cbd8", spool: "#8fc7ff", serrated: "#d3a5ff", spring: "#8c95a6", line: "#ff8f6b", good: "#6fdc9a", bad: "#ff7f7f", tool: "#f4f6fa", wrench: "#ffb072", text: "#f1f2f5" });
-const FLOOR = -4.4;
-const ROOF = 15;
+const INK = Object.freeze({ back: "#15181d", house: "#8e9096", houseEdge: "#c4c6cb", plug: "#c39a45", plugOpen: "#3f9d68", plugEdge: "#ecd48a", slot: "#1b1b1b", steel: "#c9cbd0", good: "#6fdc9a", wrench: "#ffb072", text: "#f1f2f5", band: "#292929", hole: "#6e6e6e", tool: "#918f8d" });
+// Every pin is shaded across: from its left edge to its right one.
+const METAL = Object.freeze({
+  brass: ["#d8bd6c", "#f6e08f", "#c9973a", "#dca64a", "#94793f"],
+  good: ["#5fc98a", "#b4f5cd", "#2f9d5e", "#48bd78", "#256f46"],
+  bad: ["#d86c6c", "#ffb9b4", "#b93a3a", "#d85252", "#7d2a2a"],
+});
+const HEAD = Object.freeze({ spool: "#4f9dff", serrated: "#b070f0" });
+// The picture is measured in units: it is 277 high, and one millimetre in the lock is 10.
+const HIGH = 277;
+const MM = 10;
+const REST = 181; // the point of a pin that nobody lifts
+const EDGE = 153; // where the steel ends and the dark cylinder begins
+const FLOOR = 260; // where the cylinder ends
+const LONG = 40; // a pin
+const PITCH = 56;
+
 /** Where things are. y grows upwards in the lock and downwards on the canvas. */
 export function place(p, n) {
-  const wide = p.w >= 620;
-  const w = wide ? p.w * 0.7 : p.w;
-  const h = wide ? p.h : p.h * 0.62;
-  const left = wide ? p.w - w : 0;
-  const k = (h - 24) / (ROOF - FLOOR);
-  const step = Math.min((w - 76) / (n + 0.6), k * 4.6);
-  const body = step * (n + 0.6);
-  const x0 = left + 52 + (w - 76 - body) / 2;
-  return {
-    wide, k, step, body, x0, x: (i) => x0 + step * (i + 0.75), y: (mm) => 12 + (ROOF - mm) * k,
-    tip: (px, py) => ({ x: (px - x0) / step - 0.75, y: ROOF - (py - 12) / k }),
-    front: wide ? { x: left * 0.52, y: p.h * 0.6, r: Math.min(left * 0.23, p.h * 0.19) } : { x: p.w * 0.5, y: p.h * 0.88, r: Math.min(p.h * 0.07, 40) },
-  };
+  const s = p.h / HIGH;
+  const step = Math.min(PITCH * s, (p.w - 60 * s) / Math.max(1, n - 1));
+  const x0 = p.w / 2 - (step * (n - 1)) / 2;
+  const k = MM * s;
+  return { s, k, step, x: (i) => x0 + step * i, y: (mm) => REST * s - mm * k, tip: (px, py) => ({ x: (px - x0) / step, y: (REST * s - py) / k }) };
 }
-export function drawScene(p, { lock, tool, see, hints, shake, calm, down, words }) {
-  const n = lock.pins.length;
-  const at = place(p, n);
-  const { x, y, k, step } = at;
+let strip = null;
+/** Brushed metal: one row of greys, drawn as tall as it is needed. */
+function brushed() {
+  if (strip) return strip;
+  strip = document.createElement("canvas");
+  strip.width = 740;
+  strip.height = 1;
+  const g = strip.getContext("2d");
+  const roll = dice(11);
+  let slow = 0;
+  for (let i = 0; i < strip.width; i += 1) {
+    slow = slow * 0.93 + (roll() - 0.5) * 9;
+    const v = Math.round(184 + slow + (roll() - 0.5) * 16);
+    g.fillStyle = `rgb(${v} ${v} ${v})`;
+    g.fillRect(i, 0, 1, 1);
+  }
+  return strip;
+}
+function metal({ g, w }, y, h, alpha) {
+  g.globalAlpha = alpha;
+  g.drawImage(brushed(), 0, y, w, h);
+  g.globalAlpha = 1;
+}
+export function drawScene(p, { lock, tool, see, hints, shake, calm, words }) {
+  const at = place(p, lock.pins.length);
+  const { x, y, s, k } = at;
+  const { g } = p;
   const seen = see === "all";
-  p.clear(INK.back);
-  const part = lock.angle / OPEN;
-  const gone = Math.max(0, (part - 0.3) / 0.7); // the rest of the cylinder has turned away
-  p.rect(at.x0, y(ROOF - 0.4), at.body, (ROOF - 0.4 - FLOOR) * k, { fill: INK.house, stroke: INK.houseEdge, r: 8 });
-  p.rect(at.x0, y(SHEAR), at.body, (SHEAR + 3.2) * k, { fill: lock.open ? INK.plugOpen : INK.plug, stroke: INK.plugEdge, r: 4 });
-  p.rect(at.x0, y(3.4), at.body - 6, 5.8 * k, { fill: INK.slot, r: 3 });
-  const up = tool === "hook" || tool === "rake" ? null : heights(lock, tool);
-  if (up) drawKey(p, at, up, tool);
-  const wide = Math.min(step * 0.52, k * 2.1);
-  const rattle = shake ? loose(lock) : [];
-  /** How far a loose pin has jumped just now, in pixels. Each pin has its own beat. */
-  const jump = (i) => {
-    if (calm || !rattle.includes(lock.pins[i])) return [0, 0];
-    const t = lock.time;
-    return [2.6 * Math.sin(t * 53 + i * 2.1), 3.2 * Math.sin(t * 41 + i * 1.3)];
-  };
+  p.clear("#b8b8b8");
+  metal(p, 0, EDGE * s, 1);
+  p.rect(0, FLOOR * s, p.w, p.h - FLOOR * s, { fill: "#dadada" });
+  metal(p, FLOOR * s, p.h - FLOOR * s, 0.35);
+  p.rect(0, EDGE * s, p.w, (FLOOR - EDGE) * s, { fill: lock.open ? "#1f3a2b" : INK.band });
+  metal(p, EDGE * s, (FLOOR - EDGE) * s, 0.05);
+  const rattle = shake ? shaky(lock, tool) : [];
+  /** How far a loose pin has jumped just now, in pixels: straight up or down in its hole. Each pin has its own beat. */
+  const jump = (i) => (calm || !rattle.includes(lock.pins[i]) ? 0 : s * (2 * Math.sin(lock.time * 53 + i * 2.1) + 1.7 * Math.sin(lock.time * 83 + i * 1.3)));
   const bound = new Set(hints && seen ? binding(lock) : []);
   if (seen) lock.pins.forEach((pin, i) => {
-    const [dx, dy] = jump(i);
-    const cx = x(i) + dx;
-    const l = cx - wide / 2;
-    const y = (mm) => at.y(mm) + dy;
-    const hole = x(i) - wide / 2 - 3;
-    p.rect(hole, at.y(ROOF - 1), wide + 6, (ROOF - 1 - SHEAR) * k, { fill: INK.slot });
-    p.rect(hole, at.y(SHEAR), wide + 6, (SHEAR - 3.4) * k, { fill: INK.slot, alpha: 1 - gone });
-    // The key pin: brass, with a point.
-    const top = pin.lift + SHEAR - pin.need;
-    p.path([[l, y(top)], [l + wide, y(top)], [l + wide, y(pin.lift + 0.7)], [cx, y(pin.lift)], [l, y(pin.lift + 0.7)]], { fill: INK.brass, width: 0, close: true, alpha: 1 - gone });
-    // The driver pin: steel, with a waist or grooves if it is a special one.
-    const low = pin.drive + SHEAR - pin.need;
-    const col = { plain: INK.steel, spool: INK.spool, serrated: INK.serrated }[pin.type];
-    const cut = wide * 0.24;
-    if (pin.type === "spool") p.path([[l, 0], [l + wide, 0], [l + wide, 0.9], [l + wide - cut, 1.1], [l + wide - cut, 2.6], [l + wide, 2.8], [l + wide, 3.8], [l, 3.8], [l, 2.8], [l + cut, 2.6], [l + cut, 1.1], [l, 0.9]].map(([a, b]) => [a, y(low + b)]), { fill: col, width: 0, close: true });
-    else p.rect(l, y(low + 3.8), wide, 3.8 * k, { fill: col });
-    if (pin.type === "serrated") for (const g of [0.7, 1.5, 2.3]) p.rect(l, y(low + g + 0.25), wide, 0.25 * k, { fill: INK.slot });
-    const from = low + 3.8;
-    const coil = Array.from({ length: 13 }, (_, j) => [cx + (j % 12 ? (j % 2 ? 1 : -1) * wide * 0.36 : 0), at.y(from + ((ROOF - 1 - from) * j) / 12) + dy * (1 - j / 12)]);
-    p.path(coil, { stroke: INK.spring, width: 1.5 });
-    const ring = pin.over ? INK.bad : pin.set ? INK.good : bound.has(pin) ? INK.wrench : null;
-    if (ring && !lock.open) p.rect(l - 4, y(low + 4.1), wide + 8, (low + 4.1 - pin.lift + 0.2) * k, { stroke: ring, width: 3, r: 5 });
+    const half = 10.25 * s;
+    const shade = g.createLinearGradient(x(i) - half, 0, x(i) + half, 0);
+    for (const [stop, colour] of [[0, "#4f4f4f"], [0.15, INK.hole], [0.85, "#747474"], [1, "#5a5a5a"]]) shade.addColorStop(stop, colour);
+    p.rect(x(i) - half, 0, 2 * half, p.h, { fill: shade });
+    const point = y(pin.drive) + jump(i); // a pin in place stays up when the pick goes down
+    drawSpring(g, x(i), 8 * s, point - LONG * s, s);
+    drawPin(p, x(i), point, s, pin);
+    if (bound.has(pin)) p.rect(x(i) - 12 * s, point - (LONG + 3) * s, 24 * s, (LONG + 6) * s, { stroke: INK.wrench, width: 3, r: 5 });
   });
-  lock.pins.forEach((pin, i) => {
-    const mark = !seen ? "" : pin.over ? "✗" : pin.set ? "✓" : calm && rattle.includes(pin) ? "~" : "";
-    p.label(`${i + 1}${mark ? ` ${mark}` : ""}`, x(i), y(ROOF - 1) - 9 < 8 ? 10 : y(ROOF) - 3, { color: mark === "✓" ? INK.good : mark === "✗" ? INK.bad : INK.text, edge: INK.back, size: 13, bold: true });
-  });
-  p.path([[at.x0 - 10, y(SHEAR)], [at.x0 + at.body + 6, y(SHEAR)]], { stroke: INK.line, width: 1.5, dash: [6, 4] });
-  p.label(words.line, at.x0 - 14, y(SHEAR) - 10, { color: INK.line, edge: INK.back, size: 12, align: "right" });
-  if (!up) {
+  if (tool === "key" || tool === "wrong") drawKey(p, at, heights(lock, tool), tool);
+  else {
     // Against a loose pin the pick trembles in the hand; against the squeezed one it is still.
-    const touched = lock.pins.findIndex((pin, i) => Math.abs(i - lock.tip.x) < 0.45 && lock.tip.y > 0.05);
-    const [, dy] = touched < 0 ? [0, 0] : jump(touched);
+    const touched = lock.pins.findIndex((_, i) => Math.abs(i - lock.tip.x) < 0.45 && lock.tip.y > 0.05);
+    const dy = touched < 0 ? 0 : jump(touched);
     drawPick(p, at, { x: lock.tip.x, y: lock.tip.y - dy / k }, tool);
     if (calm && !seen && rattle.includes(lock.pins[touched])) p.label("~", x(lock.tip.x), y(lock.tip.y) - 14, { color: INK.wrench, edge: INK.back, size: 20, bold: true });
   }
-  drawWrench(p, at, lock, down);
-  drawFront(p, at.front, lock, { down, words, look: lock.look, wide: at.wide });
+  lock.pins.forEach((pin, i) => {
+    const mark = !seen ? "" : pin.over ? "✗" : pin.set ? "✓" : calm && rattle.includes(pin) ? "~" : "";
+    p.label(`${i + 1}${mark ? ` ${mark}` : ""}`, x(i), ((FLOOR + HIGH) / 2) * s, { color: mark === "✓" ? INK.good : mark === "✗" ? "#ff9c9c" : INK.text, edge: INK.back, size: 13, bold: true });
+  });
+  if (lock.open) p.label(words.open, p.w / 2, ((EDGE + FLOOR) / 2) * s, { color: INK.good, edge: INK.back, size: Math.max(24, 26 * s), bold: true });
 }
-function drawPick(p, at, tip, tool) {
-  const { x, y, k } = at;
-  const cx = x(tip.x);
-  const start = at.x0 - 60;
-  const low = -1.7;
-  const thick = Math.max(4, k * 0.5);
-  if (cx < start + 8) return;
-  if (tool === "rake") {
-    const at2 = (i) => x(tip.x - i);
-    const pts = [[start, y(low)], [Math.max(start, at2(2.5)), y(low)], [at2(2), y(tip.y - 0.3)], [at2(1.5), y(tip.y - 1.6)], [at2(1), y(tip.y - 0.9)], [at2(0.5), y(tip.y - 1.6)], [cx, y(tip.y)]].filter(([a], i) => i === 0 || a >= start);
-    p.path(pts.map(([a, b]) => [a, b + thick / 2]), { stroke: INK.tool, width: thick });
-    return;
+/** A coil seen from the side: the strands in front are light, the ones behind are dark. */
+function drawSpring(g, cx, top, bottom, s) {
+  const turns = 13;
+  const parts = 12;
+  const tall = bottom - top - 5 * s;
+  const at = (j) => {
+    const a = (j / parts) * TAU;
+    return [cx + 8 * s * Math.cos(a), top + 2 * s + (tall * j) / (turns * parts) + 1.6 * s * Math.sin(a)];
+  };
+  g.lineCap = "round";
+  g.lineJoin = "round";
+  for (const [first, colour, width] of [[parts / 2, "#a29e9b", 1], [0, "#d3d1cf", 1.5]]) {
+    g.strokeStyle = colour;
+    g.lineWidth = Math.max(0.8, width * s);
+    g.beginPath();
+    for (let t = 0; t < turns; t += 1) for (let j = 0; j <= parts / 2; j += 1) {
+      const [px, py] = at(t * parts + first + j);
+      if (j) g.lineTo(px, py);
+      else g.moveTo(px, py);
+    }
+    g.stroke();
   }
-  const bend = Math.min(at.step * 0.4, 18);
-  p.path([[start, y(low)], [cx - bend, y(low)], [cx - bend * 0.3, y(low + (tip.y - low) * 0.35)], [cx, y(tip.y) + thick / 2]], { stroke: INK.tool, width: thick });
+  g.fillStyle = "#a5a19d"; // the cap that the spring rests on
+  g.beginPath();
+  g.roundRect(cx - 7 * s, bottom - 5 * s, 14 * s, 5 * s, 2 * s);
+  g.fill();
+}
+/** A pin of brass with grooves at the top and a blunt point. It turns green in place and red when it is jammed. */
+function drawPin(p, cx, point, s, pin) {
+  const { g } = p;
+  const half = 9 * s;
+  const top = point - LONG * s;
+  const shape = (dy) => {
+    g.beginPath();
+    g.moveTo(cx - half, top + dy);
+    g.lineTo(cx + half, top + dy);
+    g.lineTo(cx + half, point - 6.5 * s + dy);
+    g.lineTo(cx + 3 * s, point - 0.8 * s + dy);
+    g.quadraticCurveTo(cx, point + 0.8 * s + dy, cx - 3 * s, point - 0.8 * s + dy);
+    g.lineTo(cx - half, point - 6.5 * s + dy);
+    g.closePath();
+    g.fill();
+  };
+  g.fillStyle = "rgb(0 0 0 / 0.35)";
+  shape(2 * s);
+  const colours = METAL[pin.over ? "bad" : pin.set ? "good" : "brass"];
+  const shade = g.createLinearGradient(cx - half, 0, cx + half, 0);
+  [0, 0.16, 0.5, 0.8, 1].forEach((stop, i) => shade.addColorStop(stop, colours[i]));
+  g.fillStyle = shade;
+  shape(0);
+  const head = HEAD[pin.type];
+  if (head) p.rect(cx - half, top, 2 * half, 13 * s, { fill: head, alpha: 0.8 });
+  for (const groove of [0.6, 4.4, 8.4, 12.4]) {
+    p.rect(cx - half, top + groove * s, 2 * half, 1.1 * s, { fill: "#4a3508", alpha: 0.55 });
+    p.rect(cx - half, top + (groove + 1.3) * s, 2 * half, 1.1 * s, { fill: "#fff6cf", alpha: 0.6 });
+  }
+}
+/** The pick comes in from the right: a straight shaft, thicker towards the hand, with a small hook at its end. */
+function drawPick(p, at, tip, tool) {
+  const { x, y, s } = at;
+  const { g } = p;
+  const cx = x(tip.x);
+  const cy = y(tip.y);
+  const end = p.w + 10;
+  const rake = tool === "rake";
+  const bend = rake ? [x(tip.x + 2.5), y(tip.y - 2.4)] : [cx + 21 * s, cy + 23 * s];
+  const under = 250 * s;
+  g.save();
+  g.shadowColor = "rgb(0 0 0 / 0.45)";
+  g.shadowBlur = 3 * s;
+  g.shadowOffsetY = 1.5 * s;
+  g.strokeStyle = INK.tool;
+  g.fillStyle = INK.tool;
+  g.lineWidth = 6 * s;
+  g.lineCap = "round";
+  g.lineJoin = "round";
+  // One shape for the shaft and the hook, so that no seam shows.
+  g.beginPath();
+  g.moveTo(cx, cy + 3 * s);
+  if (rake) for (const [dx, down] of [[0.5, 1.6], [1, 0.9], [1.5, 1.6], [2, 0.3]]) g.lineTo(x(tip.x + dx), y(tip.y - down) + 3 * s);
+  else g.quadraticCurveTo(cx + 7 * s, cy + 21 * s, ...bend);
+  if (rake) g.lineTo(...bend);
+  g.stroke();
+  g.shadowColor = "transparent";
+  if (bend[0] < end) {
+    g.beginPath();
+    g.moveTo(bend[0], bend[1] - 3 * s);
+    g.lineTo(end, under - 15 * s);
+    g.lineTo(end, under);
+    g.lineTo(bend[0], bend[1] + 3 * s);
+    g.closePath();
+    g.fill();
+  }
+  g.restore();
 }
 function drawKey(p, at, up, tool) {
-  const { x, y, k } = at;
-  const colour = tool === "key" ? "#9fb0c6" : "#c79a9a";
-  const pts = [[at.x0 - 4, y(-2)], [at.x0 - 4, y(0.5)]];
-  up.forEach((h, i) => pts.push([x(i) - at.step * 0.16, y(h)], [x(i) + at.step * 0.16, y(h)]));
-  pts.push([x(up.length - 1) + at.step * 0.45, y(-1)], [x(up.length - 1) + at.step * 0.45, y(-2)]);
-  p.path(pts, { fill: colour, width: 0, close: true });
-  p.circle(at.x0 - 26, y(-0.8), 23, { fill: colour });
-  p.circle(at.x0 - 33, y(-0.8), 5, { fill: INK.back });
-  p.rect(at.x0 - 10, y(0.5), 12, 2.5 * k, { fill: colour });
+  const { x, y, s, step } = at;
+  const wide = Math.min(step * 0.16, 7 * s);
+  const low = 250 * s;
+  const pts = [[x(0) - 26 * s, low], [x(0) - 26 * s, y(-2.5)]];
+  up.forEach((h, i) => pts.push([x(i) - wide, y(h)], [x(i) + wide, y(h)]));
+  pts.push([x(up.length - 1) + 22 * s, y(0.5)], [p.w + 10, y(0.5)], [p.w + 10, low]);
+  p.path(pts, { fill: tool === "key" ? "#a9b4c2" : "#c79a9a", stroke: "#4b4f55", width: 1, close: true });
+  p.rect(x(0) - 20 * s, y(-5), p.w, 2.5 * s, { fill: "#4b4f55", alpha: 0.5 });
 }
-function drawWrench(p, at, lock, down) {
-  const { y } = at;
-  const h = 7 + 9 * lock.press;
-  const cx = Math.max(16, at.x0 - 26);
-  p.path([[at.x0 + 18, y(-2.7)], [at.x0 - 6, y(-2.7)], [cx, y(-2.7)], [cx, y(-4.2) + h * 0.5]], { stroke: INK.wrench, width: 6 });
-  p.rect(cx - 13, y(-3.2) - 13, 26, 26, { fill: down ? INK.wrench : INK.back, stroke: INK.wrench, width: 2, r: 6 });
-  p.label("D", cx, y(-3.2) + 1, { color: down ? INK.back : INK.wrench, size: 15, bold: true });
-}
-function drawFront(p, c, lock, { down, words, look, wide }) {
+/** The same lock from the front, in a picture of its own. */
+export function drawFront(p, lock, { down, words }) {
   const { g } = p;
-  const r = c.r;
+  const { look } = lock;
+  const r = Math.min(p.w * 0.2, (p.h - 34) / 4.7);
+  const c = { x: p.w / 2 - (look === "pad" ? 0 : r * 0.4), y: r * 3.1 + 6 };
+  p.clear(INK.back);
   const done = lock.open;
   if (look === "pad") {
     const up = done ? r * 0.4 : 0;
@@ -156,8 +237,7 @@ function drawFront(p, c, lock, { down, words, look, wide }) {
   g.lineTo(-r * 1.15, r * 0.7);
   g.stroke();
   g.restore();
-  const [lx, ly] = wide ? [c.x, c.y + r * 1.5 + 11] : [c.x - r * 1.85, c.y];
-  p.label(done ? words.open : words.front, lx, ly, { align: wide ? "center" : "right", color: done ? INK.good : INK.text, edge: INK.back, size: 13, bold: true });
+  p.label(done ? words.open : words.front, p.w / 2, p.h - 13, { color: done ? INK.good : INK.text, edge: INK.back, size: 13, bold: true });
   if (down && !done) {
     g.strokeStyle = INK.wrench;
     g.lineWidth = 2 + 3 * lock.press;

@@ -1,5 +1,5 @@
 // What surrounds the simulation: language, appearance, saved choices, the clock, controls, quiz and sources.
-import { $, ext, h } from "./dom.js?v=3ffad50b52";
+import { $, ext, h } from "./dom.js?v=32d899d9fa";
 
 const root = document.documentElement;
 const oneOf = (x, list, other) => (list.includes(x) ? x : other);
