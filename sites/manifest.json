@@ -1224,6 +1224,22 @@
       "created": "2026-12-12"
     },
     {
+      "slug": "mars-colony",
+      "path": "sites/mars-colony/",
+      "title": "Mars Base",
+      "description": "Keep six people alive on Mars for 500 days. Share out crew and power, build solar fields, greenhouses and a reactor, and get through dust storms, leaks and breakdowns. In Swedish and English.",
+      "status": "done",
+      "tags": [
+        "space",
+        "mars",
+        "simulation",
+        "game",
+        "education",
+        "bilingual"
+      ],
+      "created": "2026-12-31"
+    },
+    {
       "slug": "mcp-lab",
       "path": "sites/mcp-lab/",
       "title": "MCP lab",
