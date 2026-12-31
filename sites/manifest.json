@@ -944,6 +944,23 @@
       "created": "2026-12-12"
     },
     {
+      "slug": "immune-defense",
+      "path": "sites/immune-defense/",
+      "title": "Immune Defence",
+      "description": "A game where you are the immune system. Send out neutrophils, killer cells and antibodies, and see what vaccines and antibiotics do and do not do. In Swedish and English.",
+      "status": "done",
+      "tags": [
+        "biology",
+        "immune-system",
+        "game",
+        "health",
+        "simulation",
+        "education",
+        "bilingual"
+      ],
+      "created": "2026-12-31"
+    },
+    {
       "slug": "internet-docs",
       "path": "sites/internet-docs/",
       "title": "Network documentation: how the Internet works",
@@ -1858,6 +1875,22 @@
         "politik"
       ],
       "created": "2026-12-17"
+    },
+    {
+      "slug": "robot-code",
+      "path": "sites/robot-code/",
+      "title": "Robot Code",
+      "description": "Learn to program by steering a robot through sixteen courses with steps, loops, conditions, functions and recursion. See your program as Python and JavaScript. In Swedish and English.",
+      "status": "done",
+      "tags": [
+        "programming",
+        "game",
+        "education",
+        "robot",
+        "beginner",
+        "bilingual"
+      ],
+      "created": "2026-12-31"
     },
     {
       "slug": "satellite-tracker",
