@@ -650,6 +650,22 @@
       "created": "2026-12-16"
     },
     {
+      "slug": "ecosystem",
+      "path": "sites/ecosystem/",
+      "title": "Ecosystem",
+      "description": "A forest with grass, young trees, hares, deer, foxes and wolves. Take one kind away, guess what will happen and watch it over sixteen years, or build a forest of your own. In Swedish and English.",
+      "status": "done",
+      "tags": [
+        "nature",
+        "ecology",
+        "simulation",
+        "animals",
+        "education",
+        "bilingual"
+      ],
+      "created": "2026-12-31"
+    },
+    {
       "slug": "elpris",
       "path": "sites/elpris/",
       "title": "Electricity Prices Sweden",
@@ -1796,6 +1812,22 @@
         "dator"
       ],
       "created": "2026-12-17"
+    },
+    {
+      "slug": "rail-control",
+      "path": "sites/rail-control/",
+      "title": "Rail Control",
+      "description": "Work the switches and signals so that every train arrives in time and none collide. Eight lines with junctions, crossings, overtaking and single track. In Swedish and English.",
+      "status": "done",
+      "tags": [
+        "railway",
+        "game",
+        "simulation",
+        "logic",
+        "education",
+        "bilingual"
+      ],
+      "created": "2026-12-31"
     },
     {
       "slug": "readability",
