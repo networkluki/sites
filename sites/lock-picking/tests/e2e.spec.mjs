@@ -1,0 +1,215 @@
+import { colours, expect, hud, k, NS, open, run, set, state, test } from "./helpers.mjs";
+
+const say = (page) => page.locator("#say");
+/** Moves the real mouse to a height at a pin. */
+const mouse = async (page, pin, mm) => {
+  const box = await page.locator("#canvas").boundingBox();
+  const [x, y] = await page.evaluate(([i, m]) => window.__site.at(i, m), [pin, mm]);
+  await page.mouse.move(box.x + x, box.y + y);
+};
+const ready = (page) => page.locator("#canvas").evaluate((el) => el.scrollIntoView({ block: "center" }));
+/** Picks the lock with the mouse, one binding pin at a time. D must already be down. */
+async function pick(page, most = 12) {
+  await run(page, 20);
+  for (let n = 0; n < most; n += 1) {
+    const s = await state(page);
+    if (s.open || !s.bound.length) break;
+    const [pin] = s.bound;
+    await mouse(page, pin, -1);
+    await run(page, 40);
+    for (let mm = 0; mm < 5 && !(await state(page)).pins[pin].set; mm += 0.25) {
+      await mouse(page, pin, mm);
+      await run(page, 6);
+    }
+    await mouse(page, pin, -1);
+    await run(page, 30);
+  }
+  await run(page, 60);
+}
+
+test("the mouse picks the lock while D is held, and letting go drops the pins", async ({ page }) => {
+  await open(page);
+  await ready(page);
+  await k(page, "lock-pad").click();
+  await expect(say(page)).toContainText("Hold D");
+  await page.keyboard.down("d");
+  await expect(k(page, "hold")).toHaveAttribute("aria-pressed", "true");
+  await expect(say(page)).toContainText("is binding");
+  await pick(page, 2);
+  await expect(hud(page, "pins")).toContainText("2 / 4");
+  await page.keyboard.up("d");
+  await expect(hud(page, "pins")).toContainText("0 / 4");
+  await expect(say(page)).toContainText("You let go of D");
+  await page.keyboard.down("d");
+  await pick(page);
+  await expect(say(page)).toContainText("Open! It took");
+  await expect(hud(page, "angle")).toContainText("90°");
+  await page.keyboard.up("d");
+  expect(await state(page)).toMatchObject({ open: true, jams: 0, goals: ["open", "clean"] });
+  expect(await colours(page)).toBeGreaterThan(20);
+  await page.reload();
+  expect((await state(page)).best.pad).toBeGreaterThan(0);
+  await expect(page.locator("#goal-clean")).toHaveClass("done");
+});
+
+test("moving the mouse without D sets nothing", async ({ page }) => {
+  await open(page);
+  await ready(page);
+  await mouse(page, 0, 4);
+  await run(page, 60);
+  const s = await state(page);
+  expect(s.pins[0].lift).toBeGreaterThan(3);
+  expect(s.pins.some((p) => p.set)).toBe(false);
+  expect(s.time).toBe(0);
+});
+
+test("the wheel changes how hard D turns, and frees a spool pin", async ({ page }) => {
+  await open(page);
+  await k(page, "lock-safe").click();
+  await set(page, "count", 1);
+  await set(page, "spool", 1);
+  await set(page, "force", 0.65);
+  await ready(page);
+  await mouse(page, 0, -1);
+  await page.keyboard.down("D"); // capitals work too
+  await run(page, 20);
+  await mouse(page, 0, 4.4);
+  await run(page, 90);
+  await expect(say(page)).toContainText("Spool pin 1 has caught");
+  expect((await state(page)).angle).toBeCloseTo(10, 5);
+  const top = await page.evaluate(() => scrollY);
+  for (let i = 0; i < 3; i += 1) await page.mouse.wheel(0, 100);
+  await expect.poll(async () => (await state(page)).want.force).toBe(0.5);
+  expect(await page.evaluate(() => scrollY)).toBe(top);
+  await run(page, 120);
+  await expect(page.locator("#goal-spool")).toHaveClass("done");
+  await page.keyboard.up("D");
+  await page.mouse.wheel(0, 100);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(top);
+});
+
+test("the arrow keys can do everything the mouse can", async ({ page }) => {
+  await open(page);
+  await page.locator("#canvas").focus();
+  await page.keyboard.down("d");
+  await run(page, 20);
+  for (let n = 0; n < 2; n += 1) {
+    const [pin] = (await state(page)).bound;
+    for (let i = 0; i < 3; i += 1) await page.keyboard.press("ArrowLeft");
+    for (let i = 0; i < pin; i += 1) await page.keyboard.press("ArrowRight");
+    await run(page, 30);
+    expect((await state(page)).want.x).toBeCloseTo(pin, 9);
+    for (let i = 0; i < 30 && !(await state(page)).pins[pin].set; i += 1) {
+      await page.keyboard.press("ArrowUp");
+      await run(page, 5);
+    }
+    await page.keyboard.press("ArrowLeft");
+    await run(page, 30);
+  }
+  await run(page, 60);
+  await expect(say(page)).toContainText("Open!");
+});
+
+test("D can stay down after one press, and the button does the same", async ({ page }) => {
+  await open(page);
+  await k(page, "is-latch").check();
+  await page.keyboard.press("d");
+  expect((await state(page)).want.down).toBe(true);
+  await k(page, "hold").click();
+  expect((await state(page)).want.down).toBe(false);
+  await k(page, "is-latch").uncheck();
+  await k(page, "hold").hover();
+  await page.mouse.down();
+  await expect(k(page, "hold")).toHaveText("Turning …");
+  await page.mouse.up();
+  expect((await state(page)).want.down).toBe(false);
+  await k(page, "hold").focus();
+  await page.keyboard.down("Space");
+  expect((await state(page)).want.down).toBe(true);
+  await page.keyboard.up("Space");
+  expect((await state(page)).want.down).toBe(false);
+});
+
+test("D never sticks when the window loses focus", async ({ page }) => {
+  await open(page);
+  await page.keyboard.down("d");
+  expect((await state(page)).want.down).toBe(true);
+  await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+  expect((await state(page)).want.down).toBe(false);
+});
+
+test("the right key opens and the wrong key stops", async ({ page }) => {
+  await open(page);
+  await k(page, "lock-door").click();
+  await k(page, "tool-wrong").click();
+  await page.keyboard.down("d");
+  await run(page, 200);
+  await expect(say(page)).toContainText("Wrong key");
+  await expect(page.locator("#goal-wrong")).toHaveClass("done");
+  await page.keyboard.up("d");
+  await k(page, "tool-key").click();
+  await page.keyboard.down("d");
+  await run(page, 200);
+  await expect(say(page)).toContainText("The right key lifts every pin");
+  expect(await state(page)).toMatchObject({ open: true, goals: ["wrong"], best: {} }); // a key is not picking
+});
+
+test("the lock can be rebuilt pin by pin", async ({ page }) => {
+  await open(page);
+  await set(page, "count", 6);
+  await set(page, "spool", 5);
+  await set(page, "serrated", 4);
+  let s = await state(page);
+  expect(s).toMatchObject({ kind: "own", spec: { count: 6, spool: 5, serrated: 1 } });
+  await set(page, "count", 3);
+  s = await state(page);
+  expect(s.spec).toMatchObject({ count: 3, spool: 3, serrated: 0 });
+  await k(page, "edit-2").click();
+  await k(page, "type-plain").click();
+  await set(page, "cut", 10);
+  s = await state(page);
+  expect(s.pins[2]).toMatchObject({ type: "plain" });
+  expect(s.pins[2].need).toBeCloseTo(0.6, 9);
+  await k(page, "type-spool").click();
+  expect((await state(page)).pins[2].need).toBeCloseTo(1.4, 9); // it would not fit deeper
+  await k(page, "new").click();
+  expect((await state(page)).spec).toMatchObject({ count: 3, spool: 3 });
+});
+
+test("only the pick is seen in the hard way, and it can still be opened", async ({ page }) => {
+  await open(page);
+  await k(page, "lock-pad").click();
+  await k(page, "see-pick").click();
+  await ready(page);
+  await expect(hud(page, "pins")).toContainText("?");
+  await page.keyboard.down("d");
+  await run(page, 20);
+  await expect(say(page)).toContainText("Feel your way");
+  await pick(page);
+  await page.keyboard.up("d");
+  await expect(page.locator("#goal-blind")).toHaveClass("done");
+});
+
+test("odd saved values are ignored", async ({ page }) => {
+  await open(page, { local: { [`${NS}goals`]: "constructor,open", [`${NS}best`]: "door:x,__proto__:3,pad:-1,first:4.2" } });
+  expect(await state(page)).toMatchObject({ goals: ["open"], best: { first: 4.2 } });
+  expect(Object.keys((await state(page)).best)).toEqual(["first"]);
+});
+
+test("a finger pushes the pick along while the button is held", async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await open(page);
+  await page.locator("#canvas").evaluate((el) => {
+    const send = (type, x, y) => el.dispatchEvent(new PointerEvent(type, { pointerId: 1, pointerType: "touch", clientX: x, clientY: y, bubbles: true }));
+    el.setPointerCapture = () => {};
+    send("pointerdown", 200, 200);
+    send("pointermove", 260, 170);
+    send("pointerup", 260, 170);
+  });
+  await run(page, 60);
+  const { want } = await state(page);
+  expect(want.x).toBeGreaterThan(-0.7);
+  expect(want.y).toBeGreaterThan(0);
+  await context.close();
+});
