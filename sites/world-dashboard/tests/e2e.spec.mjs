@@ -2,7 +2,7 @@
 // any other host, a console error or warning, or an uncaught exception fails the test.
 import { test as base, expect } from "@playwright/test";
 import { PLACES, geocodingResponse, newsResponse } from "./fixtures.mjs";
-import { DEFAULT_HANDLERS, FAIL, LIVE, NS, PAGE, TEST_KEY, card, mockApis, open, setVisibility, storage, waitFor } from "./helpers.mjs";
+import { DEFAULT_HANDLERS, FAIL, LIVE, NS, PAGE, TEST_KEY, card, mockApis, open, runUntilRequest, setVisibility, storage, waitFor } from "./helpers.mjs";
 
 const MIN = 60_000;
 const PROVIDER_URL = /^https:\/\/(sv\.wikipedia\.org|en\.wikipedia\.org|api\.open-meteo\.com|geocoding-api\.open-meteo\.com|api\.frankfurter\.dev|api\.coingecko\.com|finnhub\.io)\//;
@@ -559,10 +559,10 @@ test("currencies: add one, change the base, remove one; rates and crypto follow"
   await page.getByLabel("Base currency").selectOption("EUR");
   await expect(page.locator("#currency-list > li").first()).toContainText("SEK");
   await expect(page.locator("#currency-list")).not.toContainText("Euro");
-  await page.clock.runFor(31_000);
+  await runUntilRequest(page, "rates", calls, 31);
   await expect.poll(() => calls.rates.length).toBe(2);
   expect(calls.rates[1].url).toBe("https://api.frankfurter.dev/v1/latest?base=EUR");
-  await page.clock.runFor(31_000);
+  await runUntilRequest(page, "crypto", calls, 62);
   await expect.poll(() => calls.crypto.length).toBe(2);
   expect(new URL(calls.crypto[1].url).searchParams.get("vs_currencies")).toBe("eur");
   await page.getByRole("button", { name: "Remove USD" }).click();
@@ -777,7 +777,7 @@ test("stocks: a refused key, an unknown symbol and an invalid symbol", async ({ 
   await symbol.press("Enter");
   await expect(page.locator("#stock-msg")).toHaveText("ZZZZ added.");
   await page.keyboard.press("Escape");
-  await page.clock.runFor(31_000);
+  await runUntilRequest(page, "stocks", calls, 31);
   await expect.poll(() => calls.stocks.length).toBe(13);
   await waitFor(page, "stocks");
   await expect(row(page, "#stock-list", "ZZZZ")).toContainText("Finnhub has no quote for ZZZZ.");
