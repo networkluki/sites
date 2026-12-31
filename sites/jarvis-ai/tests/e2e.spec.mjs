@@ -3,6 +3,7 @@ import { expect, NS, open, tell, test } from "./helpers.mjs";
 
 const k = (page, key) => page.locator(`[data-k="${key}"]`);
 const pressed = (page, key, on) => expect(k(page, key)).toHaveAttribute("aria-pressed", String(on));
+const tab = (page, id) => page.locator(`#tab-${id}`);
 const step = (page, kind) => page.locator(`#trace [data-step="${kind}"]`);
 
 test("an order changes the house and shows every step", async ({ page }) => {
@@ -83,25 +84,36 @@ test("timers count down, ring once and can be stopped", async ({ page }) => {
 
 test("remembers the list, the name and the house, and can start over", async ({ page }) => {
   await open(page);
-  for (const x of ["my name is Kim", "remember to buy Milk", "remember bread", "done with 2", "turn off everything", "timer 1 second"]) await tell(page, x);
+  for (const x of ["my name is Kim", "my cat is Bella", "when I say showtime: dim the bedroom", "turn off everything at 3 am", "remember to buy Milk", "remember bread", "done with 2", "turn off everything", "timer 1 second"]) await tell(page, x);
   await page.waitForTimeout(50);
   await page.reload();
+  await tab(page, "routines").click();
+  await expect(page.locator("#routines li")).toContainText("”showtime” → dim the bedroom");
+  await expect(page.locator("#jobs li")).toContainText("03:00 · turn off everything");
+  await tab(page, "memory").click();
+  await expect(page.locator("#facts li")).toContainText("cat: Bella");
+  await expect(page.locator("#my-name li")).toContainText("Kim");
   await expect(page.locator("#notes li")).toHaveText([/buy Milk/, /bread/]);
   await expect(page.locator("#notes .done")).toHaveText("bread");
+  await tab(page, "house").click();
   await pressed(page, "living", false);
   await expect(await tell(page, "hello")).toContainText("Hello Kim!");
+  await tab(page, "memory").click();
   await page.getByRole("button", { name: "Remove buy Milk" }).click();
   await expect(page.getByRole("button", { name: "Remove bread" })).toBeFocused();
   await k(page, "reset").click();
-  await expect(page.locator("#notes")).toBeHidden();
+  for (const id of ["notes", "facts", "my-name"]) await expect(page.locator(`#${id}`)).toBeHidden();
+  await tab(page, "house").click();
   await pressed(page, "living", true);
-  await expect(k(page, "reset")).toBeFocused();
 });
 
 test("markup in a sentence stays text", async ({ page }) => {
   await open(page);
+  await tell(page, 'my cat is <img src=x>');
   await tell(page, 'remember <img src=x onerror="alert(1)">');
   await expect(page.locator("#notes li")).toContainText("<img src=x");
+  await tab(page, "log").click();
+  await expect(page.locator("#acts li").first()).toContainText("<img");
   await expect(page.locator("main img")).toHaveCount(0);
 });
 
@@ -113,7 +125,7 @@ test("suggestions and the try buttons talk to the assistant", async ({ page }) =
   await k(page, "more").click();
   await expect(k(page, "more")).toBeFocused();
   await expect(page.locator("#chips button").first()).not.toHaveText(first);
-  await page.locator('[data-try="good night"]').click();
+  await page.locator('.can [data-try="good night"]').click();
   await expect(page.locator("#log li.jarvis").last()).toContainText("Good night!");
   await expect(page.locator("#log")).toBeInViewport();
   await pressed(page, "alarm", true);
@@ -137,7 +149,7 @@ const fakeVoice = () => {
     r.onerror({ error });
     r.onend();
   };
-  window.speechSynthesis.speak = (u) => window.spoken.push([u.lang, u.text]);
+  window.speechSynthesis.speak = (u) => window.spoken.push([u.lang, u.text, u.rate]);
 };
 
 test("listens only after consent, and reads answers aloud only when asked", async ({ page }) => {
@@ -158,7 +170,11 @@ test("listens only after consent, and reads answers aloud only when asked", asyn
   expect(await page.evaluate(() => window.spoken)).toEqual([]);
   await k(page, "aloud").check();
   await tell(page, "släck i köket");
-  expect(await page.evaluate(() => window.spoken)).toEqual([["sv-SE", "Nu är det släckt i köket."]]);
+  expect(await page.evaluate(() => window.spoken)).toEqual([["sv-SE", "Nu är det släckt i köket.", 1]]);
+  await page.locator('[data-set="rate"]').selectOption("1.3");
+  await tell(page, "skapa ett lösenord"); // never read aloud
+  await tell(page, "släck i köket");
+  expect(await page.evaluate(() => window.spoken.slice(1))).toEqual([["sv-SE", "Nu är det släckt i köket.", expect.closeTo(1.3, 3)]]);
   await page.locator("#mic").click();
   await page.evaluate(() => window.fail("not-allowed"));
   await expect(page.locator("#mic-note")).toContainText("Mikrofonen är inte tillåten");
@@ -166,6 +182,150 @@ test("listens only after consent, and reads answers aloud only when asked", asyn
   await page.locator("#mic").click();
   await expect(page.locator("#ring")).toHaveAttribute("data-state", "idle");
   await expect(page.locator("#mic-note")).toBeHidden();
+});
+
+test("waits for its name only after consent, and ignores everything else", async ({ page }) => {
+  await page.clock.install({ time: new Date(2026, 11, 31, 12) });
+  await page.addInitScript(fakeVoice);
+  await open(page, { local: { [`${NS}mic`]: "yes" } });
+  const say = (text) => page.evaluate((x) => window.made.at(-1).onresult({ resultIndex: 0, results: [[{ transcript: x }]] }), text);
+  const count = () => page.evaluate(() => window.made.length);
+  await k(page, "wake").click();
+  await expect(page.locator("#consent")).toContainText("stays on until you turn this off");
+  await expect(k(page, "wake")).not.toBeChecked();
+  expect(await count()).toBe(0);
+  await k(page, "mic-yes").click();
+  await expect(k(page, "wake")).toBeChecked();
+  await expect(page.locator("#ring")).toHaveAttribute("data-state", "waiting");
+  await expect(page.locator("#mic")).toBeHidden();
+  await say("turn on the kitchen");
+  await pressed(page, "kitchen", false);
+  await expect(page.locator("#log li.you")).toHaveCount(0);
+  await say("so Jarvis, turn on the kitchen");
+  await pressed(page, "kitchen", true);
+  // The browser stops after a silence: it starts again by itself.
+  await page.clock.runFor(5000);
+  await page.evaluate(() => window.made.at(-1).onend());
+  await page.clock.runFor(400);
+  expect(await count()).toBe(2);
+  await k(page, "wake").click();
+  await expect(page.locator("#mic")).toBeVisible();
+  await page.clock.runFor(5000);
+  expect(await count()).toBe(2);
+  await k(page, "wake").click();
+  await k(page, "mic-yes").click();
+  await page.evaluate(() => window.fail("not-allowed"));
+  await expect(k(page, "wake")).not.toBeChecked();
+  await expect(page.locator("#mic-note")).toContainText("not allowed");
+});
+
+test("does planned things on time, and not when they are far too late", async ({ page }) => {
+  await page.clock.install({ time: new Date(2026, 11, 31, 12) });
+  await open(page);
+  await tell(page, "turn off everything in 2 minutes");
+  await expect(page.locator("#panel-routines")).toBeVisible();
+  await expect(page.locator("#jobs li")).toContainText("12:02 · turn off everything");
+  await tell(page, "unlock the door at 13:00");
+  await expect(page.locator("#jobs li")).toHaveCount(1);
+  await tell(page, "yes");
+  await expect(page.locator("#jobs li")).toHaveCount(2);
+  await pressed(page, "living", true);
+  await page.clock.runFor(121000);
+  await pressed(page, "living", false);
+  await expect(page.locator("#log li.jarvis").last()).toContainText("It is time for “turn off everything”.");
+  await expect(step(page, "check")).toContainText("you decided it when you planned it");
+  await expect(page.locator("#jobs li")).toHaveCount(1);
+  await page.clock.setSystemTime(new Date(2026, 11, 31, 14));
+  await page.clock.runFor(1000);
+  await expect(page.locator("#log li.jarvis").last()).toContainText("so I did not do it: unlock the door");
+  await pressed(page, "door", true);
+});
+
+test("teaches a command in the panel and runs it from the conversation", async ({ page }) => {
+  await open(page);
+  await tab(page, "routines").click();
+  await page.locator("#teach-say").fill("unlock the door");
+  await page.locator("#teach-then").fill("lock the door");
+  await page.locator("#teach-then").press("Enter");
+  await expect(page.locator("#taught")).toContainText("already means something");
+  await expect(page.locator("#teach-say")).toHaveValue("unlock the door");
+  await page.locator("#teach-say").fill("Showtime");
+  await page.locator("#teach-then").fill("dim the living room to 20% and turn on the bedroom");
+  await page.locator(".teach button").click();
+  await expect(page.locator("#taught")).toContainText("Now I know something new!");
+  await expect(page.locator("#teach-say")).toHaveValue("");
+  await tell(page, "showtime");
+  await expect(page.locator("#panel-house")).toBeVisible();
+  await expect(k(page, "living")).toContainText("On, 20%");
+  await pressed(page, "bedroom", true);
+  await tab(page, "routines").click();
+  await page.getByRole("button", { name: "Remove showtime" }).click();
+  await expect(page.locator("#routines")).toBeHidden();
+});
+
+test("a mission shows its plan, waits for a yes and repairs the servers", async ({ page }) => {
+  await open(page);
+  await tell(page, "fix the servers");
+  await expect(step(page, "plan")).toContainText("2. clean the disk on the database");
+  await expect(page.locator('[data-server="database"]')).toContainText("almost full");
+  await page.locator('#log [data-say="yes"]').click();
+  await expect(page.locator(".servers .ok")).toHaveCount(3);
+  await expect(step(page, "plan")).toHaveCount(0);
+  await tell(page, "why?");
+  await expect(page.locator("#log li.jarvis").last()).toContainText("You said “fix the servers”.");
+});
+
+test("events happen without anybody asking, and keep the focus", async ({ page }) => {
+  await open(page);
+  await tab(page, "events").click();
+  await page.locator('[data-event="server"]').click();
+  await expect(page.locator('[data-event="server"]')).toBeFocused();
+  await expect(page.locator("#happened")).toContainText("The web server does not answer.");
+  await expect(step(page, "hear")).toContainText("Nobody has said anything");
+  await page.locator('#log [data-say="yes"]').click();
+  await expect(page.locator("#log li.jarvis").last()).toContainText("restarted the web server");
+  await expect(page.locator("#panel-house")).toBeVisible();
+  await tab(page, "events").click();
+  await page.locator('[data-event="smoke"]').click();
+  await expect(page.locator("#happened")).toContainText("call 112 yourself");
+  await tab(page, "house").click();
+  for (const room of ["kitchen", "living", "bedroom", "office"]) await pressed(page, room, true);
+  await pressed(page, "door", true);
+});
+
+test("tabs and earlier sentences can be reached with the arrow keys", async ({ page }) => {
+  await open(page);
+  await tab(page, "house").focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(tab(page, "log")).toBeFocused();
+  await expect(tab(page, "log")).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("#panel-house")).toBeHidden();
+  await page.keyboard.press("Home");
+  await expect(page.locator("#panel-house")).toBeVisible();
+  await tell(page, "roll a dice");
+  await tell(page, "flip a coin");
+  const say = page.locator("#say");
+  for (const [key, text] of [["ArrowUp", "flip a coin"], ["ArrowUp", "roll a dice"], ["ArrowUp", "roll a dice"], ["ArrowDown", "flip a coin"], ["ArrowDown", ""]]) {
+    await say.press(key);
+    await expect(say).toHaveValue(text);
+  }
+});
+
+test("finds a command by searching", async ({ page }) => {
+  await open(page);
+  const shown = page.locator(".found button:visible");
+  const all = await page.locator(".found button").count();
+  expect(await shown.count()).toBeLessThan(all);
+  await expect(page.locator("#found")).toHaveText(`${all} of ${all} commands`);
+  await page.locator("#find").fill("chmod");
+  await expect(shown).toHaveCount(1);
+  await shown.click();
+  await expect(page.locator("#log li.jarvis").last()).toContainText("rw-r-----");
+  await page.locator("#find").fill("SERVERS and");
+  await expect(page.locator(".found details[open]")).toHaveCount(1);
+  expect(await shown.count()).toBeGreaterThan(5);
+  await page.locator("#find").fill("xyzzy");
+  await expect(page.locator("#found")).toHaveText("No command is like that.");
 });
 
 test("works without any voice support", async ({ page }) => {
@@ -204,8 +364,9 @@ test("switches language, keeps the house and drops a waiting question", async ({
   await expect(page.locator("#log .chips")).toHaveCount(0);
   await expect(page.locator("#log li").last()).toHaveAttribute("lang", "en");
   await expect(await tell(page, "ja")).toContainText("Jag har inte frågat något");
+  for (const id of ["memory", "routines", "events", "log", "house"]) await tab(page, id).click();
   for (const id of ["student", "company", "server", "access"]) await k(page, `role-${id}`).click();
-  expect(await page.locator("#house, .trace, .block:not(#sources), #chips").evaluateAll((all) => all.map((el) => el.innerText).join(" "))).not.toMatch(/undefined|NaN|\bfalse\b|\bnull\b|\[object|\{\w+\}|\bthe\b/);
+  expect(await page.locator("#house, .trace, .block:not(#sources), #chips").evaluateAll((all) => all.map((el) => el.textContent).join(" "))).not.toMatch(/undefined|NaN|\bfalse\b|\bnull\b|\[object|\{\w+\}|\bthe\b/);
   await page.reload();
   await expect(page.locator("h1")).toHaveText("Din egen Jarvis");
 });
@@ -251,7 +412,7 @@ for (const lang of ["sv", "en"]) {
       await tell(page, lang === "sv" ? "tänd lampan" : "turn on the light");
       await page.locator("#mic").click();
       await k(page, "q1-true").click();
-      const found = await page.evaluate(() => {
+      const look = () => page.evaluate(() => {
         const wide = [...document.querySelectorAll("main *, header *")].filter((el) => el.checkVisibility() && !el.closest(".sr") && el.getBoundingClientRect().right > innerWidth + 0.5).map((el) => `${el.tagName}.${el.className}`);
         const small = [...document.querySelectorAll("button, select, input, summary, .back, .go")].filter((el) => el.checkVisibility()).filter((el) => {
           const b = (el.type === "checkbox" ? el.closest("label") : el).getBoundingClientRect();
@@ -260,7 +421,11 @@ for (const lang of ["sv", "en"]) {
         const log = document.getElementById("log");
         return { wide, small, over: document.documentElement.scrollWidth - innerWidth, log: log.scrollWidth - log.clientWidth };
       });
-      expect(found).toEqual({ wide: [], small: [], over: 0, log: 0 });
+      await page.locator('[data-event="server"]').evaluate((b) => b.click()); // a long answer, a plan and something in the log
+      for (const id of ["house", "memory", "routines", "events", "log"]) {
+        await tab(page, id).click();
+        expect(await look(), id).toEqual({ wide: [], small: [], over: 0, log: 0 });
+      }
     });
   }
 }

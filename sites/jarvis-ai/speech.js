@@ -1,4 +1,6 @@
 // Voice in and voice out, with what the browser already has. Both are off until the person asks for them.
+import { afterName } from "./words.js?v=ec0497fc50";
+
 const Recognition = window.SpeechRecognition ?? window.webkitSpeechRecognition;
 export const canListen = Boolean(Recognition);
 export const canSpeak = "speechSynthesis" in window;
@@ -33,10 +35,57 @@ export function stopListening() {
   mine?.abort();
 }
 
-export function speak(text, locale, end) {
+let always = null; // the running "listen for Jarvis", if any
+/** Listens until stopAlways(), and passes on only what follows the name. on: { text, stopped }. */
+export function listenAlways(locale, on) {
+  stopAlways();
+  stopListening();
+  const mine = { quick: 0, ear: null };
+  always = mine;
+  const start = () => {
+    if (always !== mine) return;
+    const began = Date.now();
+    const r = new Recognition();
+    mine.ear = r;
+    Object.assign(r, { lang: locale, continuous: true, interimResults: false, maxAlternatives: 1 });
+    r.onresult = (e) => {
+      if (always !== mine || (canSpeak && speechSynthesis.speaking)) return; // it must not answer itself
+      for (let i = e.resultIndex ?? 0; i < e.results.length; i += 1) {
+        const order = e.results[i].isFinal === false ? null : afterName(e.results[i][0]?.transcript ?? "");
+        if (order !== null) on.text(order || "Jarvis");
+      }
+    };
+    r.onerror = (e) => {
+      if (["not-allowed", "service-not-allowed", "audio-capture", "network"].includes(e.error)) mine.failed = e.error;
+    };
+    r.onend = () => {
+      if (always !== mine) return;
+      mine.quick = Date.now() - began < 1000 ? mine.quick + 1 : 0; // browsers end after a silence; that is fine
+      if (mine.failed || mine.quick > 4) {
+        always = null;
+        on.stopped(mine.failed);
+      } else setTimeout(start, 300);
+    };
+    try {
+      r.start();
+    } catch {
+      always = null;
+      on.stopped("other");
+    }
+  };
+  start();
+}
+export function stopAlways() {
+  const mine = always;
+  always = null;
+  mine?.ear?.abort();
+}
+
+export function speak(text, locale, end, rate = 1) {
   hush();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = locale;
+  u.rate = rate;
   const voice = speechSynthesis.getVoices().find((v) => v.lang.replace("_", "-").toLowerCase().startsWith(locale.slice(0, 2)));
   if (voice) u.voice = voice;
   u.onend = end;

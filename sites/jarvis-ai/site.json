@@ -1,6 +1,6 @@
 {
   "title": "Jarvis – Your Own AI Assistant",
-  "description": "Write or talk to a small assistant that runs a pretend house, sets timers, does sums and shows every step of its thinking. Explains what a Jarvis can do, what it is good for, how to build one and how to keep it safe. In Swedish and English.",
+  "description": "Talk to a small assistant that runs a pretend house, does missions in several steps, learns your own commands, plans things for later and shows how it thinks. What a Jarvis can do, what it is good for and how to build a safe one. Swedish and English.",
   "status": "done",
   "tags": ["ai", "assistant", "smart-home", "security", "education", "bilingual"],
   "created": "2026-12-31"

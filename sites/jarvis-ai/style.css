@@ -52,7 +52,7 @@ select, input[type="text"] { inline-size: 100%; min-inline-size: 0; padding: 0.4
 input[type="text"] { min-block-size: 2.75rem; border: 1px solid var(--control); border-radius: 0.5rem; background: var(--surface2); font-size: max(1rem, 16px); }
 ::placeholder { color: var(--muted); opacity: 1; }
 input[type="checkbox"] { flex: none; inline-size: 1.35rem; block-size: 1.35rem; margin: 0; accent-color: var(--accent); }
-.primary, [aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+.primary, [aria-pressed="true"], [aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
 
 .top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; padding-block: 0.7rem; }
 .back { display: inline-flex; align-items: center; gap: 0.35rem; min-block-size: 2.75rem; margin-inline-end: auto; }
@@ -75,6 +75,7 @@ input[type="checkbox"] { flex: none; inline-size: 1.35rem; block-size: 1.35rem; 
 .ring .c { stroke-width: 6; opacity: 0.45; animation: turn 40s linear infinite; }
 .ring .d { stroke-width: 2; animation: turn 14s linear infinite reverse; }
 .ring .core { fill: currentcolor; stroke: none; opacity: 0.85; }
+.ring[data-state="waiting"] { color: var(--good); }
 .ring[data-state="speaking"] .core { animation: pulse 0.7s ease-in-out infinite alternate; }
 .ring[data-state="listening"] { color: var(--warn); }
 .ring[data-state="listening"] .core { animation: pulse 1.2s ease-in-out infinite alternate; }
@@ -108,7 +109,40 @@ input[type="checkbox"] { flex: none; inline-size: 1.35rem; block-size: 1.35rem; 
 .servers div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; }
 .servers .ok dd { color: var(--good); }
 .servers .full dd { color: var(--warn); }
-.servers .failed dd { color: var(--bad); }
+.servers .failed dd, .servers .down dd { color: var(--bad); }
+.panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.9rem; }
+[role="tablist"] { gap: 0.25rem; }
+[role="tab"] { flex: 1 1 auto; padding-inline: 0.35rem; font-size: 0.9375rem; }
+.plan { display: block; inline-size: 100%; max-inline-size: 30rem; margin-inline: auto; }
+.plan .roof { fill: var(--surface2); stroke: var(--control); stroke-width: 2; }
+.plan .wall { fill: var(--bg); stroke: var(--control); stroke-width: 2; }
+.plan .glow { fill: #ffc861; transition: fill-opacity 0.4s; }
+.plan .lamp { fill: var(--control); stroke: var(--control); }
+.plan .floor { fill: var(--surface2); }
+.plan .door { fill: var(--control); }
+.plan .door.open { fill: var(--bg); stroke: var(--bad); stroke-width: 2; stroke-dasharray: 4 3; }
+.plan .siren { fill: var(--bg); stroke: var(--control); stroke-width: 2; }
+.plan .siren.on { fill: var(--bad); stroke: var(--bad); }
+.plan .ground { stroke: var(--control); stroke-width: 2; }
+.plan text { fill: var(--text); font: 600 13px var(--body); }
+@media (prefers-reduced-motion: reduce) { .plan .glow { transition: none; } }
+.teach { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+.teach button { justify-self: start; }
+#taught:empty, #happened:empty { display: none; }
+.events { display: grid; gap: 0.5rem; }
+.events button { justify-content: flex-start; text-align: start; }
+.acts { display: grid; gap: 0.6rem; max-block-size: 30rem; overflow-y: auto; list-style: none; }
+.acts li { display: grid; gap: 0.15rem; padding: 0.5rem 0.7rem; border-inline-start: 3px solid var(--accent); background: var(--surface2); }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 0.7rem; }
+#level { display: grid; gap: 0.9rem; }
+.log p, #trace span { white-space: pre-line; }
+.find { max-inline-size: 30rem; }
+.found { display: grid; gap: 0.5rem; }
+.fold { border: 1px solid var(--border); border-radius: 0.6rem; background: var(--surface); }
+.fold summary { min-block-size: 2.75rem; padding: 0.6rem 0.9rem; cursor: pointer; }
+.fold summary h3 { display: inline; }
+.fold .chips { padding: 0.2rem 0.9rem 0.9rem; }
+.card > button { justify-self: start; text-align: start; }
 
 .trace h2 { font-size: 1.4rem; }
 #house h2 { font-size: 1.4rem; }

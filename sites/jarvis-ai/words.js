@@ -22,8 +22,8 @@ export function asWritten(text, raw = "") {
   return at < 0 ? text : raw.slice(at, at + text.length);
 }
 
-/** The length of time in a text, in seconds, or null. */
-export function duration(raw, lang) {
+/** The length of time in a text in seconds (null if there is none), and what is left of the text. */
+function measure(raw, lang) {
   let text = raw.toLowerCase();
   const swap = lang === "sv"
     ? [["(?:en|1) och en halv timme", "90 min"], ["(?:en )?halvtimme|(?:en )?halv timme", "30 min"], ["tre kvart", "45 min"], ["(?:en )?kvart", "15 min"]]
@@ -31,11 +31,33 @@ export function duration(raw, lang) {
   for (const [from, to] of swap) text = text.replace(new RegExp(`(?<!\\p{L})(?:${from})(?!\\p{L})`, "gu"), to);
   let sum = 0;
   let found = false;
-  for (const [, n, unit] of digits(text, lang).matchAll(/(\d+(?:[.,]\d+)?)\s*(tim(?:me|mar)?|h(?:ours?)?|min(?:ut(?:er)?|utes?)?|m|sek(?:und(?:er)?)?|sec(?:onds?)?|s)(?!\p{L})/gu)) {
+  const rest = digits(text, lang).replace(/(\d+(?:[.,]\d+)?)\s*(tim(?:me|mar)?|h(?:ours?)?|min(?:ut(?:er)?|utes?)?|m|sek(?:und(?:er)?)?|sec(?:onds?)?|s)(?!\p{L})/gu, (_, n, unit) => {
     sum += Number(n.replace(",", ".")) * (/^[th]/.test(unit) ? 3600 : unit[0] === "m" ? 60 : 1);
     found = true;
+    return "";
+  });
+  return { seconds: found ? Math.round(sum) : null, rest };
+}
+export const duration = (raw, lang) => measure(raw, lang).seconds;
+/** The same, but null when the text says anything more than a length of time. */
+export function exactDuration(raw, lang) {
+  const { seconds, rest } = measure(raw, lang);
+  return /^(?:[ ,]|och|and)*$/u.test(rest) ? seconds : null;
+}
+/** The next time that the clock is what the text ends with ("klockan 7", "at 7:30 pm"), in ms, or null. */
+export function atClock(raw, lang, now) {
+  const m = raw.match(lang === "sv" ? /(?:^| )(?:klockan|kl) (\d{1,2})(?:[:.](\d{2}))?$/u : /(?:^| )at (\d{1,2})(?:[:.](\d{2}))?(?: ?(am|pm|o'clock))?$/u);
+  if (!m) return null;
+  let hour = Number(m[1]);
+  if (m[3] === "pm" || m[3] === "am") {
+    if (hour < 1 || hour > 12) return null;
+    hour = (hour % 12) + (m[3] === "pm" ? 12 : 0);
   }
-  return found ? Math.round(sum) : null;
+  const minute = Number(m[2] ?? 0);
+  if (hour > 23 || minute > 59) return null;
+  const at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour, minute);
+  if (at <= now) at.setDate(at.getDate() + 1);
+  return at.getTime();
 }
 
 const MONTHS = { sv: ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"], en: ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"] };
@@ -90,4 +112,34 @@ export function alike(a, b) {
   const [p, q] = [pieces(a), pieces(b)];
   const both = [...p].filter((x) => q.has(x)).length;
   return (2 * both) / (p.size + q.size);
+}
+
+/** How many letters must be changed, added, removed or swapped with the next one. */
+export function distance(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j += 1) d[0][j] = j;
+  for (let i = 1; i <= a.length; i += 1) for (let j = 1; j <= b.length; j += 1) {
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+  }
+  return d[a.length][b.length];
+}
+/** Replaces misspelt words by known ones: one wrong letter in a short word, two in a long one. */
+export function respell(text, known) {
+  const fixes = [];
+  const fixed = text.replace(/\p{L}{4,}/gu, (word) => {
+    if (known.has(word)) return word;
+    const near = [...known].filter((k) => k.length >= 4).map((k) => [distance(word, k), k]).filter(([n]) => n <= (word.length >= 8 ? 2 : 1)).sort((a, b) => a[0] - b[0]);
+    if (!near.length || near[1]?.[0] === near[0][0]) return word; // unknown, or two words are just as close
+    fixes.push([word, near[0][1]]);
+    return near[0][1];
+  });
+  return { fixed, fixes };
+}
+
+const WAKE = /(?:^|[^\p{L}])j[aäe]r?vis(?!\p{L})[^\p{L}]*/iu;
+/** What was said after "Jarvis", "" for only the name, or null when the name was not said. */
+export function afterName(heard) {
+  const m = heard.match(WAKE);
+  return m ? heard.slice(m.index + m[0].length).trim() : null;
 }
