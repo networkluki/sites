@@ -1,16 +1,18 @@
 // The page itself: the conversation, the pretend house, the trace, timers, voice, language and appearance.
-import { handle } from "./brain.js?v=ee16a60fb3";
-import { FIRST, plan } from "./builder.js?v=ee16a60fb3";
-import { $, ext, h, svg } from "./dom.js?v=ee16a60fb3";
-import { HEAT, newWorld, ROOMS } from "./skills.js?v=ee16a60fb3";
-import { SOURCES } from "./sources.js?v=ee16a60fb3";
-import { beep, canListen, canSpeak, hush, listen, speak, stopListening, wake } from "./speech.js?v=ee16a60fb3";
-import { EN } from "./text-en.js?v=ee16a60fb3";
-import { SV } from "./text-sv.js?v=ee16a60fb3";
-import { pack, unpack } from "./world.js?v=ee16a60fb3";
+import { handle, notice, runJob } from "./brain.js?v=ec0497fc50";
+import { FIRST, plan } from "./builder.js?v=ec0497fc50";
+import { $, ext, h, svg } from "./dom.js?v=ec0497fc50";
+import { makePanel } from "./panel.js?v=ec0497fc50";
+import { SOURCES } from "./sources.js?v=ec0497fc50";
+import { beep, canListen, canSpeak, hush, listen, listenAlways, speak, stopAlways, stopListening, wake } from "./speech.js?v=ec0497fc50";
+import { EN } from "./text-en.js?v=ec0497fc50";
+import { SV } from "./text-sv.js?v=ec0497fc50";
+import { pack, unpack } from "./world.js?v=ec0497fc50";
 
 const NS = "sites.jarvis-ai.";
 const MOST_LINES = 60;
+const MOST_LATE = 120000; // ms: what was planned is not done later than this
+const RATES = ["0.8", "1", "1.3"];
 const root = document.documentElement;
 const oneOf = (x, list, other) => (list.includes(x) ? x : other);
 const load = (key) => {
@@ -35,6 +37,7 @@ const S = {
   world: unpack(load("world")),
   steps: [], quiz: {}, role: "home", parts: { ...FIRST }, chips: 0,
   aloud: false, beep: load("beep") !== "no", micOk: load("mic") === "yes", mood: "idle",
+  rate: oneOf(load("rate"), RATES, "1"), always: false, said: [], back: 0,
 };
 const put = (el, text) => {
   if (el.textContent !== text) el.textContent = text;
@@ -49,7 +52,8 @@ const say = (key, values) => {
   const text = S.t.replies[key];
   return typeof text === "function" ? text(values) : fill(text, values);
 };
-const context = () => ({ t: S.t, lang: S.t.code, locale: S.t.locale, now: new Date(), random: Math.random, say, span, name: (group, id) => S.t.names[group][id], word: (id) => S.t.words[id] });
+const at = (ms) => new Intl.DateTimeFormat(S.t.locale, { hour: "2-digit", minute: "2-digit" }).format(ms);
+const context = () => ({ fill, at, pick: (list) => list[Math.floor(Math.random() * list.length)], t: S.t, lang: S.t.code, locale: S.t.locale, now: new Date(), random: Math.random, say, span, name: (group, id) => S.t.names[group][id], word: (id) => S.t.words[id] });
 
 // ---- The conversation ---------------------------------------------------------------------------
 
@@ -72,28 +76,45 @@ function line(who, text, buttons = []) {
   while (log.children.length > MOST_LINES) log.firstElementChild.remove();
   log.scrollTop = log.scrollHeight;
 }
-function answer(text, buttons) {
+/** Old questions can no longer be answered. */
+const dropQuestions = () => $("log").querySelectorAll(".chips").forEach((x) => x.remove());
+const rested = () => (S.always ? "waiting" : "idle");
+function answer(text, buttons, secret = false) {
   line("jarvis", text, buttons);
   clearTimeout(calmDown);
-  const rest = () => S.mood === "speaking" && mood("idle");
+  const rest = () => S.mood === "speaking" && mood(rested());
   mood("speaking");
-  if (S.aloud) speak(text, S.t.locale, rest);
+  if (S.aloud && !secret) speak(text, S.t.locale, rest, Number(S.rate));
   else calmDown = setTimeout(rest, 1400);
+}
+/** Shows a result from the brain: the answer, the steps and the tab it concerns. */
+function tell(result) {
+  S.steps = result.steps;
+  answer(result.text, result.buttons, result.secret);
+  if (result.show && !$("house").contains(document.activeElement)) panel.show(result.show);
+  sync();
+  return result;
 }
 /** Everything the person says goes through here, written, spoken or pressed. */
 function send(raw) {
-  if (!raw.trim()) return;
-  for (const old of $("log").querySelectorAll(".chips")) old.remove(); // old questions can no longer be answered
+  if (!raw.trim()) return null;
+  dropQuestions();
   line("you", raw.trim());
-  const result = handle(S.world, raw, context());
-  S.steps = result.steps;
-  answer(result.text, result.buttons);
-  sync();
+  S.said = [...S.said.filter((x) => x !== raw.trim()), raw.trim()].slice(-30);
+  S.back = 0;
+  return tell(handle(S.world, raw, context()));
+}
+/** Tries a sentence from further down the page, and goes up to the conversation. */
+function tryIt(command) {
+  $("log").focus({ preventScroll: true });
+  $("talk-title").scrollIntoView({ behavior: calm.matches ? "auto" : "smooth" });
+  send(command);
 }
 function trace() {
   const { names } = S.t.trace;
   $("trace").replaceChildren(...Object.keys(names).flatMap((kind) => {
     const found = S.steps.filter(([k]) => k === kind);
+    if (kind === "plan" && !found.length) return [];
     return (found.length ? found : [[kind, "–"]]).map(([, text]) => h("li", { class: found.length ? kind : `${kind} idle`, "data-step": kind }, h("strong", {}, names[kind]), kind === "act" && found.length ? h("code", {}, text) : h("span", {}, text)));
   }));
 }
@@ -118,7 +139,7 @@ function hear() {
     error: (code) => note(S.t.ui.micErrors[code] ?? S.t.ui.micErrors.other),
     end: () => {
       put($("mic"), S.t.ui.mic);
-      if (S.mood === "listening") mood("idle");
+      if (S.mood === "listening") mood(rested());
     },
   });
 }
@@ -127,26 +148,47 @@ function mic() {
   if (S.mood === "listening") return stopListening();
   note("");
   if (S.micOk) return hear();
+  return consent(false);
+}
+/** Asks before the microphone is used. Listening all the time is asked about every time. */
+function consent(always) {
+  $("consent").dataset.always = String(always);
+  $("consent-more").hidden = !always;
   $("consent").hidden = false;
-  return $("consent").querySelector("button").focus();
+  $("consent").querySelector("button").focus();
+}
+function setAlways(on) {
+  S.always = on;
+  $("mic").hidden = on || !canListen;
+  document.querySelector('[data-k="wake"]').checked = on;
+  if (on) {
+    hush();
+    listenAlways(S.t.locale, { text: send, stopped: (code) => {
+      setAlways(false);
+      note(S.t.ui.micErrors[code] ?? S.t.ui.wakeStopped);
+    } });
+  } else stopAlways();
+  if (S.mood !== "speaking") mood(rested());
 }
 function extra() {
   const { ui } = S.t;
   const close = () => {
     $("consent").hidden = true;
-    $("mic").focus();
+    ($("consent").dataset.always === "true" ? document.querySelector('[data-k="wake"]') : $("mic")).focus();
   };
   const check = (key, label, on, set) => h("label", { class: "check" }, h("input", { type: "checkbox", checked: on, "data-k": key, onchange: (e) => set(e.target.checked) }), label);
   put($("mic"), ui[S.mood === "listening" ? "micStop" : "mic"]);
-  $("mic").hidden = !canListen;
+  $("mic").hidden = !canListen || S.always;
   $("say").placeholder = ui.placeholder;
   $("talk-extra").replaceChildren(
-    h("div", { class: "notice", id: "consent", hidden: true }, h("p", {}, ui.consent), h("div", { class: "seg" },
+    h("div", { class: "notice", id: "consent", hidden: true }, h("p", {}, ui.consent), h("p", { id: "consent-more", hidden: true }, ui.wakeHelp), h("div", { class: "seg" },
       h("button", { type: "button", class: "primary", "data-k": "mic-yes", onclick: () => {
         S.micOk = true;
         save("mic", "yes");
         close();
-        hear();
+        note("");
+        if ($("consent").dataset.always === "true") setAlways(true);
+        else hear();
       } }, ui.consentYes),
       h("button", { type: "button", "data-k": "mic-no", onclick: close }, ui.consentNo))),
     h("p", { class: "help", id: "mic-note", role: "status" }, canListen ? "" : ui.noMic),
@@ -155,6 +197,11 @@ function extra() {
         S.aloud = on;
         if (!on) hush();
       }),
+      canListen && check("wake", ui.wake, S.always, (on) => {
+        if (!on) return setAlways(false);
+        document.querySelector('[data-k="wake"]').checked = false; // not until the person has agreed
+        return consent(true);
+      }),
       check("beep", ui.beep, S.beep, (on) => {
         S.beep = on;
         save("beep", on ? "yes" : "no");
@@ -162,122 +209,68 @@ function extra() {
   );
 }
 
-// ---- The house ----------------------------------------------------------------------------------
+// ---- What the assistant runs and may do ---------------------------------------------------------
 
-let syncs = [];
+const panel = makePanel({ S, fill, span, at, sync, send, event: (id) => {
+  dropQuestions();
+  return tell(notice(S.world, id, context()));
+} });
+let syncLevel = () => {};
 /** Brings everything that shows the world up to date, and saves it. */
 function sync() {
-  for (const f of syncs) f();
+  panel.refresh();
+  syncLevel();
   trace();
   save("world", pack(S.world));
 }
-function change(f) {
-  const { home } = S.world;
-  S.world.before = structuredClone(home);
-  f(home);
-  sync();
-}
-/** A list of things with a button to remove each one; it is only rebuilt when it has changed. */
-function things(title, none, id, items, name, remove, text) {
-  const list = h("ul", { class: "things", id });
-  const empty = h("p", { class: "help" }, none);
-  const heading = h("h3", { tabindex: "-1" }, title);
-  let before = "";
-  syncs.push(() => {
-    const all = items();
-    const now = JSON.stringify(all);
-    if (now !== before) {
-      const at = [...list.querySelectorAll("button")].indexOf(document.activeElement);
-      before = now;
-      list.replaceChildren(...all.map((x) => h("li", {}, h("span", { class: x.done ? "done" : "" }), h("button", { type: "button", "aria-label": fill(name, { text: x.label || x.text || span(x.seconds) }), onclick: () => {
-        remove(x);
-        sync();
-      } }, "×"))));
-      if (at >= 0) (list.querySelectorAll("button")[Math.min(at, all.length - 1)] ?? heading).focus();
-    }
-    [...list.children].forEach((li, i) => put(li.firstChild, text(all[i])));
-    empty.hidden = all.length > 0;
-    list.hidden = all.length === 0;
-  });
-  return h("div", { class: "group" }, heading, empty, list);
-}
-const left = (x) => Math.max(0, Math.ceil((x.end - Date.now()) / 1000));
-const clock = (n) => [...(n >= 3600 ? [Math.floor(n / 3600)] : []), Math.floor(n / 60) % 60, n % 60].map((v, i) => (i ? String(v).padStart(2, "0") : v)).join(":");
-function house() {
-  const { ui, names } = S.t;
-  const w = () => S.world;
-  syncs = [];
-  const tile = (key, label, on, words, flip) => {
-    const state = h("small", {});
-    const el = h("button", { type: "button", class: "tile", "data-k": key, onclick: () => change(flip) }, h("span", {}, label), state);
-    syncs.push(() => {
-      el.setAttribute("aria-pressed", String(on()));
-      put(state, words[on() ? 0 : 1]);
-    });
-    return el;
-  };
-  const heat = h("output", { id: "heat" });
-  syncs.push(() => put(heat, fill(ui.degrees, { n: w().home.heat })));
-  const step = (key, label, by, sign) => {
-    const el = h("button", { type: "button", "data-k": key, "aria-label": label, onclick: () => {
-      const to = w().home.heat + by;
-      if (to >= HEAT.least && to <= HEAT.most) change((x) => { x.heat = to; });
-    } }, sign);
-    syncs.push(() => el.setAttribute("aria-disabled", String(w().home.heat === (by < 0 ? HEAT.least : HEAT.most))));
-    return el;
-  };
-  const servers = Object.keys(w().servers).map((id) => {
-    const state = h("dd", {});
-    const row = h("div", { "data-server": id }, h("dt", {}, names.servers[id]), state);
-    syncs.push(() => {
-      row.className = w().servers[id].state;
-      put(state, `${w().servers[id].state === "ok" ? "✓" : "!"} ${names.states[w().servers[id].state]}`);
-    });
-    return row;
-  });
-  const done = h("p", { class: "help", role: "status" });
-  $("house").replaceChildren(
-    h("h2", {}, ui.house), h("p", { class: "help" }, ui.houseHelp),
-    h("div", { class: "tiles" },
-      ROOMS.map((r) => tile(r, names.rooms[r], () => w().home.lights[r], [ui.on, ui.off], (x) => { x.lights[r] = !x.lights[r]; })),
-      tile("door", ui.door, () => w().home.locked, [ui.locked, ui.unlocked], (x) => { x.locked = !x.locked; }),
-      tile("alarm", ui.alarm, () => w().home.alarm, [ui.on, ui.off], (x) => { x.alarm = !x.alarm; })),
-    h("div", { class: "row", role: "group", "aria-label": ui.heat }, h("span", { class: "name" }, ui.heat), h("span", { class: "stepper" }, step("colder", ui.colder, -1, "−"), heat, step("warmer", ui.warmer, 1, "+"))),
-    things(ui.timers, ui.noTimers, "timers", () => w().timers, ui.stopTimer, (x) => { w().timers = w().timers.filter((y) => y !== x); }, (x) => `${clock(left(x))}${x.label ? ` · ${x.label}` : ""}`),
-    things(ui.list, ui.noList, "notes", () => w().notes, ui.remove, (x) => { w().notes = w().notes.filter((y) => y !== x); }, (x) => x.text),
-    h("div", { class: "group" }, h("h3", {}, ui.servers), h("dl", { class: "servers" }, servers)),
-    h("button", { type: "button", class: "next", "data-k": "reset", onclick: () => {
-      S.world = newWorld();
-      S.steps = [];
-      sync();
-      put(done, ui.resetDone);
-    } }, ui.reset), done,
-  );
+function level() {
+  const { ui } = S.t;
   const help = h("p", { class: "help", role: "status" });
   const options = ui.levels.map((name, i) => h("button", { type: "button", "data-k": `level-${i}`, onclick: () => {
-    w().level = i;
-    w().wait = null; // a question asked under the old rule no longer counts
+    S.world.level = i;
+    S.world.wait = null; // a question asked under the old rule no longer counts
+    dropQuestions();
     sync();
   } }, name));
-  syncs.push(() => {
-    options.forEach((b, i) => b.setAttribute("aria-pressed", String(i === w().level)));
-    put(help, ui.levelHelp[w().level]);
+  const pick = (key, label, names, value, set) => h("label", { class: "field" }, h("span", { class: "name" }, label), h("select", { "data-set": key, onchange: (e) => set(e.target.value) }, names.map(([id, name]) => h("option", { value: id, selected: id === value }, name))));
+  const style = pick("style", ui.style, Object.entries(ui.styles), S.world.style, (id) => {
+    S.world.style = id;
+    sync();
   });
-  $("level").replaceChildren(h("div", { class: "group", role: "group", "aria-labelledby": "level-title" }, h("h3", { id: "level-title" }, ui.level), h("div", { class: "seg" }, options), help));
+  syncLevel = () => {
+    options.forEach((b, i) => b.setAttribute("aria-pressed", String(i === S.world.level)));
+    put(help, ui.levelHelp[S.world.level]);
+    style.querySelector("select").value = S.world.style;
+  };
+  $("level").replaceChildren(
+    h("div", { class: "group", role: "group", "aria-labelledby": "level-title" }, h("h3", { id: "level-title" }, ui.level), h("div", { class: "seg" }, options), help),
+    h("div", { class: "pair" }, style, canSpeak && pick("rate", ui.rate, RATES.map((id) => [id, ui.rates[id]]), S.rate, (id) => {
+      S.rate = id;
+      save("rate", id);
+    })),
+  );
 }
 
-/** Runs once a second: shows what is left and announces the timers that have ended. */
-function tick(late = false) {
+/** Runs once a second: shows what is left, announces timers that have ended and does what was planned. */
+function tick(first = false) {
   const w = S.world;
-  if (!w.timers.length) return;
-  const over = w.timers.filter((x) => x.end <= Date.now());
+  const now = Date.now();
+  const over = w.timers.filter((x) => x.end <= now);
   if (over.length) {
     w.timers = w.timers.filter((x) => !over.includes(x));
-    for (const x of over) answer(late === true ? say("ringLate", { label: x.label || span(x.seconds) }) : say(x.label ? "ringLabel" : "ring", x));
-    if (S.beep) beep();
-    save("world", pack(w));
+    for (const x of over) answer(first === true ? say("ringLate", { label: x.label || span(x.seconds) }) : say(x.label ? "ringLabel" : "ring", x));
   }
-  for (const f of syncs) f();
+  const due = w.jobs.filter((x) => x.at <= now);
+  if (due.length) {
+    w.jobs = w.jobs.filter((x) => !due.includes(x));
+    for (const x of due) {
+      if (now - x.at > MOST_LATE) answer(say("jobMissed", { text: x.text }));
+      else tell(runJob(w, x, context()));
+    }
+  }
+  if ((over.length || due.length) && S.beep) beep();
+  if (over.length || due.length) sync();
+  else panel.refresh();
 }
 
 // ---- The rest of the page -----------------------------------------------------------------------
@@ -295,13 +288,33 @@ function chooser(key, label, options, value, set, show) {
   paint();
   return h("div", { class: "field", role: "group", "aria-label": label }, h("span", { class: "name" }, label), h("div", { class: "seg" }, buttons));
 }
+const tryButton = (command, text = command) => h("button", { type: "button", "data-try": command, onclick: () => tryIt(command) }, text);
+function finder() {
+  const { finder: x, commands } = S.t;
+  const count = h("p", { class: "help", id: "found", role: "status" });
+  const groups = commands.map(([title, list], i) => h("details", { class: "fold", open: i === 0 }, h("summary", {}, h("h3", {}, title)), h("div", { class: "chips" }, list.map((c) => tryButton(c)))));
+  const show = (e) => {
+    const word = (e?.target.value ?? "").trim().toLowerCase();
+    for (const [i, g] of groups.entries()) {
+      const whole = g.firstChild.textContent.toLowerCase().includes(word);
+      for (const b of g.querySelectorAll("button")) b.hidden = !whole && !b.textContent.toLowerCase().includes(word);
+      g.hidden = !g.querySelector("button:not([hidden])");
+      if (e) g.open = word ? !g.hidden : i === 0; // a search opens what it finds
+    }
+    const all = groups.flatMap((g) => [...g.querySelectorAll("button")]);
+    const n = all.filter((b) => !b.hidden).length;
+    put(count, n ? fill(x.count, { n, all: all.length }) : x.none);
+  };
+  show();
+  return block("finder", x.title, h("p", {}, x.intro), h("div", { class: "field find" }, h("label", { for: "find" }, x.search), h("input", { type: "text", id: "find", autocomplete: "off", oninput: show })), count, h("div", { class: "found" }, groups));
+}
+function ladder() {
+  const x = S.t.ladder;
+  return block("ladder", x.title, h("p", {}, x.intro), h("ol", { class: "cards" }, x.items.map(([name, text, command]) => h("li", { class: "card" }, h("h3", {}, name), h("p", {}, text), tryButton(command, `${S.t.ui.try}: ${command}`)))));
+}
 function can() {
-  const { can: x, ui } = S.t;
-  return block("can", x.title, h("p", {}, x.intro), h("div", { class: "cards" }, x.groups.map(([title, items]) => h("div", { class: "card" }, h("h3", {}, title), h("ul", { class: "can" }, items.map(([mark, text, command]) => h("li", {}, h("p", {}, text), h("p", { class: `mark ${mark}` }, x.marks[mark]), command && h("button", { type: "button", "data-try": command, onclick: () => {
-    $("log").focus({ preventScroll: true });
-    $("talk-title").scrollIntoView({ behavior: calm.matches ? "auto" : "smooth" });
-    send(command);
-  } }, `${ui.try}: ${command}`))))))));
+  const { can: x } = S.t;
+  return block("can", x.title, h("p", {}, x.intro), h("div", { class: "cards" }, x.groups.map(([title, items]) => h("div", { class: "card" }, h("h3", {}, title), h("ul", { class: "can" }, items.map(([mark, text, command]) => h("li", {}, h("p", {}, text), h("p", { class: `mark ${mark}` }, x.marks[mark]), command && tryButton(command, `${S.t.ui.try}: ${command}`))))))));
 }
 function use() {
   const x = S.t.use;
@@ -359,7 +372,7 @@ function quiz() {
 function more() {
   const { t } = S;
   $("more").replaceChildren(
-    can(), use(),
+    finder(), ladder(), can(), use(),
     block("how", t.how.title, h("ol", { class: "cards" }, t.how.items.map(([name, text]) => h("li", { class: "card" }, h("h3", {}, name), h("p", {}, text))))),
     builder(),
     block("safe", t.safe.title, h("div", { class: "cards two" }, h("div", { class: "card" }, h("h3", {}, t.safe.yes), list(t.safe.items)), h("div", { class: "card" }, h("h3", {}, t.safe.no), list(t.safe.open)))),
@@ -397,7 +410,8 @@ function language() {
   display();
   extra();
   chips();
-  house();
+  panel.build();
+  level();
   more();
   mood(S.mood);
   sync();
@@ -405,11 +419,12 @@ function language() {
 for (const b of document.querySelectorAll("[data-lang]")) b.addEventListener("click", () => {
   if (b.dataset.lang === S.t.code) return;
   stopListening();
+  if (S.always) setAlways(false); // it was listening for the other language
   hush();
   S.t = b.dataset.lang === "sv" ? SV : EN;
   save("lang", S.t.code);
   // What was said stays as it was. A waiting question was asked in the other language and is dropped.
-  for (const old of $("log").querySelectorAll(".chips")) old.remove();
+  dropQuestions();
   Object.assign(S.world, { wait: null, ask: null });
   S.steps = [];
   language();
@@ -429,9 +444,18 @@ $("ask").addEventListener("submit", (e) => {
   $("say").value = "";
   send(text);
 });
+/** Arrow up and down go through what has been said, like in a terminal. */
+$("say").addEventListener("keydown", (e) => {
+  const step = { ArrowUp: 1, ArrowDown: -1 }[e.key];
+  if (!step || !S.said.length) return;
+  e.preventDefault();
+  S.back = Math.min(S.said.length, Math.max(0, S.back + step));
+  e.target.value = S.back ? S.said.at(-S.back) : "";
+});
 $("mic").addEventListener("click", mic);
 window.addEventListener("pagehide", () => {
   stopListening();
+  stopAlways();
   hush();
 });
 
