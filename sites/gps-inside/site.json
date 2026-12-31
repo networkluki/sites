@@ -1,0 +1,7 @@
+{
+  "title": "Inside GPS",
+  "description": "See how a phone works out its position from satellites, in a slice through the Earth in true scale. Drag the satellites, set the clock wrong, stand between buildings and turn off relativity. In Swedish and English.",
+  "status": "done",
+  "tags": ["gps", "satellites", "relativity", "physics", "simulation", "education", "bilingual"],
+  "created": "2026-12-31"
+}
