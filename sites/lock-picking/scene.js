@@ -1,5 +1,5 @@
 // The lock cut open from the side, and beside it the same lock from the front.
-import { binding, heights, loose, OPEN, SHEAR } from "./model.js?v=3ffad50b52";
+import { binding, heights, OPEN, shaky, SHEAR } from "./model.js?v=b52fe6143e";
 
 export const INK = Object.freeze({ back: "#15181d", house: "#4a5160", houseEdge: "#6b7386", plug: "#8a7440", plugOpen: "#3f7d58", plugEdge: "#c9ad68", slot: "#0d0f12", brass: "#e8c25a", steel: "#c3cbd8", spool: "#8fc7ff", serrated: "#d3a5ff", spring: "#8c95a6", line: "#ff8f6b", good: "#6fdc9a", bad: "#ff7f7f", tool: "#f4f6fa", wrench: "#ffb072", text: "#f1f2f5" });
 const FLOOR = -4.4;
@@ -34,25 +34,21 @@ export function drawScene(p, { lock, tool, see, hints, shake, calm, down, words 
   const up = tool === "hook" || tool === "rake" ? null : heights(lock, tool);
   if (up) drawKey(p, at, up, tool);
   const wide = Math.min(step * 0.52, k * 2.1);
-  const rattle = shake ? loose(lock) : [];
-  /** How far a loose pin has jumped just now, in pixels. Each pin has its own beat. */
-  const jump = (i) => {
-    if (calm || !rattle.includes(lock.pins[i])) return [0, 0];
-    const t = lock.time;
-    return [2.6 * Math.sin(t * 53 + i * 2.1), 3.2 * Math.sin(t * 41 + i * 1.3)];
-  };
+  const rattle = shake ? shaky(lock, tool) : [];
+  /** How far a loose pin has jumped just now, in pixels: straight up or down in its hole. Each pin has its own beat. */
+  const jump = (i) => (calm || !rattle.includes(lock.pins[i]) ? 0 : 3 * Math.sin(lock.time * 53 + i * 2.1) + 2.5 * Math.sin(lock.time * 83 + i * 1.3));
   const bound = new Set(hints && seen ? binding(lock) : []);
   if (seen) lock.pins.forEach((pin, i) => {
-    const [dx, dy] = jump(i);
-    const cx = x(i) + dx;
+    const dy = jump(i);
+    const cx = x(i);
     const l = cx - wide / 2;
     const y = (mm) => at.y(mm) + dy;
     const hole = x(i) - wide / 2 - 3;
     p.rect(hole, at.y(ROOF - 1), wide + 6, (ROOF - 1 - SHEAR) * k, { fill: INK.slot });
     p.rect(hole, at.y(SHEAR), wide + 6, (SHEAR - 3.4) * k, { fill: INK.slot, alpha: 1 - gone });
-    // The key pin: brass, with a point.
+    // The key pin: brass, with a point. It turns green when it is in place.
     const top = pin.lift + SHEAR - pin.need;
-    p.path([[l, y(top)], [l + wide, y(top)], [l + wide, y(pin.lift + 0.7)], [cx, y(pin.lift)], [l, y(pin.lift + 0.7)]], { fill: INK.brass, width: 0, close: true, alpha: 1 - gone });
+    p.path([[l, y(top)], [l + wide, y(top)], [l + wide, y(pin.lift + 0.7)], [cx, y(pin.lift)], [l, y(pin.lift + 0.7)]], { fill: pin.set ? INK.good : INK.brass, width: 0, close: true, alpha: 1 - gone });
     // The driver pin: steel, with a waist or grooves if it is a special one.
     const low = pin.drive + SHEAR - pin.need;
     const col = { plain: INK.steel, spool: INK.spool, serrated: INK.serrated }[pin.type];
@@ -75,7 +71,7 @@ export function drawScene(p, { lock, tool, see, hints, shake, calm, down, words 
   if (!up) {
     // Against a loose pin the pick trembles in the hand; against the squeezed one it is still.
     const touched = lock.pins.findIndex((pin, i) => Math.abs(i - lock.tip.x) < 0.45 && lock.tip.y > 0.05);
-    const [, dy] = touched < 0 ? [0, 0] : jump(touched);
+    const dy = touched < 0 ? 0 : jump(touched);
     drawPick(p, at, { x: lock.tip.x, y: lock.tip.y - dy / k }, tool);
     if (calm && !seen && rattle.includes(lock.pins[touched])) p.label("~", x(lock.tip.x), y(lock.tip.y) - 14, { color: INK.wrench, edge: INK.back, size: 20, bold: true });
   }
@@ -95,8 +91,8 @@ function drawPick(p, at, tip, tool) {
     p.path(pts.map(([a, b]) => [a, b + thick / 2]), { stroke: INK.tool, width: thick });
     return;
   }
-  const bend = Math.min(at.step * 0.4, 18);
-  p.path([[start, y(low)], [cx - bend, y(low)], [cx - bend * 0.3, y(low + (tip.y - low) * 0.35)], [cx, y(tip.y) + thick / 2]], { stroke: INK.tool, width: thick });
+  // A straight shaft with a straight end.
+  p.path([[start, y(low)], [cx, y(low)], [cx, y(tip.y) + thick / 2]], { stroke: INK.tool, width: thick });
 }
 function drawKey(p, at, up, tool) {
   const { x, y, k } = at;
@@ -113,7 +109,7 @@ function drawWrench(p, at, lock, down) {
   const { y } = at;
   const h = 7 + 9 * lock.press;
   const cx = Math.max(16, at.x0 - 26);
-  p.path([[at.x0 + 18, y(-2.7)], [at.x0 - 6, y(-2.7)], [cx, y(-2.7)], [cx, y(-4.2) + h * 0.5]], { stroke: INK.wrench, width: 6 });
+  p.path([[at.x0 + 18, y(-2.7)], [cx, y(-2.7)], [cx, y(-4.2) + h * 0.5]], { stroke: INK.wrench, width: 6 });
   p.rect(cx - 13, y(-3.2) - 13, 26, 26, { fill: down ? INK.wrench : INK.back, stroke: INK.wrench, width: 2, r: 6 });
   p.label("D", cx, y(-3.2) + 1, { color: down ? INK.back : INK.wrench, size: 15, bold: true });
 }

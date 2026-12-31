@@ -1,5 +1,5 @@
 // A pin tumbler lock. Heights are in millimetres from where the key pins rest; pins are counted from the front.
-import { dice } from "./paint.js?v=3ffad50b52";
+import { dice } from "./paint.js?v=b52fe6143e";
 
 export const SHEAR = 6; // the height where the cylinder ends and the housing begins
 export const LOW = 0.6;
@@ -57,7 +57,7 @@ export function makeLock(spec, pins) {
     tip: { x: -1, y: -1 }, press: 0, angle: 0, open: false, time: 0, jams: 0, begun: false, events: [],
   };
 }
-const REST = { lift: 0, drive: 0, set: false, over: false, hung: false, notch: 0, wait: 0 };
+const REST = { lift: 0, drive: 0, set: false, over: false, hung: false, notch: 0, wait: 0, up: false };
 
 /** How high the tool pushes every pin. The key has a cut for each of them; one cut is wrong on the wrong key. */
 export function heights(lock, tool) {
@@ -81,12 +81,23 @@ export function binding(lock) {
   const left = lock.pins.filter((p) => !p.set).sort((a, b) => a.turn - b.turn);
   return left.slice(0, lock.press > 0.9 ? 3 : lock.press > 0.7 ? 2 : 1);
 }
-/** The pins that are loose while the cylinder is turned: neither set nor squeezed. They rattle. */
+/** The pins that are loose while the cylinder is turned: neither set nor squeezed. */
 export function loose(lock) {
   if (lock.press < hold(lock.spring) || lock.open) return [];
   const tight = binding(lock);
   return lock.pins.filter((p) => !p.set && !tight.includes(p));
 }
+/** The pins that a pick pushes up just now. A key pushes them all, so it tells nothing about any of them. */
+export function pushed(lock, tool) {
+  if (tool !== "hook" && tool !== "rake") return [];
+  const up = heights(lock, tool);
+  return lock.pins.filter((_, i) => up[i] > 0);
+}
+/** The pins that rattle: loose ones, from the moment they are lifted. */
+export const shaky = (lock, tool) => {
+  const up = pushed(lock, tool);
+  return loose(lock).filter((p) => up.includes(p));
+};
 /** Decides anew which pin is squeezed first, second and so on. roll gives numbers from 0 to 1. */
 export function mix(lock, roll) {
   const { pins } = lock;
@@ -118,8 +129,11 @@ export function step(lock, want, dt) {
     const up = heights(lock, want.tool);
     const free = play(lock.wear);
     const most = margin(lock.wear) + (want.tool === "rake" ? 1.2 : 0);
+    const touched = pushed(lock, want.tool);
     let kept = 0;
     pins.forEach((p, i) => {
+      if (!p.up && !p.set && touched.includes(p)) say("lift", p);
+      p.up = touched.includes(p);
       if (p.over && lock.press < 1.6 * need) drop(p);
       if (p.set && lock.press < need * (1 - (0.5 * kept) / pins.length)) {
         drop(p);
