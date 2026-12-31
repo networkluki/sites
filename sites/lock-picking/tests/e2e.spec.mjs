@@ -31,6 +31,7 @@ test("the mouse picks the lock while D is held, and letting go drops the pins", 
   await open(page);
   await ready(page);
   await k(page, "lock-pad").click();
+  await k(page, "is-hints").check();
   await expect(say(page)).toContainText("Hold D");
   await page.keyboard.down("d");
   await expect(k(page, "hold")).toHaveAttribute("aria-pressed", "true");
@@ -50,6 +51,68 @@ test("the mouse picks the lock while D is held, and letting go drops the pins", 
   await page.reload();
   expect((await state(page)).best.pad).toBeGreaterThan(0);
   await expect(page.locator("#goal-clean")).toHaveClass("done");
+});
+
+test("loose pins shake, and only the right one is still", async ({ page }) => {
+  await open(page, { motion: "no-preference" });
+  await k(page, "lock-door").click();
+  await ready(page);
+  await page.keyboard.down("d");
+  await expect(say(page)).toContainText("Lift the one that is still");
+  const s = await state(page);
+  expect(s.bound).toHaveLength(1);
+  expect([...s.bound, ...s.loose].sort()).toEqual([0, 1, 2, 3, 4]);
+  // The colours in a thin strip across the point of a pin change from one moment to the next only if it shakes.
+  const moves = (pin) => page.evaluate((i) => {
+    const c = document.getElementById("canvas");
+    const k2 = c.width / c.clientWidth;
+    const [x, y] = window.__site.at(i, 0.35);
+    const copy = new OffscreenCanvas(Math.round(48 * k2), 2).getContext("2d", { willReadFrequently: true });
+    const looks = new Set();
+    for (let n = 0; n < 12; n += 1) {
+      window.__site.run(1);
+      copy.drawImage(c, -Math.round((x - 24) * k2), -Math.round(y * k2));
+      looks.add(copy.getImageData(0, 0, copy.canvas.width, 2).data.join());
+    }
+    return looks.size;
+  }, pin);
+  expect(await moves(s.bound[0])).toBe(1);
+  for (const pin of s.loose) expect(await moves(pin)).toBeGreaterThan(5);
+  await k(page, "is-shake").uncheck();
+  for (const pin of s.loose) expect(await moves(pin)).toBe(1);
+  await expect(say(page)).toContainText("Look for the one that binds");
+});
+
+test("with reduced motion nothing shakes, and loose pins are marked instead", async ({ page }) => {
+  await open(page);
+  await k(page, "lock-door").click();
+  await page.keyboard.down("d");
+  await run(page, 20);
+  await expect(say(page)).toContainText("Those with ~ are loose");
+  const shot = () => page.locator("#canvas").evaluate((c) => c.toDataURL());
+  await run(page, 30);
+  const before = await shot();
+  await run(page, 7);
+  expect(await shot()).toBe(before);
+});
+
+test("which pin is right is drawn again at every new try, unless that is turned off", async ({ page }) => {
+  await open(page);
+  await k(page, "lock-master").click();
+  const tries = async () => {
+    const seen = new Set();
+    for (let i = 0; i < 12; i += 1) {
+      await page.keyboard.down("d");
+      await run(page, 20);
+      seen.add((await state(page)).bound[0]);
+      await page.keyboard.up("d");
+      await run(page, 60);
+    }
+    return seen.size;
+  };
+  expect(await tries()).toBeGreaterThan(1);
+  await k(page, "is-mix").uncheck();
+  expect(await tries()).toBe(1);
 });
 
 test("moving the mouse without D sets nothing", async ({ page }) => {

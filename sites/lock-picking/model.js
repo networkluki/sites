@@ -1,5 +1,5 @@
 // A pin tumbler lock. Heights are in millimetres from where the key pins rest; pins are counted from the front.
-import { dice } from "./paint.js?v=0b8622f494";
+import { dice } from "./paint.js?v=3ffad50b52";
 
 export const SHEAR = 6; // the height where the cylinder ends and the housing begins
 export const LOW = 0.6;
@@ -80,6 +80,24 @@ export function binding(lock) {
   if (jammed.length) return jammed;
   const left = lock.pins.filter((p) => !p.set).sort((a, b) => a.turn - b.turn);
   return left.slice(0, lock.press > 0.9 ? 3 : lock.press > 0.7 ? 2 : 1);
+}
+/** The pins that are loose while the cylinder is turned: neither set nor squeezed. They rattle. */
+export function loose(lock) {
+  if (lock.press < hold(lock.spring) || lock.open) return [];
+  const tight = binding(lock);
+  return lock.pins.filter((p) => !p.set && !tight.includes(p));
+}
+/** Decides anew which pin is squeezed first, second and so on. roll gives numbers from 0 to 1. */
+export function mix(lock, roll) {
+  const { pins } = lock;
+  const turns = pins.map((_, i) => i);
+  for (let i = turns.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(roll() * (i + 1));
+    [turns[i], turns[j]] = [turns[j], turns[i]];
+  }
+  pins.forEach((p, i) => {
+    p.turn = turns[i];
+  });
 }
 const drop = (p) => Object.assign(p, { set: false, over: false, hung: false, notch: 0, wait: 0 });
 
