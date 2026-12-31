@@ -1,0 +1,7 @@
+{
+  "title": "Power Grid",
+  "description": "Run Sweden's power grid for a day and keep 50 Hz. The wind dies, reactors stop, lines break, and you see how a blackout spreads and how the grid is started again. In Swedish and English.",
+  "status": "done",
+  "tags": ["energy", "simulation", "game", "sweden", "education", "bilingual"],
+  "created": "2026-12-31"
+}
