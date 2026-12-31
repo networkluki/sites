@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="Write or talk to a small Jarvis that runs a pretend house, sets timers, does sums and shows how it thinks. What it can do, what it is good for and how to build your own. Swedish and English.">
+  <meta name="color-scheme" content="dark light">
+  <title>Jarvis – build and try your own AI assistant</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=ee16a60fb3">
+  <script type="module" src="app.js?v=ee16a60fb3"></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+  <header class="top">
+    <a class="back" href="../../">&larr; <span data-i18n="back">All sites</span></a>
+    <div class="lang" role="group" aria-label="Language" data-i18n-label="langGroup">
+      <button type="button" data-lang="sv" lang="sv" aria-pressed="false">Svenska</button>
+      <button type="button" data-lang="en" lang="en" aria-pressed="true">English</button>
+    </div>
+    <details class="display" id="display">
+      <summary data-i18n="display.title">Appearance</summary>
+      <div class="display-body" id="display-body"></div>
+    </details>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <header class="hero">
+      <h1 data-i18n="h1">Your Own Jarvis</h1>
+      <p class="lead" data-i18n="lead">Write or talk to a small assistant that runs a pretend house.</p>
+      <noscript><p class="notice">This page needs JavaScript. / Sidan behöver JavaScript.</p></noscript>
+    </header>
+
+    <div class="sim">
+      <section class="card talk" aria-labelledby="talk-title">
+        <div class="head">
+          <div class="ring" id="ring" data-state="idle" aria-hidden="true"></div>
+          <div>
+            <h2 id="talk-title" data-i18n="ui.console">Talk to Jarvis</h2>
+            <p class="help" id="mood">Ready</p>
+          </div>
+        </div>
+        <ol class="log" id="log" role="log" tabindex="0" aria-label="Conversation" data-i18n-label="ui.log"></ol>
+        <form class="ask" id="ask">
+          <label class="sr" for="say" data-i18n="ui.input">Write to Jarvis</label>
+          <input type="text" id="say" maxlength="200" autocomplete="off" enterkeyhint="send">
+          <button type="submit" class="primary" data-i18n="ui.send">Send</button>
+          <button type="button" id="mic" hidden>Talk</button>
+        </form>
+        <div id="talk-extra"></div>
+        <div class="chips" id="chips" role="group" aria-label="Suggestions" data-i18n-label="ui.suggest"></div>
+      </section>
+
+      <section class="card" id="house"></section>
+
+      <section class="card trace" aria-labelledby="trace-title">
+        <h2 id="trace-title" data-i18n="ui.trace">How I was thinking</h2>
+        <p class="help" data-i18n="ui.traceHelp">Here is every step from what you said to what I answered.</p>
+        <ol id="trace"></ol>
+        <div id="level"></div>
+      </section>
+      <p class="sr" id="status" role="status"></p>
+    </div>
+
+    <p class="card short" data-i18n="short">A Jarvis is an AI that does not only answer but may also do things.</p>
+    <div id="more"></div>
+  </main>
+
+  <footer>
+    <p data-i18n="footer">Everything happens in your browser.</p>
+    <p>Written by Luki Hackwell @networkluki</p>
+  </footer>
+</body>
+</html>
