@@ -1,6 +1,7 @@
 // The lock as a model: what holds, what falls and what opens.
 import { expect, test } from "@playwright/test";
-import { binding, fit, GOALS, HIGH, hold, idle, least, LOCKS, LOW, makeLock, makePins, step } from "../model.js";
+import { binding, fit, GOALS, HIGH, hold, idle, least, LOCKS, loose, LOW, makeLock, makePins, mix, step } from "../model.js";
+import { dice } from "../paint.js";
 import { EN } from "../text-en.js";
 import { SV } from "../text-sv.js";
 
@@ -117,6 +118,35 @@ test("harder turning makes more pins bind", () => {
     go(s, 0.5);
     expect(binding(s.L)).toHaveLength(n);
   }
+});
+test("every pin is either set, squeezed or loose while D is held, and none is loose otherwise", () => {
+  const s = start("door");
+  expect(loose(s.L)).toEqual([]);
+  go(s, 0.3);
+  for (let set = 0; set < 5; set += 1) {
+    expect(binding(s.L)).toHaveLength(1);
+    expect(loose(s.L)).toHaveLength(4 - set);
+    const [p] = binding(s.L);
+    Object.assign(s.w, { x: s.L.pins.indexOf(p), y: -1 });
+    go(s, 0.4);
+    s.w.y = p.need;
+    go(s, 0.7);
+    expect(p.set).toBe(true);
+    s.w.y = -1;
+    go(s, 0.3);
+  }
+  expect(loose(s.L)).toEqual([]);
+});
+test("a new order can put any pin first, and always holds every place once", () => {
+  const { L } = start("door");
+  const roll = dice(4);
+  const first = Array(5).fill(0);
+  for (let i = 0; i < 1000; i += 1) {
+    mix(L, roll);
+    if (new Set(L.pins.map((p) => p.turn)).size !== 5) throw new Error("a place is missing");
+    first[L.pins.findIndex((p) => p.turn === 0)] += 1;
+  }
+  expect(Math.min(...first)).toBeGreaterThan(140);
 });
 test("the right key always opens and the wrong one never does", () => {
   for (const kind of Object.keys(LOCKS)) for (let seed = 1; seed <= 40; seed += 1) for (const tool of ["key", "wrong"]) {
