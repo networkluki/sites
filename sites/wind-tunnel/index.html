@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="A wind tunnel in the browser. Tilt a wing until it stalls, spin a ball, compare a car and a truck or draw your own shape, and see speed, pressure, lift and drag. Swedish and English.">
+  <meta name="color-scheme" content="dark light">
+  <title>Wind tunnel – see how the air flows</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=3d62e41472">
+  <script type="module" src="app.js?v=3d62e41472"></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+  <header class="top">
+    <a class="back" href="../../">&larr; <span data-i18n="back">Dashboard</span></a>
+    <div class="lang" role="group" aria-label="Language" data-i18n-label="langGroup">
+      <button type="button" data-lang="sv" lang="sv" aria-pressed="false">Svenska</button>
+      <button type="button" data-lang="en" lang="en" aria-pressed="true">English</button>
+    </div>
+    <details class="display" id="display">
+      <summary data-i18n="display.title">Appearance</summary>
+      <div class="display-body" id="display-body"></div>
+    </details>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <header class="hero">
+      <h1 data-i18n="h1">Wind tunnel</h1>
+      <p class="lead" data-i18n="lead">Put in a wing, a ball, a car or something you draw yourself and watch the air.</p>
+      <noscript><p class="notice">This page needs JavaScript. / Sidan behöver JavaScript.</p></noscript>
+    </header>
+    <div id="app"></div>
+    <p class="sr" id="status" role="status"></p>
+    <div id="more"></div>
+  </main>
+
+  <footer>
+    <p data-i18n="footer">Everything runs in your browser and nothing is sent anywhere.</p>
+    <p>Written by Luki Hackwell @networkluki</p>
+  </footer>
+</body>
+</html>
