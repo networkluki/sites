@@ -679,6 +679,22 @@
       "created": "2026-12-16"
     },
     {
+      "slug": "engine-lab",
+      "path": "sites/engine-lab/",
+      "title": "Engine Lab",
+      "description": "A petrol engine, a diesel engine and an electric motor cut open in 3D. Change speed, pedal and compression and see torque, power and where the energy goes. In Swedish and English.",
+      "status": "done",
+      "tags": [
+        "engine",
+        "3d",
+        "physics",
+        "simulation",
+        "education",
+        "bilingual"
+      ],
+      "created": "2026-12-31"
+    },
+    {
       "slug": "epidemic-sim",
       "path": "sites/epidemic-sim/",
       "title": "Epidemic Simulator",
@@ -1980,6 +1996,22 @@
         "l-r"
       ],
       "created": "2026-12-18"
+    },
+    {
+      "slug": "search-engine",
+      "path": "sites/search-engine/",
+      "title": "Inside the Search Engine",
+      "description": "A small invented web with a real search engine in miniature. Fetch the pages, write the index, weigh the links and change how the hits are sorted, with junk pages that try to win. In Swedish and English.",
+      "status": "done",
+      "tags": [
+        "search",
+        "algorithms",
+        "internet",
+        "simulation",
+        "education",
+        "bilingual"
+      ],
+      "created": "2026-12-31"
     },
     {
       "slug": "secure-share",
