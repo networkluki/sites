@@ -1,0 +1,7 @@
+{
+  "title": "Inside the Compiler",
+  "description": "Write a few lines of code in a small language and follow them from text to words, to a tree and to instructions that a small machine runs step by step. With clear error messages. In Swedish and English.",
+  "status": "done",
+  "tags": ["compiler", "programming", "computers", "interactive", "education", "bilingual"],
+  "created": "2026-12-31"
+}
