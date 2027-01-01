@@ -54,7 +54,7 @@ test("the mouse picks the lock while D is held, and letting go drops the pins", 
   await expect(page.locator("#goal-clean")).toHaveClass("done");
 });
 
-test("a loose pin shakes as soon as it is lifted, and the right one is still", async ({ page }) => {
+test("a loose pin shakes as soon as the pick touches it, and the right one is still", async ({ page }) => {
   await open(page, { motion: "no-preference" });
   await k(page, "lock-door").click();
   await ready(page);
@@ -78,28 +78,29 @@ test("a loose pin shakes as soon as it is lifted, and the right one is still", a
     }
     return looks.size;
   }, pin);
-  const lift = async (pin) => {
+  const feel = async (pin, mm = -0.3) => {
     await mouse(page, pin, -1);
     await run(page, 40);
-    await mouse(page, pin, 0.2);
+    await mouse(page, pin, mm);
     await run(page, 40);
   };
   await run(page, 40);
-  for (const pin of s.loose) expect(await moves(pin)).toBe(1); // nothing is lifted yet
+  for (const pin of s.loose) expect(await moves(pin)).toBe(1); // nothing is touched yet
   for (const pin of s.loose) {
-    await lift(pin);
+    await feel(pin);
+    expect((await state(page)).pins[pin].lift).toBe(0);
     expect(await moves(pin)).toBeGreaterThan(5);
     expect(await moves(s.bound[0])).toBe(1);
     await expect(say(page)).toContainText(`Pin ${pin + 1} shakes`);
   }
-  await lift(s.bound[0]);
+  await feel(s.bound[0]);
   for (const pin of [...s.bound, ...s.loose]) expect(await moves(pin)).toBe(1);
   await expect(say(page)).toContainText(`Pin ${s.bound[0] + 1} is still`);
   await mouse(page, s.bound[0], -1);
   await run(page, 40);
   await k(page, "is-shake").uncheck();
   await ready(page);
-  await lift(s.loose[0]);
+  await feel(s.loose[0]);
   expect(await moves(s.loose[0])).toBe(1);
   await expect(say(page)).toContainText("Look for the one that binds");
 });
@@ -360,6 +361,46 @@ test("odd saved values are ignored", async ({ page }) => {
   await open(page, { local: { [`${NS}goals`]: "constructor,open", [`${NS}times`]: "door:x,__proto__:3,pad:-1,first:4.2" } });
   expect(await state(page)).toMatchObject({ goals: ["open"], best: { first: 4.2 } });
   expect(Object.keys((await state(page)).best)).toEqual(["first"]);
+});
+
+test("the phone vibrates while a finger feels a wrong pin, and not at the right one", async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await page.addInitScript(() => {
+    window.pulses = 0;
+    Navigator.prototype.vibrate = () => Boolean(window.pulses += 1);
+  });
+  await open(page);
+  await k(page, "is-latch").check();
+  await page.keyboard.press("d");
+  await run(page, 20);
+  const s = await state(page);
+  /** A finger drags the pick from under a pin up against it, and time goes on. */
+  const feel = (pin) => page.evaluate((i) => {
+    const el = document.getElementById("canvas");
+    el.setPointerCapture = () => {};
+    const send = (type, x, y) => el.dispatchEvent(new PointerEvent(type, { pointerId: 1, pointerType: "touch", clientX: x, clientY: y, bubbles: true }));
+    const { want } = window.__site.state();
+    const [x0, y0] = window.__site.at(want.x, want.y);
+    const go = (x, y) => {
+      send("pointermove", x + 100, y + 100);
+      window.__site.run(40);
+    };
+    send("pointerdown", x0 + 100, y0 + 100);
+    go(...window.__site.at(want.x, -2));
+    go(...window.__site.at(i, -2));
+    window.pulses = 0;
+    go(...window.__site.at(i, -0.3));
+    const { pulses } = window;
+    send("pointerup", 0, 0);
+    return pulses;
+  }, pin);
+  expect(await feel(s.loose[0])).toBeGreaterThan(0);
+  expect((await state(page)).pins[s.loose[0]].lift).toBe(0);
+  expect(await feel(s.bound[0])).toBe(0);
+  await k(page, "is-buzz").uncheck();
+  expect(await feel(s.loose[1])).toBe(0);
+  await context.close();
 });
 
 test("a finger pushes the pick along while the button is held", async ({ browser }) => {

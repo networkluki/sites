@@ -1,6 +1,6 @@
 // The lock as a model: what holds, what falls and what opens.
 import { expect, test } from "@playwright/test";
-import { binding, FAR, GOALS, hold, idle, LINE, LOCKS, loose, makeLock, makePins, mix, pushed, shaky, step } from "../model.js";
+import { binding, FAR, felt, GOALS, hold, idle, LINE, LOCKS, loose, makeLock, makePins, mix, pushed, shaky, step } from "../model.js";
 import { dice } from "../paint.js";
 import { EN } from "../text-en.js";
 import { SV } from "../text-sv.js";
@@ -149,7 +149,7 @@ test("every pin is either set, squeezed or loose while D is held, and none is lo
   }
   expect(loose(s.L)).toEqual([]);
 });
-test("a loose pin rattles from the moment it is lifted, and the right one never does", () => {
+test("a loose pin rattles from the moment it is touched, and the right one never does", () => {
   const s = start("door");
   go(s, 0.3);
   expect(shaky(s.L, "hook")).toEqual([]);
@@ -158,6 +158,12 @@ test("a loose pin rattles from the moment it is lifted, and the right one never 
     Object.assign(s.w, { x: i, y: -1 });
     go(s, 0.5);
     s.L.events.length = 0;
+    s.w.y = -0.3; // against the pin, but not lifting it
+    go(s, 0.3);
+    expect(p.lift).toBe(0);
+    expect(felt(s.L, "hook")).toEqual([p]);
+    expect(pushed(s.L, "hook")).toEqual([]);
+    expect(shaky(s.L, "hook")).toEqual(p === right ? [] : [p]);
     s.w.y = 0.2;
     go(s, 0.3);
     expect(pushed(s.L, "hook")).toEqual([p]);

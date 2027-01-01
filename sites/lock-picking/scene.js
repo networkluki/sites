@@ -1,6 +1,6 @@
 // The lock cut open from the side, and in a picture of its own the same lock from the front.
-import { binding, heights, LINE, shaky } from "./model.js?v=654b06713f";
-import { dice, TAU } from "./paint.js?v=654b06713f";
+import { binding, heights, LINE, shaky, TOUCH } from "./model.js?v=1d31a0a0c5";
+import { dice, TAU } from "./paint.js?v=1d31a0a0c5";
 
 const INK = Object.freeze({ back: "#15181d", house: "#8e9096", houseEdge: "#c4c6cb", plug: "#c39a45", plugOpen: "#3f9d68", plugEdge: "#ecd48a", slot: "#1b1b1b", steel: "#c9cbd0", good: "#6fdc9a", wrench: "#ffb072", text: "#f1f2f5", band: "#292929", hole: "#6e6e6e", tool: "#918f8d" });
 // Every pin is shaded across: from its left edge to its right one.
@@ -63,7 +63,7 @@ export function drawScene(p, { lock, tool, see, hints, shake, calm, words }) {
   metal(p, EDGE * s, (FLOOR - EDGE) * s, 0.05);
   const rattle = shake ? shaky(lock, tool) : [];
   /** How far a loose pin has jumped just now, in pixels: straight up or down in its hole. Each pin has its own beat. */
-  const jump = (i) => (calm || !rattle.includes(lock.pins[i]) ? 0 : s * (2 * Math.sin(lock.time * 53 + i * 2.1) + 1.7 * Math.sin(lock.time * 83 + i * 1.3)));
+  const jump = (i) => (calm || !rattle.includes(lock.pins[i]) ? 0 : s * (2.8 * Math.sin(lock.time * 53 + i * 2.1) + 2.2 * Math.sin(lock.time * 83 + i * 1.3)));
   const bound = new Set(hints && seen ? binding(lock) : []);
   if (seen) lock.pins.forEach((pin, i) => {
     const half = 10.25 * s;
@@ -78,7 +78,7 @@ export function drawScene(p, { lock, tool, see, hints, shake, calm, words }) {
   if (tool === "key" || tool === "wrong") drawKey(p, at, heights(lock, tool), tool);
   else {
     // Against a loose pin the pick trembles in the hand; against the squeezed one it is still.
-    const touched = lock.pins.findIndex((_, i) => Math.abs(i - lock.tip.x) < 0.45 && lock.tip.y > 0.05);
+    const touched = lock.pins.findIndex((_, i) => Math.abs(i - lock.tip.x) < 0.45 && lock.tip.y > -TOUCH);
     const dy = touched < 0 ? 0 : jump(touched);
     drawPick(p, at, { x: lock.tip.x, y: Math.min(LINE, lock.tip.y) - dy / k }, tool);
     if (calm && !seen && rattle.includes(lock.pins[touched])) p.label("~", x(lock.tip.x), y(lock.tip.y) - 14, { color: INK.wrench, edge: INK.back, size: 20, bold: true });

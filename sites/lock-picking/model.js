@@ -1,5 +1,5 @@
 // A pin tumbler lock. Heights are in millimetres from where the key pins rest; pins are counted from the inside, as the pick comes in from the right.
-import { dice } from "./paint.js?v=654b06713f";
+import { dice } from "./paint.js?v=1d31a0a0c5";
 
 export const SHEAR = 6; // the height where the cylinder ends and the housing begins
 export const LINE = 2.7; // how high every pin has to go: its point is then level with the edge of the cylinder
@@ -8,6 +8,7 @@ export const SLACK = 12; // degrees the cylinder has given when every pin is set
 export const EXTRA = 10; // degrees more when a spool pin hangs
 export const SOFT = 0.55; // press no harder than this to get past a spool pin
 export const FAR = 2.4; // how far a loose pin can be lifted before everything starts over
+export const TOUCH = 0.6; // how far below a pin the tip can be and still feel it
 export const TYPES = Object.freeze(["plain", "spool", "serrated"]);
 export const TOOLS = Object.freeze(["hook", "rake", "key", "wrong"]);
 export const LOCKS = Object.freeze({
@@ -86,10 +87,16 @@ export function pushed(lock, tool) {
   const up = heights(lock, tool);
   return lock.pins.filter((_, i) => up[i] > 0);
 }
-/** The pins that rattle: loose ones, from the moment they are lifted. */
+/** The pins that the tip of a pick is against, whether it lifts them or not. */
+export function felt(lock, tool) {
+  const { x, y } = lock.tip;
+  const tips = { hook: [[x, y]], rake: [[x, y], [x + 1, y - 0.9], [x + 2, y - 0.3]] }[tool] ?? [];
+  return lock.pins.filter((_, i) => tips.some(([at, h]) => Math.abs(i - at) < 0.45 && h > -TOUCH));
+}
+/** The pins that rattle: loose ones, from the moment the pick is against them. */
 export const shaky = (lock, tool) => {
-  const up = pushed(lock, tool);
-  return loose(lock).filter((p) => up.includes(p));
+  const near = felt(lock, tool);
+  return loose(lock).filter((p) => near.includes(p));
 };
 /** Decides anew which pin is squeezed first, second and so on. roll gives numbers from 0 to 1. */
 export function mix(lock, roll) {
