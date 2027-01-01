@@ -1,6 +1,6 @@
 // The lock as a model: what holds, what falls and what opens.
 import { expect, test } from "@playwright/test";
-import { binding, FAR, fit, GOALS, HIGH, hold, idle, least, LOCKS, loose, LOW, makeLock, makePins, mix, pushed, shaky, step } from "../model.js";
+import { binding, FAR, felt, GOALS, hold, idle, LINE, LOCKS, loose, makeLock, makePins, mix, pushed, shaky, step } from "../model.js";
 import { dice } from "../paint.js";
 import { EN } from "../text-en.js";
 import { SV } from "../text-sv.js";
@@ -77,11 +77,22 @@ test("turning too lightly holds nothing", () => {
   expect(s.L.open).toBe(false);
   expect(kinds(s.L)).toEqual([]);
 });
-test("lifting too far jams the pin until the turning stops", () => {
+test("the hook lifts no pin above the line, however high the hand goes", () => {
+  const s = start("master");
+  s.w.down = false;
+  for (let i = 0; i < 7; i += 1) {
+    Object.assign(s.w, { x: i, y: 9 });
+    go(s, 0.5);
+    expect(s.L.pins[i].lift).toBe(LINE);
+  }
+  pick(Object.assign(s, { w: { ...s.w, y: -1, down: true } }));
+  expect(s.L.pins.map((p) => p.drive)).toEqual(Array(7).fill(LINE)); // all in line
+});
+test("raking too far jams the pin until the turning stops", () => {
   const s = start("door", 3);
   go(s, 0.3);
   const [p] = binding(s.L);
-  Object.assign(s.w, { x: s.L.pins.indexOf(p), y: p.need + 3 });
+  Object.assign(s.w, { x: s.L.pins.indexOf(p), y: p.need + 3, tool: "rake" });
   go(s, 2);
   expect(p.over).toBe(true);
   expect(s.L.jams).toBe(1);
@@ -138,7 +149,7 @@ test("every pin is either set, squeezed or loose while D is held, and none is lo
   }
   expect(loose(s.L)).toEqual([]);
 });
-test("a loose pin rattles from the moment it is lifted, and the right one never does", () => {
+test("a loose pin rattles from the moment it is touched, and the right one never does", () => {
   const s = start("door");
   go(s, 0.3);
   expect(shaky(s.L, "hook")).toEqual([]);
@@ -147,6 +158,12 @@ test("a loose pin rattles from the moment it is lifted, and the right one never 
     Object.assign(s.w, { x: i, y: -1 });
     go(s, 0.5);
     s.L.events.length = 0;
+    s.w.y = -0.3; // against the pin, but not lifting it
+    go(s, 0.3);
+    expect(p.lift).toBe(0);
+    expect(felt(s.L, "hook")).toEqual([p]);
+    expect(pushed(s.L, "hook")).toEqual([]);
+    expect(shaky(s.L, "hook")).toEqual(p === right ? [] : [p]);
     s.w.y = 0.2;
     go(s, 0.3);
     expect(pushed(s.L, "hook")).toEqual([p]);
@@ -238,14 +255,13 @@ test("raking opens some worn locks and hardly ever a fine one", () => {
   expect(worn).toBeGreaterThan(8);
   expect(fine).toBeLessThan(4);
 });
-test("made locks have room for their pins, and the same number gives the same lock", () => {
+test("every pin in a made lock has the same way to go, and the same number gives the same lock", () => {
   for (const spec of Object.values(LOCKS)) for (let seed = 0; seed < 300; seed += 1) {
     const pins = makePins(spec, seed);
-    if (pins.some((p) => p.need < least(p.type) - 1e-9 || p.need > HIGH + 1e-9) || new Set(pins.map((p) => p.turn)).size !== spec.count) throw new Error(`${seed}`);
+    if (pins.some((p) => p.need !== LINE) || new Set(pins.map((p) => p.turn)).size !== spec.count) throw new Error(`${seed}`);
     if (pins.filter((p) => p.type === "spool").length !== spec.spool) throw new Error(`${seed}`);
   }
   expect(makePins(LOCKS.door, 7)).toEqual(makePins(LOCKS.door, 7));
-  expect(fit({ type: "spool", need: LOW }).need).toBe(1.4);
 });
 test("goals and locks have texts", () => {
   for (const t of [SV, EN]) {
