@@ -35,7 +35,7 @@ export const SV = {
   see: "Vad du ser", sees: { all: "In i låset", pick: "Bara dyrken" },
   checks: { shake: "Lösa stift skakar när du lyfter dem", strict: "Börja om om ett skakande stift lyfts för långt", mix: "Slumpa vilket stift som är rätt varje gång", hints: "Visa vilket stift som tar emot", sound: "Klickljud när låset går upp", latch: "D stannar nere tills jag trycker igen" },
   lockTitle: "Bygg om låset", lockText: "Varje ändring ger ett eget lås och börjar om från början.", count: "Antal stift", wear: "Hur slitet låset är", spring: "Fjädrarnas styrka", spool: "Spolstift", serrated: "Räfflade stift",
-  pinTitle: "Ändra ett stift", pinText: "Välj ett stift. Snittet är hur djupt nyckeln är filad just där: 1 är grunt och 10 är djupt. Specialstift behöver ett grundare snitt för att få plats.", cut: "Snitt i nyckeln", type: "Sorts stift", types: { plain: "Rakt", spool: "Spole", serrated: "Räfflat" },
+  pinTitle: "Ändra ett stift", pinText: "Välj ett stift och byt sort.", type: "Sorts stift", types: { plain: "Rakt", spool: "Spole", serrated: "Räfflat" },
   goalsTitle: "Prova det här", reached: "klart", notReached: "inte klart",
   goals: {
     open: ["Första låset", "Dyrka upp ett lås, vilket som helst."],
@@ -65,7 +65,7 @@ export const SV = {
     "I verkligheten känner man i fingrarna vilka stift som är lösa. Här får du se det i stället, om du inte väljer ”Bara dyrken”.",
     "I ett riktigt lås faller inget ner för att man lyfter fel stift. Det är en regel i spelet, och den går att stänga av.",
     "Vilket stift som tar emot slumpas, som förval på nytt varje gång du börjar om. I ett riktigt lås är ordningen nästan alltid densamma.",
-    "Bilden visar varje par av stift som ett enda, och alla ser lika långa ut. Var skarven sitter syns alltså inte, så lyft tills det blir grönt. Det svarta är cylindern med nyckelhålet.",
+    "Bilden visar varje par av stift som ett enda. Här är alla lika långa och stannar på samma linje. I ett riktigt lås är de olika långa, och därför har nyckeln olika djupa snitt. Det svarta är cylindern med nyckelhålet.",
     "Måtten, krafterna och vinklarna är rimliga men påhittade. Inget riktigt lås är avritat.",
     "Dyrkens skaft stöter aldrig i stiften framför. I ett riktigt lås är det ofta det svåra.",
     "Att det går lätt här betyder inte att det går lätt på riktigt.",

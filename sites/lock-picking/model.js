@@ -1,10 +1,8 @@
 // A pin tumbler lock. Heights are in millimetres from where the key pins rest; pins are counted from the inside, as the pick comes in from the right.
-import { dice } from "./paint.js?v=55c6bcd56b";
+import { dice } from "./paint.js?v=654b06713f";
 
 export const SHEAR = 6; // the height where the cylinder ends and the housing begins
-export const LOW = 0.6;
-export const HIGH = 4.2;
-export const NOTCH = 0.4; // the step between two cuts on a key
+export const LINE = 2.7; // how high every pin has to go: its point is then level with the edge of the cylinder
 export const OPEN = 90; // degrees
 export const SLACK = 12; // degrees the cylinder has given when every pin is set
 export const EXTRA = 10; // degrees more when a spool pin hangs
@@ -28,9 +26,6 @@ export const margin = (wear) => 0.5 + 1.6 * wear;
 /** The least turning that keeps the pins in place against their springs. */
 export const hold = (spring) => 0.12 + 0.25 * spring;
 
-/** Special pins need some way to go, or their notches would never reach the line. */
-export const least = (type) => ({ spool: 1.4, serrated: 2.2 }[type] ?? LOW);
-export const fit = (p) => ({ ...p, need: Math.min(HIGH, Math.max(least(p.type), p.need)) });
 export function makePins(spec, seed) {
   const roll = dice(seed);
   const n = spec.count;
@@ -42,13 +37,10 @@ export function makePins(spec, seed) {
     }
     return list;
   };
-  const steps = Math.round((HIGH - LOW) / NOTCH);
-  const cuts = Array.from({ length: n }, () => Math.floor(roll() * (steps + 1)));
-  if (n > 1 && cuts.every((c) => c === cuts[0])) cuts[0] = (cuts[0] + 3) % (steps + 1);
   const turn = shuffled();
   const special = shuffled();
-  return cuts.map((c, i) => fit({
-    need: LOW + c * NOTCH, turn: turn[i],
+  return turn.map((first, i) => ({
+    need: LINE, turn: first,
     type: special[i] < spec.spool ? "spool" : special[i] < spec.spool + spec.serrated ? "serrated" : "plain",
   }));
 }
@@ -60,18 +52,18 @@ export function makeLock(spec, pins) {
 }
 const REST = { lift: 0, drive: 0, set: false, over: false, hung: false, notch: 0, wait: 0, shook: 0 };
 
-/** How high the tool pushes every pin. The key has a cut for each of them; one cut is wrong on the wrong key. */
+/** How high the tool pushes every pin. The key has a cut for each of them; one cut is too deep on the wrong key. */
 export function heights(lock, tool) {
   const { x, y } = lock.tip;
   return lock.pins.map((p, i) => {
     if (tool === "key") return p.need;
-    if (tool === "wrong") return i === Math.floor(lock.pins.length / 2) ? (p.need > 2.4 ? p.need - 1.2 : p.need + 1.2) : p.need;
+    if (tool === "wrong") return i === Math.floor(lock.pins.length / 2) ? p.need - 1.2 : p.need;
     const under = (at, h) => {
       const d = Math.abs(i - at);
       return d < 0.45 ? h - d * d : 0;
     };
     if (tool === "rake") return Math.max(0, under(x, y), under(x + 1, y - 0.9), under(x + 2, y - 0.3));
-    return Math.max(0, under(x, y));
+    return Math.min(p.need, Math.max(0, under(x, y))); // the hook stops at the line
   });
 }
 /** The pins that carry the turning force just now. A jammed pin takes all of it. */

@@ -45,6 +45,7 @@ test("the mouse picks the lock while D is held, and letting go drops the pins", 
   await pick(page);
   await expect(say(page)).toContainText("Open! It took");
   await expect(hud(page, "angle")).toContainText("90°");
+  expect(new Set((await state(page)).pins.map((p) => p.drive)).size).toBe(1); // all in line
   await page.keyboard.up("d");
   expect(await state(page)).toMatchObject({ open: true, jams: 0, goals: ["open", "clean"] });
   expect(await colours(page)).toBeGreaterThan(20);
@@ -225,7 +226,7 @@ test("moving the mouse without D sets nothing", async ({ page }) => {
   await mouse(page, 0, 4);
   await run(page, 60);
   const s = await state(page);
-  expect(s.pins[0].lift).toBeGreaterThan(3);
+  expect(s.pins[0].lift).toBe(s.pins[0].need); // no higher than the line, though the mouse is above it
   expect(s.pins.some((p) => p.set)).toBe(false);
   expect(s.time).toBe(0);
 });
@@ -333,12 +334,10 @@ test("the lock can be rebuilt pin by pin", async ({ page }) => {
   expect(s.spec).toMatchObject({ count: 3, spool: 3, serrated: 0 });
   await k(page, "edit-2").click();
   await k(page, "type-plain").click();
-  await set(page, "cut", 10);
   s = await state(page);
   expect(s.pins[2]).toMatchObject({ type: "plain" });
-  expect(s.pins[2].need).toBeCloseTo(0.6, 9);
   await k(page, "type-spool").click();
-  expect((await state(page)).pins[2].need).toBeCloseTo(1.4, 9); // it would not fit deeper
+  expect((await state(page)).pins[2]).toMatchObject({ type: "spool" });
   await k(page, "new").click();
   expect((await state(page)).spec).toMatchObject({ count: 3, spool: 3 });
 });

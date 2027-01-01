@@ -1,13 +1,13 @@
 // The lock on the canvas, the hand (mouse, finger or arrows), the D key and the controls.
-import { $, h } from "./dom.js?v=55c6bcd56b";
-import { binding, fit, GOALS, HIGH, hold, idle, LOCKS, loose, makeLock, makePins, mix, NOTCH, pushed, shaky, SOFT, step, TOOLS, TYPES } from "./model.js?v=55c6bcd56b";
-import { makePainter } from "./paint.js?v=55c6bcd56b";
-import { drawFront, drawScene, place } from "./scene.js?v=55c6bcd56b";
-import { calm, fill, makeClock, makeHud, makeShell, makeUi, put } from "./shell.js?v=55c6bcd56b";
-import { makeSound } from "./sound.js?v=55c6bcd56b";
-import { SOURCES } from "./sources.js?v=55c6bcd56b";
-import { EN } from "./text-en.js?v=55c6bcd56b";
-import { SV } from "./text-sv.js?v=55c6bcd56b";
+import { $, h } from "./dom.js?v=654b06713f";
+import { binding, GOALS, hold, idle, LINE, LOCKS, loose, makeLock, makePins, mix, pushed, shaky, SOFT, step, TOOLS, TYPES } from "./model.js?v=654b06713f";
+import { makePainter } from "./paint.js?v=654b06713f";
+import { drawFront, drawScene, place } from "./scene.js?v=654b06713f";
+import { calm, fill, makeClock, makeHud, makeShell, makeUi, put } from "./shell.js?v=654b06713f";
+import { makeSound } from "./sound.js?v=654b06713f";
+import { SOURCES } from "./sources.js?v=654b06713f";
+import { EN } from "./text-en.js?v=654b06713f";
+import { SV } from "./text-sv.js?v=654b06713f";
 
 const STEP = 1 / 120;
 const G = {
@@ -175,7 +175,8 @@ const toggle = (down) => {
 function aim(x, y, byMouse = false) {
   G.byMouse = byMouse;
   G.want.x = Math.min(G.lock.pins.length + 0.4, Math.max(-0.4, x));
-  G.want.y = Math.min(HIGH + 2, Math.max(-4.2, y));
+  // The hook stops at the line. The rake is pushed harder, and can jam a pin.
+  G.want.y = Math.min(LINE + (G.want.tool === "rake" ? 2.6 : 0.25), Math.max(-4.2, y));
   wake();
 }
 function force(v) {
@@ -293,7 +294,7 @@ function build(t) {
     if (key === "latch") G.want.down = false;
   });
   const change = (o) => {
-    G.pins = G.pins.map((p, i) => (i === G.edit ? fit({ ...p, ...o }) : p));
+    G.pins = G.pins.map((p, i) => (i === G.edit ? { ...p, ...o } : p));
     G.kind = "own";
     const n = (type) => G.pins.filter((p) => p.type === type).length;
     G.spec = { ...G.spec, spool: n("spool"), serrated: n("serrated") };
@@ -338,7 +339,6 @@ function build(t) {
           ui.slider("spool", t.spool, { min: 0, max: 7, step: 1, value: () => G.spec.spool, text: num, set: own("spool", (v) => Math.min(v, G.spec.count)) }),
           ui.slider("serrated", t.serrated, { min: 0, max: 7, step: 1, value: () => G.spec.serrated, text: num, set: own("serrated", (v) => Math.min(v, G.spec.count - G.spec.spool)) })),
         h("section", { class: "card side" }, h("h2", {}, t.pinTitle), h("p", {}, t.pinText), h("div", { class: "seg", id: "edit", role: "group", "aria-label": t.pinTitle }),
-          ui.slider("cut", t.cut, { min: 1, max: 10, step: 1, value: () => Math.round((HIGH - G.pins[G.edit].need) / NOTCH) + 1, text: num, set: (v) => change({ need: HIGH - (v - 1) * NOTCH }) }),
           ui.choice("type", t.type, Object.fromEntries(TYPES.map((k) => [k, t.types[k]])), () => G.pins[G.edit].type, (v) => change({ type: v }))),
         h("section", { class: "card side" }, h("h2", {}, t.goalsTitle), h("ul", { id: "goals" }, GOALS.map((g) => h("li", { id: `goal-${g.id}` }, h("span", { id: `mark-${g.id}`, class: "mark", role: "img" }), h("div", {}, h("strong", {}, t.goals[g.id][0]), h("p", {}, t.goals[g.id][1])))))))),
     h("p", { class: "card short" }, t.short),

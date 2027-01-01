@@ -1,6 +1,6 @@
 // The lock cut open from the side, and in a picture of its own the same lock from the front.
-import { binding, heights, shaky } from "./model.js?v=55c6bcd56b";
-import { dice, TAU } from "./paint.js?v=55c6bcd56b";
+import { binding, heights, LINE, shaky } from "./model.js?v=654b06713f";
+import { dice, TAU } from "./paint.js?v=654b06713f";
 
 const INK = Object.freeze({ back: "#15181d", house: "#8e9096", houseEdge: "#c4c6cb", plug: "#c39a45", plugOpen: "#3f9d68", plugEdge: "#ecd48a", slot: "#1b1b1b", steel: "#c9cbd0", good: "#6fdc9a", wrench: "#ffb072", text: "#f1f2f5", band: "#292929", hole: "#6e6e6e", tool: "#918f8d" });
 // Every pin is shaded across: from its left edge to its right one.
@@ -70,7 +70,7 @@ export function drawScene(p, { lock, tool, see, hints, shake, calm, words }) {
     const shade = g.createLinearGradient(x(i) - half, 0, x(i) + half, 0);
     for (const [stop, colour] of [[0, "#4f4f4f"], [0.15, INK.hole], [0.85, "#747474"], [1, "#5a5a5a"]]) shade.addColorStop(stop, colour);
     p.rect(x(i) - half, 0, 2 * half, p.h, { fill: shade });
-    const point = y(pin.drive) + jump(i); // a pin in place stays up when the pick goes down
+    const point = y(Math.min(LINE, pin.drive)) + jump(i); // a pin in place stays up when the pick goes down
     drawSpring(g, x(i), 8 * s, point - LONG * s, s);
     drawPin(p, x(i), point, s, pin);
     if (bound.has(pin)) p.rect(x(i) - 12 * s, point - (LONG + 3) * s, 24 * s, (LONG + 6) * s, { stroke: INK.wrench, width: 3, r: 5 });
@@ -80,7 +80,7 @@ export function drawScene(p, { lock, tool, see, hints, shake, calm, words }) {
     // Against a loose pin the pick trembles in the hand; against the squeezed one it is still.
     const touched = lock.pins.findIndex((_, i) => Math.abs(i - lock.tip.x) < 0.45 && lock.tip.y > 0.05);
     const dy = touched < 0 ? 0 : jump(touched);
-    drawPick(p, at, { x: lock.tip.x, y: lock.tip.y - dy / k }, tool);
+    drawPick(p, at, { x: lock.tip.x, y: Math.min(LINE, lock.tip.y) - dy / k }, tool);
     if (calm && !seen && rattle.includes(lock.pins[touched])) p.label("~", x(lock.tip.x), y(lock.tip.y) - 14, { color: INK.wrench, edge: INK.back, size: 20, bold: true });
   }
   lock.pins.forEach((pin, i) => {

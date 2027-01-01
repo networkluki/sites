@@ -35,7 +35,7 @@ export const EN = {
   see: "What you see", sees: { all: "Into the lock", pick: "Only the pick" },
   checks: { shake: "Loose pins shake when you lift them", strict: "Start over if a shaking pin is lifted too far", mix: "Choose at random which pin is right every time", hints: "Show which pin is binding", sound: "Click when the lock opens", latch: "D stays down until I press again" },
   lockTitle: "Rebuild the lock", lockText: "Every change makes a lock of your own and starts from the beginning.", count: "Number of pins", wear: "How worn the lock is", spring: "Strength of the springs", spool: "Spool pins", serrated: "Serrated pins",
-  pinTitle: "Change one pin", pinText: "Choose a pin. The cut is how deep the key is filed just there: 1 is shallow and 10 is deep. Special pins need a shallower cut to have room.", cut: "Cut in the key", type: "Kind of pin", types: { plain: "Plain", spool: "Spool", serrated: "Serrated" },
+  pinTitle: "Change one pin", pinText: "Choose a pin and change its kind.", type: "Kind of pin", types: { plain: "Plain", spool: "Spool", serrated: "Serrated" },
   goalsTitle: "Try this", reached: "done", notReached: "not done",
   goals: {
     open: ["The first lock", "Pick any lock open."],
@@ -65,7 +65,7 @@ export const EN = {
     "In reality you feel in your fingers which pins are loose. Here you see it instead, unless you choose “Only the pick”.",
     "In a real lock nothing falls down because you lift the wrong pin. That is a rule of the game, and it can be turned off.",
     "Which pin binds is random, and unless you turn it off it is drawn again every time you start over. In a real lock the order is almost always the same.",
-    "The picture shows each pair of pins as one, and they all look equally long. So you cannot see where the joint is; lift until it turns green. The black part is the cylinder with the keyway.",
+    "The picture shows each pair of pins as one. Here they are all equally long and stop at the same line. In a real lock they have different lengths, which is why a key has cuts of different depths. The black part is the cylinder with the keyway.",
     "The sizes, forces and angles are reasonable but made up. No real lock has been copied.",
     "The shaft of the pick never bumps into the pins in front. In a real lock that is often the hard part.",
     "That it is easy here does not mean that it is easy in reality.",
